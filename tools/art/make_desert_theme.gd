@@ -43,6 +43,14 @@ func _init() -> void:
 	theme.rumble_light = Pal.color(Pal.WHITE)
 	theme.rumble_dark = Pal.color(Pal.RED)
 	theme.lane_line = Pal.color(Pal.BONE)
+	theme.ground_texture = load(SPRITES + "ground/sand.png")
+	theme.road_texture = load(SPRITES + "ground/road.png")
+	theme.grain_texels_per_m = 8.0
+	for frame: int in 4:
+		theme.tumbleweed_frames.append(load(SPRITES + "effects/tumbleweed_%d.png" % frame))
+	theme.tumbleweed_height_m = 0.9
+	theme.dust_color = Pal.color(Pal.SAND_LIGHT)
+	theme.heat_haze = true
 	for entry: Array in BACKDROPS:
 		var layer := BackdropLayer.new()
 		layer.texture = load(SPRITES + "background/" + entry[0])

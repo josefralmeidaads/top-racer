@@ -119,3 +119,27 @@ func test_reaproveita_as_faixas_entre_quadros() -> void:
 	proj.build_strips(pista, RoadCamera.new(), faixas)
 	assert_same(faixas[0], primeira, "o mesmo objeto, sem alocar de novo")
 	assert_eq(faixas.size(), tamanho, "a lista não cresce")
+
+
+func test_sprites_em_tamanhos_fixos() -> void:
+	var s := RoadViewSettings.new()
+	assert_eq(s.snap_sprite_scale(0.9), 0.75, "desce para o degrau anterior")
+	assert_eq(s.snap_sprite_scale(1.0), 1.0)
+	assert_eq(s.snap_sprite_scale(1.49), 1.0)
+	assert_eq(s.snap_sprite_scale(0.01), s.sprite_scales[0], "nunca some por arredondar para zero")
+	assert_eq(s.snap_sprite_scale(99.0), s.sprite_scales[-1])
+
+
+func test_linha_da_tela_interpola_a_faixa_em_perspectiva() -> void:
+	var faixas := _faixas(TrackBuilder.new().add_straight(200).build(), RoadCamera.new())
+	var f := faixas[3]
+	var perto := RoadRenderer.row_at(f, f.near.y)
+	var longe := RoadRenderer.row_at(f, f.far.y)
+	assert_almost_eq(perto.y, f.near.z, 0.001, "meia largura no pé da faixa")
+	assert_almost_eq(longe.y, f.far.z, 0.001, "meia largura no topo da faixa")
+	var meio := RoadRenderer.row_at(f, (f.near.y + f.far.y) / 2.0)
+	assert_between(meio.z, 0.0, 1.0, "fração da distância dentro do segmento")
+	# Perspectiva: a parte de perto do segmento ocupa mais linhas da tela, então na
+	# metade das linhas ainda não se chegou à metade da distância (z = média harmônica).
+	assert_lt(meio.z, 0.5, "na metade da tela, menos da metade do segmento")
+	assert_gt(meio.z, 0.0)

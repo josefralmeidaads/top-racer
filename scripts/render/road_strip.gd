@@ -12,3 +12,7 @@ var far := Vector3.ZERO
 var near_scale: float = 0.0
 ## Linha da tela abaixo da qual este segmento está coberto pela pista da frente.
 var clip_y: float = 0.0
+## Posição na pista (metros desde a linha de chegada) das bordas de perto e de longe,
+## para o grão andar junto com o chão.
+var near_z_m: float = 0.0
+var far_z_m: float = 0.0

@@ -77,6 +77,8 @@ func build_strips(track: TrackData, camera: RoadCamera, out: Array[RoadStrip]) -
 		strip.far = Vector3(p2.x, p2.y, p2.z * half_w)
 		strip.near_scale = p1.z
 		strip.clip_y = max_y
+		strip.near_z_m = cam_z + z1
+		strip.far_z_m = cam_z + z2
 		max_y = p2.y
 		count += 1
 	return count

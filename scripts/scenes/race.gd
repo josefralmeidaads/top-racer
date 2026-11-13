@@ -19,7 +19,7 @@ func _ready() -> void:
 	_top.setup(track, _top_viewport.size)
 	_bottom.camera.z_m = rival_lead_m
 	_bottom.camera.x = rival_x
-	_bottom.setup(track, _bottom_viewport.size)
+	_bottom.setup(track, _bottom_viewport.size, 2)
 
 
 func _process(delta: float) -> void:

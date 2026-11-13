@@ -1,6 +1,6 @@
 # Sprites
 
-Toda a arte é **gerada por script** (ADR-0006), no modelo do pipeline do `scanline-racer`: `PixelCanvas` indexado (só índices da paleta, nada é misturado), dithering Bayer no lugar de degradê, contorno de 1 px em `ink` nos objetos, sementes fixas. **Não edite os PNGs à mão**: mude o painter e gere de novo. Nomes e tamanhos são estáveis; arte nova pode substituir um arquivo sem mexer em código, desde que mantenha tamanho e âncora.
+Toda a arte é **gerada por script** (ADR-0006), no modelo do pipeline do `scanline-racer`: `PixelCanvas` indexado (só índices da paleta, nada é misturado), dithering Bayer no lugar de degradê, contorno em `ink` nos objetos, sementes fixas. Os painters pintam em **meia resolução** e o gerador amplia 2×: cada pixel da arte vira um bloco 2×2 (contorno de 2 px, pontos de dithering de 2×2), o ar rústico de cartucho de 16 bits. No jogo, os objetos aparecem em **tamanhos fixos** (`RoadViewSettings.sprite_scales`), com os saltos de tamanho visíveis como nos cartuchos. **Não edite os PNGs à mão**: mude o painter e gere de novo. Nomes e tamanhos são estáveis; arte nova pode substituir um arquivo sem mexer em código, desde que mantenha tamanho e âncora.
 
 ## Gerar e validar
 
@@ -20,10 +20,11 @@ GODOT=/caminho/godot tools/art/generate.sh --verify
 | `scripts/art/pixel_font.gd` | `PixelFont`: nossas letras em pixel (`SMALL` 3×5, `SIGN`, `HUD` 5×7) |
 | `tools/art/gen_sprites.gd` | Entrada: escreve todos os sprites, exporta a paleta e a prévia `assets/preview/desert_sheet.png` |
 | `tools/art/desert_background.gd` | Céu com sol, nuvens, cidade e serra ao longe, mesas e dunas (512 px, emendam sem costura) |
-| `tools/art/desert_props.gd` | Cactos (3), pedra, arbusto, poste, placas de curva e do pit, outdoors |
+| `tools/art/desert_props.gd` | Cactos (3), pedra, arbusto, poste, placas de curva e do pit, outdoors, palha seca (4 quadros) |
+| `tools/art/desert_ground.gd` | Grão da areia e do asfalto (tom claro em cima, escuro embaixo, numa textura só) |
 | `tools/art/make_desert_theme.gd` | Gera `resources/themes/desert.tres` (cores do chão da paleta, camadas, alturas dos objetos) |
 | `tools/art/check_palette.gd` | Verificador: todo pixel é transparente ou uma cor da paleta |
-| `tools/art/check_tiling.gd` | Verificador: cada camada pintada em x e x + 512 bate pixel a pixel |
+| `tools/art/check_tiling.gd` | Verificador: cada camada (meia resolução) pintada em x e x + 256 bate pixel a pixel |
 
 Regras de todo sprite: pixels duros, sem anti-aliasing, blur, degradê suave ou sombra suave; fundo transparente (menos `desert_sky.png`, a camada de trás, opaca); só cores da paleta; luz do alto à esquerda.
 
@@ -41,6 +42,23 @@ Pé de cada camada encostado no horizonte; repetem na horizontal a cada 512 px.
 | `desert_clouds.png` | 512×28 | 0,3 + vento 2 px/s | nuvens achatadas, 8 px acima do horizonte |
 | `desert_far.png` | 512×32 | 0,5 | serra azulada pela névoa e cidade com torres (desenho nosso) |
 | `desert_near.png` | 512×22 | 1,0 | mesas de rocha vermelha e dunas |
+
+## Chão (`ground/`)
+
+| Arquivo | Tamanho | Uso |
+|---|---|---|
+| `sand.png` | 32×64 | grão da areia: tom claro (linhas 0–31) e escuro (32–63); `RoadTheme.ground_texture` |
+| `road.png` | 32×64 | grão do asfalto, idem; `RoadTheme.road_texture` |
+
+O `RoadRenderer` desenha a pista linha a linha e amostra estas texturas na posição do mundo (8 texels por metro): perto, cada grão vira um bloco de vários pixels; longe, onde um texel ficaria menor que um pixel, usa a cor lisa.
+
+## Efeitos (`effects/`)
+
+| Arquivo | Tamanho | Uso |
+|---|---|---|
+| `tumbleweed_0.png` … `_3.png` | 20×20 | palha seca rolando pela pista (0,9 m), quadros da rotação |
+
+A poeira (`CPUParticles2D` na `RoadView`, cor `sand_light`) e o tremor de calor (`shaders/heat_haze.gdshader`, desloca linhas inteiras de pixels perto do horizonte) não têm sprite.
 
 ## Objetos de beira (`roadside/`)
 

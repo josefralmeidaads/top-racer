@@ -12,6 +12,15 @@ extends Resource
 @export var rumble_dark: Color = Color8(200, 48, 44)
 @export var lane_line: Color = Color8(242, 242, 242)
 
+@export_group("Grão")
+## Texturas que repetem, aplicadas em perspectiva linha a linha: tom claro na metade de
+## cima, tom escuro na de baixo (as mesmas cores da paleta das cores lisas acima).
+## Sem textura, o chão fica liso.
+@export var ground_texture: Texture2D
+@export var road_texture: Texture2D
+## Texels da textura por metro no mundo.
+@export var grain_texels_per_m: float = 8.0
+
 @export_group("Fundo")
 ## Camadas de trás para a frente (céu primeiro).
 @export var backdrops: Array[BackdropLayer] = []
@@ -21,3 +30,12 @@ extends Resource
 @export var object_textures: Dictionary[StringName, Texture2D] = {}
 ## Altura no mundo, em metros, por tipo: define a escala do sprite.
 @export var object_heights_m: Dictionary[StringName, float] = {}
+
+@export_group("Ambiente")
+## Quadros da palha seca que rola pela pista (vazio = sem palha).
+@export var tumbleweed_frames: Array[Texture2D] = []
+@export var tumbleweed_height_m: float = 0.9
+## Cor da poeira levada pelo vento (alpha 0 = sem poeira).
+@export var dust_color: Color = Color(0, 0, 0, 0)
+## O tema tem tremor de calor no horizonte.
+@export var heat_haze: bool = false
