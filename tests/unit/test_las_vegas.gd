@@ -126,3 +126,41 @@ func test_montagem_e_deterministica() -> void:
 		for j in mini(a.objects.size(), b.objects.size()):
 			assert_eq(a.objects[j].kind, b.objects[j].kind)
 			assert_eq(a.objects[j].offset, b.objects[j].offset)
+
+
+## Beira de pista viva, como nas corridas de 16 bits: muitos objetos, de vários tipos.
+func test_beira_de_pista_variada_e_densa() -> void:
+	var tipos := {}
+	var total := 0
+	for segmento in pista.segments:
+		for obj in segmento.objects:
+			tipos[obj.kind] = true
+			total += 1
+	for tipo in [RoadsideObject.CACTUS, RoadsideObject.CACTUS_SMALL, RoadsideObject.CACTUS_BARREL,
+			RoadsideObject.ROCK, RoadsideObject.BUSH, RoadsideObject.POLE]:
+		assert_true(tipos.has(tipo), "tem %s" % tipo)
+	var outdoors := [RoadsideObject.BILLBOARD_COLA, RoadsideObject.BILLBOARD_CASINO, RoadsideObject.BILLBOARD_MOTEL]
+	assert_eq(outdoors.filter(func(t: StringName) -> bool: return tipos.has(t)).size(), 3, "os 3 outdoors")
+	assert_gte(total, roundi(pista.segments.size() * 1.5), "pelo menos 1,5 objeto por segmento de 5 m")
+
+
+func test_fila_de_postes_a_esquerda_em_ritmo_regular() -> void:
+	var postes: Array[int] = []
+	for i in pista.segments.size():
+		for obj in pista.segments[i].objects:
+			if obj.kind == RoadsideObject.POLE:
+				assert_lt(obj.offset, -1.0, "poste à esquerda (segmento %d)" % i)
+				postes.append(i)
+	assert_eq(postes.size(), pista.segments.size() / LasVegasTrack.POLE_EVERY, "um poste a cada %d segmentos" % LasVegasTrack.POLE_EVERY)
+	for k in range(1, postes.size()):
+		assert_eq(postes[k] - postes[k - 1], LasVegasTrack.POLE_EVERY)
+
+
+func test_objetos_do_mesmo_lado_nao_se_sobrepoem() -> void:
+	for i in pista.segments.size():
+		var objs := pista.segments[i].objects
+		for a in objs.size():
+			for b in range(a + 1, objs.size()):
+				if signf(objs[a].offset) == signf(objs[b].offset):
+					assert_gte(absf(objs[a].offset - objs[b].offset), TrackBuilder.MIN_LATERAL_GAP,
+						"%s e %s no segmento %d" % [objs[a].kind, objs[b].kind, i])

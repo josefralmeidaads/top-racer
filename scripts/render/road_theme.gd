@@ -13,8 +13,8 @@ extends Resource
 @export var lane_line: Color = Color8(242, 242, 242)
 
 @export_group("Fundo")
-@export var sky: Texture2D
-@export var horizon: Texture2D
+## Camadas de trás para a frente (céu primeiro).
+@export var backdrops: Array[BackdropLayer] = []
 
 @export_group("Objetos de beira")
 ## Textura por tipo (RoadsideObject.kind), com a base no pé da imagem.

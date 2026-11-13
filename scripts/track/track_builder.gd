@@ -5,6 +5,10 @@ extends RefCounted
 
 enum Side { LEFT = -1, RIGHT = 1 }
 
+## Distância lateral mínima (em meias larguras de pista) entre dois objetos do mesmo
+## lado num segmento, para um não esconder o outro.
+const MIN_LATERAL_GAP := 0.6
+
 var _track := TrackData.new()
 
 
@@ -58,22 +62,44 @@ func place_pit_sign(lead: int, offset: float = 1.3) -> TrackBuilder:
 	return add_object(index, RoadsideObject.PIT_SIGN, offset)
 
 
-## Espalha `kind` de um lado da pista a cada `every` segmentos a partir de `phase`,
-## (`side`: TrackBuilder.Side) afastado entre `offset_range.x` e `offset_range.y` larguras de pista (sorteado
-## com semente fixa: a mesma pista sai sempre igual). Pula o pit lane do lado
-## direito e os segmentos que já têm objeto daquele lado (as placas ficam visíveis).
+## Espalha `kind` de um lado da pista a cada `every` segmentos a partir de `phase`.
+## Ver scatter_mix.
 func scatter(kind: StringName, side: int, every: int, phase: int, offset_range: Vector2, rng_seed: int) -> TrackBuilder:
+	return scatter_mix([kind], side, every, phase, offset_range, rng_seed)
+
+
+## Espalha objetos sorteados de `kinds` (repetir um tipo na lista aumenta a chance dele)
+## de um lado da pista (`side`: TrackBuilder.Side), a cada `every` segmentos a partir de
+## `phase`, afastados entre `offset_range.x` e `offset_range.y` larguras de pista
+## (semente fixa: a mesma pista sai sempre igual). Pula o pit lane do lado direito e os
+## lugares a menos de MIN_LATERAL_GAP de outro objeto do mesmo lado (placas visíveis).
+func scatter_mix(kinds: Array[StringName], side: int, every: int, phase: int, offset_range: Vector2, rng_seed: int) -> TrackBuilder:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = rng_seed
 	for i in range(phase, _track.segments.size(), every):
+		var kind := kinds[rng.randi_range(0, kinds.size() - 1)]
 		var offset := side * rng.randf_range(offset_range.x, offset_range.y)
-		var segment := _track.segments[i]
-		if side == Side.RIGHT and segment.surface == SegmentData.Surface.PIT:
+		if side == Side.RIGHT and _track.segments[i].surface == SegmentData.Surface.PIT:
 			continue
-		if segment.objects.any(func(o: RoadsideObject) -> bool: return signf(o.offset) == side):
+		if not _has_room(i, offset):
 			continue
 		add_object(i, kind, offset)
 	return self
+
+
+## Fila regular de `kind` (postes, por exemplo) a cada `every` segmentos, sempre na
+## mesma posição lateral `offset`. Chame antes de scatter: a fila não pula lugares.
+func row(kind: StringName, every: int, phase: int, offset: float) -> TrackBuilder:
+	for i in range(phase, _track.segments.size(), every):
+		add_object(i, kind, offset)
+	return self
+
+
+func _has_room(segment_index: int, offset: float) -> bool:
+	for o in _track.segments[segment_index].objects:
+		if signf(o.offset) == signf(offset) and absf(o.offset - offset) < MIN_LATERAL_GAP:
+			return false
+	return true
 
 
 func build() -> TrackData:

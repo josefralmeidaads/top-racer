@@ -15,3 +15,6 @@
 
 ## Consequências
 O ticket 14 porta e adapta esse pipeline: 4 carros vistos de trás em vários tamanhos, deserto, placas de curva e cena de pit.
+
+## Nota (2026-11-13)
+Pipeline portado e em uso: paleta `TopRacerPalette` (44 cores em 5 bits por canal, o limite do SNES), `PixelCanvas` e `PixelFont` em `scripts/art/`, painters e verificadores em `tools/art/`. Fidelidade ao clima do original vem da **composição** (horizonte, largura da pista, densidade da beira, medidos nos quadros gravados) e da restrição de hardware; desenhos e cores continuam nossos.

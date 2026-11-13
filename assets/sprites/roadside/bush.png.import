@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bltdybw5fw5q5"
-path="res://.godot/imported/sign_pits.png-d07c7ed3a29f66ab81f6fd470fb47138.ctex"
+uid="uid://dvb6hkdwsy5le"
+path="res://.godot/imported/bush.png-69d206cfeaa93f7a0a15556a6ad6946d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/sign_pits.png"
-dest_files=["res://.godot/imported/sign_pits.png-d07c7ed3a29f66ab81f6fd470fb47138.ctex"]
+source_file="res://assets/sprites/roadside/bush.png"
+dest_files=["res://.godot/imported/bush.png-69d206cfeaa93f7a0a15556a6ad6946d.ctex"]
 
 [params]
 

@@ -19,3 +19,8 @@ Decisão Q16 / ADR-0006. Portar e adaptar o pipeline de arte do projeto `josefra
     (sem cena nova: tools/art/*.gd rodam com `--script`; os sprites entram no SpritePool e na PitScene existentes)
 
 ## Comments
+
+### 2026-11-13 — parte antecipada (Claude, pedido do usuário)
+- Pipeline portado do `scanline-racer`: `PixelCanvas`, `PixelFont`, paleta própria `TopRacerPalette` (44 cores, 5 bits por canal), verificadores de paleta, emenda e determinismo (`tools/art/generate.ps1 -Verify` / `generate.sh --verify`).
+- Deserto pronto: céu com sol, nuvens, cidade e serra, mesas e dunas em 4 camadas; 3 cactos, pedra, arbusto, poste, placas de curva e do pit, 3 outdoors. Tema gerado por `tools/art/make_desert_theme.gd`.
+- **Falta neste ticket:** os 4 carros vistos de trás (vários tamanhos e quadros de curva), a cena de pit vista de cima e a fonte do HUD.

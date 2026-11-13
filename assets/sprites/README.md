@@ -1,17 +1,63 @@
 # Sprites
 
-Gerados por `tools/art/gen_placeholders.gd` (ADR-0006): determinísticos, sem anti-aliasing e sem gradiente suave. São **placeholders**; a arte final (ticket 14, pipeline portado do `scanline-racer`) substitui estes arquivos **com o mesmo nome e tamanho**, sem mexer em código.
+Toda a arte é **gerada por script** (ADR-0006), no modelo do pipeline do `scanline-racer`: `PixelCanvas` indexado (só índices da paleta, nada é misturado), dithering Bayer no lugar de degradê, contorno de 1 px em `ink` nos objetos, sementes fixas. **Não edite os PNGs à mão**: mude o painter e gere de novo. Nomes e tamanhos são estáveis; arte nova pode substituir um arquivo sem mexer em código, desde que mantenha tamanho e âncora.
 
+## Gerar e validar
+
+```powershell
+# Windows: gera tudo, verifica determinismo (duas gerações idênticas), paleta e emenda
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/art/generate.ps1 -Verify
 ```
-godot --headless --path . -s res://tools/art/gen_placeholders.gd
+```bash
+# Linux
+GODOT=/caminho/godot tools/art/generate.sh --verify
 ```
 
-| Arquivo | Tamanho | Âncora | Uso |
+| Script | Papel |
+|---|---|
+| `scripts/art/top_racer_palette.gd` | `TopRacerPalette`: a paleta única (44 cores, 5 bits por canal como no SNES) |
+| `scripts/art/pixel_canvas.gd` | `PixelCanvas`: canvas indexado, dithering Bayer 4×4, faixas com dithering, contorno, espelho |
+| `scripts/art/pixel_font.gd` | `PixelFont`: nossas letras em pixel (`SMALL` 3×5, `SIGN`, `HUD` 5×7) |
+| `tools/art/gen_sprites.gd` | Entrada: escreve todos os sprites, exporta a paleta e a prévia `assets/preview/desert_sheet.png` |
+| `tools/art/desert_background.gd` | Céu com sol, nuvens, cidade e serra ao longe, mesas e dunas (512 px, emendam sem costura) |
+| `tools/art/desert_props.gd` | Cactos (3), pedra, arbusto, poste, placas de curva e do pit, outdoors |
+| `tools/art/make_desert_theme.gd` | Gera `resources/themes/desert.tres` (cores do chão da paleta, camadas, alturas dos objetos) |
+| `tools/art/check_palette.gd` | Verificador: todo pixel é transparente ou uma cor da paleta |
+| `tools/art/check_tiling.gd` | Verificador: cada camada pintada em x e x + 512 bate pixel a pixel |
+
+Regras de todo sprite: pixels duros, sem anti-aliasing, blur, degradê suave ou sombra suave; fundo transparente (menos `desert_sky.png`, a camada de trás, opaca); só cores da paleta; luz do alto à esquerda.
+
+## Composição (referência de Las Vegas, gravada no emulador)
+
+Medida nos quadros gravados em 2026-11-13, só proporções, nunca pixels ou cores: em cada metade de 112 linhas o horizonte fica na linha ~30 (27%), a faixa de céu tem ~12 linhas, e a pista mede ~108 px na linha 60, ~180 px na 80 e a tela inteira no pé. Por isso `RoadViewSettings.horizon_ratio` = 0,27 e `camera_height_m` = 2,8 m (meia largura 5 m), e as camadas de fundo cabem em ~30 linhas.
+
+## Fundo (`background/`)
+
+Pé de cada camada encostado no horizonte; repetem na horizontal a cada 512 px.
+
+| Arquivo | Tamanho | Desliza nas curvas | Uso |
 |---|---|---|---|
-| `sky_desert.png` | 256×96 | pé da imagem no horizonte | céu do deserto (`RoadTheme.sky`), repete na horizontal |
-| `dunes_desert.png` | 512×20 | pé da imagem no horizonte | dunas em parallax (`RoadTheme.horizon`), emenda sem costura a cada 512 px |
-| `cactus.png` | 16×32 | base no centro do pé | objeto `cactus` (4 m de altura no mundo) |
-| `sign_curve_left.png` / `sign_curve_right.png` | 16×24 | base no centro do pé | placas de curva (2,5 m) |
-| `sign_pits.png` | 24×24 | base no centro do pé | placa da entrada do pit (3 m) |
+| `desert_sky.png` | 512×64 | 0,15 | céu em faixas com dithering e sol (opaco; as 32 linhas de cima só aparecem em tela cheia) |
+| `desert_clouds.png` | 512×28 | 0,3 + vento 2 px/s | nuvens achatadas, 8 px acima do horizonte |
+| `desert_far.png` | 512×32 | 0,5 | serra azulada pela névoa e cidade com torres (desenho nosso) |
+| `desert_near.png` | 512×22 | 1,0 | mesas de rocha vermelha e dunas |
 
-A altura no mundo de cada objeto fica em `resources/themes/desert.tres` (`object_heights_m`).
+## Objetos de beira (`roadside/`)
+
+Âncora: base no centro do pé da imagem. Altura no mundo em `tools/art/make_desert_theme.gd`.
+
+| Arquivo | Tamanho | Altura no mundo | Tipo (`RoadsideObject`) |
+|---|---|---|---|
+| `cactus.png` | 24×48 | 6 m | `cactus` |
+| `cactus_small.png` | 16×28 | 3 m | `cactus_small` |
+| `cactus_barrel.png` | 16×14 | 1,1 m | `cactus_barrel` |
+| `rock.png` | 32×20 | 1,8 m | `rock` |
+| `bush.png` | 24×16 | 1,2 m | `bush` |
+| `pole.png` | 16×64 | 9 m | `pole` |
+| `sign_curve_left.png` / `sign_curve_right.png` | 32×40 | 3 m | `curve_sign_left` / `curve_sign_right` |
+| `sign_pits.png` | 48×44 | 3,5 m | `pit_sign` |
+| `billboard_cola.png` / `billboard_casino.png` / `billboard_motel.png` | 64×48 | 7,5 m | outdoors com marcas inventadas |
+
+## Paleta — 44 cores
+
+Fonte da verdade: `scripts/art/top_racer_palette.gd`. Exportada para `assets/palette/` (`.gpl` para GIMP/Aseprite/Pixelorama, `.hex`, `.png` 44×1). Ordem estável: novas cores entram no fim. Grupos: ink; céu (5); nuvens e sol (4); névoa da distância (3); mesas (4); areia (4); asfalto (3); zebra e faixa (3); cactos (4); madeira (3); metal (3); placa amarela (2); letreiros (3); arbusto seco (2).

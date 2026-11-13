@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://btto5ee0fhpt6"
-path="res://.godot/imported/sign_curve_left.png-1f8e089ea5d2c8f63db6b1941f65e95b.ctex"
+uid="uid://dfxqwnhi26f2f"
+path="res://.godot/imported/billboard_casino.png-8ec6380e32646bfd3fbb2db34d51e6b4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/sign_curve_left.png"
-dest_files=["res://.godot/imported/sign_curve_left.png-1f8e089ea5d2c8f63db6b1941f65e95b.ctex"]
+source_file="res://assets/sprites/roadside/billboard_casino.png"
+dest_files=["res://.godot/imported/billboard_casino.png-8ec6380e32646bfd3fbb2db34d51e6b4.ctex"]
 
 [params]
 

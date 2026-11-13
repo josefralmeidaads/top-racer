@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cj32sqsqbw4w7"
-path="res://.godot/imported/sky_desert.png-aa4003a180ab3a0b9e3c3c9760d95b54.ctex"
+uid="uid://cfm5iewsn15am"
+path="res://.godot/imported/cactus.png-4a9ff44061da7392736142b33e8f0af0.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/sky_desert.png"
-dest_files=["res://.godot/imported/sky_desert.png-aa4003a180ab3a0b9e3c3c9760d95b54.ctex"]
+source_file="res://assets/sprites/roadside/cactus.png"
+dest_files=["res://.godot/imported/cactus.png-4a9ff44061da7392736142b33e8f0af0.ctex"]
 
 [params]
 

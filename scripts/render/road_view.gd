@@ -1,12 +1,15 @@
 class_name RoadView
 extends Node2D
-## Uma metade da tela (ADR-0005): céu em parallax, pista pseudo-3D e objetos de beira,
-## vistos pela `camera`. Quem é dono da cena move a câmera; esta cena só desenha.
+## Uma metade da tela (ADR-0005): fundo em camadas de parallax, pista pseudo-3D e
+## objetos de beira, vistos pela `camera`. Quem é dono da cena move a câmera; esta
+## cena só desenha.
 
 @export var settings: RoadViewSettings
 @export var road_theme: RoadTheme
 ## Sprites de objetos reutilizados; criados uma vez no _ready.
-@export var sprite_pool_size: int = 160
+@export var sprite_pool_size: int = 320
+## Objetos menores que isto na tela (em px de altura) não são desenhados.
+@export var min_sprite_height_px: float = 2.0
 
 var track: TrackData
 var camera := RoadCamera.new()
@@ -14,13 +17,14 @@ var camera := RoadCamera.new()
 var _projection: RoadProjection
 var _strips: Array[RoadStrip] = []
 var _sprites: Array[Sprite2D] = []
-var _sky_scroll_px: float = 0.0
+var _layers: Array[Parallax2D] = []
+var _horizon_scroll_px: float = 0.0
+var _drift_s: float = 0.0
 var _last_z: float = 0.0
 
+@onready var _backdrop: Node2D = %Backdrop
 @onready var _road: RoadRenderer = %Road
 @onready var _pool: Node2D = %SpritePool
-@onready var _sky: Parallax2D = %Sky
-@onready var _horizon: Parallax2D = %Horizon
 
 
 func _ready() -> void:
@@ -36,38 +40,51 @@ func _ready() -> void:
 func setup(track_data: TrackData, view_size: Vector2i) -> void:
 	track = track_data
 	_projection = RoadProjection.new(settings, view_size)
-	var horizon_y := _projection.horizon_y()
+	var horizon_y := roundf(_projection.horizon_y())
 	_road.setup(track, settings, road_theme, view_size, horizon_y)
-	_place_backdrop(_sky, road_theme.sky, horizon_y)
-	_place_backdrop(_horizon, road_theme.horizon, horizon_y)
+	_build_backdrop(horizon_y)
 	_last_z = camera.z_m
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if track == null:
 		return
-	_scroll_sky()
+	_scroll_backdrop(delta)
 	var count := _projection.build_strips(track, camera, _strips)
 	_road.show_strips(_strips, count)
 	_place_objects(count)
 
 
-func _place_backdrop(layer: Parallax2D, texture: Texture2D, horizon_y: float) -> void:
-	var sprite: Sprite2D = layer.get_child(0)
-	sprite.texture = texture
-	sprite.centered = false
-	sprite.position = Vector2(0.0, roundf(horizon_y) - texture.get_height())
-	layer.repeat_size = Vector2(texture.get_width(), 0.0)
+## Uma Parallax2D por camada do tema, criadas uma vez (o tema decide quantas são).
+func _build_backdrop(horizon_y: float) -> void:
+	for layer in _layers:
+		layer.queue_free()
+	_layers.clear()
+	for data in road_theme.backdrops:
+		var layer := Parallax2D.new()  # godot-ok: camadas vêm do tema (dados), criadas uma vez no setup
+		layer.ignore_camera_scroll = true
+		layer.repeat_size = Vector2(data.texture.get_width(), 0.0)
+		layer.repeat_times = 2
+		var sprite := Sprite2D.new()  # godot-ok: idem, uma por camada
+		sprite.texture = data.texture
+		sprite.centered = false
+		sprite.position = Vector2(0.0, horizon_y - data.lift_px - data.texture.get_height())
+		layer.add_child(sprite)
+		_backdrop.add_child(layer)
+		_layers.append(layer)
 
 
-## O céu desliza para o lado de fora da curva, proporcional ao quanto a câmera andou.
-func _scroll_sky() -> void:
+## O fundo desliza para o lado de fora da curva, proporcional ao quanto a câmera andou;
+## camadas com vento ainda deslizam sozinhas.
+func _scroll_backdrop(delta: float) -> void:
 	var moved := camera.z_m - _last_z
 	_last_z = camera.z_m
+	_drift_s += delta
 	var curve := track.segments[track.segment_index_at(camera.z_m)].curve
-	_sky_scroll_px -= curve * moved * settings.sky_scroll_px_per_m
-	_sky.scroll_offset.x = roundf(_sky_scroll_px * settings.sky_layer_factor)
-	_horizon.scroll_offset.x = roundf(_sky_scroll_px)
+	_horizon_scroll_px -= curve * moved * settings.sky_scroll_px_per_m
+	for i in _layers.size():
+		var data := road_theme.backdrops[i]
+		_layers[i].scroll_offset.x = roundf(_horizon_scroll_px * data.scroll_factor - _drift_s * data.drift_px_s)
 
 
 ## Objetos de beira de longe para perto (os de perto ficam por cima), cortados pela
@@ -89,8 +106,10 @@ func _place_sprite(sprite: Sprite2D, obj: RoadsideObject, strip: RoadStrip) -> b
 	var texture: Texture2D = road_theme.object_textures.get(obj.kind)
 	if texture == null:
 		return false
-	var tex_size := Vector2(texture.get_size())
 	var height_m: float = road_theme.object_heights_m.get(obj.kind, 1.0)
+	if strip.near_scale * height_m < min_sprite_height_px:
+		return false
+	var tex_size := Vector2(texture.get_size())
 	var step := settings.sprite_scale_step
 	var sprite_scale := maxf(snappedf(strip.near_scale * height_m / tex_size.y, step), step)
 	var bottom := strip.near.y

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://coou76cl7uhlb"
-path="res://.godot/imported/sign_curve_right.png-a372aeeea7d8614e5cf84a80933c9af2.ctex"
+uid="uid://lqi7vo6hrb57"
+path="res://.godot/imported/billboard_motel.png-fb011146cf974f13724f6f4f639bd7f7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/sign_curve_right.png"
-dest_files=["res://.godot/imported/sign_curve_right.png-a372aeeea7d8614e5cf84a80933c9af2.ctex"]
+source_file="res://assets/sprites/roadside/billboard_motel.png"
+dest_files=["res://.godot/imported/billboard_motel.png-fb011146cf974f13724f6f4f639bd7f7.ctex"]
 
 [params]
 

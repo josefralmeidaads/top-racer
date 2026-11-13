@@ -10,19 +10,8 @@ script = ExtResource("1_view")
 settings = ExtResource("3_settings")
 road_theme = ExtResource("4_theme")
 
-[node name="Sky" type="Parallax2D" parent="."]
+[node name="Backdrop" type="Node2D" parent="."]
 unique_name_in_owner = true
-repeat_times = 2
-ignore_camera_scroll = true
-
-[node name="Sprite2D" type="Sprite2D" parent="Sky"]
-
-[node name="Horizon" type="Parallax2D" parent="."]
-unique_name_in_owner = true
-repeat_times = 3
-ignore_camera_scroll = true
-
-[node name="Sprite2D" type="Sprite2D" parent="Horizon"]
 
 [node name="Road" type="Node2D" parent="."]
 unique_name_in_owner = true

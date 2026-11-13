@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b6dflu7htcfub"
-path="res://.godot/imported/dunes_desert.png-64c270aeda974a8bd4a38384b9982efa.ctex"
+uid="uid://xafhqhnnbfl7"
+path="res://.godot/imported/desert_clouds.png-428c5eaee3d73490d48a3e4de1514c6c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/dunes_desert.png"
-dest_files=["res://.godot/imported/dunes_desert.png-64c270aeda974a8bd4a38384b9982efa.ctex"]
+source_file="res://assets/sprites/background/desert_clouds.png"
+dest_files=["res://.godot/imported/desert_clouds.png-428c5eaee3d73490d48a3e4de1514c6c.ctex"]
 
 [params]
 

@@ -3,6 +3,16 @@ extends Resource
 ## Objeto de beira de pista (cacto, placa de curva...) preso a um segmento.
 
 const CACTUS := &"cactus"
+const CACTUS_SMALL := &"cactus_small"
+const CACTUS_BARREL := &"cactus_barrel"
+const ROCK := &"rock"
+const BUSH := &"bush"
+## Poste de telégrafo: fila regular ao longo da pista.
+const POLE := &"pole"
+## Outdoors com marcas inventadas.
+const BILLBOARD_COLA := &"billboard_cola"
+const BILLBOARD_CASINO := &"billboard_casino"
+const BILLBOARD_MOTEL := &"billboard_motel"
 ## Placas com chevron, do lado de fora da curva, apontando para o lado dela.
 const CURVE_SIGN_LEFT := &"curve_sign_left"
 const CURVE_SIGN_RIGHT := &"curve_sign_right"

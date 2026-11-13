@@ -1,0 +1,104 @@
+class_name TopRacerPalette
+extends RefCounted
+## Paleta única do TOP_RACER (ADR-0006): cores nossas, no limite do hardware de 16 bits.
+## Cada cor é definida em 5 bits por canal (0–31, BGR555 como no SNES) e convertida
+## para 8 bits por (v << 3) | (v >> 2). Toda a arte gerada usa só estas cores.
+## A ordem dos índices é estável: acrescente cores no fim, nunca reordene.
+
+enum {
+	INK,
+	SKY_ZENITH, SKY_HIGH, SKY_MID, SKY_LOW, SKY_HAZE,
+	CLOUD_SHADE, CLOUD, WHITE, SUN,
+	HAZE_DARK, HAZE, HAZE_LIGHT,
+	MESA_SHADOW, MESA_DARK, MESA, MESA_LIGHT,
+	SAND_SHADOW, SAND_DARK, SAND, SAND_LIGHT,
+	ASPHALT_DARK, ASPHALT, ASPHALT_LIGHT,
+	RED_DARK, RED, BONE,
+	GREEN_DARK, GREEN, GREEN_LIGHT, GREEN_HI,
+	BROWN_DARK, BROWN, BROWN_LIGHT,
+	GREY_DARK, GREY, GREY_LIGHT,
+	YELLOW_DARK, YELLOW,
+	MAGENTA, CYAN, ORANGE,
+	OLIVE, OLIVE_LIGHT,
+}
+
+const NAMES: Array[String] = [
+	"ink",
+	"sky_zenith", "sky_high", "sky_mid", "sky_low", "sky_haze",
+	"cloud_shade", "cloud", "white", "sun",
+	"haze_dark", "haze", "haze_light",
+	"mesa_shadow", "mesa_dark", "mesa", "mesa_light",
+	"sand_shadow", "sand_dark", "sand", "sand_light",
+	"asphalt_dark", "asphalt", "asphalt_light",
+	"red_dark", "red", "bone",
+	"green_dark", "green", "green_light", "green_hi",
+	"brown_dark", "brown", "brown_light",
+	"grey_dark", "grey", "grey_light",
+	"yellow_dark", "yellow",
+	"magenta", "cyan", "orange",
+	"olive", "olive_light",
+]
+
+## Canais de 5 bits (R, G, B).
+const RGB5: Array[Vector3i] = [
+	Vector3i(3, 2, 5),
+	# céu de deserto: azul forte no alto, claro e enevoado no horizonte
+	Vector3i(3, 8, 22), Vector3i(5, 12, 26), Vector3i(8, 17, 29), Vector3i(13, 22, 31), Vector3i(21, 27, 31),
+	# nuvens e sol
+	Vector3i(19, 23, 30), Vector3i(27, 29, 31), Vector3i(31, 31, 31), Vector3i(31, 30, 21),
+	# distância (cidade e serras ao longe, azuladas pela névoa)
+	Vector3i(10, 12, 21), Vector3i(14, 17, 25), Vector3i(18, 21, 28),
+	# mesas de rocha vermelha
+	Vector3i(12, 5, 6), Vector3i(19, 8, 6), Vector3i(25, 12, 7), Vector3i(29, 18, 10),
+	# areia
+	Vector3i(21, 14, 7), Vector3i(26, 19, 10), Vector3i(29, 23, 13), Vector3i(31, 27, 18),
+	# asfalto
+	Vector3i(9, 9, 11), Vector3i(11, 11, 13), Vector3i(14, 14, 16),
+	# zebra e faixas
+	Vector3i(17, 2, 3), Vector3i(28, 4, 4), Vector3i(29, 29, 27),
+	# cactos
+	Vector3i(2, 10, 5), Vector3i(5, 16, 7), Vector3i(10, 22, 8), Vector3i(19, 27, 11),
+	# madeira e terra
+	Vector3i(9, 5, 3), Vector3i(15, 9, 5), Vector3i(21, 14, 8),
+	# metal
+	Vector3i(7, 7, 9), Vector3i(15, 15, 17), Vector3i(23, 23, 25),
+	# placas
+	Vector3i(23, 16, 1), Vector3i(31, 26, 4),
+	# letreiros e outdoors
+	Vector3i(26, 5, 20), Vector3i(5, 24, 28), Vector3i(31, 15, 3),
+	# arbusto seco
+	Vector3i(15, 14, 5), Vector3i(22, 21, 9),
+]
+
+static var _colors := PackedColorArray()
+
+
+static func count() -> int:
+	return RGB5.size()
+
+
+## Cor de 8 bits do índice `index` (expansão de 5 para 8 bits do SNES).
+static func color(index: int) -> Color:
+	var c := RGB5[index]
+	return Color8(_expand(c.x), _expand(c.y), _expand(c.z))
+
+
+static func colors() -> PackedColorArray:
+	if _colors.is_empty():
+		for i in RGB5.size():
+			_colors.append(color(i))
+	return _colors
+
+
+## Índice da cor `c` (opaca) na paleta, ou -1 se ela não está na paleta.
+static func index_of(c: Color) -> int:
+	var all := colors()
+	for i in all.size():
+		var p := all[i]
+		if p.r8 == c.r8 and p.g8 == c.g8 and p.b8 == c.b8:
+			return i
+	return -1
+
+
+static func _expand(v5: int) -> int:
+	return (v5 << 3) | (v5 >> 2)
