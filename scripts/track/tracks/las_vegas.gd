@@ -22,6 +22,9 @@ const PIT_SIGN_LEAD := 20
 ## Postes de telégrafo à esquerda, um a cada 8 segmentos (40 m).
 const POLE_EVERY := 8
 const POLE_OFFSET := -3.6
+## Postes de luz à direita, a cada 12 segmentos (60 m), fora do pit lane.
+const STREET_LAMP_EVERY := 12
+const STREET_LAMP_OFFSET := Vector2(1.45, 1.45)
 ## Outdoors (segmento, tipo, posição lateral): retas oposta e de chegada, fora do pit.
 const BILLBOARDS: Array[Array] = [
 	[74, &"billboard_cola", 2.6], [84, &"billboard_casino", -2.4],
@@ -54,7 +57,8 @@ static func build() -> TrackData:
 		.mark_pit(4, 34) \
 		.place_curve_signs(CURVE_SIGN_LEADS) \
 		.place_pit_sign(PIT_SIGN_LEAD) \
-		.row(RoadsideObject.POLE, POLE_EVERY, 0, POLE_OFFSET)
+		.row(RoadsideObject.POLE, POLE_EVERY, 0, POLE_OFFSET) \
+		.scatter(RoadsideObject.STREET_LAMP, TrackBuilder.Side.RIGHT, STREET_LAMP_EVERY, 6, STREET_LAMP_OFFSET, SEED + 99)
 	for b: Array in BILLBOARDS:
 		builder.add_object(b[0], b[1], b[2])
 	for side: int in [TrackBuilder.Side.LEFT, TrackBuilder.Side.RIGHT]:

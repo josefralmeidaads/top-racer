@@ -1,0 +1,71 @@
+extends GutTest
+## Climas da pista (prévia visual): troca de paleta como nos cartuchos de 16 bits.
+
+const P := preload("res://scripts/art/top_racer_palette.gd")
+const NOMES: Array[StringName] = [&"arido", &"noite", &"escuro", &"chuva", &"tempestade", &"gelo"]
+
+
+func _clima(nome: StringName) -> WeatherPreset:
+	return load("res://resources/weather/%s.tres" % nome)
+
+
+func _lum(i: int) -> float:
+	return P.color(i).get_luminance()
+
+
+func test_os_seis_climas_existem_com_mapa_completo() -> void:
+	for nome in NOMES:
+		var w := _clima(nome)
+		assert_not_null(w, "clima %s" % nome)
+		for mapa in [w.palette_map, w.lit_map, w.flash_map]:
+			assert_eq(mapa.size(), P.count(), "%s: uma cor de destino por cor da paleta" % nome)
+			for destino in mapa:
+				assert_between(destino, 0, P.count() - 1, "%s: destino dentro da paleta" % nome)
+
+
+func test_arido_nao_muda_nada() -> void:
+	var w := _clima(&"arido")
+	for i in P.count():
+		if i == P.LAMP:
+			continue
+		assert_eq(w.palette_map[i], i, "%s igual" % P.NAMES[i])
+	assert_eq(w.palette_map[P.LAMP], P.GREY_LIGHT, "de dia a lâmpada do poste fica apagada")
+	assert_true(w.tumbleweeds and w.dust and w.heat_haze)
+	assert_false(w.rain or w.snow or w.lightning or w.headlights)
+
+
+func test_noite_escurece_tudo_menos_luzes_e_placas_refletivas() -> void:
+	for nome in [&"noite", &"escuro"]:
+		var w := _clima(nome)
+		for i in P.count():
+			if i in [P.LAMP, P.YELLOW, P.YELLOW_DARK, P.WHITE]:
+				continue
+			assert_lte(_lum(w.palette_map[i]), _lum(i) + 0.01, "%s: %s não clareia" % [nome, P.NAMES[i]])
+		assert_lt(_lum(w.palette_map[P.SKY_HAZE]), _lum(P.SKY_HAZE) * 0.3, "%s: céu noturno (menos de 30%% do dia)" % nome)
+		assert_eq(w.palette_map[P.LAMP], P.LAMP, "%s: lâmpada acesa" % nome)
+	assert_true(_clima(&"noite").headlights, "noite com faróis")
+	assert_false(_clima(&"escuro").headlights, "pista escura sem faróis")
+	var noite := _clima(&"noite")
+	assert_gt(_lum(noite.lit_map[P.ASPHALT_LIGHT]), _lum(noite.palette_map[P.ASPHALT_LIGHT]), "o farol clareia o asfalto")
+
+
+func test_chuva_molha_asfalto_e_areia() -> void:
+	for nome in [&"chuva", &"tempestade"]:
+		var w := _clima(nome)
+		assert_true(w.palette_map[P.ASPHALT] in [P.WET_ROAD, P.WET_ROAD_SHEEN], "%s: asfalto molhado" % nome)
+		assert_true(w.palette_map[P.SAND] in [P.WET_SAND, P.WET_SAND_DARK], "%s: areia molhada" % nome)
+		assert_true(w.rain, "%s: chove" % nome)
+		assert_false(w.tumbleweeds or w.dust or w.heat_haze)
+	assert_true(_clima(&"tempestade").lightning, "tempestade com raios")
+	assert_false(_clima(&"chuva").lightning)
+	var t := _clima(&"tempestade")
+	for ceu in [P.SKY_ZENITH, P.SKY_MID, P.SKY_HAZE]:
+		assert_gt(_lum(t.flash_map[ceu]), _lum(t.palette_map[ceu]), "o clarão ilumina o céu")
+
+
+func test_gelo_cobre_de_neve() -> void:
+	var w := _clima(&"gelo")
+	assert_true(w.palette_map[P.SAND] in [P.SNOW, P.SNOW_SHADE], "areia vira neve")
+	assert_true(w.palette_map[P.ASPHALT] in [P.ICE_ROAD, P.ICE_ROAD_LIGHT], "asfalto congelado")
+	assert_true(w.snow)
+	assert_false(w.rain or w.tumbleweeds or w.heat_haze)

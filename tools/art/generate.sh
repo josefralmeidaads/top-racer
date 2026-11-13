@@ -16,5 +16,6 @@ if [[ "${1:-}" == "--verify" ]]; then
 fi
 "$G" --headless --path . --import >/dev/null 2>&1 || true
 run res://tools/art/make_desert_theme.gd
+run res://tools/art/make_weathers.gd
 run res://tools/art/check_palette.gd | tail -1
 run res://tools/art/check_tiling.gd | tail -1

@@ -136,6 +136,23 @@ static func pole() -> PixelCanvas:
 	return canvas
 
 
+## 24×64 poste de luz: coluna de metal, braço para a esquerda (a pista) e luminária.
+## A lâmpada usa a cor LAMP: o clima a deixa apagada de dia e acesa à noite.
+static func street_lamp() -> PixelCanvas:
+	var canvas := PixelCanvas.new(24, 64)
+	canvas.vline(17, 6, 63, Pal.GREY_LIGHT)
+	canvas.vline(18, 6, 63, Pal.GREY)
+	canvas.vline(19, 8, 63, Pal.GREY_DARK)
+	canvas.hline(5, 18, 5, Pal.GREY_LIGHT)
+	canvas.hline(5, 18, 6, Pal.GREY_DARK)
+	canvas.fill_rect(Rect2i(2, 3, 8, 3), Pal.GREY)
+	canvas.hline(2, 9, 3, Pal.GREY_LIGHT)
+	canvas.fill_rect(Rect2i(3, 6, 6, 2), Pal.LAMP)
+	canvas.fill_rect(Rect2i(16, 60, 5, 4), Pal.GREY_DARK)
+	canvas.outline(Pal.INK)
+	return canvas
+
+
 # --- placas e outdoors ---------------------------------------------------------------
 
 ## 32×40 placa de curva: fundo amarelo, 2 chevrons pretos de 3 px, dois postes.

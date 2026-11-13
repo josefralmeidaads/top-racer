@@ -15,7 +15,7 @@ Princípio (ADR-0002/0006): fiel ao clima nostálgico do original, com mais recu
 
 ## Decisions so far
 
-(nenhuma ainda)
+- **2026-11-13 — prévia visual de clima pronta** (pedido do usuário): troca de paleta da tela inteira, como nos cartuchos (`shaders/palette_swap.gdshader`, `WeatherPreset` gerado por `tools/art/make_weathers.gd`), com 6 climas em Las Vegas: árido (palha, poeira, calor), noite com faróis e postes de luz, pista escura, chuva (pingos, respingos, asfalto e areia molhados), tempestade (raios com clarão em dois pulsos e trovão sintetizado) e gelo (neve caindo, asfalto congelado). F2 troca; `-- --weather=chuva` começa num clima. **Só visual**: aderência, visibilidade e física por clima ficam para os tickets do carro (01 e 03 deste mapa continuam abertos para isso).
 
 ## Fog
 

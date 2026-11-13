@@ -20,6 +20,13 @@ enum {
 	YELLOW_DARK, YELLOW,
 	MAGENTA, CYAN, ORANGE,
 	OLIVE, OLIVE_LIGHT,
+	# climas (2026-11-13): noite, tempestade, molhado, neve/gelo, lâmpada, clarão
+	NIGHT_SKY_TOP, NIGHT_SKY, NIGHT_HAZE, NIGHT_GROUND, NIGHT_GROUND_DARK,
+	NIGHT_ROAD, NIGHT_ROAD_DARK, NIGHT_SILHOUETTE, NIGHT_GREEN, LAMP,
+	STORM_DARK, STORM, STORM_LIGHT,
+	WET_ROAD, WET_ROAD_SHEEN, WET_SAND, WET_SAND_DARK,
+	SNOW, SNOW_SHADE, ICE_ROAD, ICE_ROAD_LIGHT, FROST_GREEN,
+	FLASH,
 }
 
 const NAMES: Array[String] = [
@@ -37,6 +44,12 @@ const NAMES: Array[String] = [
 	"yellow_dark", "yellow",
 	"magenta", "cyan", "orange",
 	"olive", "olive_light",
+	"night_sky_top", "night_sky", "night_haze", "night_ground", "night_ground_dark",
+	"night_road", "night_road_dark", "night_silhouette", "night_green", "lamp",
+	"storm_dark", "storm", "storm_light",
+	"wet_road", "wet_road_sheen", "wet_sand", "wet_sand_dark",
+	"snow", "snow_shade", "ice_road", "ice_road_light", "frost_green",
+	"flash",
 ]
 
 ## Canais de 5 bits (R, G, B).
@@ -68,6 +81,17 @@ const RGB5: Array[Vector3i] = [
 	Vector3i(26, 5, 20), Vector3i(5, 24, 28), Vector3i(31, 15, 3),
 	# arbusto seco
 	Vector3i(15, 14, 5), Vector3i(22, 21, 9),
+	# noite
+	Vector3i(1, 1, 6), Vector3i(2, 3, 10), Vector3i(5, 6, 14), Vector3i(10, 7, 6), Vector3i(7, 5, 5),
+	Vector3i(5, 5, 8), Vector3i(3, 3, 6), Vector3i(4, 4, 9), Vector3i(2, 7, 5), Vector3i(31, 28, 14),
+	# tempestade
+	Vector3i(7, 8, 11), Vector3i(11, 12, 16), Vector3i(17, 18, 22),
+	# molhado
+	Vector3i(6, 7, 10), Vector3i(10, 12, 16), Vector3i(19, 13, 8), Vector3i(15, 10, 6),
+	# neve e gelo
+	Vector3i(29, 30, 31), Vector3i(21, 24, 29), Vector3i(15, 18, 23), Vector3i(20, 24, 28), Vector3i(11, 17, 15),
+	# clarão do raio
+	Vector3i(27, 27, 31),
 ]
 
 static var _colors := PackedColorArray()

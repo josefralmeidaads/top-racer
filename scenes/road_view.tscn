@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/render/road_view.gd" id="1_view"]
 [ext_resource type="Script" path="res://scripts/render/road_renderer.gd" id="2_road"]
@@ -6,9 +6,17 @@
 [ext_resource type="Resource" path="res://resources/themes/desert.tres" id="4_theme"]
 [ext_resource type="Shader" path="res://shaders/heat_haze.gdshader" id="5_heat"]
 [ext_resource type="Script" path="res://scripts/render/roadside_renderer.gd" id="6_roadside"]
+[ext_resource type="Script" path="res://scripts/render/lightning.gd" id="7_lightning"]
+[ext_resource type="Shader" path="res://shaders/palette_swap.gdshader" id="8_swap"]
+[ext_resource type="Texture2D" path="res://assets/sprites/particles/raindrop.png" id="9_drop"]
+[ext_resource type="Texture2D" path="res://assets/sprites/particles/splash.png" id="10_splash"]
+[ext_resource type="Texture2D" path="res://assets/sprites/particles/snowflake.png" id="11_flake"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_heat"]
 shader = ExtResource("5_heat")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_swap"]
+shader = ExtResource("8_swap")
 
 [node name="RoadView" type="Node2D"]
 script = ExtResource("1_view")
@@ -17,6 +25,11 @@ road_theme = ExtResource("4_theme")
 
 [node name="Backdrop" type="Node2D" parent="."]
 unique_name_in_owner = true
+
+[node name="Lightning" type="Node2D" parent="."]
+unique_name_in_owner = true
+visible = false
+script = ExtResource("7_lightning")
 
 [node name="Road" type="Node2D" parent="."]
 unique_name_in_owner = true
@@ -49,3 +62,62 @@ initial_velocity_min = 60.0
 initial_velocity_max = 130.0
 scale_amount_min = 1.0
 scale_amount_max = 2.0
+
+[node name="Rain" type="CPUParticles2D" parent="."]
+unique_name_in_owner = true
+visible = false
+emitting = false
+amount = 160
+lifetime = 0.45
+preprocess = 1.0
+texture = ExtResource("9_drop")
+emission_shape = 3
+emission_rect_extents = Vector2(160, 2)
+direction = Vector2(-0.3, 1)
+spread = 3.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 260.0
+initial_velocity_max = 340.0
+
+[node name="Splash" type="CPUParticles2D" parent="."]
+unique_name_in_owner = true
+visible = false
+emitting = false
+amount = 50
+lifetime = 0.18
+texture = ExtResource("10_splash")
+emission_shape = 3
+emission_rect_extents = Vector2(128, 30)
+direction = Vector2(0, -1)
+spread = 0.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 0.0
+initial_velocity_max = 0.0
+
+[node name="Snow" type="CPUParticles2D" parent="."]
+unique_name_in_owner = true
+visible = false
+emitting = false
+amount = 120
+lifetime = 5.0
+preprocess = 5.0
+texture = ExtResource("11_flake")
+emission_shape = 3
+emission_rect_extents = Vector2(170, 2)
+direction = Vector2(0.3, 1)
+spread = 25.0
+gravity = Vector2(0, 4)
+initial_velocity_min = 18.0
+initial_velocity_max = 40.0
+
+[node name="WeatherScreenCopy" type="BackBufferCopy" parent="."]
+copy_mode = 2
+
+[node name="Weather" type="ColorRect" parent="."]
+unique_name_in_owner = true
+material = SubResource("ShaderMaterial_swap")
+offset_right = 256.0
+offset_bottom = 112.0
+mouse_filter = 2
+
+[connection signal="flash_changed" from="Lightning" to="." method="_on_flash_changed"]

@@ -18,6 +18,7 @@ const OBJECTS: Dictionary[StringName, Array] = {
 	&"butte": ["butte.png", 16.0],
 	&"bush": ["bush.png", 1.2],
 	&"pole": ["pole.png", 9.0],
+	&"street_lamp": ["street_lamp.png", 8.0],
 	&"curve_sign_left": ["sign_curve_left.png", 3.0],
 	&"curve_sign_right": ["sign_curve_right.png", 3.0],
 	&"pit_sign": ["sign_pits.png", 3.5],

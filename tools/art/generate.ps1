@@ -26,6 +26,7 @@ try {
     }
     & $GodotBin --headless --path . --import | Out-Null
     Invoke-Godot res://tools/art/make_desert_theme.gd
+    Invoke-Godot res://tools/art/make_weathers.gd
     Invoke-Godot res://tools/art/check_palette.gd
     Invoke-Godot res://tools/art/check_tiling.gd
 } finally { Pop-Location }

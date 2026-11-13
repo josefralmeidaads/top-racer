@@ -164,3 +164,14 @@ func test_objetos_do_mesmo_lado_nao_se_sobrepoem() -> void:
 				if signf(objs[a].offset) == signf(objs[b].offset):
 					assert_gte(absf(objs[a].offset - objs[b].offset), TrackBuilder.MIN_LATERAL_GAP,
 						"%s e %s no segmento %d" % [objs[a].kind, objs[b].kind, i])
+
+
+func test_postes_de_luz_a_direita_fora_do_pit() -> void:
+	var lampadas := 0
+	for i in pista.segments.size():
+		for obj in pista.segments[i].objects:
+			if obj.kind == RoadsideObject.STREET_LAMP:
+				lampadas += 1
+				assert_gt(obj.offset, 1.0, "à direita, fora do asfalto (segmento %d)" % i)
+				assert_ne(pista.segments[i].surface, SegmentData.Surface.PIT, "não dentro do pit")
+	assert_gte(lampadas, 12, "a pista é iluminada à noite")

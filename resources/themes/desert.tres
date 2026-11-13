@@ -1,278 +1,293 @@
 [gd_resource type="Resource" script_class="RoadTheme" format=3]
 
-[ext_resource type="Script" path="res://scripts/render/backdrop_layer.gd" id="1_1bnn6"]
-[ext_resource type="Texture2D" path="res://assets/sprites/background/desert_sky.png" id="2_e4i86"]
-[ext_resource type="Texture2D" path="res://assets/sprites/background/desert_clouds.png" id="3_aedck"]
-[ext_resource type="Texture2D" path="res://assets/sprites/background/desert_far.png" id="4_8xi7r"]
-[ext_resource type="Texture2D" path="res://assets/sprites/background/desert_near.png" id="5_5wrhm"]
-[ext_resource type="Script" path="res://scripts/render/sprite_sizes.gd" id="6_neo0g"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus/100.png" id="7_k2dfv"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus/088.png" id="8_dk511"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus/075.png" id="9_mbvxc"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus/063.png" id="10_c0ndt"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus/050.png" id="11_bjomd"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus/044.png" id="12_qv1il"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus/038.png" id="13_dcs7j"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus/031.png" id="14_rpb17"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus/025.png" id="15_4o1yj"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus/019.png" id="16_5133q"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus/013.png" id="17_drswn"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus_small/100.png" id="18_t1mky"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus_small/088.png" id="19_4uya7"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus_small/075.png" id="20_b76o2"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus_small/063.png" id="21_mv6vj"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus_small/050.png" id="22_3gcq2"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus_small/044.png" id="23_3jblb"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus_small/038.png" id="24_c5iy7"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus_small/031.png" id="25_biqad"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus_small/025.png" id="26_63cpy"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus_small/019.png" id="27_v7u5t"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus_small/013.png" id="28_34gf1"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus_barrel/100.png" id="29_o6tjc"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus_barrel/088.png" id="30_pmtvk"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus_barrel/075.png" id="31_fhxdy"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus_barrel/063.png" id="32_8vgtk"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus_barrel/050.png" id="33_x4mtc"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus_barrel/044.png" id="34_fg82n"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus_barrel/038.png" id="35_31fuc"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus_barrel/031.png" id="36_owfbm"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus_barrel/025.png" id="37_4o2nj"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/rock/100.png" id="38_mxvly"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/rock/088.png" id="39_5fvah"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/rock/075.png" id="40_0radu"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/rock/063.png" id="41_kqesv"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/rock/050.png" id="42_u2yrf"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/rock/044.png" id="43_og6k4"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/rock/038.png" id="44_0b5bu"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/rock/031.png" id="45_bnpr6"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/rock/025.png" id="46_of755"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/rock/019.png" id="47_p4m7l"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/butte/100.png" id="48_kkwj5"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/butte/088.png" id="49_wshmd"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/butte/075.png" id="50_ye4r3"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/butte/063.png" id="51_aw3bv"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/butte/050.png" id="52_gou32"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/butte/044.png" id="53_rs8a2"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/butte/038.png" id="54_6kowx"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/butte/031.png" id="55_gmolr"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/butte/025.png" id="56_i3d0s"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/butte/019.png" id="57_xjgkw"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/butte/013.png" id="58_gy64f"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/bush/100.png" id="59_h8euc"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/bush/088.png" id="60_2u6li"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/bush/075.png" id="61_7qvig"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/bush/063.png" id="62_bktn6"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/bush/050.png" id="63_yqyei"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/bush/044.png" id="64_ahf5l"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/bush/038.png" id="65_8q3vm"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/bush/031.png" id="66_7jpnr"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/bush/025.png" id="67_ptpm2"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/pole/100.png" id="68_jgc5h"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/pole/088.png" id="69_p6rhb"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/pole/075.png" id="70_aa0pn"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/pole/063.png" id="71_4re7f"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/pole/050.png" id="72_rdsis"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/pole/044.png" id="73_uhvsr"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/pole/038.png" id="74_igvro"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/pole/031.png" id="75_1ex7w"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/pole/025.png" id="76_7gr3r"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/pole/019.png" id="77_ee3fn"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/pole/013.png" id="78_3s4bk"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_curve_left/100.png" id="79_lsar7"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_curve_left/088.png" id="80_p8t3i"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_curve_left/075.png" id="81_jisgl"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_curve_left/063.png" id="82_iruup"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_curve_left/050.png" id="83_0dv1l"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_curve_left/044.png" id="84_e35ag"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_curve_left/038.png" id="85_gvchk"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_curve_left/031.png" id="86_23gg0"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_curve_left/025.png" id="87_1xsd0"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_curve_left/019.png" id="88_nxe4c"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_curve_left/013.png" id="89_4xql6"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_curve_right/100.png" id="90_mq434"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_curve_right/088.png" id="91_kgch2"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_curve_right/075.png" id="92_tocn5"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_curve_right/063.png" id="93_ds7m3"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_curve_right/050.png" id="94_7roar"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_curve_right/044.png" id="95_esi8i"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_curve_right/038.png" id="96_v1iov"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_curve_right/031.png" id="97_sfs5b"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_curve_right/025.png" id="98_mtp8q"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_curve_right/019.png" id="99_ip3uw"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_curve_right/013.png" id="100_c4jjh"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_pits/100.png" id="101_8joqh"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_pits/088.png" id="102_eg4gm"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_pits/075.png" id="103_28ncf"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_pits/063.png" id="104_pv0eb"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_pits/050.png" id="105_bst4n"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_pits/044.png" id="106_ju5ty"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_pits/038.png" id="107_7ka6y"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_pits/031.png" id="108_3gqln"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_pits/025.png" id="109_i8el6"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_pits/019.png" id="110_lk01h"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_pits/013.png" id="111_hcimd"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_cola/100.png" id="112_mjqhy"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_cola/088.png" id="113_2fkc6"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_cola/075.png" id="114_ivmn5"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_cola/063.png" id="115_5sip8"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_cola/050.png" id="116_2x5er"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_cola/044.png" id="117_rkogd"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_cola/038.png" id="118_8gxab"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_cola/031.png" id="119_6ro1v"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_cola/025.png" id="120_6ap30"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_cola/019.png" id="121_aa3gk"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_cola/013.png" id="122_o6kee"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_casino/100.png" id="123_cqvy6"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_casino/088.png" id="124_ntkri"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_casino/075.png" id="125_2te0u"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_casino/063.png" id="126_tybgs"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_casino/050.png" id="127_udbf3"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_casino/044.png" id="128_xrp17"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_casino/038.png" id="129_0gdi3"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_casino/031.png" id="130_mwwg1"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_casino/025.png" id="131_vnxv4"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_casino/019.png" id="132_8s0v0"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_casino/013.png" id="133_s3fh2"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_motel/100.png" id="134_y42fh"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_motel/088.png" id="135_vs81o"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_motel/075.png" id="136_w4aoy"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_motel/063.png" id="137_ejp5r"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_motel/050.png" id="138_u1has"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_motel/044.png" id="139_slq62"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_motel/038.png" id="140_2bh1e"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_motel/031.png" id="141_8nkxw"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_motel/025.png" id="142_1157e"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_motel/019.png" id="143_re78o"]
-[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_motel/013.png" id="144_r01af"]
-[ext_resource type="Script" path="res://scripts/render/road_theme.gd" id="145_u0x0j"]
-[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_0/100.png" id="146_76dy7"]
-[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_0/088.png" id="147_3xe10"]
-[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_0/075.png" id="148_s8jb5"]
-[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_0/063.png" id="149_mgywr"]
-[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_0/050.png" id="150_q2jtk"]
-[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_0/044.png" id="151_4mse7"]
-[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_0/038.png" id="152_5h5sp"]
-[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_0/031.png" id="153_jl3qt"]
-[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_0/025.png" id="154_wpnug"]
-[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_1/100.png" id="155_xg1e5"]
-[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_1/088.png" id="156_8851y"]
-[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_1/075.png" id="157_0pvym"]
-[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_1/063.png" id="158_tqo5h"]
-[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_1/050.png" id="159_ah66j"]
-[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_1/044.png" id="160_ixrqt"]
-[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_1/038.png" id="161_plrse"]
-[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_1/031.png" id="162_io2j1"]
-[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_1/025.png" id="163_avwic"]
-[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_2/100.png" id="164_e8dxe"]
-[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_2/088.png" id="165_sn51j"]
-[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_2/075.png" id="166_0a5hq"]
-[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_2/063.png" id="167_lvr3f"]
-[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_2/050.png" id="168_kvkwk"]
-[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_2/044.png" id="169_nob85"]
-[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_2/038.png" id="170_oonfm"]
-[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_2/031.png" id="171_biqkd"]
-[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_2/025.png" id="172_o8rgp"]
-[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_3/100.png" id="173_tjefl"]
-[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_3/088.png" id="174_5lldo"]
-[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_3/075.png" id="175_bdaum"]
-[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_3/063.png" id="176_saax2"]
-[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_3/050.png" id="177_e1l58"]
-[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_3/044.png" id="178_21amb"]
-[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_3/038.png" id="179_0mhcl"]
-[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_3/031.png" id="180_0f48v"]
-[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_3/025.png" id="181_hm7rg"]
+[ext_resource type="Script" path="res://scripts/render/backdrop_layer.gd" id="1_qv1il"]
+[ext_resource type="Texture2D" path="res://assets/sprites/background/desert_sky.png" id="2_dcs7j"]
+[ext_resource type="Texture2D" path="res://assets/sprites/background/desert_clouds.png" id="3_rpb17"]
+[ext_resource type="Texture2D" path="res://assets/sprites/background/desert_far.png" id="4_4o1yj"]
+[ext_resource type="Texture2D" path="res://assets/sprites/background/desert_near.png" id="5_5133q"]
+[ext_resource type="Script" path="res://scripts/render/sprite_sizes.gd" id="6_drswn"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus/100.png" id="7_t1mky"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus/088.png" id="8_4uya7"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus/075.png" id="9_b76o2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus/063.png" id="10_mv6vj"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus/050.png" id="11_3gcq2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus/044.png" id="12_3jblb"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus/038.png" id="13_c5iy7"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus/031.png" id="14_biqad"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus/025.png" id="15_63cpy"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus/019.png" id="16_v7u5t"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus/013.png" id="17_34gf1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus_small/100.png" id="18_o6tjc"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus_small/088.png" id="19_pmtvk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus_small/075.png" id="20_fhxdy"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus_small/063.png" id="21_8vgtk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus_small/050.png" id="22_x4mtc"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus_small/044.png" id="23_fg82n"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus_small/038.png" id="24_31fuc"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus_small/031.png" id="25_owfbm"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus_small/025.png" id="26_4o2nj"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus_small/019.png" id="27_mxvly"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus_small/013.png" id="28_5fvah"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus_barrel/100.png" id="29_0radu"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus_barrel/088.png" id="30_kqesv"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus_barrel/075.png" id="31_u2yrf"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus_barrel/063.png" id="32_og6k4"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus_barrel/050.png" id="33_0b5bu"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus_barrel/044.png" id="34_bnpr6"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus_barrel/038.png" id="35_of755"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus_barrel/031.png" id="36_p4m7l"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/cactus_barrel/025.png" id="37_kkwj5"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/rock/100.png" id="38_wshmd"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/rock/088.png" id="39_ye4r3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/rock/075.png" id="40_aw3bv"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/rock/063.png" id="41_gou32"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/rock/050.png" id="42_rs8a2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/rock/044.png" id="43_6kowx"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/rock/038.png" id="44_gmolr"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/rock/031.png" id="45_i3d0s"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/rock/025.png" id="46_xjgkw"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/rock/019.png" id="47_gy64f"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/butte/100.png" id="48_h8euc"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/butte/088.png" id="49_2u6li"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/butte/075.png" id="50_7qvig"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/butte/063.png" id="51_bktn6"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/butte/050.png" id="52_yqyei"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/butte/044.png" id="53_ahf5l"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/butte/038.png" id="54_8q3vm"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/butte/031.png" id="55_7jpnr"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/butte/025.png" id="56_ptpm2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/butte/019.png" id="57_jgc5h"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/butte/013.png" id="58_p6rhb"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/bush/100.png" id="59_aa0pn"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/bush/088.png" id="60_4re7f"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/bush/075.png" id="61_rdsis"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/bush/063.png" id="62_uhvsr"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/bush/050.png" id="63_igvro"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/bush/044.png" id="64_1ex7w"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/bush/038.png" id="65_7gr3r"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/bush/031.png" id="66_ee3fn"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/bush/025.png" id="67_3s4bk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/pole/100.png" id="68_lsar7"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/pole/088.png" id="69_p8t3i"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/pole/075.png" id="70_jisgl"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/pole/063.png" id="71_iruup"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/pole/050.png" id="72_0dv1l"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/pole/044.png" id="73_e35ag"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/pole/038.png" id="74_gvchk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/pole/031.png" id="75_23gg0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/pole/025.png" id="76_1xsd0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/pole/019.png" id="77_nxe4c"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/pole/013.png" id="78_4xql6"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/street_lamp/100.png" id="79_mq434"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/street_lamp/088.png" id="80_kgch2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/street_lamp/075.png" id="81_tocn5"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/street_lamp/063.png" id="82_ds7m3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/street_lamp/050.png" id="83_7roar"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/street_lamp/044.png" id="84_esi8i"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/street_lamp/038.png" id="85_v1iov"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/street_lamp/031.png" id="86_sfs5b"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/street_lamp/025.png" id="87_mtp8q"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/street_lamp/019.png" id="88_ip3uw"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/street_lamp/013.png" id="89_c4jjh"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_curve_left/100.png" id="90_8joqh"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_curve_left/088.png" id="91_eg4gm"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_curve_left/075.png" id="92_28ncf"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_curve_left/063.png" id="93_pv0eb"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_curve_left/050.png" id="94_bst4n"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_curve_left/044.png" id="95_ju5ty"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_curve_left/038.png" id="96_7ka6y"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_curve_left/031.png" id="97_3gqln"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_curve_left/025.png" id="98_i8el6"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_curve_left/019.png" id="99_lk01h"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_curve_left/013.png" id="100_hcimd"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_curve_right/100.png" id="101_mjqhy"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_curve_right/088.png" id="102_2fkc6"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_curve_right/075.png" id="103_ivmn5"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_curve_right/063.png" id="104_5sip8"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_curve_right/050.png" id="105_2x5er"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_curve_right/044.png" id="106_rkogd"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_curve_right/038.png" id="107_8gxab"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_curve_right/031.png" id="108_6ro1v"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_curve_right/025.png" id="109_6ap30"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_curve_right/019.png" id="110_aa3gk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_curve_right/013.png" id="111_o6kee"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_pits/100.png" id="112_cqvy6"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_pits/088.png" id="113_ntkri"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_pits/075.png" id="114_2te0u"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_pits/063.png" id="115_tybgs"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_pits/050.png" id="116_udbf3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_pits/044.png" id="117_xrp17"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_pits/038.png" id="118_0gdi3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_pits/031.png" id="119_mwwg1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_pits/025.png" id="120_vnxv4"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_pits/019.png" id="121_8s0v0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/sign_pits/013.png" id="122_s3fh2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_cola/100.png" id="123_y42fh"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_cola/088.png" id="124_vs81o"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_cola/075.png" id="125_w4aoy"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_cola/063.png" id="126_ejp5r"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_cola/050.png" id="127_u1has"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_cola/044.png" id="128_slq62"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_cola/038.png" id="129_2bh1e"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_cola/031.png" id="130_8nkxw"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_cola/025.png" id="131_1157e"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_cola/019.png" id="132_re78o"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_cola/013.png" id="133_r01af"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_casino/100.png" id="134_u0x0j"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_casino/088.png" id="135_76dy7"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_casino/075.png" id="136_3xe10"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_casino/063.png" id="137_s8jb5"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_casino/050.png" id="138_mgywr"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_casino/044.png" id="139_q2jtk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_casino/038.png" id="140_4mse7"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_casino/031.png" id="141_5h5sp"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_casino/025.png" id="142_jl3qt"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_casino/019.png" id="143_wpnug"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_casino/013.png" id="144_xg1e5"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_motel/100.png" id="145_8851y"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_motel/088.png" id="146_0pvym"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_motel/075.png" id="147_tqo5h"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_motel/063.png" id="148_ah66j"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_motel/050.png" id="149_ixrqt"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_motel/044.png" id="150_plrse"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_motel/038.png" id="151_io2j1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_motel/031.png" id="152_avwic"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_motel/025.png" id="153_e8dxe"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_motel/019.png" id="154_sn51j"]
+[ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_motel/013.png" id="155_0a5hq"]
+[ext_resource type="Script" path="res://scripts/render/road_theme.gd" id="156_lvr3f"]
+[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_0/100.png" id="157_kvkwk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_0/088.png" id="158_nob85"]
+[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_0/075.png" id="159_oonfm"]
+[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_0/063.png" id="160_biqkd"]
+[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_0/050.png" id="161_o8rgp"]
+[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_0/044.png" id="162_tjefl"]
+[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_0/038.png" id="163_5lldo"]
+[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_0/031.png" id="164_bdaum"]
+[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_0/025.png" id="165_saax2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_1/100.png" id="166_e1l58"]
+[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_1/088.png" id="167_21amb"]
+[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_1/075.png" id="168_0mhcl"]
+[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_1/063.png" id="169_0f48v"]
+[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_1/050.png" id="170_hm7rg"]
+[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_1/044.png" id="171_fpyc5"]
+[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_1/038.png" id="172_k580b"]
+[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_1/031.png" id="173_gtuxw"]
+[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_1/025.png" id="174_eusr8"]
+[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_2/100.png" id="175_e4433"]
+[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_2/088.png" id="176_imtp3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_2/075.png" id="177_qixos"]
+[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_2/063.png" id="178_xns5l"]
+[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_2/050.png" id="179_ekxrb"]
+[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_2/044.png" id="180_3eya4"]
+[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_2/038.png" id="181_dd5e4"]
+[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_2/031.png" id="182_v8hg0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_2/025.png" id="183_yvh0x"]
+[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_3/100.png" id="184_supcf"]
+[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_3/088.png" id="185_nwrku"]
+[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_3/075.png" id="186_o77m1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_3/063.png" id="187_7iml8"]
+[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_3/050.png" id="188_ommys"]
+[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_3/044.png" id="189_5ondj"]
+[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_3/038.png" id="190_ap44p"]
+[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_3/031.png" id="191_tbaeb"]
+[ext_resource type="Texture2D" path="res://assets/sprites/effects/tumbleweed_3/025.png" id="192_clgx5"]
 
-[sub_resource type="Resource" id="Resource_fpyc5"]
-script = ExtResource("1_1bnn6")
-texture = ExtResource("2_e4i86")
+[sub_resource type="Resource" id="Resource_pf1gh"]
+script = ExtResource("1_qv1il")
+texture = ExtResource("2_dcs7j")
 scroll_factor = 0.15
 
-[sub_resource type="Resource" id="Resource_k580b"]
-script = ExtResource("1_1bnn6")
-texture = ExtResource("3_aedck")
+[sub_resource type="Resource" id="Resource_u5q30"]
+script = ExtResource("1_qv1il")
+texture = ExtResource("3_rpb17")
 scroll_factor = 0.3
 drift_px_s = 2.0
 lift_px = 8
 
-[sub_resource type="Resource" id="Resource_gtuxw"]
-script = ExtResource("1_1bnn6")
-texture = ExtResource("4_8xi7r")
+[sub_resource type="Resource" id="Resource_s6wrc"]
+script = ExtResource("1_qv1il")
+texture = ExtResource("4_4o1yj")
 scroll_factor = 0.5
 
-[sub_resource type="Resource" id="Resource_eusr8"]
-script = ExtResource("1_1bnn6")
-texture = ExtResource("5_5wrhm")
+[sub_resource type="Resource" id="Resource_boljh"]
+script = ExtResource("1_qv1il")
+texture = ExtResource("5_5133q")
 
-[sub_resource type="Resource" id="Resource_e4433"]
-script = ExtResource("6_neo0g")
-textures = Array[Texture2D]([ExtResource("7_k2dfv"), ExtResource("8_dk511"), ExtResource("9_mbvxc"), ExtResource("10_c0ndt"), ExtResource("11_bjomd"), ExtResource("12_qv1il"), ExtResource("13_dcs7j"), ExtResource("14_rpb17"), ExtResource("15_4o1yj"), ExtResource("16_5133q"), ExtResource("17_drswn")])
+[sub_resource type="Resource" id="Resource_sl5kq"]
+script = ExtResource("6_drswn")
+textures = Array[Texture2D]([ExtResource("7_t1mky"), ExtResource("8_4uya7"), ExtResource("9_b76o2"), ExtResource("10_mv6vj"), ExtResource("11_3gcq2"), ExtResource("12_3jblb"), ExtResource("13_c5iy7"), ExtResource("14_biqad"), ExtResource("15_63cpy"), ExtResource("16_v7u5t"), ExtResource("17_34gf1")])
 
-[sub_resource type="Resource" id="Resource_imtp3"]
-script = ExtResource("6_neo0g")
-textures = Array[Texture2D]([ExtResource("18_t1mky"), ExtResource("19_4uya7"), ExtResource("20_b76o2"), ExtResource("21_mv6vj"), ExtResource("22_3gcq2"), ExtResource("23_3jblb"), ExtResource("24_c5iy7"), ExtResource("25_biqad"), ExtResource("26_63cpy"), ExtResource("27_v7u5t"), ExtResource("28_34gf1")])
+[sub_resource type="Resource" id="Resource_c4g01"]
+script = ExtResource("6_drswn")
+textures = Array[Texture2D]([ExtResource("18_o6tjc"), ExtResource("19_pmtvk"), ExtResource("20_fhxdy"), ExtResource("21_8vgtk"), ExtResource("22_x4mtc"), ExtResource("23_fg82n"), ExtResource("24_31fuc"), ExtResource("25_owfbm"), ExtResource("26_4o2nj"), ExtResource("27_mxvly"), ExtResource("28_5fvah")])
 
-[sub_resource type="Resource" id="Resource_qixos"]
-script = ExtResource("6_neo0g")
-textures = Array[Texture2D]([ExtResource("29_o6tjc"), ExtResource("30_pmtvk"), ExtResource("31_fhxdy"), ExtResource("32_8vgtk"), ExtResource("33_x4mtc"), ExtResource("34_fg82n"), ExtResource("35_31fuc"), ExtResource("36_owfbm"), ExtResource("37_4o2nj")])
+[sub_resource type="Resource" id="Resource_o6vcb"]
+script = ExtResource("6_drswn")
+textures = Array[Texture2D]([ExtResource("29_0radu"), ExtResource("30_kqesv"), ExtResource("31_u2yrf"), ExtResource("32_og6k4"), ExtResource("33_0b5bu"), ExtResource("34_bnpr6"), ExtResource("35_of755"), ExtResource("36_p4m7l"), ExtResource("37_kkwj5")])
 
-[sub_resource type="Resource" id="Resource_xns5l"]
-script = ExtResource("6_neo0g")
-textures = Array[Texture2D]([ExtResource("38_mxvly"), ExtResource("39_5fvah"), ExtResource("40_0radu"), ExtResource("41_kqesv"), ExtResource("42_u2yrf"), ExtResource("43_og6k4"), ExtResource("44_0b5bu"), ExtResource("45_bnpr6"), ExtResource("46_of755"), ExtResource("47_p4m7l")])
+[sub_resource type="Resource" id="Resource_cptjj"]
+script = ExtResource("6_drswn")
+textures = Array[Texture2D]([ExtResource("38_wshmd"), ExtResource("39_ye4r3"), ExtResource("40_aw3bv"), ExtResource("41_gou32"), ExtResource("42_rs8a2"), ExtResource("43_6kowx"), ExtResource("44_gmolr"), ExtResource("45_i3d0s"), ExtResource("46_xjgkw"), ExtResource("47_gy64f")])
 
-[sub_resource type="Resource" id="Resource_ekxrb"]
-script = ExtResource("6_neo0g")
-textures = Array[Texture2D]([ExtResource("48_kkwj5"), ExtResource("49_wshmd"), ExtResource("50_ye4r3"), ExtResource("51_aw3bv"), ExtResource("52_gou32"), ExtResource("53_rs8a2"), ExtResource("54_6kowx"), ExtResource("55_gmolr"), ExtResource("56_i3d0s"), ExtResource("57_xjgkw"), ExtResource("58_gy64f")])
+[sub_resource type="Resource" id="Resource_wpvjx"]
+script = ExtResource("6_drswn")
+textures = Array[Texture2D]([ExtResource("48_h8euc"), ExtResource("49_2u6li"), ExtResource("50_7qvig"), ExtResource("51_bktn6"), ExtResource("52_yqyei"), ExtResource("53_ahf5l"), ExtResource("54_8q3vm"), ExtResource("55_7jpnr"), ExtResource("56_ptpm2"), ExtResource("57_jgc5h"), ExtResource("58_p6rhb")])
 
-[sub_resource type="Resource" id="Resource_3eya4"]
-script = ExtResource("6_neo0g")
-textures = Array[Texture2D]([ExtResource("59_h8euc"), ExtResource("60_2u6li"), ExtResource("61_7qvig"), ExtResource("62_bktn6"), ExtResource("63_yqyei"), ExtResource("64_ahf5l"), ExtResource("65_8q3vm"), ExtResource("66_7jpnr"), ExtResource("67_ptpm2")])
+[sub_resource type="Resource" id="Resource_dhmi8"]
+script = ExtResource("6_drswn")
+textures = Array[Texture2D]([ExtResource("59_aa0pn"), ExtResource("60_4re7f"), ExtResource("61_rdsis"), ExtResource("62_uhvsr"), ExtResource("63_igvro"), ExtResource("64_1ex7w"), ExtResource("65_7gr3r"), ExtResource("66_ee3fn"), ExtResource("67_3s4bk")])
 
-[sub_resource type="Resource" id="Resource_dd5e4"]
-script = ExtResource("6_neo0g")
-textures = Array[Texture2D]([ExtResource("68_jgc5h"), ExtResource("69_p6rhb"), ExtResource("70_aa0pn"), ExtResource("71_4re7f"), ExtResource("72_rdsis"), ExtResource("73_uhvsr"), ExtResource("74_igvro"), ExtResource("75_1ex7w"), ExtResource("76_7gr3r"), ExtResource("77_ee3fn"), ExtResource("78_3s4bk")])
+[sub_resource type="Resource" id="Resource_3ax36"]
+script = ExtResource("6_drswn")
+textures = Array[Texture2D]([ExtResource("68_lsar7"), ExtResource("69_p8t3i"), ExtResource("70_jisgl"), ExtResource("71_iruup"), ExtResource("72_0dv1l"), ExtResource("73_e35ag"), ExtResource("74_gvchk"), ExtResource("75_23gg0"), ExtResource("76_1xsd0"), ExtResource("77_nxe4c"), ExtResource("78_4xql6")])
 
-[sub_resource type="Resource" id="Resource_v8hg0"]
-script = ExtResource("6_neo0g")
-textures = Array[Texture2D]([ExtResource("79_lsar7"), ExtResource("80_p8t3i"), ExtResource("81_jisgl"), ExtResource("82_iruup"), ExtResource("83_0dv1l"), ExtResource("84_e35ag"), ExtResource("85_gvchk"), ExtResource("86_23gg0"), ExtResource("87_1xsd0"), ExtResource("88_nxe4c"), ExtResource("89_4xql6")])
+[sub_resource type="Resource" id="Resource_xotex"]
+script = ExtResource("6_drswn")
+textures = Array[Texture2D]([ExtResource("79_mq434"), ExtResource("80_kgch2"), ExtResource("81_tocn5"), ExtResource("82_ds7m3"), ExtResource("83_7roar"), ExtResource("84_esi8i"), ExtResource("85_v1iov"), ExtResource("86_sfs5b"), ExtResource("87_mtp8q"), ExtResource("88_ip3uw"), ExtResource("89_c4jjh")])
 
-[sub_resource type="Resource" id="Resource_yvh0x"]
-script = ExtResource("6_neo0g")
-textures = Array[Texture2D]([ExtResource("90_mq434"), ExtResource("91_kgch2"), ExtResource("92_tocn5"), ExtResource("93_ds7m3"), ExtResource("94_7roar"), ExtResource("95_esi8i"), ExtResource("96_v1iov"), ExtResource("97_sfs5b"), ExtResource("98_mtp8q"), ExtResource("99_ip3uw"), ExtResource("100_c4jjh")])
+[sub_resource type="Resource" id="Resource_7xdpr"]
+script = ExtResource("6_drswn")
+textures = Array[Texture2D]([ExtResource("90_8joqh"), ExtResource("91_eg4gm"), ExtResource("92_28ncf"), ExtResource("93_pv0eb"), ExtResource("94_bst4n"), ExtResource("95_ju5ty"), ExtResource("96_7ka6y"), ExtResource("97_3gqln"), ExtResource("98_i8el6"), ExtResource("99_lk01h"), ExtResource("100_hcimd")])
 
-[sub_resource type="Resource" id="Resource_supcf"]
-script = ExtResource("6_neo0g")
-textures = Array[Texture2D]([ExtResource("101_8joqh"), ExtResource("102_eg4gm"), ExtResource("103_28ncf"), ExtResource("104_pv0eb"), ExtResource("105_bst4n"), ExtResource("106_ju5ty"), ExtResource("107_7ka6y"), ExtResource("108_3gqln"), ExtResource("109_i8el6"), ExtResource("110_lk01h"), ExtResource("111_hcimd")])
+[sub_resource type="Resource" id="Resource_qyphn"]
+script = ExtResource("6_drswn")
+textures = Array[Texture2D]([ExtResource("101_mjqhy"), ExtResource("102_2fkc6"), ExtResource("103_ivmn5"), ExtResource("104_5sip8"), ExtResource("105_2x5er"), ExtResource("106_rkogd"), ExtResource("107_8gxab"), ExtResource("108_6ro1v"), ExtResource("109_6ap30"), ExtResource("110_aa3gk"), ExtResource("111_o6kee")])
 
-[sub_resource type="Resource" id="Resource_nwrku"]
-script = ExtResource("6_neo0g")
-textures = Array[Texture2D]([ExtResource("112_mjqhy"), ExtResource("113_2fkc6"), ExtResource("114_ivmn5"), ExtResource("115_5sip8"), ExtResource("116_2x5er"), ExtResource("117_rkogd"), ExtResource("118_8gxab"), ExtResource("119_6ro1v"), ExtResource("120_6ap30"), ExtResource("121_aa3gk"), ExtResource("122_o6kee")])
+[sub_resource type="Resource" id="Resource_fiqbk"]
+script = ExtResource("6_drswn")
+textures = Array[Texture2D]([ExtResource("112_cqvy6"), ExtResource("113_ntkri"), ExtResource("114_2te0u"), ExtResource("115_tybgs"), ExtResource("116_udbf3"), ExtResource("117_xrp17"), ExtResource("118_0gdi3"), ExtResource("119_mwwg1"), ExtResource("120_vnxv4"), ExtResource("121_8s0v0"), ExtResource("122_s3fh2")])
 
-[sub_resource type="Resource" id="Resource_o77m1"]
-script = ExtResource("6_neo0g")
-textures = Array[Texture2D]([ExtResource("123_cqvy6"), ExtResource("124_ntkri"), ExtResource("125_2te0u"), ExtResource("126_tybgs"), ExtResource("127_udbf3"), ExtResource("128_xrp17"), ExtResource("129_0gdi3"), ExtResource("130_mwwg1"), ExtResource("131_vnxv4"), ExtResource("132_8s0v0"), ExtResource("133_s3fh2")])
+[sub_resource type="Resource" id="Resource_gtq15"]
+script = ExtResource("6_drswn")
+textures = Array[Texture2D]([ExtResource("123_y42fh"), ExtResource("124_vs81o"), ExtResource("125_w4aoy"), ExtResource("126_ejp5r"), ExtResource("127_u1has"), ExtResource("128_slq62"), ExtResource("129_2bh1e"), ExtResource("130_8nkxw"), ExtResource("131_1157e"), ExtResource("132_re78o"), ExtResource("133_r01af")])
 
-[sub_resource type="Resource" id="Resource_7iml8"]
-script = ExtResource("6_neo0g")
-textures = Array[Texture2D]([ExtResource("134_y42fh"), ExtResource("135_vs81o"), ExtResource("136_w4aoy"), ExtResource("137_ejp5r"), ExtResource("138_u1has"), ExtResource("139_slq62"), ExtResource("140_2bh1e"), ExtResource("141_8nkxw"), ExtResource("142_1157e"), ExtResource("143_re78o"), ExtResource("144_r01af")])
+[sub_resource type="Resource" id="Resource_l1lio"]
+script = ExtResource("6_drswn")
+textures = Array[Texture2D]([ExtResource("134_u0x0j"), ExtResource("135_76dy7"), ExtResource("136_3xe10"), ExtResource("137_s8jb5"), ExtResource("138_mgywr"), ExtResource("139_q2jtk"), ExtResource("140_4mse7"), ExtResource("141_5h5sp"), ExtResource("142_jl3qt"), ExtResource("143_wpnug"), ExtResource("144_xg1e5")])
 
-[sub_resource type="Resource" id="Resource_ommys"]
-script = ExtResource("6_neo0g")
-textures = Array[Texture2D]([ExtResource("146_76dy7"), ExtResource("147_3xe10"), ExtResource("148_s8jb5"), ExtResource("149_mgywr"), ExtResource("150_q2jtk"), ExtResource("151_4mse7"), ExtResource("152_5h5sp"), ExtResource("153_jl3qt"), ExtResource("154_wpnug")])
+[sub_resource type="Resource" id="Resource_kbmco"]
+script = ExtResource("6_drswn")
+textures = Array[Texture2D]([ExtResource("145_8851y"), ExtResource("146_0pvym"), ExtResource("147_tqo5h"), ExtResource("148_ah66j"), ExtResource("149_ixrqt"), ExtResource("150_plrse"), ExtResource("151_io2j1"), ExtResource("152_avwic"), ExtResource("153_e8dxe"), ExtResource("154_sn51j"), ExtResource("155_0a5hq")])
 
-[sub_resource type="Resource" id="Resource_5ondj"]
-script = ExtResource("6_neo0g")
-textures = Array[Texture2D]([ExtResource("155_xg1e5"), ExtResource("156_8851y"), ExtResource("157_0pvym"), ExtResource("158_tqo5h"), ExtResource("159_ah66j"), ExtResource("160_ixrqt"), ExtResource("161_plrse"), ExtResource("162_io2j1"), ExtResource("163_avwic")])
+[sub_resource type="Resource" id="Resource_dl421"]
+script = ExtResource("6_drswn")
+textures = Array[Texture2D]([ExtResource("157_kvkwk"), ExtResource("158_nob85"), ExtResource("159_oonfm"), ExtResource("160_biqkd"), ExtResource("161_o8rgp"), ExtResource("162_tjefl"), ExtResource("163_5lldo"), ExtResource("164_bdaum"), ExtResource("165_saax2")])
 
-[sub_resource type="Resource" id="Resource_ap44p"]
-script = ExtResource("6_neo0g")
-textures = Array[Texture2D]([ExtResource("164_e8dxe"), ExtResource("165_sn51j"), ExtResource("166_0a5hq"), ExtResource("167_lvr3f"), ExtResource("168_kvkwk"), ExtResource("169_nob85"), ExtResource("170_oonfm"), ExtResource("171_biqkd"), ExtResource("172_o8rgp")])
+[sub_resource type="Resource" id="Resource_jcdkx"]
+script = ExtResource("6_drswn")
+textures = Array[Texture2D]([ExtResource("166_e1l58"), ExtResource("167_21amb"), ExtResource("168_0mhcl"), ExtResource("169_0f48v"), ExtResource("170_hm7rg"), ExtResource("171_fpyc5"), ExtResource("172_k580b"), ExtResource("173_gtuxw"), ExtResource("174_eusr8")])
 
-[sub_resource type="Resource" id="Resource_tbaeb"]
-script = ExtResource("6_neo0g")
-textures = Array[Texture2D]([ExtResource("173_tjefl"), ExtResource("174_5lldo"), ExtResource("175_bdaum"), ExtResource("176_saax2"), ExtResource("177_e1l58"), ExtResource("178_21amb"), ExtResource("179_0mhcl"), ExtResource("180_0f48v"), ExtResource("181_hm7rg")])
+[sub_resource type="Resource" id="Resource_sravo"]
+script = ExtResource("6_drswn")
+textures = Array[Texture2D]([ExtResource("175_e4433"), ExtResource("176_imtp3"), ExtResource("177_qixos"), ExtResource("178_xns5l"), ExtResource("179_ekxrb"), ExtResource("180_3eya4"), ExtResource("181_dd5e4"), ExtResource("182_v8hg0"), ExtResource("183_yvh0x")])
+
+[sub_resource type="Resource" id="Resource_dncc5"]
+script = ExtResource("6_drswn")
+textures = Array[Texture2D]([ExtResource("184_supcf"), ExtResource("185_nwrku"), ExtResource("186_o77m1"), ExtResource("187_7iml8"), ExtResource("188_ommys"), ExtResource("189_5ondj"), ExtResource("190_ap44p"), ExtResource("191_tbaeb"), ExtResource("192_clgx5")])
 
 [resource]
-script = ExtResource("145_u0x0j")
+script = ExtResource("156_lvr3f")
 ground_light = Color(0.9372549, 0.7411765, 0.41960785, 1)
 ground_dark = Color(0.8392157, 0.6117647, 0.32156864, 1)
 road_light = Color(0.4509804, 0.4509804, 0.5176471, 1)
@@ -281,21 +296,22 @@ rumble_light = Color(1, 1, 1, 1)
 rumble_dark = Color(0.90588236, 0.12941177, 0.12941177, 1)
 lane_line = Color(0.9372549, 0.9372549, 0.87058824, 1)
 shadow_color = Color(0.6784314, 0.4509804, 0.22352941, 1)
-backdrops = Array[ExtResource("1_1bnn6")]([SubResource("Resource_fpyc5"), SubResource("Resource_k580b"), SubResource("Resource_gtuxw"), SubResource("Resource_eusr8")])
-object_sizes = Dictionary[StringName, ExtResource("6_neo0g")]({
-&"billboard_casino": SubResource("Resource_o77m1"),
-&"billboard_cola": SubResource("Resource_nwrku"),
-&"billboard_motel": SubResource("Resource_7iml8"),
-&"bush": SubResource("Resource_3eya4"),
-&"butte": SubResource("Resource_ekxrb"),
-&"cactus": SubResource("Resource_e4433"),
-&"cactus_barrel": SubResource("Resource_qixos"),
-&"cactus_small": SubResource("Resource_imtp3"),
-&"curve_sign_left": SubResource("Resource_v8hg0"),
-&"curve_sign_right": SubResource("Resource_yvh0x"),
-&"pit_sign": SubResource("Resource_supcf"),
-&"pole": SubResource("Resource_dd5e4"),
-&"rock": SubResource("Resource_xns5l")
+backdrops = Array[ExtResource("1_qv1il")]([SubResource("Resource_pf1gh"), SubResource("Resource_u5q30"), SubResource("Resource_s6wrc"), SubResource("Resource_boljh")])
+object_sizes = Dictionary[StringName, ExtResource("6_drswn")]({
+&"billboard_casino": SubResource("Resource_l1lio"),
+&"billboard_cola": SubResource("Resource_gtq15"),
+&"billboard_motel": SubResource("Resource_kbmco"),
+&"bush": SubResource("Resource_dhmi8"),
+&"butte": SubResource("Resource_wpvjx"),
+&"cactus": SubResource("Resource_sl5kq"),
+&"cactus_barrel": SubResource("Resource_o6vcb"),
+&"cactus_small": SubResource("Resource_c4g01"),
+&"curve_sign_left": SubResource("Resource_7xdpr"),
+&"curve_sign_right": SubResource("Resource_qyphn"),
+&"pit_sign": SubResource("Resource_fiqbk"),
+&"pole": SubResource("Resource_3ax36"),
+&"rock": SubResource("Resource_cptjj"),
+&"street_lamp": SubResource("Resource_xotex")
 })
 object_heights_m = Dictionary[StringName, float]({
 &"billboard_casino": 7.5,
@@ -310,8 +326,9 @@ object_heights_m = Dictionary[StringName, float]({
 &"curve_sign_right": 3.0,
 &"pit_sign": 3.5,
 &"pole": 9.0,
-&"rock": 1.8
+&"rock": 1.8,
+&"street_lamp": 8.0
 })
-tumbleweed_frames = Array[ExtResource("6_neo0g")]([SubResource("Resource_ommys"), SubResource("Resource_5ondj"), SubResource("Resource_ap44p"), SubResource("Resource_tbaeb")])
+tumbleweed_frames = Array[ExtResource("6_drswn")]([SubResource("Resource_dl421"), SubResource("Resource_jcdkx"), SubResource("Resource_sravo"), SubResource("Resource_dncc5")])
 dust_color = Color(1, 0.87058824, 0.5803922, 1)
 heat_haze = true

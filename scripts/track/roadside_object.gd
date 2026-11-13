@@ -11,6 +11,8 @@ const BUTTE := &"butte"
 const BUSH := &"bush"
 ## Poste de telégrafo: fila regular ao longo da pista.
 const POLE := &"pole"
+## Poste de luz (a lâmpada acende à noite).
+const STREET_LAMP := &"street_lamp"
 ## Outdoors com marcas inventadas.
 const BILLBOARD_COLA := &"billboard_cola"
 const BILLBOARD_CASINO := &"billboard_casino"

@@ -60,6 +60,18 @@ Sem textura: o `RoadRenderer` desenha a pista linha a linha com cores lisas da p
 
 A poeira (`CPUParticles2D` na `RoadView`, cor `sand_light`) e o tremor de calor (`shaders/heat_haze.gdshader`, desloca linhas inteiras de pixels perto do horizonte) não têm sprite. O calor é desenhado depois da pista e do fundo e **antes** dos objetos: só o asfalto e as serras tremem; os sprites ficam intactos.
 
+## Partículas (`particles/`)
+
+| Arquivo | Tamanho | Uso |
+|---|---|---|
+| `raindrop.png` | 1×4 | pingo de chuva (diagonal) |
+| `splash.png` | 3×2 | respingo no asfalto |
+| `snowflake.png` | 2×2 | floco de neve |
+
+## Climas (troca de paleta)
+
+A cena é sempre desenhada com as cores do dia; no fim de cada metade, `shaders/palette_swap.gdshader` troca cada cor da paleta pela do clima (`resources/weather/*.tres`, gerados por `tools/art/make_weathers.gd`). Nada de arte duplicada: um cacto é o mesmo PNG de dia, à noite, na chuva e na neve. A lâmpada do poste de luz usa a cor `lamp`, que o clima deixa apagada de dia e acesa à noite. A paleta tem 67 cores (as 23 últimas existem para os climas).
+
 ## Objetos de beira (`roadside/<tipo>/<percentual>.png`)
 
 Âncora: base no centro do pé da imagem. Altura no mundo em `tools/art/make_desert_theme.gd`. Tamanhos da tabela = o original (`100.png`).
@@ -73,10 +85,11 @@ A poeira (`CPUParticles2D` na `RoadView`, cor `sand_light`) e o tremor de calor 
 | `butte.png` | 96×64 | 16 m | `butte` (formação de rocha vermelha, bem longe da pista) |
 | `bush.png` | 24×16 | 1,2 m | `bush` |
 | `pole.png` | 16×64 | 9 m | `pole` |
+| `street_lamp.png` | 24×64 | 8 m | `street_lamp` (poste de luz; a lâmpada acende à noite) |
 | `sign_curve_left.png` / `sign_curve_right.png` | 32×40 | 3 m | `curve_sign_left` / `curve_sign_right` |
 | `sign_pits.png` | 48×44 | 3,5 m | `pit_sign` |
 | `billboard_cola.png` / `billboard_casino.png` / `billboard_motel.png` | 64×48 | 7,5 m | outdoors com marcas inventadas |
 
-## Paleta — 44 cores
+## Paleta — 67 cores
 
 Fonte da verdade: `scripts/art/top_racer_palette.gd`. Exportada para `assets/palette/` (`.gpl` para GIMP/Aseprite/Pixelorama, `.hex`, `.png` 44×1). Ordem estável: novas cores entram no fim. Grupos: ink; céu (5); nuvens e sol (4); névoa da distância (3); mesas (4); areia (4); asfalto (3); zebra e faixa (3); cactos (4); madeira (3); metal (3); placa amarela (2); letreiros (3); arbusto seco (2).
