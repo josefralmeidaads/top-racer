@@ -2,7 +2,9 @@
 
 Toda a arte é **gerada por script** (ADR-0006), no modelo do pipeline do `scanline-racer`: `PixelCanvas` indexado (só índices da paleta, nada é misturado), dithering Bayer no lugar de degradê, contorno em `ink` nos objetos, sementes fixas. Traço em 1× com detalhe (contorno fino, 3–4 tons por material), no nível dos sprites do `scanline-racer`; a pedra e a rocha grande usam o pintor de rocha dele (facetas, rachaduras, estratos). No jogo, os objetos aparecem em degraus de tamanho (`RoadViewSettings.sprite_scales`), como os tamanhos pré-desenhados dos cartuchos.
 
-> Testado e descartado em 2026-11-13: arte em meia resolução ampliada 2× e grão na areia/asfalto deixaram tudo pixelado demais na comparação lado a lado com a referência gravada; o original usa chão e asfalto lisos com listras de dois tons. **Não edite os PNGs à mão**: mude o painter e gere de novo. Nomes e tamanhos são estáveis; arte nova pode substituir um arquivo sem mexer em código, desde que mantenha tamanho e âncora.
+> Testado e descartado em 2026-11-13: arte em meia resolução ampliada 2× e grão na areia/asfalto deixaram tudo pixelado demais na comparação lado a lado com a referência gravada; o original usa chão e asfalto lisos com listras de dois tons.
+
+**Não edite os PNGs à mão**: mude o painter e gere de novo. Nomes e tamanhos são estáveis; arte nova pode substituir um arquivo sem mexer em código, desde que mantenha tamanho e âncora.
 
 ## Gerar e validar
 
