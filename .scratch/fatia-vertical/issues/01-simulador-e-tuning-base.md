@@ -1,4 +1,4 @@
-Status: ready-for-agent
+Status: done
 Type: task
 Blocked by: —
 Spec: ../spec.md
@@ -14,3 +14,11 @@ Criar o **simulador de corrida** puro (ADR-0004) e o `TuningData` com os valores
 - `& $GodotBin --headless --path . -s addons/gut/gut_cmdln.gd` roda verde.
 
 ## Comments
+
+### 2026-11-13 — implementado (Claude)
+- `RaceSimulator` (scripts/race/), passo fixo de 60 Hz, 1 carro numa reta, AUTO de 5 marchas.
+- `TuningData` + `CarSpec` em `resources/tuning_padrao.tres`, com as 4 fichas calibradas pelo 0–100 medido (`accel_scale` = 2,98 / 0–100 do carro).
+- GUT 9.7.1 em `addons/gut`, `.gutconfig.json`; o comando do ticket sai com código 0 (5 testes, 34 asserts).
+- Medido: 0–100 do vermelho 2,88 s (alvo 2,98 ±15%); trocas 40,0/77,4/96,0/130,2 km/h nos 4 carros.
+- **Decisão da revisão:** cada ticket acrescenta ao `TuningData`/`CarSpec` só o campo que passa a usar, junto com o teste de tuning dele (nada de campo morto). Os números de §5–§6 que ainda faltam (combustível, nitro, colisão, fora da pista, pontos) entram nos tickets 04–11.
+- `top_speed_kmh` por carro é provisório: a análise só mediu ~215–220 km/h no geral.

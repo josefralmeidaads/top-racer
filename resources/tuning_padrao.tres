@@ -7,49 +7,29 @@
 script = ExtResource("2_car")
 id = &"vermelho"
 display_name = "Vermelho"
-catalog_top_speed_kmh = 235.0
-catalog_0_100_s = 6.1
-catalog_grip = 0
-catalog_consumption = 2
 top_speed_kmh = 220.0
 accel_scale = 1.0
-fuel_use_fast_per_s = 210.0
 
 [sub_resource type="Resource" id="car_branco"]
 script = ExtResource("2_car")
 id = &"branco"
 display_name = "Branco"
-catalog_top_speed_kmh = 210.0
-catalog_0_100_s = 3.6
-catalog_grip = 2
-catalog_consumption = 0
 top_speed_kmh = 210.0
 accel_scale = 1.468
-fuel_use_fast_per_s = 144.0
 
 [sub_resource type="Resource" id="car_roxo"]
 script = ExtResource("2_car")
 id = &"roxo"
 display_name = "Roxo"
-catalog_top_speed_kmh = 220.0
-catalog_0_100_s = 5.2
-catalog_grip = 0
-catalog_consumption = 1
 top_speed_kmh = 215.0
 accel_scale = 1.096
-fuel_use_fast_per_s = 187.0
 
 [sub_resource type="Resource" id="car_azul"]
 script = ExtResource("2_car")
 id = &"azul"
 display_name = "Azul"
-catalog_top_speed_kmh = 220.0
-catalog_0_100_s = 4.5
-catalog_grip = 1
-catalog_consumption = 1
 top_speed_kmh = 215.0
 accel_scale = 1.373
-fuel_use_fast_per_s = 164.0
 
 [resource]
 script = ExtResource("1_tuning")

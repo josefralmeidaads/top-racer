@@ -3,6 +3,8 @@ extends RefCounted
 ## Simulador de corrida puro (ADR-0004): sem nós, passo fixo, testável headless.
 ## Por enquanto: 1 carro do jogador numa pista reta, câmbio AUTO.
 
+const PLAYER_INDEX := 0
+const KMH_TO_MS := 1.0 / 3.6
 const _STEP_EPSILON := 1e-6
 
 var _tuning: TuningData
@@ -32,14 +34,14 @@ func get_car_state(index: int) -> CarState:
 
 
 func _tick(player_input: CarInput) -> void:
-	var car := _cars[0]
+	var car := _cars[PLAYER_INDEX]
 	if player_input.accelerate:
-		var accel := _tuning.gear_accel_kmh_s[car.gear - 1] * car.spec.accel_scale
+		var accel := _tuning.gear_accel(car.gear) * car.spec.accel_scale
 		car.speed_kmh = minf(car.speed_kmh + accel * _tick_s, car.spec.top_speed_kmh)
 	_auto_shift(car)
-	car.track_z_m += car.speed_kmh / 3.6 * _tick_s
+	car.track_z_m += car.speed_kmh * KMH_TO_MS * _tick_s
 
 
 func _auto_shift(car: CarState) -> void:
-	while car.gear < _tuning.gear_count() and car.speed_kmh >= _tuning.auto_shift_up_kmh[car.gear - 1]:
+	while car.gear < _tuning.gear_count() and car.speed_kmh >= _tuning.shift_up_speed(car.gear):
 		car.gear += 1
