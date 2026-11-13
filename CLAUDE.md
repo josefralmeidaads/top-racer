@@ -31,7 +31,8 @@ Jogo de corrida 2D em pixel art, feito em **Godot 4.7.2** (GDScript, renderer Co
 - Arte **gerada por script GDScript** headless e determinística, no modelo de `scanline-racer/tools/art`, com retoque no Pixelorama (ADR-0006).
 - Música no **Furnace** → OGG em loop, com placeholders por script até lá (ADR-0007).
 - Cidades, países, distâncias e voltas **iguais ao original**; traçados recriados por nós (ADR-0002, nota).
-- Para retomar o trabalho, comece por `HANDOFF.md`. Plano consolidado em `docs/PLANO_MESTRE.md`.
+- Para retomar o trabalho, comece por `HANDOFF.md` (estado, comandos e prompt de retomada). Plano consolidado em `docs/PLANO_MESTRE.md`.
+- Arte do deserto e climas (troca de paleta): ver `assets/sprites/README.md`. Prévia de clima: F2 no jogo.
 
 ## Fluxo de trabalho
 

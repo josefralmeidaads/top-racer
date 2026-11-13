@@ -1,73 +1,87 @@
-# HANDOFF — TOP_RACER (retomar em outra conta sem perder nada)
+# HANDOFF — TOP_RACER (retomar em outra conta/sessão sem perder nada)
 
-Atualizado em 2026-11-13. Este arquivo é a **fonte única** para uma sessão nova (qualquer conta) continuar exatamente de onde paramos. Ele não repete o que já está nos outros documentos: aponta para eles.
+Atualizado em 2026-11-13, 19h (commit `ae8d2f6` + este arquivo). **Fonte única** para continuar exatamente daqui. Não repete os outros documentos: aponta para eles. Leia só o necessário (poupa tokens).
 
 ## Onde paramos
 
-- **Fase 0 (preparação) concluída.** O grill-me está fechado e as 4 decisões abertas foram respondidas (ver `docs/grill-me/sessao-01-respondida-com-rea.md`, seção "Respostas do usuário").
-- **Fase 1 (fatia vertical) em andamento.** Tickets **01** (simulador + TuningData + GUT), **02** (dados de pista Las Vegas) e **03** (render pseudo-3D, tela dividida) estão `done`, com 42 testes GUT passando no headless. A arte do deserto do ticket 14 foi antecipada (pipeline do `scanline-racer` portado, pista desenhada linha a linha com listras de 2,5 m calibradas pela referência gravada, palha seca, poeira e calor; ver `assets/sprites/README.md`). Pedidos grandes (hora do dia, faróis, clima, partículas do carro, túneis, montanha japonesa, carros) estão em `.scratch/mundo-vivo/` como fase 2b; a prévia visual de 6 climas (F2 troca) já existe — ver o mapa dessa pasta.
-- **Próximo passo exato:** ticket **04** (carro dirigível, centrífuga, fora da pista) em `.scratch/fatia-vertical/issues/`.
-- **Clipe de verificação visual** (Linux): `xvfb-run -a godot --path . --rendering-driver opengl3 --write-movie /tmp/mv/f.png --fixed-fps 60 --quit-after 600`.
-- **Como trabalhar a partir do Claude (nuvem):** clonar o repo, rodar o GUT com o Godot 4.7.2 Linux headless (`-s addons/gut/gut_cmdln.gd -gexit`), commitar e dar push no clone; no Windows, `git pull`. O git da pasta local não tem credenciais no ambiente do Claude.
-- **Emulação do original:** `tools/analise-original/` roda direto num Linux com `pip install stable-retro numpy pillow` (testado em 2026-11-13: estados de menu + corrida completa de Las Vegas em ~10 s, vídeo/áudio/telemetria batendo com a análise). A REA/Ghidra **não** abre a ROM: o processador 65816 do SNES não é suportado.
+- **Fatia vertical** (`.scratch/fatia-vertical/`): tickets **01, 02 e 03 `done`**. Parte do **14** (arte) antecipada: deserto pronto; faltam os 4 carros, a cena de pit e a fonte do HUD.
+- **Fase 2b "Mundo vivo"** (`.scratch/mundo-vivo/map.md`): prévia **só visual** de 6 climas em Las Vegas, aprovada em ajustes sucessivos pelo usuário: árido, noite com iluminação, pista escura, chuva, tempestade e gelo. **F2** troca o clima (ação `weather_next`); `-- --weather=chuva` começa num clima.
+- **Testes:** 70 GUT passando; `smell_check` 0; arte com determinismo, paleta (70 cores) e emenda verificados. 60–70 FPS em renderização por software.
+- **Último retorno do usuário (19h):** gostou; pediu commit/handoff para continuar amanhã. Sem ajuste visual pendente conhecido.
 
-## Leia nesta ordem (e só o necessário)
+## Próximo passo (escolha do usuário)
 
-1. `CLAUDE.md`: regras do projeto, decisões fechadas e fluxo.
-2. `docs/PLANO_MESTRE.md`: visão, números-alvo, decisões, roadmap e tickets.
-3. O ticket que for implementar, em `.scratch/fatia-vertical/issues/NN-*.md`, e a `spec.md` da mesma pasta.
-4. Só quando o ticket pedir: `docs/referencia/analise-top-gear.md` (números do original), `docs/adr/*`, `GLOSSARY.md`.
+1. **Ajustes visuais**, se ele pedir ao rever `climas_las_vegas_v2.mp4`. Mostrar sempre com clipe gravado e quadros conferidos de perto.
+2. **Ticket 04** (`.scratch/fatia-vertical/issues/04-*.md`): carro dirigível, centrífuga, fora da pista. Nele entram também os **faróis de verdade** (hoje o facho é fixo no shader), a física por clima (aderência na chuva/gelo, ver `mundo-vivo` 01–04) e as partículas do carro (fumaça de pneu, poeira, spray, fogo do nitro no 06). A arte dos carros: arquétipos da época, **sem marcas nem cópia de modelo real**.
 
-## Skills sugeridas para a próxima sessão
+## Leia nesta ordem (só o necessário)
 
-- `implement` (por ticket). Ela chama `tdd` e, no fim, `code-review`.
-- `godot-testing` (GUT headless) e `godot`, para a seção "Godot structure" dos tickets.
-- `pseudo3d-road` (tickets 02, 03, 04, 07), `godot-genre-racing` (08–11; ignorar VehicleBody3D) e `rfxgen` (12).
-- `handoff` ao encerrar uma sessão longa, para atualizar este arquivo.
+1. `CLAUDE.md` (regras, decisões fechadas, fluxo).
+2. O ticket da vez + `spec.md` da mesma pasta.
+3. Se mexer em arte: `assets/sprites/README.md` (pipeline, tamanhos prontos, climas por troca de paleta).
+4. Só se precisar: `docs/PLANO_MESTRE.md`, `docs/adr/*`, `docs/referencia/analise-top-gear.md`.
 
-## Como retomar numa conta nova (passo a passo)
+## Mapa do código (o que existe hoje)
 
-1. **Abra o projeto.** Na mesma máquina, use `C:\Users\Jose\Documents\TOP_RACER`. Em outra máquina: `git clone https://github.com/josefralmeidaads/top-racer` (privado).
-2. **Node da REA:** rode `nvm use 24.22.1`. A versão está no `.nvmrc`. Rode `nvm install 24.22.1` antes, se ainda não tiver essa versão.
-3. **Skills no Claude Code**, rodando no PowerShell, na raiz do projeto:
-   ```powershell
-   New-Item -ItemType Directory -Force .claude\skills | Out-Null
-   Copy-Item -Recurse -Force .agents\skills\* .claude\skills\
-   ```
-4. **REA na conta nova** (o registro MCP fica no seu usuário do Windows; refaça se a conta ou a máquina mudar):
-   `npx rea-agents setup`. Marque Claude Code, VS Code e Copilot CLI, **sem** o Claude Desktop. Depois rode `npx rea-agents doctor`.
-5. **Ghidra (opcional, só para análise nativa):** `powershell -ExecutionPolicy Bypass -File .\setup-ghidra.ps1`.
-6. **Git:** depois do push inicial, confira com `git status`. O resultado deve ser "nothing to commit". Se a pasta local ainda não estiver ligada ao GitHub:
-   ```powershell
-   git remote add origin https://github.com/josefralmeidaads/top-racer.git
-   git fetch origin
-   git branch -u origin/main main
-   ```
-7. **Godot:** rode `. .\tools\godot-path.ps1; & $GodotBin --headless --path . --quit`. Deve terminar sem erro.
-8. Abra o Claude Code na pasta e cole o **prompt de retomada** abaixo.
+| Onde | O quê |
+|---|---|
+| `scripts/race/` | simulador puro (ticket 01): `RaceSimulator`, `TuningData`, `CarSpec`, `CarState`, `CarInput` |
+| `scripts/track/` | `TrackData`, `SegmentData`, `RoadsideObject`, `TrackBuilder` (scatter_mix, row), `tracks/las_vegas.gd` |
+| `scripts/render/` | `RoadProjection` (puro), `RoadRenderer` (pista **linha a linha**, listras de 2,5 m), `RoadsideRenderer` (sprites em retângulo de pixels inteiros + sombra), `SpriteSizes` (tamanhos prontos em 1:1), `RoadView` (uma metade: fundo, pista, objetos, efeitos, clima), `WeatherPreset`, `Lightning`, `RoadTheme`, `BackdropLayer`, `RoadViewSettings` |
+| `scripts/art/` | `TopRacerPalette` (70 cores, 5 bits/canal, **cada RGB único**), `PixelCanvas` (com `reduced`, `pieces`), `PixelFont` |
+| `scripts/scenes/` | `race.gd` (tela dividida, câmeras a 180 km/h, troca de clima), `thunder.gd` (trovão sintetizado) |
+| `scenes/` | `main.tscn` → `race.tscn` (TopView/BottomView, SubViewport 256×112) → `road_view.tscn` |
+| `shaders/` | `palette_swap.gdshader` (clima por tabela de consulta; faróis; luz dos postes; clarão; reflexo molhado), `heat_haze.gdshader` |
+| `tools/art/` | `gen_sprites.gd`, `desert_background.gd`, `desert_props.gd`, `make_desert_theme.gd`, `make_weathers.gd`, `check_palette.gd`, `check_tiling.gd`, `generate.ps1`/`generate.sh` |
+| `resources/` | `tuning_padrao.tres`, `road_view_padrao.tres`, `themes/desert.tres` (gerado), `weather/*.tres` (gerados) |
 
-## Prompt de retomada (cole na conta nova)
+**Ordem dos nós em `road_view.tscn` importa** (há testes): Backdrop → Lightning → Road → HeatHaze → Roadside → partículas → `BackBufferCopy` → Weather. Os materiais de shader são `resource_local_to_scene` (um por metade).
+
+## Como o Claude trabalha neste projeto (funcionou hoje)
+
+- **Código e testes na nuvem**, num clone: `git clone --depth 1 https://github.com/josefralmeidaads/top-racer` (usar `add_repo` com acesso push se pedir).
+- **Godot 4.7.2 Linux**: baixar `Godot_v4.7.2-stable_linux.x86_64.zip` do GitHub da godotengine (**precisa de autorização do usuário** na sessão). Testes: `godot --headless --path . -s addons/gut/gut_cmdln.gd -gexit`. Rodar `--import` antes, se houver classes novas.
+- **Arte**: `GODOT=<bin> tools/art/generate.sh --verify` (gera, confere determinismo, paleta e emenda, regenera tema e climas). **Nunca editar** PNGs nem `desert.tres`/`weather/*.tres` à mão.
+- **Clipe para revisar**: `xvfb-run -a -s "-screen 0 1280x1024x24" godot --path . --rendering-driver opengl3 --write-movie /tmp/mv/f.png --fixed-fps 60 --quit-after 480 -- --weather=noite`, depois abrir os quadros. Conferir de perto, não só "rodou".
+- **Verificação Godot**: `python3 .agents/skills/godot/scripts/smell_check.py scripts scenes` (0 achados).
+- **Commit** no clone com `user.name "José Almeida"` / `josefralmeidaads@users.noreply.github.com`, push com `-c push.negotiate=true`.
+- **Atualizar o PC do usuário** (pasta `C:\Users\Jose\Documents\TOP_RACER`, git local **sem credenciais** no ambiente do Claude): `git bundle create <saída>.bundle <commit_antigo>..main` → `device_commit_files` para a **raiz** da pasta (não dá para gravar em `.git`) → no `device_bash`: `git fetch ./x.bundle main:refs/remotes/origin/main && git merge --ff-only origin/main && rm x.bundle`. Para o git não deixar `.lock`, pedir **uma vez por sessão** a permissão de apagar na pasta (`device_request_delete_permission`). O usuário também pode só rodar `git pull` no PowerShell.
+- **Referência do original**: só **composição** (proporções, escala, densidade), nunca pixels/cores/sprites (ADR-0002/0006; recusado com explicação ao usuário). Emulação: `pip install stable-retro numpy pillow`, scripts de `tools/analise-original/` com `TG_ROM` apontando para a ROM que o usuário anexar. A REA/Ghidra **não lê** o 65816 do SNES.
+
+## Lições do dia (evitar repetir)
+
+- Arte em blocos 2×2 e grão no chão ficaram **pixelados demais**; o equilíbrio aprovado é traço 1× com contorno fino, chão liso com listras de dois tons (2,5 m) e zebra fina (8%).
+- Sprite reduzido por amostragem nearest **distorce**: usar os tamanhos prontos (`SpriteSizes`) em 1:1.
+- Dois efeitos que leem a tela (calor + troca de paleta) precisam de `BackBufferCopy` entre eles.
+- Um material de shader numa cena instanciada duas vezes é **compartilhado** sem `resource_local_to_scene`.
+- Duas cores com o mesmo RGB quebram a troca de paleta (teste garante cores únicas).
+
+## Prompt de retomada (cole na nova sessão)
 
 ```
 Leia HANDOFF.md e CLAUDE.md do TOP_RACER e siga-os. Responda sempre em português do Brasil.
-Rode /implement no ticket .scratch/fatia-vertical/issues/01-simulador-e-tuning-base.md
-(teste primeiro com GUT headless). Ao terminar: code-review, marcar o ticket como done,
-commit com a mensagem "ticket 01: ..." e push. Depois faça o mesmo com o ticket 02.
+Clone o repo, baixe o Godot 4.7.2 Linux (eu autorizo), rode os testes GUT headless e
+confirme que os 70 passam. Depois pergunte se faço ajustes nos climas ou sigo para o
+ticket 04 (/implement com TDD, code-review, ticket done, commit, push e atualizar minha
+pasta local pelo bundle como descrito no HANDOFF).
 ```
 
-## Fora do git (só nesta máquina; não se perde, mas não viaja)
+## Na máquina do usuário (Windows), se for trabalhar localmente
 
-| Pasta | O que é | Se faltar em outra máquina |
-|---|---|---|
-| `referencia/original/` | 32 vídeos, 28 imagens, 32 CSV de telemetria (207 MB) | Refazer com `tools/analise-original/` + a sua ROM; os números já estão na análise |
-| `tools/ghidra_12.2_PUBLIC`, `tools/jdk-25.0.5+8` | Ghidra + JDK portátil | Rodar `setup-ghidra.ps1` depois de baixar de novo |
-| `Top_Gear_(USA).sfc`, `Top_Gear.zip` | a sua ROM | Nunca versionar (ADR-0002) |
+- Pasta: `C:\Users\Jose\Documents\TOP_RACER`; `git pull` atualiza. Rodar o jogo: `. .\tools\godot-path.ps1; & $GodotBin --path .` (F2 troca o clima).
+- Node da REA: `nvm use 24.22.1` (não trocar para 22). REA numa conta nova: `npx rea-agents setup` (Claude Code, VS Code, Copilot CLI; **sem** Claude Desktop) e `npx rea-agents doctor`.
+- Skills no Claude Code local: `New-Item -ItemType Directory -Force .claude\skills; Copy-Item -Recurse -Force .agents\skills\* .claude\skills\`.
 
-## Cuidados para não causar bugs
+## Fora do git (só na máquina do usuário)
 
-- **Não versionar** a ROM, `referencia/original/`, `tools/ghidra_*`, `tools/jdk-*` nem `.godot/`. O `.gitignore` já cobre tudo isso.
-- `tools/` e `referencia/original/` têm `.gdignore`, para o Godot não importar milhares de arquivos.
-- **Não trocar o Node com `nvm use 22`**: o registro da REA aponta para `C:\nvm4w\nodejs`.
-- O render deve suportar **altura variável**: a tela é sempre dividida, com 2 metades de 112 linhas (ADR-0005).
-- Tuning **só** em `TuningData` (ADR-0003). Lógica **só** no simulador puro (ADR-0004).
-- Arte e música **só** geradas por nós (ADR-0006/0007). Nada vindo do original.
+| Pasta | O que é |
+|---|---|
+| `referencia/original/` | vídeos, imagens e telemetria do original (refazer com `tools/analise-original/` + ROM) |
+| `tools/ghidra_12.2_PUBLIC`, `tools/jdk-25.0.5+8` | Ghidra + JDK (`setup-ghidra.ps1`) |
+| `Top_Gear_(USA).sfc`, `Top_Gear.zip` | a ROM — **nunca versionar** (ADR-0002) |
+
+## Cuidados
+
+- Não versionar ROM, `referencia/original/`, `tools/ghidra_*`, `tools/jdk-*`, `.godot/`, `__pycache__/` (`.gitignore` cobre).
+- `tools/` tem `.gdignore`: scripts de lá usam `preload`, não `class_name`.
+- Tela sempre dividida, 2 × 112 linhas (ADR-0005). Tuning só em `TuningData` (ADR-0003). Lógica só no simulador puro (ADR-0004). Arte e som só nossos (ADR-0006/0007).
