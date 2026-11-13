@@ -74,8 +74,12 @@ static func sizes_of(path: String, canvas: PixelCanvas) -> Dictionary[String, Pi
 		var h: int = roundi(canvas.height * f)
 		if h < MIN_SIZE_PX or w < 2:
 			break
-		var name := "%s/%03d.png" % [base, roundi(f * 100.0)]
-		out[name] = canvas if f == 1.0 else canvas.reduced(w, h, Pal.INK)
+		var reduced: PixelCanvas = canvas if f == 1.0 else canvas.reduced(w, h, Pal.INK)
+		# Um tamanho que saia em pedaços (ou vazio) não é publicado: o jogo usa o menor
+		# tamanho inteiro que existir.
+		if reduced.pieces() != canvas.pieces():
+			break
+		out["%s/%03d.png" % [base, roundi(f * 100.0)]] = reduced
 	return out
 
 

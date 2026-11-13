@@ -192,9 +192,21 @@ func save_png(path: String) -> void:
 
 ## Versão reduzida para `new_width`×`new_height`, como um tamanho pré-desenhado de
 ## cartucho: tira o contorno externo, reduz o corpo escolhendo em cada bloco a cor mais
-## frequente (vazio se o bloco for mais vazio que cheio) e refaz o contorno de 1 px em
-## `outline_colour`. O pé continua no pé (os blocos são contados de baixo para cima).
+## frequente e refaz o contorno de 1 px em `outline_colour`. Um bloco fica cheio se ao
+## menos um quarto dele tem corpo; se ainda assim o resultado sair em mais pedaços que o
+## original, refaz enchendo qualquer bloco com corpo (traços finos engrossam, não se
+## partem). O pé continua no pé (os blocos são contados de baixo para cima).
 func reduced(new_width: int, new_height: int, outline_colour: int) -> PixelCanvas:
+	var out := _reduced(new_width, new_height, outline_colour, 4)
+	if out.pieces() != pieces():
+		# Em tamanhos minúsculos o traço engrossa em vez de sumir: qualquer corpo no
+		# bloco já o preenche.
+		out = _reduced(new_width, new_height, outline_colour, 1 << 30)
+	return out
+
+
+## `fill_ratio_inv`: o bloco fica cheio se corpo × fill_ratio_inv >= tamanho do bloco.
+func _reduced(new_width: int, new_height: int, outline_colour: int, fill_ratio_inv: int) -> PixelCanvas:
 	var body := duplicate_canvas()
 	for y: int in height:
 		for x: int in width:
@@ -223,7 +235,7 @@ func reduced(new_width: int, new_height: int, outline_colour: int) -> PixelCanva
 					if v != TRANSPARENT:
 						filled += 1
 						counts[v] = counts.get(v, 0) + 1
-			if filled * 2 < total or counts.is_empty():
+			if counts.is_empty() or filled * fill_ratio_inv < total:
 				continue
 			var best: int = -1
 			var best_n: int = -1
@@ -240,3 +252,25 @@ func duplicate_canvas() -> PixelCanvas:
 	var out := PixelCanvas.new(width, height)
 	out.data = data.duplicate()
 	return out
+
+
+## Quantas peças (grupos de pixels opacos ligados, inclusive na diagonal) o canvas tem.
+func pieces() -> int:
+	var seen := PackedByteArray()
+	seen.resize(width * height)
+	var count: int = 0
+	for y: int in height:
+		for x: int in width:
+			if seen[y * width + x] == 1 or not is_opaque(x, y):
+				continue
+			count += 1
+			var stack: Array[Vector2i] = [Vector2i(x, y)]
+			seen[y * width + x] = 1
+			while not stack.is_empty():
+				var p: Vector2i = stack.pop_back()
+				for offset: Vector2i in NEIGHBOURS_8:
+					var q: Vector2i = p + offset
+					if inside(q.x, q.y) and seen[q.y * width + q.x] == 0 and is_opaque(q.x, q.y):
+						seen[q.y * width + q.x] = 1
+						stack.append(q)
+	return count

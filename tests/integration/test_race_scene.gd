@@ -27,3 +27,12 @@ func test_a_camera_percorre_a_pista_e_da_a_volta() -> void:
 	await wait_process_frames(30)
 	var road: RoadRenderer = view.get_node("Road")
 	assert_gt(road.strip_count(), 20, "continua desenhando depois da linha de chegada")
+
+
+func test_o_calor_nao_deforma_os_objetos_de_beira() -> void:
+	var race: Node = add_child_autofree(RACE_SCENE.instantiate())
+	await wait_process_frames(1)
+	var view: Node = race.get_node("TopView/SubViewport/RoadView")
+	var calor := view.get_node("HeatHaze").get_index()
+	assert_gt(calor, view.get_node("Road").get_index(), "o calor treme a pista e o fundo")
+	assert_lt(calor, view.get_node("Roadside").get_index(), "mas os objetos são desenhados depois, intactos")

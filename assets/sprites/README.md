@@ -2,7 +2,7 @@
 
 Toda a arte é **gerada por script** (ADR-0006), no modelo do pipeline do `scanline-racer`: `PixelCanvas` indexado (só índices da paleta, nada é misturado), dithering Bayer no lugar de degradê, contorno em `ink` nos objetos, sementes fixas. Traço em 1× com detalhe (contorno fino, 3–4 tons por material), no nível dos sprites do `scanline-racer`; a pedra e a rocha grande usam o pintor de rocha dele (facetas, rachaduras, estratos). 
 
-**Tamanhos prontos (sem distorção).** Como nos cartuchos, cada objeto de beira e cada quadro da palha seca existe em vários tamanhos pré-desenhados: `roadside/<tipo>/100.png` (original), `088`, `075`, `063`, `050`, `044`, `038`, `031`, `025`, `019`, `013` (percentual). Cada redução tira o contorno, reduz o corpo pela cor mais frequente de cada bloco e refaz o contorno de 1 px (`PixelCanvas.reduced`). No jogo, `SpriteSizes.pick` escolhe o maior tamanho que cabe e o `RoadsideRenderer` desenha em 1:1, num retângulo de pixels inteiros; perto da câmera, só amplia o original por múltiplos inteiros. Assim os contornos nunca se desencontram. Cada objeto ganha uma sombra elíptica sob o pé (cor `sand_shadow`), para a direita (a luz vem do alto à esquerda), que o crava no chão.
+**Tamanhos prontos (sem distorção).** Como nos cartuchos, cada objeto de beira e cada quadro da palha seca existe em vários tamanhos pré-desenhados: `roadside/<tipo>/100.png` (original), `088`, `075`, `063`, `050`, `044`, `038`, `031`, `025`, `019`, `013` (percentual). Cada redução tira o contorno, reduz o corpo pela cor mais frequente de cada bloco e refaz o contorno de 1 px (`PixelCanvas.reduced`); se sair em mais pedaços que o original, refaz engrossando os traços finos, e um tamanho que ainda assim se parta não é publicado. `tests/unit/test_sprite_art.gd` garante que todo tamanho é uma peça só com contorno inteiro. No jogo, `SpriteSizes.pick` escolhe o maior tamanho que cabe e o `RoadsideRenderer` desenha em 1:1, num retângulo de pixels inteiros; perto da câmera, só amplia o original por múltiplos inteiros. Assim os contornos nunca se desencontram. Cada objeto ganha uma sombra elíptica sob o pé (cor `sand_shadow`), para a direita (a luz vem do alto à esquerda), que o crava no chão.
 
 > Testado e descartado em 2026-11-13: arte em meia resolução ampliada 2× e grão na areia/asfalto deixaram tudo pixelado demais na comparação lado a lado com a referência gravada; o original usa chão e asfalto lisos com listras de dois tons.
 
@@ -58,7 +58,7 @@ Sem textura: o `RoadRenderer` desenha a pista linha a linha com cores lisas da p
 |---|---|---|
 | `tumbleweed_0/` … `tumbleweed_3/` | 16×16 (original) | palha seca rolando pela pista (0,9 m), quadros da rotação, cada um com seus tamanhos |
 
-A poeira (`CPUParticles2D` na `RoadView`, cor `sand_light`) e o tremor de calor (`shaders/heat_haze.gdshader`, desloca linhas inteiras de pixels perto do horizonte) não têm sprite.
+A poeira (`CPUParticles2D` na `RoadView`, cor `sand_light`) e o tremor de calor (`shaders/heat_haze.gdshader`, desloca linhas inteiras de pixels perto do horizonte) não têm sprite. O calor é desenhado depois da pista e do fundo e **antes** dos objetos: só o asfalto e as serras tremem; os sprites ficam intactos.
 
 ## Objetos de beira (`roadside/<tipo>/<percentual>.png`)
 
