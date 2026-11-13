@@ -6,7 +6,9 @@ from PIL import Image
 BUTTONS = ['B','Y','SELECT','START','UP','DOWN','LEFT','RIGHT','A','X','L','R']
 
 class Emu:
-    def __init__(self, rom='/home/claude/rom/tg.sfc', outdir='/home/claude/tg/out'):
+    def __init__(self, rom=None, outdir=None):
+        rom = rom or os.environ.get('TG_ROM', '../../Top_Gear_(USA).sfc')
+        outdir = outdir or os.environ.get('TG_OUT', 'out')
         self.em = retro.RetroEmulator(rom)
         self.data = retro.data.GameData()
         self.em.configure_data(self.data)
@@ -86,7 +88,7 @@ def enter_name(e, name, pos=(0,0)):
         e.tap('A',3,12)
     e.step([],60)
 
-def new_race(e, car=0, manual=True, menu_state='out/st_menu.bin', ctrl=0):
+def new_race(e, car=0, manual=True, menu_state='out/st_menu.bin', ctrl=0, play=True):
     e.load(open(menu_state,'rb').read()); e.step([],5)
     e.tap('A',4,80)                      # 1 PLAYER -> name
     e.tap('UP',4,20); e.tap('UP',4,20); e.tap('RIGHT',4,20); e.tap('A',4,30)   # 'T'
@@ -100,9 +102,26 @@ def new_race(e, car=0, manual=True, menu_state='out/st_menu.bin', ctrl=0):
     if car in (1,3): e.tap('RIGHT',4,40)
     if car in (2,3): e.tap('DOWN',4,40)
     e.tap('A',4,90)                      # -> options
+    if not play: return e
     for i in range(4): e.tap('DOWN',4,30)
     e.tap('A',4,10)                      # PLAY GAME
     return e
+
+def make_states(outdir='out'):
+    """Cria do zero os estados que os outros scripts usam:
+    out/st_menu.bin (tela OPTIONS) e out/st_opts_ready.bin (OPTIONS com jogador configurado, carro vermelho, AUTO)."""
+    os.makedirs(outdir, exist_ok=True)
+    e = Emu()
+    e.step([], 1860)                     # logo Kemco + titulo completo (mesmo tempo da analise)
+    e.tap('START', 4, 90); e.tap('START', 4, 90)
+    open(os.path.join(outdir, 'st_menu.bin'), 'wb').write(e.save())
+    new_race(e, car=0, manual=False, menu_state=os.path.join(outdir, 'st_menu.bin'), play=False)
+    open(os.path.join(outdir, 'st_opts_ready.bin'), 'wb').write(e.save())
+    e.shot('check_options')              # deve mostrar a tela OPTIONS
+    return e
+
+if __name__ == '__main__':
+    make_states(); print('estados criados em out/: st_menu.bin, st_opts_ready.bin (confira out/check_options.png)')
 
 def poke(e, addr, val, typ='|u1'):
     e.data.memory.assign(addr, typ, val)
