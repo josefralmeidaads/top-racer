@@ -1,0 +1,121 @@
+extends GutTest
+## Projeção pseudo-3D da pista (ADR-0001, skill pseudo3d-road): funções puras, sem nós.
+
+const W := 256
+const META_TELA := Vector2i(256, 112)
+const TELA_CHEIA := Vector2i(256, 224)
+
+
+func _projecao(tamanho: Vector2i = META_TELA) -> RoadProjection:
+	return RoadProjection.new(RoadViewSettings.new(), tamanho)
+
+
+func _faixas(pista: TrackData, camera: RoadCamera, tamanho: Vector2i = META_TELA) -> Array[RoadStrip]:
+	var faixas: Array[RoadStrip] = []
+	var n := _projecao(tamanho).build_strips(pista, camera, faixas)
+	return faixas.slice(0, n)
+
+
+func test_ponto_central_a_frente_cai_no_meio_da_tela() -> void:
+	for tamanho in [META_TELA, TELA_CHEIA]:
+		var proj := _projecao(tamanho)
+		for z in [5.0, 20.0, 80.0, 300.0]:
+			var p := proj.project(0.0, -3.0, z)
+			assert_almost_eq(p.x, W / 2.0, 0.0001, "z=%.0f m, tela %s" % [z, tamanho])
+
+
+func test_escala_cai_com_a_distancia() -> void:
+	var proj := _projecao()
+	var anterior := INF
+	for z in [2.0, 5.0, 20.0, 80.0, 300.0]:
+		var escala := proj.project(0.0, -3.0, z).z
+		assert_lt(escala, anterior, "mais longe, menor (z=%.0f m)" % z)
+		anterior = escala
+
+
+func test_o_chao_converge_para_o_horizonte_dentro_da_altura_pedida() -> void:
+	for tamanho in [META_TELA, TELA_CHEIA]:
+		var proj := _projecao(tamanho)
+		var perto := proj.project(0.0, -3.0, 6.0).y
+		var longe := proj.project(0.0, -3.0, 2000.0).y
+		assert_between(longe, 0.0, perto, "longe fica acima do perto (tela %s)" % tamanho)
+		assert_almost_eq(longe, proj.horizon_y(), 1.0, "no infinito o chão encosta no horizonte")
+		assert_lt(proj.horizon_y(), float(tamanho.y), "horizonte dentro da tela")
+
+
+func test_reta_mantem_a_pista_no_centro() -> void:
+	var faixas := _faixas(TrackBuilder.new().add_straight(200).build(), RoadCamera.new())
+	assert_gt(faixas.size(), 20, "desenha bastante pista à frente")
+	for f in faixas:
+		assert_almost_eq(f.near.x, W / 2.0, 0.001, "segmento %d" % f.index)
+		assert_almost_eq(f.far.x, W / 2.0, 0.001, "segmento %d" % f.index)
+
+
+func test_faixas_vao_de_perto_para_longe_e_cobrem_o_pe_da_tela() -> void:
+	var faixas := _faixas(TrackBuilder.new().add_straight(200).build(), RoadCamera.new())
+	assert_gte(faixas[0].near.y, float(META_TELA.y), "a primeira faixa começa no pé da tela (sem buraco)")
+	for k in range(1, faixas.size()):
+		assert_lt(faixas[k].far.y, faixas[k - 1].far.y, "cada faixa termina mais alto que a anterior")
+		assert_lt(faixas[k].far.z, faixas[k - 1].far.z, "e mais estreita")
+
+
+func test_curva_a_direita_desloca_os_segmentos_distantes_para_a_direita() -> void:
+	var pista := TrackBuilder.new().add_straight(10).add_curve(8, 40, 8, 2.0).add_straight(100).build()
+	var faixas := _faixas(pista, RoadCamera.new())
+	var depois_da_entrada := faixas.filter(func(f: RoadStrip) -> bool: return f.index >= 20 and f.index < 50)
+	assert_false(depois_da_entrada.is_empty())
+	for f in depois_da_entrada:
+		assert_gt(f.far.x, W / 2.0, "segmento %d à direita do centro" % f.index)
+
+
+func test_curva_a_esquerda_vai_para_a_esquerda() -> void:
+	var pista := TrackBuilder.new().add_straight(10).add_curve(8, 40, 8, -2.0).add_straight(100).build()
+	for f in _faixas(pista, RoadCamera.new()):
+		if f.index >= 20 and f.index < 50:
+			assert_lt(f.far.x, W / 2.0, "segmento %d à esquerda do centro" % f.index)
+
+
+func test_camera_a_direita_ve_a_pista_a_esquerda() -> void:
+	var camera := RoadCamera.new()
+	camera.x = 0.5
+	var faixas := _faixas(TrackBuilder.new().add_straight(200).build(), camera)
+	assert_lt(faixas[0].near.x, W / 2.0)
+	assert_almost_eq(faixas[-1].far.x, W / 2.0, 1.0, "no horizonte, perspectiva converge para o centro")
+
+
+func test_morro_esconde_o_que_vem_depois_do_topo() -> void:
+	var pista := TrackBuilder.new().add_straight(4).add_hill(12, 12.0).add_hill(12, -12.0).add_straight(150).build()
+	var faixas := _faixas(pista, RoadCamera.new())
+	var indices := faixas.map(func(f: RoadStrip) -> int: return f.index)
+	assert_true(indices.has(10), "a subida aparece")
+	assert_false(indices.has(22), "a descida logo depois do topo fica escondida")
+
+
+func test_faixa_guarda_o_clipe_do_que_esta_na_frente() -> void:
+	var faixas := _faixas(TrackBuilder.new().add_straight(200).build(), RoadCamera.new())
+	for k in range(1, faixas.size()):
+		assert_almost_eq(faixas[k].clip_y, faixas[k - 1].far.y, 0.001, "clipe = topo da faixa da frente")
+
+
+func test_perto_do_fim_da_volta_ve_o_segmento_0_adiante() -> void:
+	var pista := TrackBuilder.new().add_straight(120).build()
+	var camera := RoadCamera.new()
+	camera.z_m = pista.length_m() - 12.0
+	var indices := _faixas(pista, camera).map(func(f: RoadStrip) -> int: return f.index)
+	assert_between(indices[0], 117, 119, "começa antes da linha de chegada")
+	assert_true(indices.has(0) and indices.has(10), "e continua na volta seguinte")
+	camera.z_m += pista.length_m() * 2.0
+	var depois := _faixas(pista, camera).map(func(f: RoadStrip) -> int: return f.index)
+	assert_eq(depois, indices, "a mesma vista duas voltas depois")
+
+
+func test_reaproveita_as_faixas_entre_quadros() -> void:
+	var proj := _projecao()
+	var pista := TrackBuilder.new().add_straight(200).build()
+	var faixas: Array[RoadStrip] = []
+	proj.build_strips(pista, RoadCamera.new(), faixas)
+	var primeira := faixas[0]
+	var tamanho := faixas.size()
+	proj.build_strips(pista, RoadCamera.new(), faixas)
+	assert_same(faixas[0], primeira, "o mesmo objeto, sem alocar de novo")
+	assert_eq(faixas.size(), tamanho, "a lista não cresce")

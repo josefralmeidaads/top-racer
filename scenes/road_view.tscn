@@ -1,0 +1,32 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/render/road_view.gd" id="1_view"]
+[ext_resource type="Script" path="res://scripts/render/road_renderer.gd" id="2_road"]
+[ext_resource type="Resource" path="res://resources/road_view_padrao.tres" id="3_settings"]
+[ext_resource type="Resource" path="res://resources/themes/desert.tres" id="4_theme"]
+
+[node name="RoadView" type="Node2D"]
+script = ExtResource("1_view")
+settings = ExtResource("3_settings")
+road_theme = ExtResource("4_theme")
+
+[node name="Sky" type="Parallax2D" parent="."]
+unique_name_in_owner = true
+repeat_times = 2
+ignore_camera_scroll = true
+
+[node name="Sprite2D" type="Sprite2D" parent="Sky"]
+
+[node name="Horizon" type="Parallax2D" parent="."]
+unique_name_in_owner = true
+repeat_times = 3
+ignore_camera_scroll = true
+
+[node name="Sprite2D" type="Sprite2D" parent="Horizon"]
+
+[node name="Road" type="Node2D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("2_road")
+
+[node name="SpritePool" type="Node2D" parent="."]
+unique_name_in_owner = true

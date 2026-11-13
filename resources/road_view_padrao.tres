@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="RoadViewSettings" format=3]
+
+[ext_resource type="Script" path="res://scripts/render/road_view_settings.gd" id="1_jirxj"]
+
+[resource]
+script = ExtResource("1_jirxj")

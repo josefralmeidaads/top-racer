@@ -5,8 +5,9 @@ Atualizado em 2026-11-13. Este arquivo é a **fonte única** para uma sessão no
 ## Onde paramos
 
 - **Fase 0 (preparação) concluída.** O grill-me está fechado e as 4 decisões abertas foram respondidas (ver `docs/grill-me/sessao-01-respondida-com-rea.md`, seção "Respostas do usuário").
-- **Fase 1 (fatia vertical) em andamento.** Tickets **01** (simulador + TuningData + GUT) e **02** (dados de pista Las Vegas) estão `done`, com 21 testes GUT passando no headless.
-- **Próximo passo exato:** ticket **03** em `.scratch/fatia-vertical/issues/`.
+- **Fase 1 (fatia vertical) em andamento.** Tickets **01** (simulador + TuningData + GUT), **02** (dados de pista Las Vegas) e **03** (render pseudo-3D, tela dividida) estão `done`, com 35 testes GUT passando no headless.
+- **Próximo passo exato:** ticket **04** (carro dirigível, centrífuga, fora da pista) em `.scratch/fatia-vertical/issues/`.
+- **Clipe de verificação visual** (Linux): `xvfb-run -a godot --path . --rendering-driver opengl3 --write-movie /tmp/mv/f.png --fixed-fps 60 --quit-after 600`.
 - **Como trabalhar a partir do Claude (nuvem):** clonar o repo, rodar o GUT com o Godot 4.7.2 Linux headless (`-s addons/gut/gut_cmdln.gd -gexit`), commitar e dar push no clone; no Windows, `git pull`. O git da pasta local não tem credenciais no ambiente do Claude.
 - **Emulação do original:** `tools/analise-original/` roda direto num Linux com `pip install stable-retro numpy pillow` (testado em 2026-11-13: estados de menu + corrida completa de Las Vegas em ~10 s, vídeo/áudio/telemetria batendo com a análise). A REA/Ghidra **não** abre a ROM: o processador 65816 do SNES não é suportado.
 

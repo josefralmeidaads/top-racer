@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="RoadTheme" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/dunes_desert.png" id="1_2euxg"]
+[ext_resource type="Texture2D" path="res://assets/sprites/cactus.png" id="2_l0t82"]
+[ext_resource type="Texture2D" path="res://assets/sprites/sign_curve_left.png" id="3_iwi0f"]
+[ext_resource type="Texture2D" path="res://assets/sprites/sign_curve_right.png" id="4_ue27c"]
+[ext_resource type="Texture2D" path="res://assets/sprites/sign_pits.png" id="5_fcuf4"]
+[ext_resource type="Script" path="res://scripts/render/road_theme.gd" id="6_q45jj"]
+[ext_resource type="Texture2D" path="res://assets/sprites/sky_desert.png" id="7_vykh5"]
+
+[resource]
+script = ExtResource("6_q45jj")
+sky = ExtResource("7_vykh5")
+horizon = ExtResource("1_2euxg")
+object_textures = Dictionary[StringName, Texture2D]({
+&"cactus": ExtResource("2_l0t82"),
+&"curve_sign_left": ExtResource("3_iwi0f"),
+&"curve_sign_right": ExtResource("4_ue27c"),
+&"pit_sign": ExtResource("5_fcuf4")
+})
+object_heights_m = Dictionary[StringName, float]({
+&"cactus": 4.0,
+&"curve_sign_left": 2.5,
+&"curve_sign_right": 2.5,
+&"pit_sign": 3.0
+})

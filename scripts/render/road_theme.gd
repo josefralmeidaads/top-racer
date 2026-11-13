@@ -1,0 +1,23 @@
+class_name RoadTheme
+extends Resource
+## Cores e arte de um tema de pista (deserto, verde, noite...). As cores do chão são
+## desenhadas pelo RoadRenderer; os objetos de beira usam as texturas daqui.
+
+@export_group("Chão")
+@export var ground_light: Color = Color8(227, 187, 120)
+@export var ground_dark: Color = Color8(214, 170, 102)
+@export var road_light: Color = Color8(93, 98, 102)
+@export var road_dark: Color = Color8(87, 92, 96)
+@export var rumble_light: Color = Color8(242, 242, 242)
+@export var rumble_dark: Color = Color8(200, 48, 44)
+@export var lane_line: Color = Color8(242, 242, 242)
+
+@export_group("Fundo")
+@export var sky: Texture2D
+@export var horizon: Texture2D
+
+@export_group("Objetos de beira")
+## Textura por tipo (RoadsideObject.kind), com a base no pé da imagem.
+@export var object_textures: Dictionary[StringName, Texture2D] = {}
+## Altura no mundo, em metros, por tipo: define a escala do sprite.
+@export var object_heights_m: Dictionary[StringName, float] = {}
