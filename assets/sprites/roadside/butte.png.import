@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://du8t0b4aa5unk"
-path="res://.godot/imported/sand.png-b4ea88c02aee546838628bb6e1451719.ctex"
+uid="uid://stm7odw0cwml"
+path="res://.godot/imported/butte.png-1c91a050c7a9c9aad05ce6f3601b4909.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/ground/sand.png"
-dest_files=["res://.godot/imported/sand.png-b4ea88c02aee546838628bb6e1451719.ctex"]
+source_file="res://assets/sprites/roadside/butte.png"
+dest_files=["res://.godot/imported/butte.png-1c91a050c7a9c9aad05ce6f3601b4909.ctex"]
 
 [params]
 

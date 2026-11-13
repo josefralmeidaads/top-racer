@@ -15,6 +15,7 @@ const OBJECTS: Dictionary[StringName, Array] = {
 	&"cactus_small": ["cactus_small.png", 3.0],
 	&"cactus_barrel": ["cactus_barrel.png", 1.1],
 	&"rock": ["rock.png", 1.8],
+	&"butte": ["butte.png", 16.0],
 	&"bush": ["bush.png", 1.2],
 	&"pole": ["pole.png", 9.0],
 	&"curve_sign_left": ["sign_curve_left.png", 3.0],
@@ -39,13 +40,10 @@ func _init() -> void:
 	theme.ground_light = Pal.color(Pal.SAND)
 	theme.ground_dark = Pal.color(Pal.SAND_DARK)
 	theme.road_light = Pal.color(Pal.ASPHALT_LIGHT)
-	theme.road_dark = Pal.color(Pal.ASPHALT)
+	theme.road_dark = Pal.color(Pal.ASPHALT_DARK)
 	theme.rumble_light = Pal.color(Pal.WHITE)
 	theme.rumble_dark = Pal.color(Pal.RED)
 	theme.lane_line = Pal.color(Pal.BONE)
-	theme.ground_texture = load(SPRITES + "ground/sand.png")
-	theme.road_texture = load(SPRITES + "ground/road.png")
-	theme.grain_texels_per_m = 8.0
 	for frame: int in 4:
 		theme.tumbleweed_frames.append(load(SPRITES + "effects/tumbleweed_%d.png" % frame))
 	theme.tumbleweed_height_m = 0.9

@@ -1,9 +1,10 @@
 class_name RoadRenderer
 extends Node2D
 ## Desenha a pista LINHA A LINHA da tela, como os jogos de corrida de 16 bits: para cada
-## linha, sabe a distância daquele pedaço de chão, então a areia e o asfalto ganham grão
-## em perspectiva correta (sem distorção) e as listras alternam por segmento. Cada linha
-## tem chão, zebra, asfalto, faixas centrais e, no pit, a faixa do pit lane.
+## linha, sabe a distância daquele pedaço de chão no mundo, então as listras de dois tons
+## (chão, asfalto e zebra) alternam a cada `stripe_length_m` metros em perspectiva
+## correta, independente do tamanho do segmento. Cada linha tem chão, zebra, asfalto,
+## faixas centrais e, no pit, a faixa do pit lane. Cores lisas da paleta.
 ## Retângulos de 1 px de altura repetidos: o caso em que `_draw()` é a primitiva nativa.
 
 var _strips: Array[RoadStrip] = []
@@ -13,12 +14,11 @@ var _settings: RoadViewSettings
 var _theme: RoadTheme
 var _size: Vector2i
 var _horizon_y: float = 0.0
-## Por linha da tela: índice do segmento (-1 = sem pista), centro, meia largura em px,
-## posição na pista e tons. Refeito a cada quadro sem alocar.
+## Por linha da tela: índice do segmento (-1 = sem pista), centro, meia largura em px e
+## tons. Refeito a cada quadro sem alocar.
 var _row_strip := PackedInt32Array()
 var _row_cx := PackedFloat32Array()
 var _row_hw := PackedFloat32Array()
-var _row_z := PackedFloat32Array()
 var _row_light: Array[bool] = []
 var _row_pit: Array[bool] = []
 
@@ -29,7 +29,6 @@ func setup(track: TrackData, settings: RoadViewSettings, theme: RoadTheme, size:
 	_theme = theme
 	_size = size
 	_horizon_y = horizon_y
-	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 
 
 ## Recebe os segmentos visíveis deste quadro (de perto para longe) e redesenha.
@@ -61,14 +60,13 @@ func _draw() -> void:
 		return
 	draw_rect(Rect2(0.0, _horizon_y, _size.x, _size.y - _horizon_y), _theme.ground_dark)
 	_build_rows()
-	# Passadas separadas (chão, cores lisas, asfalto, faixas) para o desenho sair em
+	# Passadas separadas (chão, zebra/pit, asfalto, faixas) para o desenho sair em
 	# poucos lotes; como as linhas não se sobrepõem, a ordem não muda a imagem.
 	var rumble := 1.0 + _settings.rumble_width
 	var pit_out := rumble + _settings.pit_lane_width
-	var hw_m := _settings.road_half_width_m
 	for y in _size.y:
 		if _row_strip[y] >= 0:
-			_span(0.0, _size.x, y, _theme.ground_texture, _ground_color(y), _row_cx[y], _row_hw[y] / hw_m, _row_z[y], _row_light[y])
+			_flat(0.0, _size.x, y, _theme.ground_light if _row_light[y] else _theme.ground_dark)
 	for y in _size.y:
 		if _row_strip[y] < 0:
 			continue
@@ -81,9 +79,7 @@ func _draw() -> void:
 		_flat(cx - rumble * hw, cx + rumble * hw, y, rumble_color)
 	for y in _size.y:
 		if _row_strip[y] >= 0:
-			var cx := _row_cx[y]
-			var hw := _row_hw[y]
-			_span(cx - hw, cx + hw, y, _theme.road_texture, _road_color(y), cx, hw / hw_m, _row_z[y], _row_light[y])
+			_flat(_row_cx[y] - _row_hw[y], _row_cx[y] + _row_hw[y], y, _road_color(y))
 	var lanes := _settings.lane_count
 	var line := _settings.lane_line_width
 	for y in _size.y:
@@ -103,7 +99,6 @@ func _build_rows() -> void:
 		_row_strip.resize(h)
 		_row_cx.resize(h)
 		_row_hw.resize(h)
-		_row_z.resize(h)
 		_row_light.resize(h)
 		_row_pit.resize(h)
 	_row_strip.fill(-1)
@@ -111,7 +106,6 @@ func _build_rows() -> void:
 		var s := _strips[k]
 		var y0 := maxi(ceili(s.far.y), 0)
 		var y1 := mini(mini(floori(s.near.y), ceili(s.clip_y) - 1), h - 1)
-		var light := (s.index / _settings.rumble_segments) % 2 == 0
 		var pit := _track.segments[s.index].surface == SegmentData.Surface.PIT
 		for y in range(y0, y1 + 1):
 			if _row_strip[y] >= 0:
@@ -120,13 +114,9 @@ func _build_rows() -> void:
 			_row_strip[y] = s.index
 			_row_cx[y] = row.x
 			_row_hw[y] = row.y
-			_row_z[y] = lerpf(s.near_z_m, s.far_z_m, row.z)
-			_row_light[y] = light
+			var z_m := lerpf(s.near_z_m, s.far_z_m, row.z)
+			_row_light[y] = posmod(floori(z_m / _settings.stripe_length_m), 2) == 0
 			_row_pit[y] = pit
-
-
-func _ground_color(y: int) -> Color:
-	return _theme.ground_light if _row_light[y] else _theme.ground_dark
 
 
 func _road_color(y: int) -> Color:
@@ -139,21 +129,3 @@ func _flat(x0: float, x1: float, y: int, color: Color) -> void:
 	var b := clampi(roundi(x1), 0, _size.x)
 	if b > a:
 		draw_rect(Rect2(a, y, b - a, 1), color)
-
-
-## Trecho com grão: a textura (tom claro em cima, escuro embaixo) é amostrada na posição
-## do mundo (lateral × distância); longe, quando um texel ficaria menor que um pixel, usa
-## a cor lisa (sem cintilação).
-func _span(x0: float, x1: float, y: int, texture: Texture2D, color: Color, cx: float, px_per_m: float, z_m: float, light: bool) -> void:
-	var a := clampi(roundi(x0), 0, _size.x)
-	var b := clampi(roundi(x1), 0, _size.x)
-	if b <= a:
-		return
-	var tpm := _theme.grain_texels_per_m
-	if texture == null or px_per_m < tpm:
-		draw_rect(Rect2(a, y, b - a, 1), color)
-		return
-	var half_h := texture.get_height() / 2
-	var v := floorf(fposmod(z_m * tpm, half_h)) + (0 if light else half_h)
-	var u0 := (a - cx) / px_per_m * tpm
-	draw_texture_rect_region(texture, Rect2(a, y, b - a, 1), Rect2(u0, v, (b - a) / px_per_m * tpm, 1.0))

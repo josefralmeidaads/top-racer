@@ -1,6 +1,5 @@
 extends SceneTree
-## Cada camada de fundo (em meia resolução) pintada no padrão x e em x + WIDTH tem de
-## bater pixel a pixel
+## Cada camada de fundo pintada no padrão x e em x + WIDTH tem de bater pixel a pixel
 ## (sem costura quando a camada repete). Saída 0 = ok, 1 = alguma camada com costura.
 ##
 ## Rodar:  godot --headless --path . -s res://tools/art/check_tiling.gd

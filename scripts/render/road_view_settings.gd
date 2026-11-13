@@ -20,13 +20,14 @@ extends Resource
 @export var curve_m_per_unit: float = 0.5
 ## Plano de corte: o que está mais perto que isto não é projetado.
 @export var near_m: float = 0.5
-## Segmentos por tom de asfalto e de zebra (alternância que dá a sensação de velocidade).
-@export var rumble_segments: int = 2
+## Comprimento de cada listra de tom (chão, asfalto e zebra), em metros no mundo: a
+## alternância que dá a sensação de velocidade. Na referência gravada, ~2,5 m por tom.
+@export var stripe_length_m: float = 2.5
 ## Faixas de rolamento (as linhas tracejadas ficam entre elas).
 @export var lane_count: int = 3
 ## Largura da zebra e da linha central, em meias larguras de pista.
-@export var rumble_width: float = 0.2
-@export var lane_line_width: float = 0.05
+@export var rumble_width: float = 0.08
+@export var lane_line_width: float = 0.03
 ## Faixa do pit lane à direita (largura, em meias larguras de pista).
 @export var pit_lane_width: float = 0.6
 ## O fundo desliza `sky_scroll_px_per_m` × curva × metros andados; cada camada do tema
@@ -34,7 +35,9 @@ extends Resource
 @export var sky_scroll_px_per_m: float = 0.6
 ## Tamanhos fixos dos sprites, como os tamanhos pré-desenhados dos cartuchos de 16 bits:
 ## a escala calculada desce para o degrau anterior (os saltos de tamanho ficam visíveis).
-@export var sprite_scales: PackedFloat32Array = PackedFloat32Array([0.125, 0.25, 0.375, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0, 4.0])
+@export var sprite_scales: PackedFloat32Array = PackedFloat32Array([
+	0.125, 0.1875, 0.25, 0.3125, 0.375, 0.4375, 0.5, 0.625, 0.75, 0.875,
+	1.0, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0, 4.0])
 
 
 ## Distância focal normalizada: 1 / tan(fov/2).

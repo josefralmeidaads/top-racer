@@ -6,6 +6,8 @@ const CACTUS := &"cactus"
 const CACTUS_SMALL := &"cactus_small"
 const CACTUS_BARREL := &"cactus_barrel"
 const ROCK := &"rock"
+## Formação grande de rocha vermelha, longe da pista.
+const BUTTE := &"butte"
 const BUSH := &"bush"
 ## Poste de telégrafo: fila regular ao longo da pista.
 const POLE := &"pole"

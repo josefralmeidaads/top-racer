@@ -31,9 +31,12 @@ const BILLBOARDS: Array[Array] = [
 const NEAR_KINDS: Array[StringName] = [&"cactus_small", &"bush", &"bush", &"cactus_barrel", &"rock"]
 const MID_KINDS: Array[StringName] = [&"cactus", &"cactus", &"cactus_small", &"rock"]
 const FAR_KINDS: Array[StringName] = [&"cactus", &"bush", &"rock", &"cactus_small"]
+## Formações grandes de rocha (24 m de largura): bem longe, de vez em quando.
+const BUTTE_KINDS: Array[StringName] = [&"butte"]
 const NEAR_OFFSET := Vector2(1.5, 2.2)
 const MID_OFFSET := Vector2(2.4, 3.3)
 const FAR_OFFSET := Vector2(4.0, 6.5)
+const BUTTE_OFFSET := Vector2(9.0, 13.0)
 const SEED := 1200
 
 
@@ -58,7 +61,8 @@ static func build() -> TrackData:
 		var s: int = SEED + 10 * side
 		builder.scatter_mix(NEAR_KINDS, side, 2, 1, NEAR_OFFSET, s + 1) \
 			.scatter_mix(MID_KINDS, side, 4, 2 if side > 0 else 0, MID_OFFSET, s + 2) \
-			.scatter_mix(FAR_KINDS, side, 6, 3, FAR_OFFSET, s + 3)
+			.scatter_mix(FAR_KINDS, side, 6, 3, FAR_OFFSET, s + 3) \
+			.scatter_mix(BUTTE_KINDS, side, 22, 7 if side > 0 else 18, BUTTE_OFFSET, s + 4)
 	var track := builder.build()
 	track.display_name = "Las Vegas"
 	track.country = "EUA"

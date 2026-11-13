@@ -123,9 +123,9 @@ func test_reaproveita_as_faixas_entre_quadros() -> void:
 
 func test_sprites_em_tamanhos_fixos() -> void:
 	var s := RoadViewSettings.new()
-	assert_eq(s.snap_sprite_scale(0.9), 0.75, "desce para o degrau anterior")
+	assert_eq(s.snap_sprite_scale(0.9), 0.875, "desce para o degrau anterior")
 	assert_eq(s.snap_sprite_scale(1.0), 1.0)
-	assert_eq(s.snap_sprite_scale(1.49), 1.0)
+	assert_eq(s.snap_sprite_scale(1.49), 1.25)
 	assert_eq(s.snap_sprite_scale(0.01), s.sprite_scales[0], "nunca some por arredondar para zero")
 	assert_eq(s.snap_sprite_scale(99.0), s.sprite_scales[-1])
 

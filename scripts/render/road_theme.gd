@@ -12,15 +12,6 @@ extends Resource
 @export var rumble_dark: Color = Color8(200, 48, 44)
 @export var lane_line: Color = Color8(242, 242, 242)
 
-@export_group("Grão")
-## Texturas que repetem, aplicadas em perspectiva linha a linha: tom claro na metade de
-## cima, tom escuro na de baixo (as mesmas cores da paleta das cores lisas acima).
-## Sem textura, o chão fica liso.
-@export var ground_texture: Texture2D
-@export var road_texture: Texture2D
-## Texels da textura por metro no mundo.
-@export var grain_texels_per_m: float = 8.0
-
 @export_group("Fundo")
 ## Camadas de trás para a frente (céu primeiro).
 @export var backdrops: Array[BackdropLayer] = []
