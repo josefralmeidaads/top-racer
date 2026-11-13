@@ -6,10 +6,6 @@ extends Node2D
 
 @export var settings: RoadViewSettings
 @export var road_theme: RoadTheme
-## Sprites de objetos reutilizados; criados uma vez no _ready.
-@export var sprite_pool_size: int = 320
-## Objetos menores que isto na tela (em px de altura) não são desenhados.
-@export var min_sprite_height_px: float = 2.0
 ## Quantas palhas secas ficam rolando ao mesmo tempo (se o tema tiver palha).
 @export var tumbleweed_count: int = 3
 ## Onde elas nascem à frente da câmera (metros) e quão rápido cruzam a pista
@@ -22,10 +18,8 @@ var camera := RoadCamera.new()
 
 var _projection: RoadProjection
 var _strips: Array[RoadStrip] = []
-var _sprites: Array[Sprite2D] = []
 var _layers: Array[Parallax2D] = []
 var _tumbleweeds: Array[Tumbleweed] = []
-var _tumble_sprites: Array[Sprite2D] = []
 var _rng := RandomNumberGenerator.new()
 var _horizon_scroll_px: float = 0.0
 var _drift_s: float = 0.0
@@ -35,8 +29,7 @@ var _moved_m: float = 0.0
 
 @onready var _backdrop: Node2D = %Backdrop
 @onready var _road: RoadRenderer = %Road
-@onready var _pool: Node2D = %SpritePool
-@onready var _effects: Node2D = %Effects
+@onready var _roadside: RoadsideRenderer = %Roadside
 @onready var _dust: CPUParticles2D = %Dust
 @onready var _heat: ColorRect = %HeatHaze
 
@@ -50,15 +43,6 @@ class Tumbleweed:
 	var phase: float
 
 
-func _ready() -> void:
-	for i in sprite_pool_size:
-		var sprite := Sprite2D.new()  # godot-ok: pool criado uma vez (ticket 03), reaproveitado a cada quadro
-		sprite.region_enabled = true
-		sprite.visible = false
-		_pool.add_child(sprite)
-		_sprites.append(sprite)
-
-
 ## Liga a pista; `view_size` é a área útil desta metade (ex.: 256×112).
 ## `effects_seed` muda onde a palha seca aparece (cada metade da tela tem a sua).
 func setup(track_data: TrackData, view_size: Vector2i, effects_seed: int = 1) -> void:
@@ -66,6 +50,7 @@ func setup(track_data: TrackData, view_size: Vector2i, effects_seed: int = 1) ->
 	_projection = RoadProjection.new(settings, view_size)
 	var horizon_y := roundf(_projection.horizon_y())
 	_road.setup(track, settings, road_theme, view_size, horizon_y)
+	_roadside.shadow_color = road_theme.shadow_color
 	_build_backdrop(horizon_y)
 	_setup_effects(view_size, horizon_y, effects_seed)
 	_last_z = camera.z_m
@@ -77,8 +62,8 @@ func _process(delta: float) -> void:
 	_scroll_backdrop(delta)
 	var count := _projection.build_strips(track, camera, _strips)
 	_road.show_strips(_strips, count)
+	_move_tumbleweeds(delta)
 	_place_objects(count)
-	_update_tumbleweeds(delta, count)
 
 
 ## Uma Parallax2D por camada do tema, criadas uma vez (o tema decide quantas são).
@@ -113,59 +98,39 @@ func _scroll_backdrop(delta: float) -> void:
 		_layers[i].scroll_offset.x = roundf(_horizon_scroll_px * data.scroll_factor - _drift_s * data.drift_px_s)
 
 
-## Objetos de beira de longe para perto (os de perto ficam por cima), cortados pela
-## pista da frente nos morros.
+## Objetos de beira e palha seca, de longe para perto (os de perto ficam por cima),
+## cortados pela pista da frente nos morros.
 func _place_objects(count: int) -> void:
-	var used := 0
+	_roadside.clear()
+	var cam_z := fposmod(camera.z_m, track.length_m())
 	for k in range(count - 1, -1, -1):
 		var strip := _strips[k]
 		for obj in track.segments[strip.index].objects:
-			if used == _sprites.size():
-				break
-			if _place_sprite(_sprites[used], obj, strip):
-				used += 1
-	for i in range(used, _sprites.size()):
-		_sprites[i].visible = false
+			_place_object(obj, strip)
+		for t in _tumbleweeds:
+			if t.ahead_m >= strip.near_z_m - cam_z and t.ahead_m < strip.far_z_m - cam_z:
+				_place_tumbleweed(t, strip, cam_z)
+	_roadside.commit()
 
 
-func _place_sprite(sprite: Sprite2D, obj: RoadsideObject, strip: RoadStrip) -> bool:
-	var texture: Texture2D = road_theme.object_textures.get(obj.kind)
-	if texture == null:
-		return false
+func _place_object(obj: RoadsideObject, strip: RoadStrip) -> void:
+	var sizes: SpriteSizes = road_theme.object_sizes.get(obj.kind)
+	if sizes == null:
+		return
 	var height_m: float = road_theme.object_heights_m.get(obj.kind, 1.0)
-	if strip.near_scale * height_m < min_sprite_height_px:
-		return false
-	var tex_size := Vector2(texture.get_size())
-	var sprite_scale := settings.snap_sprite_scale(strip.near_scale * height_m / tex_size.y)
-	var bottom := strip.near.y
-	# Só a parte acima de clip_y aparece: o resto está atrás do morro da frente.
-	var visible_h := floorf(minf(tex_size.y, (strip.clip_y - (bottom - tex_size.y * sprite_scale)) / sprite_scale))
-	if visible_h <= 0.0:
-		return false
-	sprite.texture = texture
-	sprite.scale = Vector2(sprite_scale, sprite_scale)
-	sprite.region_rect = Rect2(0.0, 0.0, tex_size.x, visible_h)
-	sprite.offset = Vector2(0.0, -tex_size.y + visible_h / 2.0)
-	sprite.position = Vector2(roundf(strip.near.x + obj.offset * strip.near.z), roundf(bottom))
-	sprite.visible = true
-	return true
+	var pick := sizes.pick(strip.near_scale * height_m)
+	if pick.x < 0:
+		return
+	_roadside.add(sizes.textures[pick.x], pick.y, strip.near.x + obj.offset * strip.near.z, strip.near.y, strip.clip_y)
 
 
 # --- efeitos do tema: palha seca, poeira e calor ----------------------------------------
 
 func _setup_effects(view_size: Vector2i, horizon_y: float, effects_seed: int) -> void:
 	_rng.seed = effects_seed
-	for sprite in _tumble_sprites:
-		sprite.queue_free()
-	_tumble_sprites.clear()
 	_tumbleweeds.clear()
 	if not road_theme.tumbleweed_frames.is_empty():
 		for i in tumbleweed_count:
-			var sprite := Sprite2D.new()  # godot-ok: uma por palha, criadas uma vez no setup
-			sprite.region_enabled = true
-			sprite.visible = false
-			_effects.add_child(sprite)
-			_tumble_sprites.append(sprite)
 			var t := Tumbleweed.new()
 			_respawn(t, true)
 			_tumbleweeds.append(t)
@@ -188,42 +153,27 @@ func _respawn(t: Tumbleweed, anywhere: bool) -> void:
 
 ## A palha fica parada no mundo (a câmera se aproxima dela) e cruza a pista com o vento,
 ## quicando. Quando passa da câmera ou sai pela direita, nasce de novo lá na frente.
-func _update_tumbleweeds(delta: float, count: int) -> void:
-	for i in _tumbleweeds.size():
-		var t := _tumbleweeds[i]
+func _move_tumbleweeds(delta: float) -> void:
+	for t in _tumbleweeds:
 		t.ahead_m -= _moved_m
 		t.x += t.speed * delta
 		t.phase += t.speed * delta * 3.0
 		if t.ahead_m < 3.0 or t.x > 7.0:
 			_respawn(t, false)
-		_place_tumbleweed(_tumble_sprites[i], t, count)
 
 
-func _place_tumbleweed(sprite: Sprite2D, t: Tumbleweed, count: int) -> void:
-	sprite.visible = false
-	var cam_z := fposmod(camera.z_m, track.length_m())
-	for k in count:
-		var s := _strips[k]
-		var z1 := s.near_z_m - cam_z
-		var z2 := s.far_z_m - cam_z
-		if t.ahead_m < z1 or t.ahead_m >= z2:
-			continue
-		var frac := (t.ahead_m - z1) / (z2 - z1)
-		var hw := 1.0 / lerpf(1.0 / s.near.z, 1.0 / s.far.z, frac)
-		var row_t := (hw - s.near.z) / (s.far.z - s.near.z) if s.far.z != s.near.z else 0.0
-		var ground_y := lerpf(s.near.y, s.far.y, row_t)
-		if ground_y > s.clip_y:
-			return
-		var px_per_m := hw / settings.road_half_width_m
-		var frames := road_theme.tumbleweed_frames
-		var texture := frames[int(t.phase * 2.0) % frames.size()]
-		var tex := Vector2(texture.get_size())
-		var sprite_scale := settings.snap_sprite_scale(px_per_m * road_theme.tumbleweed_height_m / tex.y)
-		var hop := absf(sin(t.phase)) * 0.6 * px_per_m
-		sprite.texture = texture
-		sprite.region_rect = Rect2(Vector2.ZERO, tex)
-		sprite.scale = Vector2(sprite_scale, sprite_scale)
-		sprite.offset = Vector2(0.0, -tex.y / 2.0)
-		sprite.position = Vector2(roundf(lerpf(s.near.x, s.far.x, row_t) + t.x * hw), roundf(ground_y - hop))
-		sprite.visible = true
+func _place_tumbleweed(t: Tumbleweed, s: RoadStrip, cam_z: float) -> void:
+	var z1 := s.near_z_m - cam_z
+	var z2 := s.far_z_m - cam_z
+	var frac := (t.ahead_m - z1) / (z2 - z1)
+	var hw := 1.0 / lerpf(1.0 / s.near.z, 1.0 / s.far.z, frac)
+	var row_t := (hw - s.near.z) / (s.far.z - s.near.z) if s.far.z != s.near.z else 0.0
+	var ground_y := lerpf(s.near.y, s.far.y, row_t)
+	var px_per_m := hw / settings.road_half_width_m
+	var frames := road_theme.tumbleweed_frames
+	var sizes := frames[int(t.phase * 2.0) % frames.size()]
+	var pick := sizes.pick(px_per_m * road_theme.tumbleweed_height_m)
+	if pick.x < 0:
 		return
+	var hop := absf(sin(t.phase)) * 0.6 * px_per_m
+	_roadside.add(sizes.textures[pick.x], pick.y, lerpf(s.near.x, s.far.x, row_t) + t.x * hw, ground_y - hop, s.clip_y, hop < 1.0)

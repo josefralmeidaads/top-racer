@@ -33,23 +33,9 @@ extends Resource
 ## O fundo desliza `sky_scroll_px_per_m` × curva × metros andados; cada camada do tema
 ## multiplica isso pelo seu `scroll_factor`.
 @export var sky_scroll_px_per_m: float = 0.6
-## Tamanhos fixos dos sprites, como os tamanhos pré-desenhados dos cartuchos de 16 bits:
-## a escala calculada desce para o degrau anterior (os saltos de tamanho ficam visíveis).
-@export var sprite_scales: PackedFloat32Array = PackedFloat32Array([
-	0.125, 0.1875, 0.25, 0.3125, 0.375, 0.4375, 0.5, 0.625, 0.75, 0.875,
-	1.0, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0, 4.0])
 
 
 ## Distância focal normalizada: 1 / tan(fov/2).
 func camera_depth() -> float:
 	return 1.0 / tan(deg_to_rad(fov_deg) / 2.0)
 
-
-## Escala do sprite: o maior degrau de `sprite_scales` que não passa de `scale`
-## (o menor degrau, se `scale` for menor que todos).
-func snap_sprite_scale(scale: float) -> float:
-	var best := sprite_scales[0]
-	for s in sprite_scales:
-		if s <= scale + 0.0001:
-			best = s
-	return best

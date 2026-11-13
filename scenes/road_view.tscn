@@ -1,10 +1,11 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/render/road_view.gd" id="1_view"]
 [ext_resource type="Script" path="res://scripts/render/road_renderer.gd" id="2_road"]
 [ext_resource type="Resource" path="res://resources/road_view_padrao.tres" id="3_settings"]
 [ext_resource type="Resource" path="res://resources/themes/desert.tres" id="4_theme"]
 [ext_resource type="Shader" path="res://shaders/heat_haze.gdshader" id="5_heat"]
+[ext_resource type="Script" path="res://scripts/render/roadside_renderer.gd" id="6_roadside"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_heat"]
 shader = ExtResource("5_heat")
@@ -21,11 +22,9 @@ unique_name_in_owner = true
 unique_name_in_owner = true
 script = ExtResource("2_road")
 
-[node name="SpritePool" type="Node2D" parent="."]
+[node name="Roadside" type="Node2D" parent="."]
 unique_name_in_owner = true
-
-[node name="Effects" type="Node2D" parent="."]
-unique_name_in_owner = true
+script = ExtResource("6_roadside")
 
 [node name="Dust" type="CPUParticles2D" parent="."]
 unique_name_in_owner = true

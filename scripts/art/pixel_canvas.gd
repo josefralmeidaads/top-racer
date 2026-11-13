@@ -188,3 +188,55 @@ func save_png(path: String) -> void:
 	var err: Error = to_image().save_png(path)
 	if err != OK:
 		push_error("save_png failed for %s: %s" % [path, error_string(err)])
+
+
+## Versão reduzida para `new_width`×`new_height`, como um tamanho pré-desenhado de
+## cartucho: tira o contorno externo, reduz o corpo escolhendo em cada bloco a cor mais
+## frequente (vazio se o bloco for mais vazio que cheio) e refaz o contorno de 1 px em
+## `outline_colour`. O pé continua no pé (os blocos são contados de baixo para cima).
+func reduced(new_width: int, new_height: int, outline_colour: int) -> PixelCanvas:
+	var body := duplicate_canvas()
+	for y: int in height:
+		for x: int in width:
+			if get_px(x, y) != outline_colour:
+				continue
+			for offset: Vector2i in NEIGHBOURS_4:
+				if not is_opaque(x + offset.x, y + offset.y):
+					body.set_px(x, y, TRANSPARENT)
+					break
+	var out := PixelCanvas.new(new_width, new_height)
+	var fx: float = float(width) / new_width
+	var fy: float = float(height) / new_height
+	for ty: int in new_height:
+		var y1: int = height - floori((new_height - 1 - ty) * fy)
+		var y0: int = mini(y1 - 1, height - floori((new_height - ty) * fy))
+		for tx: int in new_width:
+			var x0: int = floori(tx * fx)
+			var x1: int = maxi(x0 + 1, floori((tx + 1) * fx))
+			var counts: Dictionary[int, int] = {}
+			var filled: int = 0
+			var total: int = 0
+			for y: int in range(y0, y1):
+				for x: int in range(x0, x1):
+					total += 1
+					var v: int = body.get_px(x, y)
+					if v != TRANSPARENT:
+						filled += 1
+						counts[v] = counts.get(v, 0) + 1
+			if filled * 2 < total or counts.is_empty():
+				continue
+			var best: int = -1
+			var best_n: int = -1
+			for v: int in counts:
+				if counts[v] > best_n or (counts[v] == best_n and v < best):
+					best = v
+					best_n = counts[v]
+			out.set_px(tx, ty, best)
+	out.outline(outline_colour)
+	return out
+
+
+func duplicate_canvas() -> PixelCanvas:
+	var out := PixelCanvas.new(width, height)
+	out.data = data.duplicate()
+	return out

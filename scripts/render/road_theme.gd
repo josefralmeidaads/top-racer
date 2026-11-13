@@ -11,20 +11,22 @@ extends Resource
 @export var rumble_light: Color = Color8(242, 242, 242)
 @export var rumble_dark: Color = Color8(200, 48, 44)
 @export var lane_line: Color = Color8(242, 242, 242)
+## Sombra dos objetos no chão.
+@export var shadow_color: Color = Color8(170, 115, 57)
 
 @export_group("Fundo")
 ## Camadas de trás para a frente (céu primeiro).
 @export var backdrops: Array[BackdropLayer] = []
 
 @export_group("Objetos de beira")
-## Textura por tipo (RoadsideObject.kind), com a base no pé da imagem.
-@export var object_textures: Dictionary[StringName, Texture2D] = {}
+## Tamanhos prontos por tipo (RoadsideObject.kind), com a base no pé da imagem.
+@export var object_sizes: Dictionary[StringName, SpriteSizes] = {}
 ## Altura no mundo, em metros, por tipo: define a escala do sprite.
 @export var object_heights_m: Dictionary[StringName, float] = {}
 
 @export_group("Ambiente")
-## Quadros da palha seca que rola pela pista (vazio = sem palha).
-@export var tumbleweed_frames: Array[Texture2D] = []
+## Quadros da palha seca que rola pela pista, cada um com seus tamanhos (vazio = sem palha).
+@export var tumbleweed_frames: Array[SpriteSizes] = []
 @export var tumbleweed_height_m: float = 0.9
 ## Cor da poeira levada pelo vento (alpha 0 = sem poeira).
 @export var dust_color: Color = Color(0, 0, 0, 0)

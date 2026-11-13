@@ -16,6 +16,11 @@ const PREVIEW: String = "res://assets/preview/desert_sheet.png"
 const SEED_CLOUDS: int = 3301
 const SEED_FAR: int = 4127
 const SEED_NEAR: int = 5519
+## Tamanhos pré-desenhados de cada objeto de beira (fração do tamanho original), como os
+## tamanhos prontos dos cartuchos: o jogo escolhe um e desenha em 1:1, sem reamostrar.
+const SIZE_FACTORS: Array[float] = [1.0, 0.875, 0.75, 0.625, 0.5, 0.4375, 0.375, 0.3125, 0.25, 0.1875, 0.125]
+## Abaixo disto (em px de altura) não vale a pena um tamanho.
+const MIN_SIZE_PX: int = 4
 
 
 func _init() -> void:
@@ -50,6 +55,27 @@ static func sprites() -> Dictionary[String, PixelCanvas]:
 	out["roadside/billboard_motel.png"] = Props.billboard("MOTEL", "24 HORAS", Pal.CYAN, Pal.INK, Pal.WHITE)
 	for frame: int in 4:
 		out["effects/tumbleweed_%d.png" % frame] = Props.tumbleweed(frame)
+	var sized: Dictionary[String, PixelCanvas] = {}
+	for path: String in out:
+		if path.begins_with("background"):
+			sized[path] = out[path]
+			continue
+		sized.merge(sizes_of(path, out[path]))
+	return sized
+
+
+## Os tamanhos de um sprite: "roadside/cactus.png" vira "roadside/cactus/100.png",
+## "roadside/cactus/088.png"... (percentual com 3 dígitos).
+static func sizes_of(path: String, canvas: PixelCanvas) -> Dictionary[String, PixelCanvas]:
+	var out: Dictionary[String, PixelCanvas] = {}
+	var base := path.get_basename()
+	for f: float in SIZE_FACTORS:
+		var w: int = roundi(canvas.width * f)
+		var h: int = roundi(canvas.height * f)
+		if h < MIN_SIZE_PX or w < 2:
+			break
+		var name := "%s/%03d.png" % [base, roundi(f * 100.0)]
+		out[name] = canvas if f == 1.0 else canvas.reduced(w, h, Pal.INK)
 	return out
 
 
@@ -80,7 +106,7 @@ func _preview(out: Dictionary[String, PixelCanvas]) -> void:
 	var x: int = 0
 	var row_h: int = 0
 	for path: String in out:
-		if path.begins_with("background"):
+		if path.begins_with("background") or not path.ends_with("/100.png"):
 			continue
 		var c: PixelCanvas = out[path]
 		if x + c.width > 512:

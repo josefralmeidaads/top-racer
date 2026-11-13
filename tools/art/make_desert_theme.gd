@@ -44,8 +44,9 @@ func _init() -> void:
 	theme.rumble_light = Pal.color(Pal.WHITE)
 	theme.rumble_dark = Pal.color(Pal.RED)
 	theme.lane_line = Pal.color(Pal.BONE)
+	theme.shadow_color = Pal.color(Pal.SAND_SHADOW)
 	for frame: int in 4:
-		theme.tumbleweed_frames.append(load(SPRITES + "effects/tumbleweed_%d.png" % frame))
+		theme.tumbleweed_frames.append(_sizes("effects/tumbleweed_%d" % frame))
 	theme.tumbleweed_height_m = 0.9
 	theme.dust_color = Pal.color(Pal.SAND_LIGHT)
 	theme.heat_haze = true
@@ -57,8 +58,23 @@ func _init() -> void:
 		layer.lift_px = entry[3]
 		theme.backdrops.append(layer)
 	for kind: StringName in OBJECTS:
-		theme.object_textures[kind] = load(SPRITES + "roadside/" + OBJECTS[kind][0])
+		theme.object_sizes[kind] = _sizes("roadside/" + String(OBJECTS[kind][0]).get_basename())
 		theme.object_heights_m[kind] = OBJECTS[kind][1]
 	var err := ResourceSaver.save(theme, OUT)
 	print("tema do deserto salvo em %s (%s)" % [OUT, error_string(err)])
 	quit(0 if err == OK else 1)
+
+
+## Os tamanhos prontos de um sprite (pasta `dir` em assets/sprites/), do maior ao menor.
+func _sizes(dir: String) -> SpriteSizes:
+	var sizes := SpriteSizes.new()
+	var files := DirAccess.get_files_at(SPRITES + dir)
+	var pngs: Array[String] = []
+	for f in files:
+		if f.get_extension() == "png":
+			pngs.append(f)
+	pngs.sort()
+	pngs.reverse()
+	for f in pngs:
+		sizes.textures.append(load(SPRITES + dir + "/" + f))
+	return sizes

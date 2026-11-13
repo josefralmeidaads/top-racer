@@ -12,6 +12,8 @@ func test_duas_metades_de_256x112_cada_uma_com_a_sua_pista() -> void:
 		assert_eq(viewport.size, Vector2i(256, 112), nome)
 		var road: RoadRenderer = viewport.get_node("RoadView/Road")
 		assert_gt(road.strip_count(), 20, "%s desenha a pista" % nome)
+		var roadside: RoadsideRenderer = viewport.get_node("RoadView/Roadside")
+		assert_gt(roadside.item_count(), 10, "%s desenha objetos de beira" % nome)
 
 
 func test_a_camera_percorre_a_pista_e_da_a_volta() -> void:

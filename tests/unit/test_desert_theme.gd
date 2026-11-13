@@ -5,7 +5,7 @@ const THEME := preload("res://resources/themes/desert.tres")
 
 
 func test_cores_do_chao_sao_da_paleta() -> void:
-	for nome in ["ground_light", "ground_dark", "road_light", "road_dark", "rumble_light", "rumble_dark", "lane_line"]:
+	for nome in ["ground_light", "ground_dark", "road_light", "road_dark", "rumble_light", "rumble_dark", "lane_line", "shadow_color"]:
 		var cor: Color = THEME.get(nome)
 		assert_gte(TopRacerPalette.index_of(cor), 0, "%s está na paleta" % nome)
 
@@ -21,7 +21,8 @@ func test_paleta_cabe_no_hardware_de_16_bits() -> void:
 func test_todo_objeto_de_las_vegas_tem_sprite_e_altura() -> void:
 	for segmento in LasVegasTrack.build().segments:
 		for obj in segmento.objects:
-			assert_true(THEME.object_textures.has(obj.kind), "sprite de %s" % obj.kind)
+			assert_true(THEME.object_sizes.has(obj.kind), "sprite de %s" % obj.kind)
+			assert_gte(THEME.object_sizes[obj.kind].textures.size(), 5, "tamanhos prontos de %s" % obj.kind)
 			assert_gt(THEME.object_heights_m.get(obj.kind, 0.0), 0.0, "altura de %s" % obj.kind)
 
 
