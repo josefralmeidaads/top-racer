@@ -1,0 +1,20 @@
+# Godot 4
+.godot/
+/android/
+
+# Ferramentas locais grandes (Ghidra, JDK portatil) - nao versionar
+/tools/ghidra_*/
+/tools/jdk-*/
+
+# ROM original: so referencia local, nao versionar
+*.sfc
+*.smc
+/Top_Gear.zip
+
+# Capturas do jogo original: so referencia local, nunca versionar (ADR-0002)
+/referencia/original/
+
+# Saidas das ferramentas de analise (capturas derivadas da ROM)
+/tools/analise-original/out/
+*.bin
+*.bundle

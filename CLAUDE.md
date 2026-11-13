@@ -1,0 +1,55 @@
+# TOP_RACER
+
+Jogo de corrida 2D em pixel art, feito em **Godot 4.7.2** (GDScript, renderer Compatibility).
+
+## Projeto
+
+- Resolução interna 256x224 (estilo SNES), janela 1024x896, escala inteira, filtro nearest, snap de pixel.
+- Cena inicial: `res://scenes/main.tscn`. Código em `scripts/`, cenas em `scenes/`, arte/som em `assets/`, testes em `tests/`.
+- Ações de input (Project Settings > Input Map): `accelerate`, `brake`, `steer_left`, `steer_right`, `nitro`, `pause`. Use sempre as ações, nunca teclas fixas.
+- Rodar o Godot pela linha de comando (PowerShell, na raiz):
+  - `. .\tools\godot-path.ps1` define `$GodotBin`
+  - `& $GodotBin --headless --path . --quit` checa o projeto sem janela
+  - `& $GodotBin --path .` roda o jogo
+- `tools/` tem `.gdignore`: o Godot não importa nada dali.
+
+## Ferramentas locais
+
+- Ghidra 12.2 em `tools/ghidra_12.2_PUBLIC` (usa o JDK 25 portátil em `tools/jdk-25.0.5+8`), ligado à REA por `GHIDRA_INSTALL_DIR`.
+- `Top_Gear_(USA).sfc` é só referência de gameplay; não copiar código nem assets da ROM para o jogo.
+
+## Referência do jogo original (privado, educacional)
+
+- Análise completa com números medidos: `docs/referencia/analise-top-gear.md`.
+- Capturas locais (vídeos, imagens, telemetria): `referencia/original/`. Ficam fora do git e **nunca** entram no jogo (ADR-0002).
+- Decisões: `docs/adr/`. Sessão grill-me: `docs/grill-me/`. Vocabulário: `GLOSSARY.md`.
+- Trabalho atual: `.scratch/fatia-vertical/` (spec + tickets).
+
+## Decisões fechadas (grill-me 2026-11-13)
+
+- Tela **sempre dividida** como o original: jogador em cima, rival embaixo, 256×112 cada (ADR-0005).
+- Arte **gerada por script GDScript** headless e determinística, no modelo de `scanline-racer/tools/art`, com retoque no Pixelorama (ADR-0006).
+- Música no **Furnace** → OGG em loop, com placeholders por script até lá (ADR-0007).
+- Cidades, países, distâncias e voltas **iguais ao original**; traçados recriados por nós (ADR-0002, nota).
+- Para retomar o trabalho, comece por `HANDOFF.md`. Plano consolidado em `docs/PLANO_MESTRE.md`.
+
+## Fluxo de trabalho
+
+1. `grill-me` para decidir → 2. `to-spec` → 3. `to-tickets` → 4. `implement` de cada ticket desbloqueado, com `tdd` (vermelho → verde → refatorar) → 5. `code-review` → commit por ticket, com status do ticket `done`.
+
+## Notas sobre as skills
+
+- `pseudo3d-road` (skill do projeto) é o guia do render da pista.
+- `godot-genre-racing` foi escrita para 3D (`VehicleBody3D`). Aqui a pista é **pseudo-3D em 2D**: aproveite só o gerenciador de corrida, voltas/checkpoints, IA/rubber-band, slipstream e HUD.
+- `godot-testing`: use GUT; os testes rodam headless contra o simulador de corrida (ADR-0004).
+- `rfxgen`: efeitos sonoros retrô próprios. `layer-pixel-art`: usar **só as regras** (grade, paleta, sem anti-aliasing); o serviço pago do Layer não é usado (ADR-0006).
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs are tracked as local markdown files under `.scratch/<feature>/`. See `docs/agents/issue-tracker.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
