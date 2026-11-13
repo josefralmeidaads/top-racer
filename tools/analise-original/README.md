@@ -12,23 +12,23 @@ O emulador (`stable-retro` com o núcleo snes9x) roda em Linux. No Windows, use 
    ```
 2. **Preparar o ambiente** (uma vez, no PowerShell, na raiz do TOP_RACER):
    ```powershell
-   wsl bash tools/analise-original/setup_wsl.sh
+   wsl -d Ubuntu bash tools/analise-original/setup_wsl.sh
    ```
 3. **Criar os estados de menu** (uma vez; gera `out/st_menu.bin` e `out/st_opts_ready.bin`):
    ```powershell
-   wsl bash -lc "cd tools/analise-original && ~/.venv-topracer/bin/python emu.py"
+   wsl -d Ubuntu bash -lc "cd tools/analise-original && ~/.venv-topracer/bin/python emu.py"
    ```
 4. **Medir**. Exemplos:
    ```powershell
    # catálogo de pistas (índice inicial, índice final exclusivo): vídeo + áudio + telemetria em out/cat/
-   wsl bash -lc "cd tools/analise-original && ~/.venv-topracer/bin/python catalog.py 0 1"
+   wsl -d Ubuntu bash -lc "cd tools/analise-original && ~/.venv-topracer/bin/python catalog.py 0 1"
    # 0–100, trocas de marcha e consumo dos 4 carros
-   wsl bash -lc "cd tools/analise-original && ~/.venv-topracer/bin/python cars.py"
+   wsl -d Ubuntu bash -lc "cd tools/analise-original && ~/.venv-topracer/bin/python cars.py"
    ```
 
 A ROM é lida de `Top_Gear_(USA).sfc` na raiz do projeto (variável `TG_ROM` muda o caminho). As saídas vão para `tools/analise-original/out/`, ignorada pelo git. Uma corrida leva cerca de 15–30 s.
 
-**No Claude Code:** peça, por exemplo, *"rode no WSL `catalog.py 0 1` como no README de tools/analise-original e me mostre o resumo"*. O agente usa os mesmos comandos `wsl bash -lc ...`.
+**No Claude Code:** peça, por exemplo, *"rode no WSL `catalog.py 0 1` como no README de tools/analise-original e me mostre o resumo"*. O agente usa os mesmos comandos `wsl -d Ubuntu bash -lc ...`.
 
 ## Arquivos
 

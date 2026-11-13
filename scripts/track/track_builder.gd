@@ -1,0 +1,104 @@
+class_name TrackBuilder
+extends RefCounted
+## Monta uma TrackData por trechos (reta, curva, morro), com entrada e saída
+## suavizadas para a pista não ter "quinas". Cada método devolve o próprio builder.
+
+enum Side { LEFT = -1, RIGHT = 1 }
+
+var _track := TrackData.new()
+
+
+func add_straight(count: int) -> TrackBuilder:
+	return _add_road(0, count, 0, 0.0, 0.0)
+
+
+## Curva com `enter` segmentos de entrada, `hold` no máximo e `leave` de saída.
+## A entrada já curva no 1º segmento e a saída termina em reta (curva 0).
+func add_curve(enter: int, hold: int, leave: int, curve: float) -> TrackBuilder:
+	return _add_road(enter, hold, leave, curve, 0.0)
+
+
+## Trecho reto que sobe (ou desce, se negativo) `height_m` com ease-in-out.
+func add_hill(count: int, height_m: float) -> TrackBuilder:
+	return _add_road(0, count, 0, 0.0, height_m)
+
+
+## Marca o pit lane (faixa à direita) do segmento `entry` ao `exit`, inclusive.
+func mark_pit(entry: int, exit: int) -> TrackBuilder:
+	_track.pit_entry_segment = entry
+	_track.pit_exit_segment = exit
+	for i in range(entry, exit + 1):
+		_track.segments[i].surface = SegmentData.Surface.PIT
+	return self
+
+
+func add_object(segment_index: int, kind: StringName, offset: float) -> TrackBuilder:
+	_track.segments[segment_index].objects.append(RoadsideObject.create(kind, offset))
+	return self
+
+
+## Põe placas de curva com chevron do lado de fora de cada curva, `leads` segmentos
+## antes do começo dela (ex.: [20, 14, 8]). Chame depois de montar todos os trechos.
+func place_curve_signs(leads: Array[int], offset: float = 1.3) -> TrackBuilder:
+	var n := _track.segments.size()
+	for i in n:
+		if not _track.is_curve_start(i):
+			continue
+		var curve := _track.segments[i].curve
+		var kind := RoadsideObject.CURVE_SIGN_RIGHT if curve > 0.0 else RoadsideObject.CURVE_SIGN_LEFT
+		for lead in leads:
+			add_object(posmod(i - lead, n), kind, -signf(curve) * offset)
+	return self
+
+
+## Põe a placa "PITS" à direita, `lead` segmentos antes da entrada do pit.
+## Chame depois de mark_pit.
+func place_pit_sign(lead: int, offset: float = 1.3) -> TrackBuilder:
+	var index := posmod(_track.pit_entry_segment - lead, _track.segments.size())
+	return add_object(index, RoadsideObject.PIT_SIGN, offset)
+
+
+## Espalha `kind` de um lado da pista a cada `every` segmentos a partir de `phase`,
+## (`side`: TrackBuilder.Side) afastado entre `offset_range.x` e `offset_range.y` larguras de pista (sorteado
+## com semente fixa: a mesma pista sai sempre igual). Pula o pit lane do lado
+## direito e os segmentos que já têm objeto daquele lado (as placas ficam visíveis).
+func scatter(kind: StringName, side: int, every: int, phase: int, offset_range: Vector2, rng_seed: int) -> TrackBuilder:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = rng_seed
+	for i in range(phase, _track.segments.size(), every):
+		var offset := side * rng.randf_range(offset_range.x, offset_range.y)
+		var segment := _track.segments[i]
+		if side == Side.RIGHT and segment.surface == SegmentData.Surface.PIT:
+			continue
+		if segment.objects.any(func(o: RoadsideObject) -> bool: return signf(o.offset) == side):
+			continue
+		add_object(i, kind, offset)
+	return self
+
+
+func build() -> TrackData:
+	return _track
+
+
+func _add_road(enter: int, hold: int, leave: int, curve: float, height_m: float) -> TrackBuilder:
+	var total := enter + hold + leave
+	var start_y := _last_elevation()
+	for i in total:
+		var segment := SegmentData.new()
+		if i < enter:
+			segment.curve = lerpf(0.0, curve, _ease_in_out(float(i + 1) / enter))
+		elif i < enter + hold:
+			segment.curve = curve
+		else:
+			segment.curve = lerpf(curve, 0.0, _ease_in_out(float(i - enter - hold + 1) / leave))
+		segment.elevation_m = lerpf(start_y, start_y + height_m, _ease_in_out(float(i + 1) / total))
+		_track.segments.append(segment)
+	return self
+
+
+func _last_elevation() -> float:
+	return _track.segments[-1].elevation_m if not _track.segments.is_empty() else 0.0
+
+
+static func _ease_in_out(t: float) -> float:
+	return -cos(t * PI) / 2.0 + 0.5

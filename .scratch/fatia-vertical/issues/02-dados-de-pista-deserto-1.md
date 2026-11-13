@@ -1,4 +1,4 @@
-Status: ready-for-agent
+Status: done
 Type: task
 Blocked by: —
 Spec: ../spec.md
@@ -14,3 +14,9 @@ Criar `TrackData`/`SegmentData` (Resource) e um construtor por trechos (reta, cu
 - Teste: há trecho de pit marcado entre a entrada e a saída.
 
 ## Comments
+
+### 2026-11-13 — implementado (Claude)
+- `TrackData`, `SegmentData` e `RoadsideObject` (Resources) em `scripts/track/`; `TrackBuilder` monta por trechos (reta, curva, morro) com entrada e saída em ease-in-out.
+- `LasVegasTrack.build()`: 240 segmentos × 5 m = 1,20 km, 3 voltas, curvas para os dois lados, morro de 15 m, pit à direita do segmento 4 ao 34, placas de curva, placa PITS e cactos com semente fixa.
+- GUT headless (Godot 4.7.2 Linux): 21 testes, 1290 asserts, todos passando; `--headless --quit` sem erros nem avisos.
+- Revisão: código iniciado na sessão do VS Code e revisado aqui; sem tuning fora do `TuningData` (ADR-0003) e sem lógica fora do simulador (ADR-0004).
