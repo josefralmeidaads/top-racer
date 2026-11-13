@@ -60,7 +60,7 @@ Columns: 8
  90  99 132	storm
 140 148 181	storm_light
  49  57  82	wet_road
- 82  99 132	wet_road_sheen
+107 132 173	wet_road_sheen
 156 107  66	wet_sand
 123  82  49	wet_sand_dark
 239 247 255	snow
@@ -69,3 +69,6 @@ Columns: 8
 165 198 231	ice_road_light
  90 140 123	frost_green
 222 222 255	flash
+148 173 239	window_warm
+156 173 231	window_orange
+198 222 255	wet_glint

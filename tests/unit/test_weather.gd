@@ -17,7 +17,7 @@ func test_os_seis_climas_existem_com_mapa_completo() -> void:
 	for nome in NOMES:
 		var w := _clima(nome)
 		assert_not_null(w, "clima %s" % nome)
-		for mapa in [w.palette_map, w.lit_map, w.flash_map]:
+		for mapa in [w.palette_map, w.lit_map, w.flash_map, w.lamp_map]:
 			assert_eq(mapa.size(), P.count(), "%s: uma cor de destino por cor da paleta" % nome)
 			for destino in mapa:
 				assert_between(destino, 0, P.count() - 1, "%s: destino dentro da paleta" % nome)
@@ -30,7 +30,7 @@ func test_arido_nao_muda_nada() -> void:
 			continue
 		assert_eq(w.palette_map[i], i, "%s igual" % P.NAMES[i])
 	assert_eq(w.palette_map[P.LAMP], P.GREY_LIGHT, "de dia a lâmpada do poste fica apagada")
-	assert_true(w.tumbleweeds and w.dust and w.heat_haze)
+	assert_true(w.roller == WeatherPreset.Roller.TUMBLEWEED and w.dust and w.heat_haze)
 	assert_false(w.rain or w.snow or w.lightning or w.headlights)
 
 
@@ -38,7 +38,7 @@ func test_noite_escurece_tudo_menos_luzes_e_placas_refletivas() -> void:
 	for nome in [&"noite", &"escuro"]:
 		var w := _clima(nome)
 		for i in P.count():
-			if i in [P.LAMP, P.YELLOW, P.YELLOW_DARK, P.WHITE]:
+			if i in [P.LAMP, P.YELLOW, P.YELLOW_DARK, P.WHITE, P.WINDOW_WARM, P.WINDOW_ORANGE]:
 				continue
 			assert_lte(_lum(w.palette_map[i]), _lum(i) + 0.01, "%s: %s não clareia" % [nome, P.NAMES[i]])
 		assert_lt(_lum(w.palette_map[P.SKY_HAZE]), _lum(P.SKY_HAZE) * 0.3, "%s: céu noturno (menos de 30%% do dia)" % nome)
@@ -55,7 +55,7 @@ func test_chuva_molha_asfalto_e_areia() -> void:
 		assert_true(w.palette_map[P.ASPHALT] in [P.WET_ROAD, P.WET_ROAD_SHEEN], "%s: asfalto molhado" % nome)
 		assert_true(w.palette_map[P.SAND] in [P.WET_SAND, P.WET_SAND_DARK], "%s: areia molhada" % nome)
 		assert_true(w.rain, "%s: chove" % nome)
-		assert_false(w.tumbleweeds or w.dust or w.heat_haze)
+		assert_false(w.roller != WeatherPreset.Roller.NONE or w.dust or w.heat_haze)
 	assert_true(_clima(&"tempestade").lightning, "tempestade com raios")
 	assert_false(_clima(&"chuva").lightning)
 	var t := _clima(&"tempestade")
@@ -68,4 +68,50 @@ func test_gelo_cobre_de_neve() -> void:
 	assert_true(w.palette_map[P.SAND] in [P.SNOW, P.SNOW_SHADE], "areia vira neve")
 	assert_true(w.palette_map[P.ASPHALT] in [P.ICE_ROAD, P.ICE_ROAD_LIGHT], "asfalto congelado")
 	assert_true(w.snow)
-	assert_false(w.rain or w.tumbleweeds or w.heat_haze)
+	assert_false(w.rain or w.heat_haze)
+
+
+func test_cores_da_paleta_sao_todas_diferentes() -> void:
+	# a troca de paleta acha cada cor pelo RGB: duas cores iguais seriam confundidas
+	var vistas := {}
+	for i in P.count():
+		var c := P.color(i)
+		var chave := [c.r8, c.g8, c.b8]
+		assert_false(vistas.has(chave), "%s repete %s" % [P.NAMES[i], vistas.get(chave, "")])
+		vistas[chave] = P.NAMES[i]
+
+
+func test_noite_acende_janelas_e_postes() -> void:
+	for nome in [&"noite", &"escuro"]:
+		var w := _clima(nome)
+		assert_gt(_lum(w.palette_map[P.WINDOW_WARM]), 0.5, "%s: janelas acesas" % nome)
+		assert_gt(_lum(w.palette_map[P.WINDOW_ORANGE]), 0.3, "%s: janelas acesas (laranja)" % nome)
+		assert_true(w.lamp_pools, "%s: luz dos postes no chão" % nome)
+		assert_gt(_lum(w.lamp_map[P.SAND]), _lum(w.palette_map[P.SAND]), "%s: a luz do poste clareia a areia" % nome)
+		assert_lt(_lum(w.lamp_map[P.SAND]), _lum(P.SAND), "%s: mas é luz de poste, não de dia" % nome)
+	var dia := _clima(&"arido")
+	assert_false(dia.lamp_pools)
+	assert_almost_eq(_lum(dia.palette_map[P.WINDOW_WARM]), _lum(P.HAZE_LIGHT), 0.02, "de dia a janela parece a fachada")
+
+
+func test_rolador_por_clima() -> void:
+	assert_eq(_clima(&"arido").roller, WeatherPreset.Roller.TUMBLEWEED, "palha no deserto")
+	assert_eq(_clima(&"gelo").roller, WeatherPreset.Roller.SNOW, "tufo de neve no gelo")
+	for nome in [&"noite", &"escuro", &"chuva", &"tempestade"]:
+		assert_eq(_clima(nome).roller, WeatherPreset.Roller.NONE, nome)
+
+
+func test_chuva_brilha_e_tem_rajadas() -> void:
+	for nome in [&"chuva", &"tempestade"]:
+		var w := _clima(nome)
+		assert_true(w.wet_glints, "%s: reflexos no asfalto molhado" % nome)
+		assert_true(w.wind_gusts, "%s: rajadas de vento" % nome)
+	assert_true(_clima(&"gelo").snow_drift, "neve soprada rente ao chão")
+
+
+func test_tabela_de_consulta_acha_cada_cor_da_paleta() -> void:
+	var img := RoadView.palette_lookup().get_image()
+	for i in P.count():
+		var c := P.RGB5[i]
+		var v := roundi(img.get_pixel(c.x + 32 * c.z, c.y).r * 255.0)
+		assert_eq(v - 1, i, "%s" % P.NAMES[i])

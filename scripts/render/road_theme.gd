@@ -28,6 +28,8 @@ extends Resource
 ## Quadros da palha seca que rola pela pista, cada um com seus tamanhos (vazio = sem palha).
 @export var tumbleweed_frames: Array[SpriteSizes] = []
 @export var tumbleweed_height_m: float = 0.9
+## Quadros do tufo de neve que rola no gelo, cada um com seus tamanhos.
+@export var snow_roller_frames: Array[SpriteSizes] = []
 ## Cor da poeira levada pelo vento (alpha 0 = sem poeira).
 @export var dust_color: Color = Color(0, 0, 0, 0)
 ## O tema tem tremor de calor no horizonte.

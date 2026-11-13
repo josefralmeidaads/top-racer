@@ -12,12 +12,26 @@ extends Resource
 @export var lit_map := PackedInt32Array()
 ## Cor durante o clarão de um raio (só usado com `lightning`).
 @export var flash_map := PackedInt32Array()
+## Cor sob a luz de um poste (só usado com `lamp_pools`): mais clara que a noite, mais
+## quente e mais baixa que o dia.
+@export var lamp_map := PackedInt32Array()
+
+## O que rola pela pista com o vento.
+enum Roller { NONE, TUMBLEWEED, SNOW }
 
 @export_group("Efeitos")
-@export var tumbleweeds: bool = false
+@export var roller: Roller = Roller.NONE
 @export var dust: bool = false
 @export var heat_haze: bool = false
 @export var rain: bool = false
 @export var snow: bool = false
 @export var lightning: bool = false
 @export var headlights: bool = false
+## Facho e círculo de luz embaixo das lâmpadas dos postes visíveis (cores de `lamp_map`).
+@export var lamp_pools: bool = false
+## Reflexos cintilando no asfalto molhado.
+@export var wet_glints: bool = false
+## Rajadas de vento mudando o ângulo da chuva.
+@export var wind_gusts: bool = false
+## Neve soprada rente ao chão.
+@export var snow_drift: bool = false

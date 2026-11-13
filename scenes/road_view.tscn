@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://scripts/render/road_view.gd" id="1_view"]
 [ext_resource type="Script" path="res://scripts/render/road_renderer.gd" id="2_road"]
@@ -11,17 +11,30 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/particles/raindrop.png" id="9_drop"]
 [ext_resource type="Texture2D" path="res://assets/sprites/particles/splash.png" id="10_splash"]
 [ext_resource type="Texture2D" path="res://assets/sprites/particles/snowflake.png" id="11_flake"]
+[ext_resource type="Texture2D" path="res://assets/sprites/particles/splash_sheet.png" id="12_splash_sheet"]
+[ext_resource type="Texture2D" path="res://assets/sprites/particles/snow_impact_sheet.png" id="13_snow_sheet"]
+[ext_resource type="Texture2D" path="res://assets/sprites/particles/snow_drift.png" id="14_drift"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_heat"]
+resource_local_to_scene = true
 shader = ExtResource("5_heat")
 
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_impact"]
+particles_animation = true
+particles_anim_h_frames = 4
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_swap"]
+resource_local_to_scene = true
 shader = ExtResource("8_swap")
 
 [node name="RoadView" type="Node2D"]
 script = ExtResource("1_view")
 settings = ExtResource("3_settings")
 road_theme = ExtResource("4_theme")
+rain_impact_sheet = ExtResource("12_splash_sheet")
+snow_impact_sheet = ExtResource("13_snow_sheet")
 
 [node name="Backdrop" type="Node2D" parent="."]
 unique_name_in_owner = true
@@ -82,10 +95,11 @@ initial_velocity_max = 340.0
 [node name="Splash" type="CPUParticles2D" parent="."]
 unique_name_in_owner = true
 visible = false
+material = SubResource("CanvasItemMaterial_impact")
 emitting = false
-amount = 50
-lifetime = 0.18
-texture = ExtResource("10_splash")
+amount = 18
+lifetime = 0.24
+texture = ExtResource("12_splash_sheet")
 emission_shape = 3
 emission_rect_extents = Vector2(128, 30)
 direction = Vector2(0, -1)
@@ -93,6 +107,28 @@ spread = 0.0
 gravity = Vector2(0, 0)
 initial_velocity_min = 0.0
 initial_velocity_max = 0.0
+scale_amount_min = 2.0
+scale_amount_max = 2.0
+anim_speed_min = 1.0
+anim_speed_max = 1.0
+
+[node name="SplashFar" type="CPUParticles2D" parent="."]
+unique_name_in_owner = true
+visible = false
+material = SubResource("CanvasItemMaterial_impact")
+emitting = false
+amount = 24
+lifetime = 0.24
+texture = ExtResource("12_splash_sheet")
+emission_shape = 3
+emission_rect_extents = Vector2(128, 12)
+direction = Vector2(0, -1)
+spread = 0.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 0.0
+initial_velocity_max = 0.0
+anim_speed_min = 1.0
+anim_speed_max = 1.0
 
 [node name="Snow" type="CPUParticles2D" parent="."]
 unique_name_in_owner = true
@@ -109,6 +145,24 @@ spread = 25.0
 gravity = Vector2(0, 4)
 initial_velocity_min = 18.0
 initial_velocity_max = 40.0
+
+[node name="Drift" type="CPUParticles2D" parent="."]
+unique_name_in_owner = true
+visible = false
+emitting = false
+amount = 40
+lifetime = 2.0
+preprocess = 2.0
+texture = ExtResource("14_drift")
+emission_shape = 3
+emission_rect_extents = Vector2(4, 20)
+direction = Vector2(1, 0.04)
+spread = 4.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 150.0
+initial_velocity_max = 240.0
+scale_amount_min = 1.0
+scale_amount_max = 2.0
 
 [node name="WeatherScreenCopy" type="BackBufferCopy" parent="."]
 copy_mode = 2

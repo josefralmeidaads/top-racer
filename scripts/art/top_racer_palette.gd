@@ -27,6 +27,7 @@ enum {
 	WET_ROAD, WET_ROAD_SHEEN, WET_SAND, WET_SAND_DARK,
 	SNOW, SNOW_SHADE, ICE_ROAD, ICE_ROAD_LIGHT, FROST_GREEN,
 	FLASH,
+	WINDOW_WARM, WINDOW_ORANGE, WET_GLINT,
 }
 
 const NAMES: Array[String] = [
@@ -50,6 +51,7 @@ const NAMES: Array[String] = [
 	"wet_road", "wet_road_sheen", "wet_sand", "wet_sand_dark",
 	"snow", "snow_shade", "ice_road", "ice_road_light", "frost_green",
 	"flash",
+	"window_warm", "window_orange", "wet_glint",
 ]
 
 ## Canais de 5 bits (R, G, B).
@@ -87,11 +89,14 @@ const RGB5: Array[Vector3i] = [
 	# tempestade
 	Vector3i(7, 8, 11), Vector3i(11, 12, 16), Vector3i(17, 18, 22),
 	# molhado
-	Vector3i(6, 7, 10), Vector3i(10, 12, 16), Vector3i(19, 13, 8), Vector3i(15, 10, 6),
+	Vector3i(6, 7, 10), Vector3i(13, 16, 21), Vector3i(19, 13, 8), Vector3i(15, 10, 6),
 	# neve e gelo
 	Vector3i(29, 30, 31), Vector3i(21, 24, 29), Vector3i(15, 18, 23), Vector3i(20, 24, 28), Vector3i(11, 17, 15),
 	# clarão do raio
 	Vector3i(27, 27, 31),
+	# janelas da cidade (de dia quase iguais à fachada; à noite o clima as acende) e
+	# reflexo no asfalto molhado
+	Vector3i(18, 21, 29), Vector3i(19, 21, 28), Vector3i(24, 27, 31),
 ]
 
 static var _colors := PackedColorArray()

@@ -18,12 +18,17 @@ func _init() -> void:
 	var rain := _map(RAIN)
 	var storm := _map(RAIN.merged(STORM_SKY, true))
 	var flash := _map(FLASH)
-	_save("arido", "Árido", day, day, day, {tumbleweeds = true, dust = true, heat_haze = true})
-	_save("noite", "Noite com iluminação", night, lit, night, {headlights = true})
-	_save("escuro", "Pista escura", night, night, night, {})
-	_save("chuva", "Chuva", rain, rain, rain, {rain = true})
-	_save("tempestade", "Tempestade", storm, storm, flash, {rain = true, lightning = true})
-	_save("gelo", "Gelo", _map(ICE), _map(ICE), _map(ICE), {snow = true})
+	var lamp := _map(LAMP_LIGHT)
+	var tumble := WeatherPreset.Roller.TUMBLEWEED
+	var snowball := WeatherPreset.Roller.SNOW
+	var ice := _map(ICE)
+	_save("arido", "Árido", day, day, day, day, {roller = tumble, dust = true, heat_haze = true})
+	_save("noite", "Noite com iluminação", night, lit, night, lamp, {headlights = true, lamp_pools = true})
+	_save("escuro", "Pista escura", night, night, night, lamp, {lamp_pools = true})
+	_save("chuva", "Chuva", rain, rain, rain, rain, {rain = true, wet_glints = true, wind_gusts = true})
+	_save("tempestade", "Tempestade", storm, storm, flash, storm,
+			{rain = true, lightning = true, wet_glints = true, wind_gusts = true})
+	_save("gelo", "Gelo", ice, ice, ice, ice, {snow = true, roller = snowball, snow_drift = true})
 	quit()
 
 
@@ -40,12 +45,13 @@ func _map(changes: Dictionary) -> PackedInt32Array:
 
 
 func _save(file: String, name: String, palette: PackedInt32Array, lit_map: PackedInt32Array,
-		flash: PackedInt32Array, effects: Dictionary) -> void:
+		flash: PackedInt32Array, lamp: PackedInt32Array, effects: Dictionary) -> void:
 	var w := WeatherPreset.new()
 	w.display_name = name
 	w.palette_map = palette
 	w.lit_map = lit_map
 	w.flash_map = flash
+	w.lamp_map = lamp
 	for key in effects:
 		w.set(key, effects[key])
 	var err := ResourceSaver.save(w, OUT + file + ".tres")
@@ -68,7 +74,7 @@ const NIGHT := {
 	P.BROWN_DARK: P.NIGHT_ROAD_DARK, P.BROWN: P.BROWN_DARK, P.BROWN_LIGHT: P.BROWN_DARK,
 	P.GREY_DARK: P.NIGHT_ROAD_DARK, P.GREY: P.GREY_DARK, P.GREY_LIGHT: P.GREY,
 	P.OLIVE: P.NIGHT_GREEN, P.OLIVE_LIGHT: P.NIGHT_GREEN,
-	P.LAMP: P.LAMP,
+	P.LAMP: P.LAMP, P.WINDOW_WARM: P.LAMP, P.WINDOW_ORANGE: P.ORANGE,
 }
 
 ## Sob os faróis: as cores do dia, um tom mais escuras no chão (o resto do quadro é noite).
@@ -78,7 +84,23 @@ const LIT := {
 	P.SAND_LIGHT: P.SAND, P.SAND: P.SAND_DARK, P.SAND_DARK: P.SAND_SHADOW,
 	P.MESA_LIGHT: P.MESA, P.MESA: P.MESA_DARK,
 	P.ASPHALT_LIGHT: P.ASPHALT, P.ASPHALT: P.ASPHALT_DARK,
-	P.LAMP: P.LAMP,
+	P.LAMP: P.LAMP, P.WINDOW_WARM: P.LAMP, P.WINDOW_ORANGE: P.ORANGE,
+	P.HAZE_DARK: P.NIGHT_SKY_TOP, P.HAZE: P.NIGHT_SILHOUETTE, P.HAZE_LIGHT: P.NIGHT_HAZE,
+	P.CLOUD_SHADE: P.NIGHT_SKY, P.CLOUD: P.NIGHT_HAZE, P.SUN: P.CLOUD_SHADE,
+}
+
+## Sob a luz de um poste à noite: tons quentes e baixos (nem noite, nem dia).
+const LAMP_LIGHT := {
+	P.SKY_ZENITH: P.NIGHT_SKY_TOP, P.SKY_HIGH: P.NIGHT_SKY_TOP, P.SKY_MID: P.NIGHT_SKY,
+	P.SKY_LOW: P.NIGHT_SKY, P.SKY_HAZE: P.NIGHT_HAZE,
+	P.CLOUD_SHADE: P.NIGHT_SKY, P.CLOUD: P.NIGHT_HAZE, P.SUN: P.CLOUD_SHADE,
+	P.HAZE_DARK: P.NIGHT_SKY_TOP, P.HAZE: P.NIGHT_SILHOUETTE, P.HAZE_LIGHT: P.NIGHT_HAZE,
+	P.WINDOW_WARM: P.LAMP, P.WINDOW_ORANGE: P.ORANGE, P.LAMP: P.LAMP,
+	P.SAND_LIGHT: P.SAND_DARK, P.SAND: P.SAND_DARK, P.SAND_DARK: P.SAND_SHADOW, P.SAND_SHADOW: P.BROWN_DARK,
+	P.MESA_LIGHT: P.MESA_DARK, P.MESA: P.MESA_DARK, P.MESA_DARK: P.MESA_SHADOW,
+	P.ASPHALT_LIGHT: P.ASPHALT, P.ASPHALT: P.ASPHALT_DARK, P.ASPHALT_DARK: P.NIGHT_ROAD,
+	P.GREEN_HI: P.GREEN, P.GREEN_LIGHT: P.GREEN, P.GREEN: P.GREEN_DARK,
+	P.BONE: P.GREY_LIGHT, P.WHITE: P.BONE,
 }
 
 const RAIN := {
@@ -89,13 +111,14 @@ const RAIN := {
 	P.SAND_LIGHT: P.WET_SAND, P.SAND: P.WET_SAND, P.SAND_DARK: P.WET_SAND_DARK, P.SAND_SHADOW: P.BROWN_DARK,
 	P.ASPHALT_LIGHT: P.WET_ROAD_SHEEN, P.ASPHALT: P.WET_ROAD, P.ASPHALT_DARK: P.WET_ROAD,
 	P.GREEN_HI: P.GREEN_LIGHT, P.GREEN_LIGHT: P.GREEN, P.GREEN: P.GREEN_DARK,
-	P.BONE: P.GREY_LIGHT,
+	P.BONE: P.GREY_LIGHT, P.WINDOW_WARM: P.STORM_LIGHT, P.WINDOW_ORANGE: P.STORM_LIGHT,
 }
 
 ## Tempestade: céu mais fechado que na chuva.
 const STORM_SKY := {
 	P.SKY_ZENITH: P.STORM_DARK, P.SKY_HIGH: P.STORM_DARK, P.SKY_MID: P.STORM_DARK, P.SKY_LOW: P.STORM,
 	P.SKY_HAZE: P.STORM, P.CLOUD: P.STORM, P.CLOUD_SHADE: P.STORM_DARK, P.HAZE_LIGHT: P.STORM,
+	P.WINDOW_WARM: P.STORM, P.WINDOW_ORANGE: P.STORM,
 }
 
 ## Clarão do raio: céu branco-azulado, o chão volta às cores do dia por um instante.
@@ -103,6 +126,7 @@ const FLASH := {
 	P.SKY_ZENITH: P.FLASH, P.SKY_HIGH: P.FLASH, P.SKY_MID: P.FLASH, P.SKY_LOW: P.FLASH, P.SKY_HAZE: P.WHITE,
 	P.CLOUD_SHADE: P.STORM_LIGHT, P.CLOUD: P.WHITE, P.SUN: P.FLASH,
 	P.HAZE_DARK: P.STORM, P.HAZE: P.STORM_LIGHT, P.HAZE_LIGHT: P.FLASH,
+	P.WINDOW_WARM: P.FLASH, P.WINDOW_ORANGE: P.FLASH,
 	P.SAND_LIGHT: P.SAND_LIGHT, P.SAND: P.SAND, P.ASPHALT_LIGHT: P.GREY, P.ASPHALT: P.ASPHALT_LIGHT,
 }
 
@@ -110,6 +134,7 @@ const ICE := {
 	P.SKY_ZENITH: P.SKY_HIGH, P.SKY_HIGH: P.SKY_MID, P.SKY_MID: P.SKY_LOW, P.SKY_LOW: P.SKY_HAZE,
 	P.SKY_HAZE: P.SNOW_SHADE, P.SUN: P.WHITE,
 	P.HAZE: P.HAZE_LIGHT, P.HAZE_LIGHT: P.SNOW_SHADE,
+	P.WINDOW_WARM: P.SNOW_SHADE, P.WINDOW_ORANGE: P.SNOW_SHADE,
 	P.MESA_LIGHT: P.SNOW, P.MESA: P.SNOW_SHADE, P.MESA_DARK: P.HAZE, P.MESA_SHADOW: P.HAZE_DARK,
 	P.SAND_LIGHT: P.SNOW, P.SAND: P.SNOW, P.SAND_DARK: P.SNOW_SHADE, P.SAND_SHADOW: P.ICE_ROAD,
 	P.ASPHALT_LIGHT: P.ICE_ROAD_LIGHT, P.ASPHALT: P.ICE_ROAD, P.ASPHALT_DARK: P.ICE_ROAD,

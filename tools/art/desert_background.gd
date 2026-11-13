@@ -144,7 +144,9 @@ static func _paint_city(canvas: PixelCanvas, rng: RandomNumberGenerator, x_origi
 				if dx == w - 1:
 					c = Pal.HAZE_DARK
 				elif dx > 0 and (y - top) % 3 == 1 and dx % 2 == 1 and y < height - 2:
-					c = Pal.HAZE_LIGHT
+					# janela: algumas acendem à noite (o clima troca a cor), outras ficam escuras
+					var lit: int = (x + dx) * 7 + y * 13
+					c = Pal.WINDOW_WARM if lit % 5 < 2 else (Pal.WINDOW_ORANGE if lit % 5 == 2 else Pal.HAZE_LIGHT)
 				canvas.set_px(column, y, c)
 		# antena em algumas torres
 		if h > 17:

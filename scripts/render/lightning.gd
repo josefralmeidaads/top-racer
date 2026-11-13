@@ -10,7 +10,7 @@ signal struck(delay_s: float)
 signal flash_changed(on: bool)
 
 ## Intervalo entre raios, em segundos.
-@export var interval_s := Vector2(3.0, 7.0)
+@export var interval_s := Vector2(2.0, 5.0)
 @export var bolt_color: Color = Color.WHITE
 
 var horizon_y: float = 30.0

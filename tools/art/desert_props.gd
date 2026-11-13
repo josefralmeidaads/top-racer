@@ -375,3 +375,47 @@ static func _rock_cracks(canvas: PixelCanvas, rng: RandomNumberGenerator, shape:
 		for y: int in range(shape.top[x] + 2, canvas.height - 2):
 			if rng.randf() < 0.8:
 				canvas.set_px(x, y, Pal.MESA_SHADOW)
+
+
+## 16×16 tufo de neve rolando (gelo), um quadro da rotação (0–3): bola de neve com
+## sombra azulada embaixo e cristais brilhando, contorno fino.
+static func snow_roller(frame: int) -> PixelCanvas:
+	var canvas := PixelCanvas.new(16, 16)
+	canvas.fill_ellipse(8.0, 8.5, 6.2, 5.8, Pal.SNOW_SHADE)
+	canvas.fill_ellipse(7.2, 7.4, 5.0, 4.4, Pal.WHITE)
+	var a0: float = frame * PI / 4.0
+	for k: int in 5:
+		var a: float = a0 + TAU * k / 5.0
+		var x: int = roundi(8.0 + cos(a) * 3.6 - 0.5)
+		var y: int = roundi(8.5 + sin(a) * 3.2 - 0.5)
+		canvas.set_px(x, y, Pal.SNOW_SHADE if k % 2 == 0 else Pal.CLOUD_SHADE)
+	canvas.set_px(5 + frame % 2, 5, Pal.WHITE)
+	canvas.outline(Pal.INK)
+	return canvas
+
+
+## Folha de impacto em 4 quadros de 7×4 (lado a lado): gota batendo e coroa abrindo.
+## `body`/`rim` = cores da água ou da neve.
+static func impact_sheet(body: int, rim: int) -> PixelCanvas:
+	var canvas := PixelCanvas.new(28, 4)
+	# quadro 0: gota no chão
+	canvas.set_px(3, 3, rim)
+	canvas.set_px(3, 2, body)
+	# quadro 1: coroa pequena
+	canvas.hline(9, 11, 3, body)
+	canvas.set_px(8, 2, rim)
+	canvas.set_px(12, 2, rim)
+	canvas.set_px(10, 1, rim)
+	# quadro 2: coroa aberta
+	canvas.hline(15, 19, 3, body)
+	canvas.set_px(14, 2, rim)
+	canvas.set_px(20, 2, rim)
+	canvas.set_px(15, 1, rim)
+	canvas.set_px(19, 1, rim)
+	canvas.set_px(17, 0, rim)
+	# quadro 3: anel se desfazendo
+	canvas.set_px(21, 3, body)
+	canvas.set_px(27, 3, body)
+	canvas.set_px(23, 3, rim)
+	canvas.set_px(25, 3, rim)
+	return canvas

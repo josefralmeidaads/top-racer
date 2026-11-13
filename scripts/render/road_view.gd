@@ -6,6 +6,14 @@ extends Node2D
 
 @export var settings: RoadViewSettings
 @export var road_theme: RoadTheme
+## Folhas de impacto (4 quadros lado a lado) da gota de chuva e do floco de neve.
+@export var rain_impact_sheet: Texture2D
+@export var snow_impact_sheet: Texture2D
+## Luz dos postes: quantas cabem no shader e o tamanho do círculo de luz no chão (metros).
+const MAX_POOLS := 16
+## Centro da lâmpada no sprite do poste de luz (texels; ver desert_props.street_lamp).
+const LAMP_HEAD_TEXEL := Vector2(6.0, 7.0)
+@export var lamp_pool_m := Vector2(9.0, 3.0)
 ## Quantas palhas secas ficam rolando ao mesmo tempo (se o tema tiver palha).
 @export var tumbleweed_count: int = 3
 ## Onde elas nascem à frente da câmera (metros) e quão rápido cruzam a pista
@@ -21,14 +29,22 @@ var _strips: Array[RoadStrip] = []
 var _layers: Array[Parallax2D] = []
 var _tumbleweeds: Array[Tumbleweed] = []
 var _weather: WeatherPreset
+## Quadros do rolador do clima atual (palha ou tufo de neve); vazio = nada rola.
+var _roller_frames: Array[SpriteSizes] = []
+## Luz dos postes deste quadro, por lâmpada visível: luminária (x, y) e círculo no chão
+## (x, y, raio x, raio y).
+var _lamp_heads := PackedVector4Array()
+var _pools := PackedVector4Array()
+var _time_s: float = 0.0
 var _view_size := Vector2i(256, 112)
 var _horizon_y: float = 30.0
 var _rng := RandomNumberGenerator.new()
 var _horizon_scroll_px: float = 0.0
 var _drift_s: float = 0.0
 var _last_z: float = 0.0
-## Metros que a câmera andou neste quadro.
+## Metros que a câmera andou neste quadro, e a velocidade dela (média suave).
 var _moved_m: float = 0.0
+var _camera_speed_ms: float = 50.0
 
 @onready var _backdrop: Node2D = %Backdrop
 @onready var _road: RoadRenderer = %Road
@@ -38,6 +54,8 @@ var _moved_m: float = 0.0
 @onready var _rain: CPUParticles2D = %Rain
 @onready var _splash: CPUParticles2D = %Splash
 @onready var _snow: CPUParticles2D = %Snow
+@onready var _splash_far: CPUParticles2D = %SplashFar
+@onready var _drift: CPUParticles2D = %Drift
 @onready var _lightning: Lightning = %Lightning
 @onready var _weather_rect: ColorRect = %Weather
 
@@ -72,6 +90,15 @@ func _process(delta: float) -> void:
 	_road.show_strips(_strips, count)
 	_move_tumbleweeds(delta)
 	_place_objects(count)
+	_time_s += delta
+	if _weather != null and _weather.wind_gusts:
+		# rajadas: o ângulo da chuva oscila (duas ondas), parecendo redemoinhos de vento
+		var gust := sin(_time_s * 0.7) * 0.28 + sin(_time_s * 2.3) * 0.1
+		_rain.direction = Vector2(-0.3 + gust, 1.0)
+	if _weather != null and _weather.lamp_pools:
+		(_weather_rect.material as ShaderMaterial).set_shader_parameter("pool_count", _pools.size())
+		(_weather_rect.material as ShaderMaterial).set_shader_parameter("pools", _pools)
+		(_weather_rect.material as ShaderMaterial).set_shader_parameter("lamp_heads", _lamp_heads)
 
 
 ## Uma Parallax2D por camada do tema, criadas uma vez (o tema decide quantas são).
@@ -98,6 +125,8 @@ func _build_backdrop(horizon_y: float) -> void:
 func _scroll_backdrop(delta: float) -> void:
 	_moved_m = camera.z_m - _last_z
 	_last_z = camera.z_m
+	if delta > 0.0 and _moved_m > 0.0:
+		_camera_speed_ms = lerpf(_camera_speed_ms, _moved_m / delta, 0.2)
 	_drift_s += delta
 	var curve := track.segments[track.segment_index_at(camera.z_m)].curve
 	_horizon_scroll_px -= curve * _moved_m * settings.sky_scroll_px_per_m
@@ -110,6 +139,8 @@ func _scroll_backdrop(delta: float) -> void:
 ## cortados pela pista da frente nos morros.
 func _place_objects(count: int) -> void:
 	_roadside.clear()
+	_pools.clear()
+	_lamp_heads.clear()
 	var cam_z := fposmod(camera.z_m, track.length_m())
 	for k in range(count - 1, -1, -1):
 		var strip := _strips[k]
@@ -129,7 +160,19 @@ func _place_object(obj: RoadsideObject, strip: RoadStrip) -> void:
 	var pick := sizes.pick(strip.near_scale * height_m)
 	if pick.x < 0:
 		return
-	_roadside.add(sizes.textures[pick.x], pick.y, strip.near.x + obj.offset * strip.near.z, strip.near.y, strip.clip_y)
+	var x := strip.near.x + obj.offset * strip.near.z
+	var texture := sizes.textures[pick.x]
+	if not _roadside.add(texture, pick.y, x, strip.near.y, strip.clip_y):
+		return
+	if obj.kind == RoadsideObject.STREET_LAMP and _lamp_heads.size() < MAX_POOLS:
+		# Só um poste inteiro e visível acende: o facho sai da luminária desenhada.
+		var full := _roadside.last_full_rect()
+		if _roadside.last_drawn_rect().size.y < full.size.y:
+			return
+		var light := lamp_light(full, Vector2i(texture.get_size()), lamp_pool_m, strip.near_scale, _view_size.x)
+		if not light.is_empty():
+			_lamp_heads.append(light[0])
+			_pools.append(light[1])
 
 
 # --- efeitos do tema: palha seca, poeira e calor ----------------------------------------
@@ -147,20 +190,25 @@ func _setup_effects(view_size: Vector2i, horizon_y: float, effects_seed: int) ->
 	var h := float(view_size.y)
 	_rain.position = Vector2(view_size.x / 2.0 + 20.0, -4.0)
 	_rain.emission_rect_extents = Vector2(view_size.x / 2.0 + 30.0, 2.0)
-	_splash.position = Vector2(view_size.x / 2.0, (horizon_y + 12.0 + h) / 2.0)
-	_splash.emission_rect_extents = Vector2(view_size.x / 2.0, (h - horizon_y - 12.0) / 2.0)
+	# impactos: perto (grandes, metade de baixo) e longe (pequenos, perto do horizonte)
+	var mid := horizon_y + (h - horizon_y) * 0.45
+	_splash.position = Vector2(view_size.x / 2.0, (mid + h) / 2.0)
+	_splash.emission_rect_extents = Vector2(view_size.x / 2.0, (h - mid) / 2.0)
+	_splash_far.position = Vector2(view_size.x / 2.0, (horizon_y + 4.0 + mid) / 2.0)
+	_splash_far.emission_rect_extents = Vector2(view_size.x / 2.0, (mid - horizon_y - 4.0) / 2.0)
+	_drift.position = Vector2(-10.0, (mid + h) / 2.0 + 6.0)
+	_drift.emission_rect_extents = Vector2(4.0, (h - mid) / 2.0)
 	_snow.position = Vector2(view_size.x / 2.0, -4.0)
 	_snow.emission_rect_extents = Vector2(view_size.x / 2.0 + 40.0, 2.0)
 	_lightning.horizon_y = horizon_y
 	_lightning.view_width = view_size.x
 	_lightning.start(effects_seed * 31 + 7)
 	var mat := _weather_rect.material as ShaderMaterial
-	var from := PackedVector3Array()
-	for c in TopRacerPalette.colors():
-		from.append(Vector3(c.r, c.g, c.b))
-	mat.set_shader_parameter("count", from.size())
-	mat.set_shader_parameter("from_colors", from)
+	mat.set_shader_parameter("lookup", palette_lookup())
 	mat.set_shader_parameter("view_height", h)
+	mat.set_shader_parameter("asphalt_indices", Vector3i(TopRacerPalette.ASPHALT_DARK, TopRacerPalette.ASPHALT, TopRacerPalette.ASPHALT_LIGHT))
+	var glint := TopRacerPalette.color(TopRacerPalette.WET_GLINT)
+	mat.set_shader_parameter("glint_color", Vector3(glint.r, glint.g, glint.b))
 	mat.set_shader_parameter("cone", Vector4(view_size.x / 2.0, horizon_y + (h - horizon_y) * 0.3, view_size.x * 0.46, view_size.x * 0.06))
 	_weather_rect.size = Vector2(view_size)
 	if _weather == null:
@@ -173,14 +221,21 @@ func _setup_effects(view_size: Vector2i, horizon_y: float, effects_seed: int) ->
 func set_weather(weather: WeatherPreset) -> void:
 	_weather = weather
 	var mat := _weather_rect.material as ShaderMaterial
-	mat.set_shader_parameter("to_colors", _colors_of(weather.palette_map))
-	mat.set_shader_parameter("lit_colors", _colors_of(weather.lit_map))
-	mat.set_shader_parameter("flash_colors", _colors_of(weather.flash_map))
+	mat.set_shader_parameter("maps", _maps_texture(weather))
 	mat.set_shader_parameter("headlights", weather.headlights)
+	mat.set_shader_parameter("lamp_pools", weather.lamp_pools)
+	mat.set_shader_parameter("pool_count", 0)
+	mat.set_shader_parameter("wet_glints", weather.wet_glints)
 	mat.set_shader_parameter("flash", false)
-	var tumble := weather.tumbleweeds and not road_theme.tumbleweed_frames.is_empty()
+	match weather.roller:
+		WeatherPreset.Roller.TUMBLEWEED:
+			_roller_frames = road_theme.tumbleweed_frames
+		WeatherPreset.Roller.SNOW:
+			_roller_frames = road_theme.snow_roller_frames
+		_:
+			_roller_frames = []
 	_tumbleweeds.clear()
-	if tumble:
+	if not _roller_frames.is_empty():
 		for i in tumbleweed_count:
 			var t := Tumbleweed.new()
 			_respawn(t, true)
@@ -190,10 +245,16 @@ func set_weather(weather: WeatherPreset) -> void:
 	_heat.visible = weather.heat_haze and road_theme.heat_haze
 	_rain.emitting = weather.rain
 	_rain.visible = weather.rain
-	_splash.emitting = weather.rain
-	_splash.visible = weather.rain
+	var impacts := weather.rain or weather.snow
+	var sheet: Texture2D = rain_impact_sheet if weather.rain else snow_impact_sheet
+	for node in [_splash, _splash_far]:
+		node.texture = sheet
+		node.emitting = impacts
+		node.visible = impacts
 	_snow.emitting = weather.snow
 	_snow.visible = weather.snow
+	_drift.emitting = weather.snow_drift
+	_drift.visible = weather.snow_drift
 	_lightning.visible = weather.lightning
 	_lightning.set_process(weather.lightning)
 
@@ -211,19 +272,68 @@ func _on_flash_changed(on: bool) -> void:
 	(_weather_rect.material as ShaderMaterial).set_shader_parameter("flash", on)
 
 
-static func _colors_of(index_map: PackedInt32Array) -> PackedVector3Array:
-	var out := PackedVector3Array()
-	for i in index_map:
-		var c := TopRacerPalette.color(i)
-		out.append(Vector3(c.r, c.g, c.b))
+## Luz de um poste desenhado em `full` (retângulo inteiro na tela, textura de `tex`):
+## [luminária (x, y, 0, 0), círculo no chão (x, y, raio x, raio y)]. O círculo fica bem
+## embaixo da luminária, na linha do pé do poste. Vazio se o poste não aparece ou se a
+## luminária está fora da tela.
+static func lamp_light(full: Rect2i, tex: Vector2i, pool_m: Vector2, px_per_m: float, view_width: int = 256) -> Array[Vector4]:
+	var out: Array[Vector4] = []
+	if not full.has_area():
+		return out
+	var s := float(full.size.x) / tex.x
+	var head := Vector2(full.position.x + LAMP_HEAD_TEXEL.x * s, full.position.y + LAMP_HEAD_TEXEL.y * s)
+	if head.x < 0.0 or head.x >= view_width:
+		return out
+	out.append(Vector4(head.x, head.y, 0.0, 0.0))
+	out.append(Vector4(head.x, full.end.y, pool_m.x * px_per_m, pool_m.y * px_per_m))
 	return out
+
+
+static var _lookup: ImageTexture
+
+
+## Tabela de consulta da paleta (cor de 5 bits por canal -> índice + 1), feita uma vez.
+static func palette_lookup() -> ImageTexture:
+	if _lookup == null:
+		var img := Image.create_empty(1024, 32, false, Image.FORMAT_R8)
+		for i in TopRacerPalette.count():
+			var c := TopRacerPalette.RGB5[i]
+			img.set_pixel(c.x + 32 * c.z, c.y, Color8(i + 1, 0, 0))
+		_lookup = ImageTexture.create_from_image(img)
+	return _lookup
+
+
+## Cores de destino do clima numa textura: x = índice; linhas: 0 = clima, 1 = faróis,
+## 2 = clarão, 3 = luz de poste.
+static func _maps_texture(weather: WeatherPreset) -> ImageTexture:
+	var n := TopRacerPalette.count()
+	var img := Image.create_empty(n, 4, false, Image.FORMAT_RGB8)
+	var rows := [weather.palette_map, weather.lit_map, weather.flash_map, weather.lamp_map]
+	for row in 4:
+		for i in n:
+			img.set_pixel(i, row, TopRacerPalette.color(rows[row][i]))
+	return ImageTexture.create_from_image(img)
 
 
 func _respawn(t: Tumbleweed, anywhere: bool) -> void:
 	t.ahead_m = _rng.randf_range(tumbleweed_ahead_m.x, tumbleweed_ahead_m.y)
-	t.x = _rng.randf_range(-6.0, 6.0) if anywhere else _rng.randf_range(-9.0, -6.0)
 	t.speed = _rng.randf_range(tumbleweed_speed.x, tumbleweed_speed.y)
 	t.phase = _rng.randf() * TAU
+	# Nasce no ponto certo para atravessar o asfalto à frente da câmera: estará em
+	# `target_x` (dentro da pista) quando faltarem `cross_at` metros.
+	var cross_at := _rng.randf_range(18.0, clampf(t.ahead_m - 5.0, 18.0, 60.0))
+	var target_x := _rng.randf_range(-0.8, 0.8)
+	t.x = crossing_start(t.ahead_m, cross_at, target_x, t.speed, maxf(_camera_speed_ms, 5.0))
+	if anywhere:
+		t.x += _rng.randf_range(-0.5, 0.5)
+
+
+## Posição lateral de nascimento para um rolador a `ahead_m` à frente cruzar `target_x`
+## quando estiver a `cross_at_m`, andando `lateral_speed` meias larguras/s com a câmera a
+## `camera_speed_ms`.
+static func crossing_start(ahead_m: float, cross_at_m: float, target_x: float, lateral_speed: float, camera_speed_ms: float) -> float:
+	var t := (ahead_m - cross_at_m) / camera_speed_ms
+	return target_x - lateral_speed * t
 
 
 ## A palha fica parada no mundo (a câmera se aproxima dela) e cruza a pista com o vento,
@@ -233,7 +343,7 @@ func _move_tumbleweeds(delta: float) -> void:
 		t.ahead_m -= _moved_m
 		t.x += t.speed * delta
 		t.phase += t.speed * delta * 3.0
-		if t.ahead_m < 3.0 or t.x > 7.0:
+		if t.ahead_m < 3.0 or t.x > 9.0:
 			_respawn(t, false)
 
 
@@ -245,7 +355,7 @@ func _place_tumbleweed(t: Tumbleweed, s: RoadStrip, cam_z: float) -> void:
 	var row_t := (hw - s.near.z) / (s.far.z - s.near.z) if s.far.z != s.near.z else 0.0
 	var ground_y := lerpf(s.near.y, s.far.y, row_t)
 	var px_per_m := hw / settings.road_half_width_m
-	var frames := road_theme.tumbleweed_frames
+	var frames := _roller_frames
 	var sizes := frames[int(t.phase * 2.0) % frames.size()]
 	var pick := sizes.pick(px_per_m * road_theme.tumbleweed_height_m)
 	if pick.x < 0:

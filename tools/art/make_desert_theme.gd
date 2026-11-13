@@ -48,6 +48,7 @@ func _init() -> void:
 	theme.shadow_color = Pal.color(Pal.SAND_SHADOW)
 	for frame: int in 4:
 		theme.tumbleweed_frames.append(_sizes("effects/tumbleweed_%d" % frame))
+		theme.snow_roller_frames.append(_sizes("effects/snow_roller_%d" % frame))
 	theme.tumbleweed_height_m = 0.9
 	theme.dust_color = Pal.color(Pal.SAND_LIGHT)
 	theme.heat_haze = true

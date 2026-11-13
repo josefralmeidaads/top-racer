@@ -56,6 +56,7 @@ static func sprites() -> Dictionary[String, PixelCanvas]:
 	out["roadside/billboard_motel.png"] = Props.billboard("MOTEL", "24 HORAS", Pal.CYAN, Pal.INK, Pal.WHITE)
 	for frame: int in 4:
 		out["effects/tumbleweed_%d.png" % frame] = Props.tumbleweed(frame)
+		out["effects/snow_roller_%d.png" % frame] = Props.snow_roller(frame)
 	var drop := PixelCanvas.new(1, 4)
 	drop.vline(0, 0, 3, Pal.GREY_LIGHT)
 	var splash := PixelCanvas.new(3, 2)
@@ -64,8 +65,14 @@ static func sprites() -> Dictionary[String, PixelCanvas]:
 	splash.hline(0, 2, 1, Pal.WHITE)
 	var flake := PixelCanvas.new(2, 2)
 	flake.fill(Pal.WHITE)
+	var streak := PixelCanvas.new(5, 1)
+	streak.hline(0, 4, 0, Pal.WHITE)
+	streak.set_px(0, 0, Pal.SNOW_SHADE)
 	var sized: Dictionary[String, PixelCanvas] = {
 		"particles/raindrop.png": drop, "particles/splash.png": splash, "particles/snowflake.png": flake,
+		"particles/splash_sheet.png": Props.impact_sheet(Pal.GREY_LIGHT, Pal.WHITE),
+		"particles/snow_impact_sheet.png": Props.impact_sheet(Pal.SNOW_SHADE, Pal.WHITE),
+		"particles/snow_drift.png": streak,
 	}
 	for path: String in out:
 		if path.begins_with("background"):

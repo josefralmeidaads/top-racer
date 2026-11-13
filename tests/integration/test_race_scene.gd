@@ -68,3 +68,13 @@ func test_troca_de_paleta_le_a_tela_depois_dos_objetos() -> void:
 	assert_true(copy is BackBufferCopy, "cópia da tela logo antes da troca de paleta")
 	assert_eq((copy as BackBufferCopy).copy_mode, BackBufferCopy.COPY_MODE_VIEWPORT)
 	assert_gt(weather.get_index(), view.get_node("Roadside").get_index())
+
+
+func test_cada_metade_tem_a_sua_luz() -> void:
+	# a luz dos postes depende do que cada câmera vê: o material da troca de paleta não
+	# pode ser compartilhado entre as duas metades
+	var race: Node = add_child_autofree(RACE_SCENE.instantiate())
+	await wait_process_frames(1)
+	var top: Material = race.get_node("TopView/SubViewport/RoadView/Weather").material
+	var bottom: Material = race.get_node("BottomView/SubViewport/RoadView/Weather").material
+	assert_ne(top, bottom, "um material por metade")

@@ -50,3 +50,32 @@ func test_escolhe_o_tamanho_pronto_sem_reamostrar() -> void:
 	assert_eq(s.pick(48.0), Vector2i(0, 1), "o original")
 	assert_eq(s.pick(100.0), Vector2i(0, 2), "perto: o original × 2 (só múltiplos inteiros)")
 	assert_eq(s.pick(4.0).x, -1, "menor que o menor tamanho: não desenha")
+
+
+func test_rolador_nasce_para_cruzar_a_pista_a_frente_da_camera() -> void:
+	# câmera a 50 m/s; o rolador nasce a 120 m e anda 1,2 meia-largura/s para a direita
+	for alvo in [-0.6, 0.0, 0.7]:
+		var x0 := RoadView.crossing_start(120.0, 35.0, alvo, 1.2, 50.0)
+		var t := (120.0 - 35.0) / 50.0
+		assert_almost_eq(x0 + 1.2 * t, alvo, 0.001, "chega ao meio da pista quando está a 35 m")
+		assert_lt(x0, alvo, "vem da esquerda")
+
+
+func test_luz_sai_da_luminaria_do_poste() -> void:
+	# poste de 24×64 desenhado em 1:1 com o pé em (100, 80): luminária em x 3..8, y 6..7
+	var dest := Rect2i(88, 16, 24, 64)
+	var luz := RoadView.lamp_light(dest, Vector2i(24, 64), Vector2(9.0, 3.0), 4.0)
+	var cabeca: Vector4 = luz[0]
+	var circulo: Vector4 = luz[1]
+	assert_between(cabeca.x, 88.0 + 3.0, 88.0 + 9.0, "a luz nasce na luminária (lado esquerdo do sprite)")
+	assert_between(cabeca.y, 16.0 + 5.0, 16.0 + 9.0, "na altura da lâmpada")
+	assert_eq(circulo.x, cabeca.x, "o círculo de luz fica bem embaixo da luminária")
+	assert_eq(circulo.y, 80.0, "no chão, na linha do pé do poste")
+	assert_eq(circulo.z, 36.0, "9 m × 4 px/m")
+
+
+func test_poste_fora_da_tela_nao_ilumina() -> void:
+	assert_true(RoadView.lamp_light(Rect2i(300, 16, 24, 64), Vector2i(24, 64), Vector2(9.0, 3.0), 4.0, 256).is_empty(),
+		"luminária fora da tela: sem luz")
+	assert_true(RoadView.lamp_light(Rect2i(88, 16, 24, 0), Vector2i(24, 64), Vector2(9.0, 3.0), 4.0, 256).is_empty(),
+		"poste escondido atrás do morro: sem luz")

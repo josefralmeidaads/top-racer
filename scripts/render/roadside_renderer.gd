@@ -15,6 +15,7 @@ var _count: int = 0
 ## Pé de cada textura (primeira e última coluna opaca nas 2 linhas de baixo), calculado
 ## uma vez.
 var _feet: Dictionary[Texture2D, Vector2i] = {}
+var _last_full := Rect2i()
 
 
 class Item:
@@ -79,7 +80,17 @@ func add(texture: Texture2D, scale: float, x: float, ground_y: float, clip_y: fl
 	item.shadow = shadow_rect(full, tex, _foot(texture)) if with_shadow else Rect2i()
 	item.clip_y = floori(clip_y)
 	_count += 1
+	_last_full = full
 	return true
+
+
+## Retângulo inteiro (sem o corte do morro) e o desenhado do último sprite aceito por add().
+func last_full_rect() -> Rect2i:
+	return _last_full
+
+
+func last_drawn_rect() -> Rect2i:
+	return _items[_count - 1].dest if _count > 0 else Rect2i()
 
 
 func commit() -> void:
