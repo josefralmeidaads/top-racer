@@ -58,32 +58,38 @@ func test_medidor_de_combustivel_segue_o_tanque_e_avermelha_na_reserva() -> void
 	assert_eq(medidor.texture_progress, pit.fuel_fill)
 
 
-func test_troca_de_pneu_tira_e_poe_o_pneu_de_volta() -> void:
-	assert_eq(PitScene.tire_pull_px(0.2), 0.0, "parafusando: pneu no lugar")
-	assert_gt(PitScene.tire_pull_px(1.1), 6.0, "o pneu sai")
-	assert_eq(PitScene.tire_pull_px(2.6), 0.0, "o pneu novo volta para o lugar")
-
-
-func test_equipe_trabalha_com_o_carro_parado_e_se_afasta_na_saida() -> void:
+func test_equipe_espera_na_calcada_e_trabalha_com_o_carro_parado() -> void:
 	var pit: PitScene = add_child_autofree(PIT_SCENE.instantiate())
-	var carro := _carro(CarState.Pit.REFUELING, 0.0, 20000.0)
+	var carro := _carro(CarState.Pit.ENTERING, 120.0, 20000.0)
 	pit.bind(carro, tuning, &"vermelho")
-	pit.work_s = 1.1
 	await wait_process_frames(1)
-	var pneu: Sprite2D = pit.get_node("World/Crew/TireRear")
-	var trocador: Sprite2D = pit.get_node("World/Crew/TireCrewRear")
-	var abastecedor: Sprite2D = pit.get_node("World/Crew/Fueler")
-	var garrafa: Sprite2D = pit.get_node("World/Crew/NitroBottle")
-	assert_true(pneu.visible, "o pneu velho está fora do carro")
-	assert_gt(pneu.position.y, trocador.position.y - 20.0, "puxado na direção do mecânico")
-	assert_eq(abastecedor.frame, PitScene.POSE_HOSE, "segurando a mangueira")
-	assert_true(garrafa.visible, "trocando a garrafa de nitro")
-	carro.pit = CarState.Pit.LEAVING
-	carro.speed_kmh = 30.0
+	var calcada_y := pit.lane_y + 38.0
+	for n in ["RearCrew", "FrontCrew", "Fueler", "NitroCrew"]:
+		assert_gte(pit.get_node("World/Crew/" + n).position.y, calcada_y, "%s espera fora da faixa" % n)
+	carro.pit = CarState.Pit.REFUELING
+	carro.speed_kmh = 0.0
+	pit.work_s = 1.3
 	await wait_process_frames(1)
-	assert_false(pneu.visible, "na saída os pneus estão no carro")
-	assert_eq(trocador.frame, PitScene.POSE_IDLE)
-	assert_false(garrafa.visible)
+	var sprite: Sprite2D = pit.get_node("World/Car")
+	assert_eq(sprite.frame & 1, 1, "o pneu de baixo de trás saiu do carro")
+	assert_true(pit.get_node("World/Crew/TireOldRear").visible, "na mão do mecânico")
+	assert_lt(pit.get_node("World/Crew/Fueler").position.y, calcada_y, "o frentista foi até o carro")
+	pit.work_s = 3.5
+	await wait_process_frames(1)
+	assert_eq(sprite.frame, 0, "pneus novos montados")
+	assert_true(pit.get_node("World/Crew/FuelPulse").visible, "combustível correndo na mangueira")
+
+
+func test_na_saida_a_equipe_volta_e_o_bico_sai() -> void:
+	var pit: PitScene = add_child_autofree(PIT_SCENE.instantiate())
+	var carro := _carro(CarState.Pit.LEAVING, 20.0, tuning.fuel_tank_units)
+	pit.bind(carro, tuning, &"azul")
+	pit.work_s = 6.0
+	pit.leave_s = 2.0
+	await wait_process_frames(1)
+	assert_false(pit.get_node("World/Crew/FuelPulse").visible)
+	for n in ["RearCrew", "FrontCrew", "Fueler", "NitroCrew"]:
+		assert_gte(pit.get_node("World/Crew/" + n).position.y, pit.lane_y + 38.0, "%s voltou para a calçada" % n)
 
 
 func test_equipe_e_sombra_acompanham_a_camera() -> void:

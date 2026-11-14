@@ -20,10 +20,10 @@ Permissão **total**: git (commit, push, branch, merge, fetch, pull) sem pergunt
   - Escuro e noite iguais (decisão do usuário).
   - Nitro: um reflexo embaixo de cada chama; 4 escapes = chama maior no meio de cada par + reflexo maior (`CarSheet.paired_exhausts`, `nitro_flame_wide`, `nitro_glow_wide`); 2 e 1 escape como estão.
 - **Proporção do pneu** (2026-11-14, pedido do usuário): base da carroceria `sill_y = 5.5` (era 7); para-choque, difusor, escapes e ponto da chama relativos a ela. Pneu à mostra 19–21% da altura (original ~13%, medido no emulador); `tests/unit/test_car_art.gd`. Comparação: `carros_antes_agora.png`.
-- **Pit**: equipe de boxes (troca de pneus, mangueira, garrafa de nitro só visual), sombra do carro.
+- **Pit**: coreografia `PitCrew` (scripts/scenes/pit_crew.gd), uma vez por parada: equipe espera na calçada, troca os pneus de baixo, abastece pela mangueira do galão, troca a garrafa de nitro (só visual) e volta; sombra do carro.
 - **Pneu**: 3 fases com linhas que descem, ritmo do original (0,28 troca/s por km/h, teto 50/s) — `docs/referencia/analise-top-gear.md` §5.1.
 - **Túnel**: `SegmentData.tunnel`, `TrackData.mark_tunnel`; `race.gd` põe `resources/weather/tunel.tres` na metade cuja câmera está no túnel. Prévia: `--tunnel=a:b`. Las Vegas não tem túnel.
-- **Testes:** 166 GUT passando; `smell_check` 0; arte: determinismo, paleta (92 cores), emenda ok.
+- **Testes:** 174 GUT passando; `smell_check` 0; arte: determinismo, paleta (92 cores), emenda ok.
 - **Último vídeo aprovado para revisão:** `revisao_sincronizada.mp4` (grade 7 cenários × 4 carros, mesmo quadro, normal + câmera lenta). Como refazer: seção "Vídeo de revisão" abaixo.
 
 ## Próximo passo
@@ -97,7 +97,7 @@ Permissão **total**: git (commit, push, branch, merge, fetch, pull) sem pergunt
 Leia HANDOFF.md e CLAUDE.md do TOP_RACER e siga-os. Responda sempre em português do Brasil.
 Você tem permissão total (git: commit, push, branch, merge, pull; baixar e instalar o que
 precisar, incluindo o Godot 4.7.2 Linux; apagar arquivos na minha pasta). Clone o repo, rode
-os testes GUT headless e confirme que os 166 passam. Depois faça o ticket 08 da fatia vertical (pilotos IA e rival) com
+os testes GUT headless e confirme que os 174 passam. Depois faça o ticket 08 da fatia vertical (pilotos IA e rival) com
 TDD, simule, me mande prévias, e então code-review, ticket done, commit, push e atualize
 minha pasta local pelo bundle.
 ```

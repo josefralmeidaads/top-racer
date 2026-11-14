@@ -92,7 +92,7 @@ Partículas dos pneus (`scenes/player_car.tscn`, cores só da paleta, sorteadas 
 
 ## Pit stop (`pit/`, ticket 07)
 
-Gerado por `tools/art/pit_art.gd`: `pit_ground.png` (704×112, pit lane visto de cima, o carro anda da esquerda para a direita; marca de parada em x = 150, igual a `PitScene.stop_x`), `car_top_<id>.png` (72×34, carro de cada cor visto de cima, frente à direita) e o medidor `fuel_gauge.png` + `fuel_gauge_fill.png`/`fuel_gauge_reserve.png` (enchimento verde ou vermelho, revelado de baixo para cima pelo `TextureProgressBar`). Equipe de boxes: `crew.png` (5 poses de 16×16, virada para o alto: parado, parafusadeira A/B, mangueira, carregando), `loose_tire.png`, `nitro_bottle.png`, `fuel_rig.png` e `car_shadow.png`. Placeholder: a cena de pit definitiva é do ticket 14.
+Gerado por `tools/art/pit_art.gd`: `pit_ground.png` (704×112, pit lane visto de cima, o carro anda da esquerda para a direita; marca de parada em x = 150, igual a `PitScene.stop_x`), `car_top_<id>.png` (72×34, carro de cada cor visto de cima, frente à direita) e o medidor `fuel_gauge.png` + `fuel_gauge_fill.png`/`fuel_gauge_reserve.png` (enchimento verde ou vermelho, revelado de baixo para cima pelo `TextureProgressBar`). Equipe de boxes: `crew.png` (9 poses de 16×16 na ordem de `PitCrew.Pose`, virada para o alto: parado, parafusadeira A/B, mangueira, carregando, andando A/B, carregando andando A/B), `loose_tire.png`, `nitro_bottle.png`, `nozzle.png`, `fuel_pulse.png` e `car_shadow.png`; `car_top_<id>.png` tem 4 quadros (com/sem os pneus de baixo). Placeholder: a cena de pit definitiva é do ticket 14.
 
 ## Climas (troca de paleta)
 

@@ -69,8 +69,9 @@ static func _crew_area(c: PixelCanvas, rng: RandomNumberGenerator) -> void:
 	c.fill_rect(Rect2i(can.position.x + 2, can.position.y + 2, 3, 10), Pal.CAR_RED_LIGHT)
 	c.fill_rect(Rect2i(can.end.x - 4, can.position.y - 3, 3, 3), Pal.GREY_DARK)
 	c.frame_rect(can, Pal.INK)
-	for x in range(can.end.x, STOP_X + 6):
-		c.set_px(x, CREW_TOP + 4 + int(2.0 * sin(x * 0.3)), Pal.INK)
+	# bico do galão (a mangueira é desenhada pela cena, até a mão do frentista)
+	c.fill_rect(Rect2i(can.end.x - 2, can.position.y - 1, 3, 2), Pal.GREY_DARK)
+	_bottle_rack(c)
 	var box := Rect2i(STOP_X + 14, CREW_TOP + 9, 18, 10)
 	c.fill_rect(box, Pal.CAR_BLUE)
 	c.hline(box.position.x + 1, box.end.x - 2, box.position.y + 1, Pal.CAR_BLUE_LIGHT)
@@ -81,6 +82,20 @@ static func _crew_area(c: PixelCanvas, rng: RandomNumberGenerator) -> void:
 	c.fill_rect(Rect2i(STOP_X + 6, CREW_TOP + 16, 2, 3), Pal.GREY_LIGHT)
 	for i in 6:
 		c.set_px(rng.randi_range(STOP_X - 60, STOP_X + 60), rng.randi_range(CREW_TOP + 4, GROUND_SIZE.y - 3), Pal.GREY_LIGHT)
+
+
+## Prateleira das garrafas de nitro na calçada (duas cheias e uma vaga no meio, onde a
+## vazia volta: PitCrew.RACK_SLOT).
+const RACK := Rect2i(STOP_X - 94, CREW_TOP + 3, 28, 20)
+
+
+static func _bottle_rack(c: PixelCanvas) -> void:
+	c.fill_rect(RACK, Pal.GREY_DARK)
+	c.frame_rect(RACK, Pal.INK)
+	c.hline(RACK.position.x + 1, RACK.end.x - 2, RACK.position.y + 1, Pal.GREY)
+	var bottle := nitro_bottle()
+	c.blit(bottle, RACK.position.x + 8, RACK.position.y + 2)
+	c.blit(bottle, RACK.position.x + 8, RACK.position.y + 13)
 
 
 ## Pneu deitado visto de cima (dois, um sobre o outro, levemente deslocados).
@@ -101,8 +116,17 @@ static func _chevron(c: PixelCanvas, x: int, mid: int, colour: int) -> void:
 		c.fill_rect(Rect2i(x + i, mid + 10 - i, 4, 1), colour)
 
 
+## Folha do carro visto de cima com 4 quadros: completo, sem o pneu de baixo de trás, sem o
+## da frente e sem os dois (a equipe tira esses pneus no pit).
+static func car_top_sheet(id: StringName) -> PixelCanvas:
+	var c := PixelCanvas.new(CAR_SIZE.x * 4, CAR_SIZE.y)
+	for f in 4:
+		c.blit(car_top(id, f & 1 != 0, f & 2 != 0), f * CAR_SIZE.x, 0)
+	return c
+
+
 ## Carro visto de cima, frente para a direita, nas cores da lataria de `id`.
-static func car_top(id: StringName) -> PixelCanvas:
+static func car_top(id: StringName, no_rear_tire: bool = false, no_front_tire: bool = false) -> PixelCanvas:
 	var ramp: Array = Model.BODY_RAMPS[id]
 	var c := PixelCanvas.new(CAR_SIZE.x, CAR_SIZE.y)
 	var w := CAR_SIZE.x
@@ -110,8 +134,13 @@ static func car_top(id: StringName) -> PixelCanvas:
 	# pneus aparecendo nos cantos
 	for x in [10, w - 22]:
 		c.fill_rect(Rect2i(x, 0, 12, 4), Pal.INK)
-		c.fill_rect(Rect2i(x, h - 4, 12, 4), Pal.INK)
 		c.hline(x + 1, x + 10, 1, Pal.GREY_DARK)
+		if (x == 10 and no_rear_tire) or (x != 10 and no_front_tire):
+			# cubo da roda à mostra, sem o pneu
+			c.fill_rect(Rect2i(x + 4, h - 3, 4, 3), Pal.GREY)
+			c.set_px(x + 5, h - 2, Pal.GREY_LIGHT)
+			continue
+		c.fill_rect(Rect2i(x, h - 4, 12, 4), Pal.INK)
 		c.hline(x + 1, x + 10, h - 2, Pal.GREY_DARK)
 	# lataria: sombra nas laterais, tom médio, faixa clara no meio e brilho
 	var body := Rect2i(2, 3, w - 4, h - 6)
@@ -166,11 +195,11 @@ static func gauge_fill(reserve: bool) -> PixelCanvas:
 
 
 ## Equipe de boxes vista de cima (nossa: macacão laranja, capacete branco), virada para o
-## alto (o carro fica em cima; a cena gira o sprite para os outros lados). Quadros de
-## CREW_FRAME lado a lado: 0 parado, 1 e 2 trabalhando com a parafusadeira (alternam),
-## 3 segurando a mangueira, 4 carregando (braços juntos, para pneu ou garrafa).
+## alto (a cena gira o sprite para os outros lados). Quadros de CREW_FRAME lado a lado, na
+## ordem de PitCrew.Pose: parado, parafusadeira A/B, mangueira, carregando, andando A/B,
+## carregando andando A/B (os passos alternam o pé da frente e o balanço dos braços).
 const CREW_FRAME := Vector2i(16, 16)
-const CREW_FRAMES := 5
+const CREW_FRAMES := 9
 
 
 static func crew_sheet() -> PixelCanvas:
@@ -182,31 +211,58 @@ static func crew_sheet() -> PixelCanvas:
 
 static func _mechanic(pose: int) -> PixelCanvas:
 	var c := PixelCanvas.new(CREW_FRAME.x, CREW_FRAME.y)
-	# braços (atrás do corpo no desenho: saem dos ombros para o alto)
-	var reach: int = [3, 1, 2, 2, 3][pose]
-	var spread: int = [0, 1, 1, 0, 2][pose]
+	var walking := pose >= 5
+	var step := 1 if pose == 5 or pose == 7 else -1
+	var carrying := pose == 4 or pose >= 7
+	# botinas: no passo, um pé à frente e o outro atrás
+	if walking:
+		c.fill_rect(Rect2i(5, 4 if step > 0 else 13, 2, 3), Pal.BROWN_DARK)
+		c.fill_rect(Rect2i(9, 13 if step > 0 else 4, 2, 3), Pal.BROWN_DARK)
+	# braços saindo dos ombros
 	for side in [-1, 1]:
-		var x: int = 8 + side * (4 - spread) - (1 if side < 0 else 0)
-		c.fill_rect(Rect2i(x, reach + 2, 2, 8 - reach), Pal.ORANGE)
+		var x: int = 8 + side * 4 - (1 if side < 0 else 0)
+		var reach: int = 3
+		if pose == 1 or pose == 2:
+			reach = 1
+		elif pose == 3:
+			reach = 2
+		elif carrying:
+			reach = 2
+			x -= side
+		elif walking:
+			reach = 5 if side == step else 8
+		c.fill_rect(Rect2i(x, reach + 2, 2, 10 - reach), Pal.ORANGE)
 		c.fill_rect(Rect2i(x, reach, 2, 2), Pal.BROWN_LIGHT)
 	match pose:
 		1, 2:
-			# parafusadeira entre as mãos, girando
-			c.fill_rect(Rect2i(6, reach - 1, 4, 2), Pal.GREY_DARK)
-			c.set_px(7 if pose == 1 else 8, reach - 2, Pal.GREY_LIGHT)
+			c.fill_rect(Rect2i(6, 0, 4, 2), Pal.GREY_DARK)
+			c.set_px(7 if pose == 1 else 8, 0, Pal.GREY_LIGHT)
 		3:
-			# bico da mangueira
-			c.fill_rect(Rect2i(7, reach - 2, 2, 3), Pal.GREY_DARK)
-			c.set_px(7, reach - 3, Pal.GREY_LIGHT)
-	# corpo: ombros do macacão com faixa refletiva
-	c.fill_rect(Rect2i(3, 8, 10, 6), Pal.ORANGE)
-	c.fill_rect(Rect2i(4, 13, 8, 2), Pal.BROWN)
-	c.hline(4, 11, 10, Pal.YELLOW)
-	# capacete branco com viseira escura voltada para o carro
+			c.fill_rect(Rect2i(7, 0, 2, 3), Pal.GREY_DARK)
+			c.set_px(7, 0, Pal.GREY_LIGHT)
+	c.fill_rect(Rect2i(3, 7, 10, 6), Pal.ORANGE)
+	c.fill_rect(Rect2i(4, 12, 8, 2), Pal.BROWN)
+	c.hline(4, 11, 9, Pal.YELLOW)
 	c.fill_ellipse(7.5, 8.5, 3.2, 3.2, Pal.WHITE)
 	c.hline(6, 9, 6, Pal.INK)
 	c.set_px(9, 10, Pal.GREY_LIGHT)
 	c.outline(Pal.INK)
+	return c
+
+
+## Bico da mangueira de combustível (encaixa no bocal do carro).
+static func nozzle() -> PixelCanvas:
+	var c := PixelCanvas.new(4, 5)
+	c.fill_rect(Rect2i(0, 1, 4, 4), Pal.GREY_DARK)
+	c.fill_rect(Rect2i(1, 0, 2, 2), Pal.GREY_LIGHT)
+	c.outline(Pal.INK)
+	return c
+
+
+## Pulso de combustível correndo pela mangueira.
+static func fuel_pulse() -> PixelCanvas:
+	var c := PixelCanvas.new(2, 2)
+	c.fill(Pal.YELLOW)
 	return c
 
 
@@ -226,16 +282,6 @@ static func nitro_bottle() -> PixelCanvas:
 	c.fill_rect(Rect2i(1, 1, 9, 4), Pal.CYAN)
 	c.hline(2, 8, 1, Pal.WHITE)
 	c.fill_rect(Rect2i(10, 2, 2, 2), Pal.GREY_LIGHT)
-	c.outline(Pal.INK)
-	return c
-
-
-## Bomba de combustível na beira do pit lane (de onde sai a mangueira).
-static func fuel_rig() -> PixelCanvas:
-	var c := PixelCanvas.new(14, 8)
-	c.fill_rect(Rect2i(1, 1, 12, 6), Pal.RED)
-	c.hline(2, 11, 2, Pal.CAR_RED_LIGHT)
-	c.fill_rect(Rect2i(5, 4, 4, 2), Pal.YELLOW)
 	c.outline(Pal.INK)
 	return c
 

@@ -21,16 +21,14 @@ Entrada pelo trecho de pit da `TrackData`; troca para a **cena de pit vista de c
     │   ├── RoadView (road_view.tscn)                      ← escondida enquanto o jogador está no pit
     │   └── PitScene (Node2D, pit_scene.tscn, pit_scene.gd) ← criada no `pit_entered`, liberada no `pit_exited`
     │       ├── World (Node2D)                             ← rola para seguir o carro na saída
-    │       │   ├── Ground (Sprite2D, pit/pit_ground.png)
-    │       │   ├── FuelRig (Sprite2D, pit/fuel_rig.png)       ← bomba de onde sai a mangueira
-    │       │   ├── Shadow (Sprite2D, pit/car_shadow.png)      ← segue o carro
-    │       │   ├── Car (Sprite2D, pit/car_top_<id>.png)
-    │       │   └── Crew (Node2D)                              ← equipe; recua quando o carro não está parado
-    │       │       ├── Hose (Line2D)                          ← só abastecendo
-    │       │       ├── NitroBottle (Sprite2D)                 ← sai e volta (só visual)
-    │       │       ├── TireCrewRear / TireCrewFront (Sprite2D, pit/crew.png, 5 poses)
-    │       │       ├── Fueler / NitroCrew (Sprite2D, pit/crew.png)
-    │       │       └── TireRear / TireFront (Sprite2D, pit/loose_tire.png) ← pneu puxado
+    │       │   ├── Ground (Sprite2D, pit/pit_ground.png: asfalto, STOP, zebra, galão, prateleira de nitro)
+    │       │   ├── UnderCar/BottleNew, BottleOld (Sprite2D)   ← garrafas passam por baixo do carro
+    │       │   ├── Shadow (Sprite2D)                          ← segue o carro
+    │       │   ├── Car (Sprite2D, pit/car_top_<id>.png, 4 quadros: com/sem pneus de baixo)
+    │       │   └── Crew (Node2D)
+    │       │       ├── Hose (Line2D, galão → bico) e FuelPulse (Sprite2D, combustível correndo)
+    │       │       ├── RearCrew, FrontCrew, Fueler, NitroCrew (Sprite2D, pit/crew.png, 9 poses)
+    │       │       └── Nozzle, TireNew/OldRear, TireNew/OldFront (Sprite2D)
     │       └── FuelGauge (TextureProgressBar, de baixo para cima)
     └── BottomView/SubViewport/RoadView                    ← continua normal
 
@@ -70,3 +68,11 @@ Entrada pelo trecho de pit da `TrackData`; troca para a **cena de pit vista de c
 ### 2026-11-14 — polimento pedido pelo usuário (Claude)
 - Equipe de boxes nossa (macacão laranja, capacete branco), gerada por script: dois mecânicos trocam os pneus de baixo (parafusadeira → recuam segurando o pneu → põem o novo → apertam), um abastece com a mangueira da bomba e um troca a garrafa de nitro atrás do carro. Só trabalham com o carro parado; na entrada e na saída ficam afastados. Linha do tempo pura e testada (`PitScene.tire_pull_px`, `tire_pose`, `bottle_pull_px`).
 - Sombra sob o carro. A garrafa de nitro é **só visual**: a recarga no pit foi recusada no grill-me (Q10); confirmar com o usuário se ele quer mudar isso.
+
+### 2026-11-14 — pit mais realista (pedido do usuário)
+- O carro passava por cima de quem esperava no box, a troca de pneus repetia em loop, faltava o abastecimento e a garrafa de nitro surgia do nada. Agora a coreografia é `PitCrew` (pura, testada em `tests/unit/test_pit_crew.gd`), uma vez por parada e sincronizada com ela:
+  - chegando: a equipe espera na calçada (ninguém na faixa); saindo: todos voltam levando o que tiraram, ninguém na frente do carro;
+  - pneus: chega com o novo e deixa no chão, solta, tira o velho (o carro fica sem o pneu), larga, pega o novo, monta e aperta;
+  - combustível: o frentista sai do galão com o bico, encaixa no bocal, o combustível corre pela mangueira enquanto enche; na saída tira o bico;
+  - nitro: sai da prateleira com a garrafa cheia, deixa no chão, puxa a vazia de baixo da traseira, encaixa a cheia e leva a vazia de volta para a prateleira (só visual: o nitro não recarrega, Q10).
+- Itens nunca aparecem/somem fora do carro e não saltam (testes). Se o jogador sair antes do fim do trabalho, a equipe parte do estado "pronto" (corte).

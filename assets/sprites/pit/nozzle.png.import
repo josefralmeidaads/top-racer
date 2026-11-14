@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://nng0nmjl7n7y"
-path="res://.godot/imported/fuel_rig.png-ab44884fcbddceb665d4d1124556a0ae.ctex"
+uid="uid://dema38s01xshx"
+path="res://.godot/imported/nozzle.png-0695882867e502484e3df06bb5433aaf.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/pit/fuel_rig.png"
-dest_files=["res://.godot/imported/fuel_rig.png-ab44884fcbddceb665d4d1124556a0ae.ctex"]
+source_file="res://assets/sprites/pit/nozzle.png"
+dest_files=["res://.godot/imported/nozzle.png-0695882867e502484e3df06bb5433aaf.ctex"]
 
 [params]
 

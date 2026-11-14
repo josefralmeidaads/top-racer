@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/scenes/pit_scene.gd" id="1_pit"]
 [ext_resource type="Texture2D" path="res://assets/sprites/pit/pit_ground.png" id="2_ground"]
@@ -10,7 +10,8 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/pit/crew.png" id="8_crew"]
 [ext_resource type="Texture2D" path="res://assets/sprites/pit/loose_tire.png" id="9_tire"]
 [ext_resource type="Texture2D" path="res://assets/sprites/pit/nitro_bottle.png" id="10_bottle"]
-[ext_resource type="Texture2D" path="res://assets/sprites/pit/fuel_rig.png" id="11_rig"]
+[ext_resource type="Texture2D" path="res://assets/sprites/pit/fuel_pulse.png" id="11_pulse"]
+[ext_resource type="Texture2D" path="res://assets/sprites/pit/nozzle.png" id="12_nozzle"]
 
 [node name="PitScene" type="Node2D"]
 script = ExtResource("1_pit")
@@ -23,9 +24,14 @@ reserve_fill = ExtResource("6_reserve")
 texture = ExtResource("2_ground")
 centered = false
 
-[node name="FuelRig" type="Sprite2D" parent="World"]
-position = Vector2(118, 16)
-texture = ExtResource("11_rig")
+[node name="UnderCar" type="Node2D" parent="World"]
+
+[node name="BottleNew" type="Sprite2D" parent="World/UnderCar"]
+texture = ExtResource("10_bottle")
+
+[node name="BottleOld" type="Sprite2D" parent="World/UnderCar"]
+visible = false
+texture = ExtResource("10_bottle")
 
 [node name="Shadow" type="Sprite2D" parent="World"]
 position = Vector2(153, 51)
@@ -34,41 +40,51 @@ texture = ExtResource("7_shadow")
 [node name="Car" type="Sprite2D" parent="World"]
 position = Vector2(150, 48)
 texture = ExtResource("3_car")
+hframes = 4
 
 [node name="Crew" type="Node2D" parent="World"]
 
 [node name="Hose" type="Line2D" parent="World/Crew"]
-visible = false
-points = PackedVector2Array(118, 19, 146, 19, 146, 29)
+points = PackedVector2Array(126, 94, 140, 98)
 width = 1.0
 default_color = Color(0.0941, 0.0627, 0.1608, 1)
 
-[node name="NitroBottle" type="Sprite2D" parent="World/Crew"]
+[node name="FuelPulse" type="Sprite2D" parent="World/Crew"]
 visible = false
-position = Vector2(118, 40)
-texture = ExtResource("10_bottle")
+texture = ExtResource("11_pulse")
 
-[node name="TireCrewRear" type="Sprite2D" parent="World/Crew"]
-position = Vector2(130, 75)
+[node name="RearCrew" type="Sprite2D" parent="World/Crew"]
 texture = ExtResource("8_crew")
-hframes = 5
+hframes = 9
 
-[node name="TireCrewFront" type="Sprite2D" parent="World/Crew"]
-position = Vector2(170, 75)
+[node name="FrontCrew" type="Sprite2D" parent="World/Crew"]
 texture = ExtResource("8_crew")
-hframes = 5
+hframes = 9
 
 [node name="Fueler" type="Sprite2D" parent="World/Crew"]
-position = Vector2(146, 22)
-flip_v = true
 texture = ExtResource("8_crew")
-hframes = 5
+hframes = 9
 
 [node name="NitroCrew" type="Sprite2D" parent="World/Crew"]
-position = Vector2(104, 48)
-rotation = 1.5708
 texture = ExtResource("8_crew")
-hframes = 5
+hframes = 9
+
+[node name="Nozzle" type="Sprite2D" parent="World/Crew"]
+texture = ExtResource("12_nozzle")
+
+[node name="TireNewRear" type="Sprite2D" parent="World/Crew"]
+texture = ExtResource("9_tire")
+
+[node name="TireOldRear" type="Sprite2D" parent="World/Crew"]
+visible = false
+texture = ExtResource("9_tire")
+
+[node name="TireNewFront" type="Sprite2D" parent="World/Crew"]
+texture = ExtResource("9_tire")
+
+[node name="TireOldFront" type="Sprite2D" parent="World/Crew"]
+visible = false
+texture = ExtResource("9_tire")
 
 [node name="FuelGauge" type="TextureProgressBar" parent="."]
 offset_left = 242.0
@@ -81,13 +97,3 @@ fill_mode = 3
 texture_under = ExtResource("4_gauge")
 texture_progress = ExtResource("5_fill")
 texture_progress_offset = Vector2(3, 9)
-
-[node name="TireRear" type="Sprite2D" parent="World/Crew"]
-visible = false
-position = Vector2(130, 63)
-texture = ExtResource("9_tire")
-
-[node name="TireFront" type="Sprite2D" parent="World/Crew"]
-visible = false
-position = Vector2(170, 63)
-texture = ExtResource("9_tire")
