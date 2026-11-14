@@ -1,25 +1,40 @@
 # HANDOFF — TOP_RACER (retomar em outra conta/sessão sem perder nada)
 
-Atualizado em 2026-11-14, 12h (ticket mundo-vivo/08 feito e ajustado; pneu em movimento como o original; vídeo de revisão completo). **Fonte única** para continuar exatamente daqui. Não repete os outros documentos: aponta para eles. Leia só o necessário (poupa tokens).
+Atualizado em 2026-11-14, 13h. **Fonte única** para continuar exatamente daqui. Não repete os outros documentos: aponta para eles. Leia só o necessário (poupa tokens).
 
-## Onde paramos
+## Permissões (dadas pelo usuário, valem em qualquer conta/sessão)
 
-- **Fatia vertical** (`.scratch/fatia-vertical/`): 01–04 e **06 `done`** (code-review em dois eixos feito em 2026-11-14). Do **14**, os 4 carros estão prontos; faltam tamanhos menores para rivais, checagem de âncora no `--verify`, cena de pit e fonte do HUD.
-- **Mundo vivo** (`.scratch/mundo-vivo/`): **08 `done`**. 05 (túneis) tem só a luz; falta o desenho do túnel.
-- **Carros** (`tools/art/car_model.gd` + `car_art.gd`): modelo 3D simples renderizado em pixel art por script. Folha `assets/sprites/cars/<id>_rear.png` e `resources/cars/<id>.tres` (`CarSheet`). 4 modelos: **vermelho** cunha (2 pares de escapes), **branco** GT, **roxo** muscle (4 escapes no meio), **azul** targa (1 escape). `--car=<id>` (desconhecido → carro de referência). Detalhes em `assets/sprites/README.md`.
-- **Luzes (ticket 08):** farol em **escuro, noite, tempestade e túnel** (apagado no dia, chuva e gelo — confirmado pelo usuário); lanternas em escuro, noite, chuva, tempestade e túnel (usuário aprovou como estão); **um reflexo do nitro embaixo de cada chama** (`NitroGlowLeft/Right`), como no azul. A chama sai do escape mais à esquerda e do mais à direita.
-- **Túnel:** `SegmentData.tunnel` (flag), `TrackData.mark_tunnel/is_tunnel_at`. `race.gd` põe `resources/weather/tunel.tres` na metade cuja câmera está no túnel (farol, lanternas, nitro no asfalto, sem chuva); o simulador mantém o asfalto do clima. Prévia: `-- --tunnel=110:150`. Las Vegas não tem túnel.
-- **Ajustes de 2026-11-14 (depois da prévia):** escuro e noite ficam iguais (usuário quis tudo ligado nas duas); o **nitro não acende o halo** da lanterna (só freada e luzes do ambiente); carros de **4 escapes** (vermelho, roxo) soltam uma **chama maior no meio de cada par** com reflexo maior (`CarSheet.paired_exhausts`, `nitro_flame_wide`, `nitro_glow_wide`).
-- **Postes** acesos (lâmpada e luz no chão) sempre que o farol acende: noite, escuro, tempestade e túnel. Não apagam mais com o carro andando (antes, 1 px de pé coberto pela pista apagava a luz; `RoadView.lamp_hidden_px`).
-- **Pneu em movimento:** 3 fases com linhas claras (`tread_line`) que descem pelo pneu, ritmo do original medido no emulador (0,28 troca/s por km/h, teto 50/s, nunca mais de uma por quadro). Números em `docs/referencia/analise-top-gear.md` §5.1.
-- **Cores do que sai dos pneus** seguem o clima (`car_map` parte do `palette_map`; rampas do carro e placa com tom próprio).
-- **Testes:** 138 GUT passando; `smell_check` 0; arte com determinismo, paleta (92 cores) e emenda verificados.
-- **Prévias entregues:** `previa_luzes_ticket08.mp4`, `luzes_*.png` e o **vídeo de revisão sincronizado** `revisao_sincronizada.mp4` (grade 7 cenários × 4 carros no mesmo quadro, normal e câmera lenta) e o `revisao_completa_efeitos.mp4` (4 carros × 6 climas + chão de grama, cada um com arrancada, freada, nitro, fora da pista com batidas, volta ao asfalto e túnel). Roteiro: `tools/preview_review.gd`.
+Permissão **total**: git (commit, push, branch, merge, fetch, pull) sem perguntar; baixar e instalar o que precisar (Godot 4.7.2 Linux, pip, ffmpeg etc.); apagar arquivos na pasta dele (pedir `device_request_delete_permission` uma vez por sessão, para o git não deixar `.lock`). Responder sempre em **português do Brasil**.
+
+## Onde paramos (tudo `done`, commitado e enviado)
+
+- **Fatia vertical** (`.scratch/fatia-vertical/`): 01–04 e 06 `done`. Do 14, os 4 carros prontos (faltam tamanhos para rivais, checagem de âncora no `--verify`, cena de pit, fonte do HUD).
+- **Mundo vivo** (`.scratch/mundo-vivo/`): 08 `done`. 05 (túneis) tem só a luz; falta o desenho.
+- **Carros**: 4 modelos (`tools/art/car_model.gd` + `car_art.gd`, folhas `cars/<id>_rear.png`, `resources/cars/<id>.tres`): **vermelho** (2 pares de escapes), **branco** (2), **roxo** (4 no meio), **azul** (1). `--car=<id>`.
+- **Regras de luz acordadas com o usuário (não mudar sem ele pedir):**
+  - Farol: escuro, noite, tempestade, túnel. Apagado: dia, chuva, gelo.
+  - Lanternas (lente acesa + halo fraco): escuro, noite, chuva, tempestade, túnel.
+  - **Freada**: lente vermelho forte + **halo forte**, sempre (de dia também).
+  - **Nitro não acende as lanternas** em nenhum momento (nem lente, nem halo).
+  - Postes acesos (lâmpada + luz no chão) onde o farol acende: noite, escuro, tempestade, túnel; não apagam com o carro andando (`RoadView.lamp_hidden_px`).
+  - Escuro e noite iguais (decisão do usuário).
+  - Nitro: um reflexo embaixo de cada chama; 4 escapes = chama maior no meio de cada par + reflexo maior (`CarSheet.paired_exhausts`, `nitro_flame_wide`, `nitro_glow_wide`); 2 e 1 escape como estão.
+- **Pneu**: 3 fases com linhas que descem, ritmo do original (0,28 troca/s por km/h, teto 50/s) — `docs/referencia/analise-top-gear.md` §5.1.
+- **Túnel**: `SegmentData.tunnel`, `TrackData.mark_tunnel`; `race.gd` põe `resources/weather/tunel.tres` na metade cuja câmera está no túnel. Prévia: `--tunnel=a:b`. Las Vegas não tem túnel.
+- **Testes:** 139 GUT passando; `smell_check` 0; arte: determinismo, paleta (92 cores), emenda ok.
+- **Último vídeo aprovado para revisão:** `revisao_sincronizada.mp4` (grade 7 cenários × 4 carros, mesmo quadro, normal + câmera lenta). Como refazer: seção "Vídeo de revisão" abaixo.
 
 ## Próximo passo
 
-1. **Ticket 05 da fatia** (combustível e pane seca): `CarSpec.fuel_per_s_fast` já existe, mas a unidade/valor (180) parece errada — revisar no TDD.
-2. Pendências do code-review (julgamento, não bloqueiam): `_single_pipe` deduzido por coordenada (podia ser campo da `CarSheet`, como `paired_exhausts`); `race.gd` virando orquestrador gordo (`_follow_car`); linha 1 não usada em `_car_maps_texture`.
+1. **Ticket 05 da fatia** (combustível e pane seca), com TDD: `CarSpec.fuel_per_s_fast` existe mas o valor (180) e a unidade parecem errados — revisar.
+2. Em aberto com o usuário: lanternas no **gelo** (hoje apagadas; ele citou gelo junto dos climas com lanterna acesa em 2026-11-14, mas pediu para não mudar nada além do nitro — perguntar).
+3. Pendências do code-review (não bloqueiam): `_single_pipe` por coordenada (podia ser campo da `CarSheet`); `race.gd` gordo (`_follow_car`); linha 1 sem uso em `_car_maps_texture`.
+
+## Vídeo de revisão (sincronizado, como o usuário gosta)
+
+1. 28 clipes: para cada clima (`arido noite escuro chuva tempestade gelo`) × carro, e `arido --ground=grass` × carro:
+   `xvfb-run -a -s "-screen 0 1280x1024x24" godot --path . --rendering-driver opengl3 --write-movie /tmp/rv/<carro>_<tag>/f.png --fixed-fps 60 --quit-after 1260 -s res://tools/preview_review.gd -- --car=<carro> --weather=<clima> --tunnel=70:125 [--ground=grass]` (~30 s cada; 2 em paralelo com `xargs -P 2 -L 1`; não passar argumento vazio `''` no xargs).
+2. Montar com Python/PIL + ffmpeg (stdin rawvideo): grade de 7 linhas (dia, grama, noite, escuro, chuva, tempestade, gelo) × 4 colunas (vermelho, branco, roxo, azul), metade de cima de cada quadro (256×112) a 2×, rótulos à esquerda e no topo, legenda da fase no alto (linha do tempo no cabeçalho de `tools/preview_review.gd`); passar em velocidade normal e depois em câmera lenta 1/2; `libx264 -crf 33`.
 
 ## Leia nesta ordem (só o necessário)
 
@@ -35,7 +50,7 @@ Atualizado em 2026-11-14, 12h (ticket mundo-vivo/08 feito e ajustado; pneu em mo
 | `scripts/race/` | simulador puro: `RaceSimulator` (direção, freio, centrífuga, fora da pista, batidas, câmbio, aderência por clima × ficha, nitro), `TuningData`, `CarSpec` (ficha por carro), `CarState`, `CarInput`, `Autopilot` (curva, freada, nitro) |
 | `scripts/track/` | `TrackData`, `SegmentData`, `RoadsideObject`, `TrackBuilder` (scatter_mix, row), `tracks/las_vegas.gd` |
 | `scripts/render/` | `RoadProjection` (puro), `RoadRenderer` (pista **linha a linha**, listras de 2,5 m), `RoadsideRenderer` (sprites em retângulo de pixels inteiros + sombra), `SpriteSizes` (tamanhos prontos em 1:1), `RoadView` (uma metade: fundo, pista, objetos, efeitos, clima), `WeatherPreset`, `Lightning`, `RoadTheme`, `BackdropLayer`, `RoadViewSettings` |
-| `scripts/art/` | `TopRacerPalette` (70 cores, 5 bits/canal, **cada RGB único**), `PixelCanvas` (com `reduced`, `pieces`), `PixelFont` |
+| `scripts/art/` | `TopRacerPalette` (92 cores, 5 bits/canal, **cada RGB único**), `PixelCanvas` (com `reduced`, `pieces`), `PixelFont` |
 | `scripts/scenes/` | `race.gd` (tela dividida, dono do simulador, câmera de cima segue o carro, troca de clima; `--autopilot[=x]`, `--gearbox=manual`, `--weather=`), `player_car_view.gd` (quadro por virada/inclinação, partículas nos pontos da `CarSheet`, chamas, halos, reflexo do nitro; só lê o `CarState`), `thunder.gd` |
 | `scenes/` | `main.tscn` → `race.tscn` (TopView/BottomView, SubViewport 256×112) → `road_view.tscn` (+ `CarLayer/PlayerCar` = `player_car.tscn` na metade de cima) |
 | `shaders/` | `palette_swap.gdshader` (clima por tabela de consulta; faróis; luz dos postes; clarão; reflexo molhado), `heat_haze.gdshader` |
@@ -46,7 +61,7 @@ Atualizado em 2026-11-14, 12h (ticket mundo-vivo/08 feito e ajustado; pneu em mo
 
 ## Como o Claude trabalha neste projeto (funcionou hoje)
 
-- **Permissão total de git** (dada pelo usuário, vale em toda sessão/conta): commit, push, branch, merge, fetch e pull no repositório sem perguntar; na pasta dele, `device_request_delete_permission` uma vez por sessão para o git não deixar `.lock`. `.claude/settings.json` libera `git`, `godot` e as ferramentas de arte/clipe.
+- Permissões: ver o topo deste arquivo. `.claude/settings.json` libera `git`, `godot` e as ferramentas de arte/clipe.
 - **Código e testes na nuvem**, num clone: `add_repo` (owner `josefralmeidaads`, repo `top-racer`, acesso **push**) e `git clone --depth 1 https://github.com/josefralmeidaads/top-racer`.
 - **Godot 4.7.2 Linux**: baixar `Godot_v4.7.2-stable_linux.x86_64.zip` do GitHub da godotengine (**precisa de autorização do usuário** na sessão). Testes: `godot --headless --path . -s addons/gut/gut_cmdln.gd -gexit`. Rodar `--import` antes, se houver classes novas.
 - **Arte**: `GODOT=<bin> tools/art/generate.sh --verify` (gera, confere determinismo, paleta e emenda, regenera tema e climas). **Nunca editar** PNGs nem `desert.tres`/`weather/*.tres` à mão.
@@ -77,9 +92,9 @@ Atualizado em 2026-11-14, 12h (ticket mundo-vivo/08 feito e ajustado; pneu em mo
 
 ```
 Leia HANDOFF.md e CLAUDE.md do TOP_RACER e siga-os. Responda sempre em português do Brasil.
-Você tem permissão total de git neste projeto (commit, push, branch, merge, pull) e eu
-autorizo baixar o Godot 4.7.2 Linux. Clone o repo, rode os testes GUT headless e confirme
-que os 138 passam. Depois faça o ticket 05 da fatia vertical (combustível e pane seca) com
+Você tem permissão total (git: commit, push, branch, merge, pull; baixar e instalar o que
+precisar, incluindo o Godot 4.7.2 Linux; apagar arquivos na minha pasta). Clone o repo, rode
+os testes GUT headless e confirme que os 139 passam. Depois faça o ticket 05 da fatia vertical (combustível e pane seca) com
 TDD, simule, me mande prévias, e então code-review, ticket done, commit, push e atualize
 minha pasta local pelo bundle.
 ```

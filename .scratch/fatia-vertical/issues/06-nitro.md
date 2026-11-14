@@ -20,3 +20,6 @@ Spec: ../spec.md
 
 ### 2026-11-14 — done (Claude)
 - Code-review feito. Reflexo do nitro agora sai embaixo de **cada** chama (`NitroGlowLeft`/`NitroGlowRight`, x = x do escape), como no carro de um escape; testado nos 4 carros, reto e virando (`mundo-vivo/issues/08`).
+
+### 2026-11-14 — lanternas fora do nitro (pedido do usuário)
+- O nitro **não acende as lanternas** (nem a lente vermelho forte do quadro de freio, nem o halo). Só a freada acende a luz de freio e o halo forte. Teste `test_so_a_freada_acende_a_luz_de_freio_nunca_o_nitro`.

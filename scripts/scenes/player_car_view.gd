@@ -171,7 +171,8 @@ func _process(delta: float) -> void:
 	_yaw = move_toward(_yaw, _car.steer, yaw_rate * delta)
 	var yaw_i := _yaw_now()
 	var pitch_i := _pitch_now()
-	var lit := _car.braking or _car.nitro_active
+	# só a freada acende a luz de freio (o nitro não acende as lanternas)
+	var lit := _car.braking
 	var variant := (1 if lit else 0) + (2 if _dirty_left_s > 0.0 else 0)
 	_body.frame_coords = sheet.coords(yaw_i, pitch_i, variant, int(_tread) % sheet.phase_count)
 	if yaw_i != _yaw_index or pitch_i != _pitch_index:

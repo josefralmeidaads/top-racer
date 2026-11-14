@@ -86,7 +86,7 @@ Os 4 carros (`vermelho` cunha, `branco` GT, `roxo` muscle, `azul` targa aberto),
 | `particles/nitro_flame_wide.png` | 16×14, 4 quadros | chama combinada de 2 escapes (vermelho, roxo) |
 | `particles/nitro_glow_wide.png` | 32×9, 4 quadros | reflexo da chama combinada |
 | `particles/nitro_glow.png` | 26×7, 4 quadros | reflexo do fogo no asfalto, um embaixo de cada chama (só com as luzes do ambiente: escuro, noite, chuva, tempestade, túnel) |
-| `particles/lamp_glow.png` | 21×11, 2 quadros | halo da lanterna: aceso com as luzes do ambiente, maior na freada; de dia só na freada; o nitro não acende |
+| `particles/lamp_glow.png` | 21×11, 2 quadros | halo da lanterna: aceso com as luzes do ambiente, maior na freada; de dia só na freada; o nitro não acende (nem a lente: o quadro de freio é só da freada) |
 
 Partículas dos pneus (`scenes/player_car.tscn`, cores só da paleta, sorteadas por gradiente constante): fumaça branca com pneu cantando (arrancada, curva com G forte, freada forte; nitro no ticket 06), areia/grama/neve fora da pista (`RoadTheme.ground` e `ground_debris`; no gelo é sempre neve), água no asfalto molhado, pó no asfalto congelado e faíscas na batida. A grama suja o pneu, que limpa depois de alguns segundos no asfalto.
 

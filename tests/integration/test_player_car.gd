@@ -181,7 +181,7 @@ func test_nitro_acende_a_chama_nos_escapes_e_as_lanternas() -> void:
 		quadros[chama.frame] = true
 	assert_true(chama.visible, "chama no escape")
 	assert_gt(quadros.size(), 1, "a chama tremula (anima)")
-	assert_eq(body.frame_coords.y % 2, 1, "lanternas acesas no nitro")
+	assert_eq(body.frame_coords.y % 2, 0, "o nitro não acende as lanternas (pedido de 2026-11-14)")
 	car.nitro_active = false
 	await wait_process_frames(1)
 	assert_false(chama.visible)
@@ -310,3 +310,28 @@ func test_quatro_escapes_chama_combinada_maior_no_meio_de_cada_par(
 	else:
 		assert_eq(largura_chama, 12, "%s: chama de sempre" % p[0])
 		assert_eq(largura_reflexo, 26, "%s: reflexo de sempre" % p[0])
+
+
+## Pedido de 2026-11-14: o nitro nunca acende as lanternas (nem lente vermelho forte, nem
+## halo forte); só a freada, com ou sem as luzes do ambiente.
+func test_so_a_freada_acende_a_luz_de_freio_nunca_o_nitro() -> void:
+	var body: Sprite2D = view.get_node("Body")
+	var glow: Sprite2D = view.get_node("LampGlowLeft")
+	car.speed_kmh = 150.0
+	for ambiente in [false, true]:
+		view.set_lights(ambiente)
+		car.braking = false
+		car.nitro_active = true
+		await wait_process_frames(2)
+		assert_eq(body.frame_coords.y % 2, 0, "nitro (luzes do ambiente: %s): lente sem luz de freio" % ambiente)
+		assert_eq(glow.visible, ambiente, "nitro (luzes do ambiente: %s): halo só se o ambiente acende" % ambiente)
+		if ambiente:
+			assert_eq(glow.frame, 0, "nitro: halo fraco do ambiente, nunca o forte")
+		car.braking = true
+		await wait_process_frames(1)
+		assert_eq(body.frame_coords.y % 2, 1, "freando (luzes do ambiente: %s): luz de freio" % ambiente)
+		assert_true(glow.visible and glow.frame == 1, "freando (luzes do ambiente: %s): halo forte" % ambiente)
+		car.nitro_active = false
+		await wait_process_frames(1)
+		assert_eq(body.frame_coords.y % 2, 1, "freando sem nitro: luz de freio")
+		assert_eq(glow.frame, 1, "freando sem nitro: halo forte")
