@@ -92,6 +92,65 @@ static func far_sheet(id: StringName) -> Dictionary:
 	return {canvas = sheet, rects = rects}
 
 
+## Quadros de cada tamanho na folha de efeitos de longe: halo (2: aceso, freando), chama
+## (4 de 1 escape, 4 de 2 juntos), reflexo do nitro (idem).
+const FX_LAMP := 0
+const FX_FLAME := 2
+const FX_GLOW := 10
+const FX_PER_SCALE := 18
+
+
+## Efeitos do carro de longe (iguais aos do carro grande, desenhados em cada FAR_SCALES):
+## linha = tamanho, quadros na ordem FX_*. Devolve {canvas, rects}.
+static func far_effects() -> Dictionary:
+	var rows: Array[Array] = []
+	var width := 0
+	var height := 0
+	for scale in FAR_SCALES:
+		var cells: Array[PixelCanvas] = []
+		var lamp := lamp_glow(scale)
+		for f in 2:
+			cells.append(_cell(lamp, f, 2))
+		for wide in [false, true]:
+			for f in 4:
+				cells.append(flame(f, wide, scale))
+		for wide in [false, true]:
+			var glow := nitro_glow(wide, scale)
+			for f in 4:
+				cells.append(_cell(glow, f, 4))
+		var w := 0
+		var h := 0
+		for c in cells:
+			w += c.width
+			h = maxi(h, c.height)
+		rows.append([cells, h])
+		width = maxi(width, w)
+		height += h
+	var sheet := PixelCanvas.new(width, height)
+	var rects: Array[Rect2i] = []
+	var y := 0
+	for row in rows:
+		var x := 0
+		for c: PixelCanvas in row[0]:
+			sheet.blit(c, x, y)
+			rects.append(Rect2i(x, y, c.width, c.height))
+			x += c.width
+		y += row[1]
+	return {canvas = sheet, rects = rects}
+
+
+## Quadro `i` de `n` lado a lado.
+static func _cell(strip: PixelCanvas, i: int, n: int) -> PixelCanvas:
+	var w := strip.width / n
+	var out := PixelCanvas.new(w, strip.height)
+	for y in strip.height:
+		for x in w:
+			var v := strip.get_px(i * w + x, y)
+			if v != PixelCanvas.TRANSPARENT:
+				out.set_px(x, y, v)
+	return out
+
+
 static func _last_row(c: PixelCanvas) -> int:
 	for y in range(c.height - 1, -1, -1):
 		for x in c.width:
@@ -122,35 +181,38 @@ static func puff() -> PixelCanvas:
 ## ponta vermelha, recortada e tremida (sementes fixas). Vista de trás, sai do escape em
 ## direção à câmera: um jato que abre para baixo. `wide`: a chama de 2 escapes juntos
 ## (16×14, mais larga e mais comprida: o fogo dos dois se mistura).
-static func flame(frame: int, wide: bool = false) -> PixelCanvas:
-	var w := 16 if wide else 12
-	var c := PixelCanvas.new(w, 14 if wide else 12)
+static func flame(frame: int, wide: bool = false, scale: float = 1.0) -> PixelCanvas:
+	var w := maxi(1, roundi((16 if wide else 12) * scale))
+	var c := PixelCanvas.new(w, maxi(1, roundi((14 if wide else 12) * scale)))
 	var rng := PixelCanvas.seeded_rng((4501 if wide else 4401) + frame * 17)
-	var k := 1.45 if wide else 1.0
+	var k := (1.45 if wide else 1.0) * scale
 	var layers: Array[Vector3i] = [Vector3i(Pal.RED, 6, 0), Vector3i(Pal.ORANGE, 4, 1), Vector3i(Pal.YELLOW, 3, 1), Vector3i(Pal.WHITE, 1, 2)]
-	var length := (11 if wide else 9) + (frame % 2) * 2
+	var length := maxi(1, roundi(((11 if wide else 9) + (frame % 2) * 2) * scale))
 	for layer in layers:
 		var r: float = layer.y * k
+		var start := roundi(layer.z * scale)
 		for y in length:
 			var t := float(y) / length
-			var half := r * (0.45 + 0.55 * sin(t * PI * 0.85)) + rng.randf_range(-0.6, 0.6)
-			var cx := w / 2.0 - 0.5 + rng.randf_range(-0.4, 0.4) * (1.0 - t)
+			var half := r * (0.45 + 0.55 * sin(t * PI * 0.85)) + rng.randf_range(-0.6, 0.6) * scale
+			var cx := w / 2.0 - 0.5 + rng.randf_range(-0.4, 0.4) * (1.0 - t) * scale
 			for x in w:
-				if absf(x + 0.5 - cx) < half and y >= layer.z:
+				if absf(x + 0.5 - cx) < half and y >= start:
 					c.set_px(x, y, layer.x)
 	return c
 
 
 ## Brilho de uma lanterna acesa (21×11, 2 quadros): 0 = acesa (halo pontilhado), 1 =
 ## freando (halo maior e mais forte). O meio fica vazio: a lente desenhada aparece.
-static func lamp_glow() -> PixelCanvas:
-	var c := PixelCanvas.new(42, 11)
+static func lamp_glow(scale: float = 1.0) -> PixelCanvas:
+	var fw := maxi(1, roundi(21 * scale))
+	var fh := maxi(1, roundi(11 * scale))
+	var c := PixelCanvas.new(fw * 2, fh)
 	for frame in 2:
-		var rx := 7.5 if frame == 0 else 10.5
-		var ry := 3.5 if frame == 0 else 5.5
-		for y in 11:
-			for x in 21:
-				var d := Vector2((x + 0.5 - 10.5) / rx, (y + 0.5 - 5.5) / ry)
+		var rx := (7.5 if frame == 0 else 10.5) * scale
+		var ry := (3.5 if frame == 0 else 5.5) * scale
+		for y in fh:
+			for x in fw:
+				var d := Vector2((x + 0.5 - fw / 2.0) / rx, (y + 0.5 - fh / 2.0) / ry)
 				var r := d.length()
 				if r >= 1.0 or r < 0.45:
 					continue
@@ -161,20 +223,20 @@ static func lamp_glow() -> PixelCanvas:
 				elif odd:
 					col = Pal.TAIL_LIGHT
 				if col >= 0:
-					c.set_px(frame * 21 + x, y, col)
+					c.set_px(frame * fw + x, y, col)
 	return c
 
 
 ## Reflexo do fogo do nitro no asfalto (26×7, 4 quadros que tremulam): miolo amarelo,
 ## anel laranja e borda pontilhada. `wide`: o da chama de 2 escapes juntos (32×9).
-static func nitro_glow(wide: bool = false) -> PixelCanvas:
-	var w := 32 if wide else 26
-	var h := 9 if wide else 7
+static func nitro_glow(wide: bool = false, scale: float = 1.0) -> PixelCanvas:
+	var w := maxi(1, roundi((32 if wide else 26) * scale))
+	var h := maxi(1, roundi((9 if wide else 7) * scale))
 	var c := PixelCanvas.new(w * 4, h)
 	for frame in 4:
 		var rng := PixelCanvas.seeded_rng((5601 if wide else 5501) + frame * 13)
-		var rx := (15.0 if wide else 12.0) + rng.randf_range(-1.5, 1.0)
-		var ry := (3.8 if wide else 3.0) + rng.randf_range(-0.4, 0.4)
+		var rx := ((15.0 if wide else 12.0) + rng.randf_range(-1.5, 1.0)) * scale
+		var ry := ((3.8 if wide else 3.0) + rng.randf_range(-0.4, 0.4)) * scale
 		for y in h:
 			for x in w:
 				var r := Vector2((x + 0.5 - w / 2.0) / rx, (y + 0.5 - h / 2.0) / ry).length()

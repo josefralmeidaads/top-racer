@@ -102,6 +102,9 @@ A banda de rodagem do carro do jogador alterna entre 2 estados (faixa clara vis�
 - **Obstáculos na pista** em algumas cidades (Tóquio: blocos amarelo-pretos).
 - **Carros** vistos de trás, em vários tamanhos conforme a distância; fumaça de pneus nas batidas.
 
+- **Largada e pelotão** (emulador, 2026-11-14, só composição): grid denso em 2 colunas escalonadas, filas quase encostadas (~1,5 carro), o pelotão enche a pista até o horizonte; o jogador larga em 20º à esquerda e o rival em 19º ao lado, à direita. Os pilotos IA "falam" em balões ("OUTTA MY WAY!", "MOVE THE WRECK!") quando passam perto do jogador.
+- **Ordem de desenho** (emulador, 2026-11-14): carros e objetos de beira se cobrem pela distância, numa camada só. Quadro 780: o carro mais perto cobre a placa de curva atrás dele; quadro 940: um cacto mais perto cobre a traseira de um carro; quadro 960: a placa mais perto cobre a lateral de um carro mais longe. No TOP_RACER: `RoadsideRenderer.cut_last` recorta o pelotão pelos objetos mais perto (vídeo `original_ordem_de_desenho.mp4`, local).
+
 ## 9. Áudio (descrição)
 
 - Há **música durante toda a corrida**; o espectrograma mostra a melodia na faixa de 400–1.300 Hz.
@@ -161,6 +164,13 @@ A banda de rodagem do carro do jogador alterna entre 2 estados (faixa clara vis�
 | `$011E` / `$0130` | voltas completadas do jogador / do rival |
 | `$0CC6` / `$0D1A` | candidatos ao contador de nitro |
 | `$1F06` | índice da corrida (0–31), usado para catalogar todas as pistas |
+
+### Análise estática (Ghidra, 2026-11-14)
+
+- A **REA** abre binário cru só de 6502/x86/ARM/m68k; o 65816 do SNES tem instruções de tamanho variável (flags M e X), então a REA não serve para o código da ROM.
+- O **Ghidra 12.2 com a extensão `ghidra-snes-1.3.0`** (na pasta `tools/ghidra_12.2_PUBLIC/Ghidra/Extensions` do usuário) carrega a ROM como LoROM, linguagem `65816:LE:24:snes`. A análise automática não desmonta nada sozinha: é preciso semear o reset (`80:8000`, modo emulação, `ctx_MF=ctx_XF=ctx_EF=1`) e o NMI real. O vetor de NMI aponta para `$00:0000` (RAM), onde o jogo escreve `JML $0F:8000` (lido no emulador). Semeado assim: ~7.500 instruções, 47 funções; DMA de VRAM/CGRAM em `FUN_80c230`, `FUN_80b631`, `FUN_8fa21a`.
+- A escrita na OAM (tabela de sprites) não aparece por busca direta (`STA $2104`, DMA com destino `$04`): o código de vídeo é alcançado por saltos indiretos (tabelas de ponteiros) que a análise automática não segue. Rastrear à mão fica para quando for preciso; o comportamento (ordem de desenho) foi verificado no emulador.
+- Como repetir (nuvem): Ghidra 12.2 do GitHub da NSA + JDK 25 (`apt install openjdk-25-jdk-headless`) + a extensão copiada da pasta do usuário; `analyzeHeadless <proj> tg -import <rom> -preScript Seed2.java` (scripts de semeadura descritos no HANDOFF).
 
 ## 12. Arquivos de referência (locais, fora do git)
 

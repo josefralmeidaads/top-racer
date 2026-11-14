@@ -6,6 +6,8 @@ extends Resource
 
 ## Condição do asfalto (vem do clima): muda a aderência.
 enum Condition { DRY, WET, ICE }
+## Dificuldade do jogo (por enquanto muda só o câmbio do rival).
+enum Difficulty { FACIL, NORMAL, DIFICIL }
 
 @export var tick_rate_hz: int = 60
 
@@ -22,6 +24,9 @@ enum Condition { DRY, WET, ICE }
 ## MANUAL: velocidade máxima da 1ª à 4ª (a 5ª vai até a máxima do carro). Acima das
 ## trocas do AUTO: quem segura a marcha ganha aceleração (não medido).
 @export var manual_gear_top_kmh: PackedFloat32Array = PackedFloat32Array([62.0, 98.0, 128.0, 170.0])
+## O AUTO reduz quando a velocidade cai esta folga abaixo do ponto em que subiu (não
+## medido; achado no ticket 08: depois de uma batida o carro ficava na 5ª).
+@export var auto_downshift_margin_kmh: float = 8.0
 ## Freio-motor ao reduzir acima do limite da marcha (não medido).
 @export var engine_brake_kmh_s: float = 40.0
 
@@ -170,6 +175,14 @@ enum Condition { DRY, WET, ICE }
 @export var car_hit_speed_factor: float = 0.42
 
 @export_group("Pilotos IA e rival")
+@export var difficulty: Difficulty = Difficulty.NORMAL
+## Câmbio do rival por dificuldade (CarState.Gearbox: 0 AUTO, 1 MANUAL). No original ele
+## usa o MANUAL (análise §6); no fácil, o AUTO (segura menos a marcha, acelera menos).
+@export var rival_gearbox: Array[int] = [0, 1, 1]
+## Piloto no MANUAL: sobe a marcha com a rotação neste ponto e reduz quando a velocidade
+## cai abaixo desta fração do limite da marcha de baixo (depois de frear ou bater).
+@export var ai_shift_up_rpm: float = 0.97
+@export var ai_shift_down_ratio: float = 0.8
 ## Semente dos pilotos (linha, ruído, ritmo): a corrida se repete igual.
 @export var ai_seed: int = 2026
 ## Ritmo (multiplica a velocidade máxima e a aceleração da ficha) de cada piloto IA,

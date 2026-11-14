@@ -340,3 +340,13 @@ func test_pit_troca_a_metade_de_cima_pela_vista_de_cima_e_volta() -> void:
 	Input.action_release("accelerate")
 	assert_null(top.get_node_or_null("PitScene"), "a cena de pit sai junto com o carro")
 	assert_true(race.get_node("TopView/SubViewport/RoadView").visible, "a pista volta")
+
+
+func test_dificuldade_facil_pela_linha_de_comando_nao_muda_o_tuning_compartilhado() -> void:
+	var race: Node = RACE_SCENE.instantiate()
+	var shared: TuningData = race.tuning
+	add_child_autofree(race)
+	await wait_process_frames(1)
+	assert_eq(shared.difficulty, TuningData.Difficulty.NORMAL, "o .tres carregado continua no normal")
+	var rival: CarState = race.simulator().get_car_state(RaceSimulator.RIVAL_INDEX)
+	assert_eq(rival.gearbox, CarState.Gearbox.MANUAL, "normal: o rival no MANUAL, como o original")

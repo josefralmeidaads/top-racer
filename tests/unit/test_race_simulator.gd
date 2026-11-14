@@ -900,3 +900,53 @@ func test_cada_parada_troca_no_maximo_uma_garrafa() -> void:
 	_usar_nitros(sim, 3)
 	_ate_a_fase(sim, _acelerando(), CarState.Pit.LEAVING, 20.0)
 	assert_eq(carro.nitro_refills_left, tuning.nitro_refills - 1, "uma por parada, mesmo parado 11 s")
+
+
+# --- câmbio AUTO reduz depois de perder velocidade (achado no ticket 08) -----------------
+# Com as batidas entre carros (157 → 66 km/h), o AUTO ficava na 5ª e o carro demorava
+# muito para voltar a embalar: ele tem que reduzir como sobe, com uma folga para não ficar
+# trocando de marcha à toa.
+
+func test_cambio_auto_reduz_depois_de_uma_batida() -> void:
+	var sim := _simulador_de_referencia()
+	var carro := sim.get_car_state(RaceSimulator.PLAYER_INDEX)
+	var input := _acelerando()
+	while carro.gear < 5:
+		sim.step(DT, input)
+	carro.speed_kmh = 66.0
+	sim.step(DT, input)
+	assert_eq(carro.gear, 2, "a 66 km/h o AUTO está na 2ª (40–77)")
+
+
+func test_cambio_auto_nao_fica_trocando_na_volta_de_um_limite() -> void:
+	var sim := _simulador_de_referencia()
+	var carro := sim.get_car_state(RaceSimulator.PLAYER_INDEX)
+	var input := _acelerando()
+	while carro.gear < 3:
+		sim.step(DT, input)
+	# um pouco abaixo da troca 2→3 (77): continua na 3ª
+	carro.speed_kmh = 74.0
+	sim.step(DT, CarInput.new())
+	assert_eq(carro.gear, 3, "folga: só reduz bem abaixo do ponto de troca")
+
+
+func test_depois_da_batida_volta_a_embalar_rapido() -> void:
+	var sim := _simulador_de_referencia()
+	var carro := sim.get_car_state(RaceSimulator.PLAYER_INDEX)
+	var input := _acelerando()
+	while carro.gear < 5:
+		sim.step(DT, input)
+	carro.speed_kmh = 66.0
+	var t := 0.0
+	while carro.speed_kmh < 150.0 and t < 20.0:
+		sim.step(DT, input)
+		t += DT
+	# referência: o mesmo trecho (66 → 150) numa arrancada normal, marcha a marcha
+	var ref := _simulador_de_referencia()
+	var c2 := ref.get_car_state(RaceSimulator.PLAYER_INDEX)
+	var t_ref := 0.0
+	while c2.speed_kmh < 150.0:
+		ref.step(DT, input)
+		if c2.speed_kmh >= 66.0:
+			t_ref += DT
+	assert_almost_eq(t, t_ref, 0.3, "volta a embalar como numa arrancada (na 5ª levava 8,9 s)")

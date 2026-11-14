@@ -69,6 +69,7 @@ func _init(tuning: TuningData, player_car_index: int, track: TrackData = null, f
 	rng.seed = tuning.ai_seed
 	var rival_spec := tuning.cars[(player_car_index + tuning.rival_car_offset) % tuning.cars.size()]
 	_add_car(rival_spec, tuning.rival_name, tuning.rival_pace, _new_driver(rng))
+	_cars[RIVAL_INDEX].gearbox = tuning.rival_gearbox[tuning.difficulty] as CarState.Gearbox
 	for i in range(2, field_size):
 		var pace := rng.randf_range(tuning.ai_pace_range.x, tuning.ai_pace_range.y)
 		var name := tuning.ai_names[(i - 2) % tuning.ai_names.size()]
@@ -353,6 +354,9 @@ func _shift(index: int, car: CarState, input: CarInput) -> void:
 	if car.gearbox == CarState.Gearbox.AUTO:
 		while car.gear < _tuning.gear_count() and car.speed_kmh >= _tuning.shift_up_speed(car.gear):
 			car.gear += 1
+		# reduz depois de perder velocidade (batida, freada), com folga para não ficar trocando
+		while car.gear > 1 and car.speed_kmh < _tuning.shift_up_speed(car.gear - 1) - _tuning.auto_downshift_margin_kmh:
+			car.gear -= 1
 	else:
 		if input.gear_up and not _gear_up_was[index]:
 			car.gear = mini(car.gear + 1, _tuning.gear_count())

@@ -21,6 +21,15 @@ const LAMP_HEAD_TEXEL := Vector2(6.0, 7.0)
 @export var headlight_half_width_px := Vector2(20.0, 50.0)
 @export var headlight_cap_px: float = 9.0
 @export var headlight_turn_px: float = 34.0
+## Luzes do pelotão (as mesmas do carro do jogador, no tamanho da distância): alcance do
+## farol, ritmo da chama e altura do reflexo do nitro (como PlayerCarView).
+const MAX_CAR_BEAMS := 8
+const PACK_FX := preload("res://resources/cars/far_effects.tres")
+@export var pack_headlight_reach_m: float = 20.0
+@export var pack_flame_fps: float = 20.0
+@export var pack_nitro_glow_y: float = 1.0
+## Recorta o pelotão pelos objetos de beira mais perto (desligar só para comparar em prévias).
+@export var pack_occlusion: bool = true
 ## Quantas palhas secas ficam rolando ao mesmo tempo (se o tema tiver palha).
 @export var tumbleweed_count: int = 3
 ## Onde elas nascem à frente da câmera (metros) e quão rápido cruzam a pista
@@ -55,6 +64,12 @@ var _cars: Array[CarState] = []
 var _car_sheets: Array[CarSheet] = []
 var _own_car: int = -1
 var _car_queue: Array[Vector2] = []
+## Luzes do pelotão neste quadro: (halos fortes, halos fracos, chamas) e os fachos
+## (distância, ponta, tamanhos) para o shader.
+var _pack_lights := Vector3i.ZERO
+var _beams: Array[Array] = []
+var _beam_ends := PackedVector4Array()
+var _beam_sizes := PackedVector4Array()
 ## Metros que a câmera andou neste quadro, e a velocidade dela (média suave).
 var _moved_m: float = 0.0
 var _camera_speed_ms: float = 50.0
@@ -161,14 +176,14 @@ func _place_objects(count: int) -> void:
 	for k in range(count - 1, -1, -1):
 		var strip := _strips[k]
 		for obj in track.segments[strip.index].objects:
-			_place_object(obj, strip)
+			_place_object(obj, strip, strip.near_z_m - cam_z)
 		for t in _tumbleweeds:
 			if t.ahead_m >= strip.near_z_m - cam_z and t.ahead_m < strip.far_z_m - cam_z:
 				_place_tumbleweed(t, strip, cam_z)
 	_roadside.commit()
 
 
-func _place_object(obj: RoadsideObject, strip: RoadStrip) -> void:
+func _place_object(obj: RoadsideObject, strip: RoadStrip, depth_m: float) -> void:
 	var sizes: SpriteSizes = road_theme.object_sizes.get(obj.kind)
 	if sizes == null:
 		return
@@ -178,7 +193,7 @@ func _place_object(obj: RoadsideObject, strip: RoadStrip) -> void:
 		return
 	var x := strip.near.x + obj.offset * strip.near.z
 	var texture := sizes.textures[pick.x]
-	if not _roadside.add(texture, pick.y, x, strip.near.y, strip.clip_y):
+	if not _roadside.add(texture, pick.y, x, strip.near.y, strip.clip_y, true, depth_m):
 		return
 	if obj.kind == RoadsideObject.STREET_LAMP:
 		# Acende o poste que aparece quase inteiro (o facho sai da luminária desenhada); um
@@ -217,6 +232,8 @@ func cars_drawn() -> int:
 func _place_cars(count: int) -> void:
 	_opponents.clear()
 	_car_queue.clear()
+	_pack_lights = Vector3i.ZERO
+	_beams.clear()
 	var lap_m := track.length_m()
 	for i in _cars.size():
 		if i == _own_car:
@@ -233,17 +250,104 @@ func _place_cars(count: int) -> void:
 		if k < 0:
 			break
 		if item.x < _strips[k].far_z_m - cam_z:
-			_place_car(_cars[int(item.y)], _car_sheets[int(item.y)], _strips[k], item.x, cam_z)
+			_place_car(int(item.y), _strips[k], item.x, cam_z, count)
 	_opponents.commit()
+	_send_beams()
 
 
-func _place_car(car: CarState, sheet: CarSheet, s: RoadStrip, ahead_m: float, cam_z: float) -> void:
+## Pelotão pelos olhos desta metade: o carro no tamanho pronto da distância e as luzes do
+## carro do jogador (PlayerCarView) no mesmo tamanho — reflexo do nitro no asfalto (com
+## luz), o carro, o halo das lanternas (aceso com luz, forte freando) e a chama do nitro;
+## o facho do farol vai para o shader. Tudo recortado pelos objetos de beira mais perto.
+func _place_car(index: int, s: RoadStrip, ahead_m: float, cam_z: float, count: int) -> void:
+	var car := _cars[index]
+	var sheet := _car_sheets[index]
 	var p := _ground_point(s, ahead_m, cam_z)
-	var sizes := sheet.far_sizes(far_yaw(car.steer, sheet.yaw_count), car.braking)
+	var yaw := far_yaw(car.steer, sheet.yaw_count)
+	var sizes := sheet.far_sizes(yaw, car.braking)
 	var pick := sizes.pick(sizes.textures[0].get_height() * settings.car_distance_m / ahead_m)
 	if pick.x < 0:
 		return
-	_opponents.add(sizes.textures[pick.x], pick.y, p.x + car.x * p.z, p.y, s.clip_y, false)
+	var size := pick.x
+	var mult := pick.y
+	var body := sizes.textures[size]
+	var e := sheet.far_scales[size] * mult
+	var x := p.x + car.x * p.z
+	# pé do carro (meio do eixo de trás) dentro do quadro de longe
+	var foot := Vector2(x, p.y - (body.get_height() - sheet.origin.y * sheet.far_scales[size]) * mult)
+	var lights := _weather != null and _weather.car_lights
+	var pitch := sheet.level_pitch()
+	var pipes := sheet.exhausts_of(yaw, pitch)
+	var single := pipes[0].is_equal_approx(pipes[1])
+	var wide := sheet.paired_exhausts
+	var phase := int(_time_s * pack_flame_fps) + index
+	if car.nitro_active and lights:
+		for i in (1 if single else 2):
+			var g := PACK_FX.glow(size, wide, phase + i * 2)
+			_add_centered(g, mult, foot + Vector2(pipes[i].x * e, pack_nitro_glow_y * e), s.clip_y, ahead_m)
+	_add_pack(body, mult, x, p.y, s.clip_y, ahead_m)
+	if lights or car.braking:
+		for lamp in sheet.lamps_of(yaw, pitch):
+			_add_centered(PACK_FX.lamp(size, car.braking), mult, foot + lamp * e, s.clip_y, ahead_m)
+		_pack_lights += Vector3i(2, 0, 0) if car.braking else Vector3i(0, 2, 0)
+	if car.nitro_active:
+		for i in (1 if single else 2):
+			var f := PACK_FX.flame(size, wide, phase + i * 2)
+			# a chama começa no escape e desce
+			var top := foot.y + pipes[i].y * e - mult
+			_add_pack(f, mult, foot.x + pipes[i].x * e, top + f.get_height() * mult, s.clip_y, ahead_m)
+			_pack_lights.z += 1
+	if _weather != null and _weather.headlights:
+		_queue_beam(car, sheet, yaw, foot, e, ahead_m, cam_z, count)
+
+
+func _add_pack(texture: Texture2D, mult: int, x: float, bottom_y: float, clip_y: float, depth_m: float) -> void:
+	if _opponents.add(texture, mult, x, bottom_y, clip_y, false, depth_m) and pack_occlusion:
+		# atrás de um objeto de beira mais perto: recortado por ele (ordem de desenho)
+		_opponents.cut_last(_roadside.occluders_of(_opponents.last_drawn_rect(), depth_m))
+
+
+func _add_centered(texture: Texture2D, mult: int, center: Vector2, clip_y: float, depth_m: float) -> void:
+	_add_pack(texture, mult, center.x, center.y + texture.get_height() * mult / 2.0, clip_y, depth_m)
+
+
+## Facho do farol de um carro à frente: nasce na frente dele e vai até o chão a
+## `pack_headlight_reach_m` metros, com o tamanho do facho do jogador na distância.
+func _queue_beam(car: CarState, sheet: CarSheet, yaw: int, foot: Vector2, e: float, ahead_m: float, cam_z: float, count: int) -> void:
+	var reach_ahead := ahead_m + pack_headlight_reach_m
+	var k := 0
+	while k < count and _strips[k].far_z_m - cam_z <= reach_ahead:
+		k += 1
+	if k >= count:
+		return
+	var q := _ground_point(_strips[k], reach_ahead, cam_z)
+	var far_k := (settings.car_distance_m + pack_headlight_reach_m) / reach_ahead
+	var origin := foot + sheet.front_of(yaw, sheet.level_pitch()) * e
+	var cap := headlight_cap_px * far_k
+	var far := Vector2(q.x + car.x * q.z + car.steer * headlight_turn_px * far_k, q.y)
+	far.y = clampf(far.y, _horizon_y + cap, origin.y - cap)
+	var half := Vector2(headlight_half_width_px.x * e, headlight_half_width_px.y * far_k)
+	_beams.append([ahead_m, Vector4(origin.x, origin.y, far.x, far.y), Vector4(half.x, half.y, cap, 0.0)])
+
+
+## Os fachos dos carros mais perto (até MAX_CAR_BEAMS) para o shader.
+func _send_beams() -> void:
+	_beams.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	_beam_ends.resize(MAX_CAR_BEAMS)
+	_beam_sizes.resize(MAX_CAR_BEAMS)
+	var n := mini(_beams.size(), MAX_CAR_BEAMS)
+	for i in n:
+		_beam_ends[i] = _beams[i][1]
+		_beam_sizes[i] = _beams[i][2]
+	var mat := _weather_rect.material as ShaderMaterial
+	mat.set_shader_parameter("car_beam_count", n)
+	mat.set_shader_parameter("car_beam_ends", _beam_ends)
+	mat.set_shader_parameter("car_beam_sizes", _beam_sizes)
+
+
+## Luzes do pelotão desenhadas neste quadro: (halos fortes, halos fracos, chamas).
+func pack_lights() -> Vector3i:
+	return _pack_lights
 
 
 ## Quadro de virada de um carro pelo volante (-1..1): forte, leve ou reto.
@@ -499,4 +603,4 @@ func _place_tumbleweed(t: Tumbleweed, s: RoadStrip, cam_z: float) -> void:
 	if pick.x < 0:
 		return
 	var hop := absf(sin(t.phase)) * 0.6 * px_per_m
-	_roadside.add(sizes.textures[pick.x], pick.y, p.x + t.x * hw, ground_y - hop, s.clip_y, hop < 1.0)
+	_roadside.add(sizes.textures[pick.x], pick.y, p.x + t.x * hw, ground_y - hop, s.clip_y, hop < 1.0, t.ahead_m)

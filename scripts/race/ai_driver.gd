@@ -19,6 +19,9 @@ var start_x: float = 0.0
 var _tuning: TuningData
 var _track: TrackData
 var _pilot: Autopilot
+## Botões do câmbio no comando anterior: o piloto aperta e solta (o simulador troca na borda).
+var _up_was := false
+var _down_was := false
 
 
 ## `rng` sorteia a personalidade do piloto (linha, ruído, nitro).
@@ -71,10 +74,25 @@ func drive(car: CarState, ahead: CarState, gap_m: float, time_s: float) -> CarIn
 		input.accelerate = false
 	if brake:
 		input.brake = true
+	_shift(car, input)
 	# nitro só com a faixa livre à frente (não dispara dentro do pelotão) e sem precisar de
 	# pit (não chega embalado demais ao pit lane)
 	input.nitro = input.nitro and not low_fuel and ahead == null and car.speed_kmh >= nitro_min_kmh
 	return input
+
+
+## No MANUAL: sobe no limite da rotação e reduz quando ficou lento para a marcha (aperta e
+## solta o botão, um passo de cada vez). No AUTO os botões não fazem nada.
+func _shift(car: CarState, input: CarInput) -> void:
+	var up := false
+	var down := false
+	if car.gearbox == CarState.Gearbox.MANUAL:
+		up = input.accelerate and car.gear < _tuning.gear_count() and car.rpm >= _tuning.ai_shift_up_rpm
+		down = car.gear > 1 and car.speed_kmh < _tuning.manual_gear_top(car.gear - 1, car.spec) * _tuning.ai_shift_down_ratio
+	input.gear_up = up and not _up_was
+	input.gear_down = down and not _down_was and not input.gear_up
+	_up_was = input.gear_up
+	_down_was = input.gear_down
 
 
 ## Com pouco combustível e o pit lane logo à frente (ou já nele): mira a faixa do pit.

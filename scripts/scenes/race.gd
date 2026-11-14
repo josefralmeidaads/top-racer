@@ -9,7 +9,7 @@ extends Node2D
 ## dirige sozinho nessa linha lateral (fora da pista, para rever areia e batidas);
 ## `--tunnel=40:80` cobre esses segmentos com um túnel (prévia das luzes no túnel);
 ## `--fuel=500` começa com esse combustível (prévia da pane seca); `--field=1` corre
-## sozinho (sem rival nem IA).
+## sozinho (sem rival nem IA); `--difficulty=facil|normal|dificil` (câmbio do rival).
 ## Prévia de clima: a ação `weather_next` (F2) troca o clima nas duas metades.
 ## Pit (ticket 07): enquanto o jogador (ou o rival) está no pit, a metade dele mostra a cena
 ## de pit vista de cima no lugar da pista.
@@ -85,6 +85,10 @@ func _ready() -> void:
 	car_id = tuning.cars[_car_index(car_id)].id
 	if _arg("field").is_valid_int():
 		field_size = _arg("field").to_int()
+	var difficulty := ["facil", "normal", "dificil"].find(_arg("difficulty"))
+	if difficulty >= 0:
+		tuning = tuning.duplicate()
+		tuning.difficulty = difficulty as TuningData.Difficulty
 	_sim = RaceSimulator.new(tuning, _car_index(car_id), track, field_size if field_size > 0 else tuning.field_size)
 	if _arg("gearbox") == "manual":
 		gearbox = CarState.Gearbox.MANUAL
@@ -150,7 +154,8 @@ func _process(delta: float) -> void:
 	_car_label.text = "%3d KM/H  %s:%d  RPM %3d%%  N×%d  COMB %3d%%  %dº" % [roundi(_car.speed_kmh), box, _car.gear, roundi(_car.rpm * 100.0), _car.nitros_left, fuel_pct, order.find(RaceSimulator.PLAYER_INDEX) + 1]
 	if _bottom_half != null:
 		var rival := _bottom_half.car
-		_rival_label.text = "RIVAL %s  %3d KM/H  %dº" % [rival.driver_name, roundi(rival.speed_kmh), order.find(RaceSimulator.RIVAL_INDEX) + 1]
+		var rival_box := "AUTO" if rival.gearbox == CarState.Gearbox.AUTO else "MANUAL"
+		_rival_label.text = "RIVAL %s  %3d KM/H  %s:%d  %dº" % [rival.driver_name, roundi(rival.speed_kmh), rival_box, rival.gear, order.find(RaceSimulator.RIVAL_INDEX) + 1]
 
 
 func _unhandled_input(event: InputEvent) -> void:

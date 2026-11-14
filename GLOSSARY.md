@@ -16,6 +16,8 @@ Termos do domínio. Use estes nomes no código, nos tickets e nos testes.
 | **Pelotão** | Os outros carros vistos na pista de cada metade da tela, nos tamanhos prontos de longe (`CarSheet.far_sizes`). | tráfego |
 | **Ritmo** | `CarState.pace`: multiplica a velocidade máxima e a aceleração da ficha (IA abaixo de 1, rival acima). | skill |
 | **Rubber-band** | Ajuste leve do ritmo do rival pela distância ao jogador (atrás acelera, muito à frente alivia). | catch-up |
+| **Dificuldade** | `TuningData.difficulty` (fácil, normal, difícil); por enquanto escolhe o câmbio do rival (`rival_gearbox`: fácil AUTO, normal e difícil MANUAL, como o original). | nível |
+| **Ordem de desenho** | Quem está mais perto da câmera cobre quem está mais longe, entre carros e objetos de beira (como no original); o pelotão é recortado pelos objetos mais perto (`RoadsideRenderer.cut_last`). | z-order |
 | **Batida entre carros** | Quem vem atrás, mais rápido, na mesma linha, perde velocidade (×0,42) e os dois se empurram para os lados. | — |
 | **Nitro** | Impulso de velocidade limitado (3 por corrida). | turbo, boost |
 | **Combustível** | Recurso gasto ao acelerar; acabou, o carro para. | gasolina (em código) |

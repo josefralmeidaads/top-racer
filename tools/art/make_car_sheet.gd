@@ -15,6 +15,15 @@ func _init() -> void:
 		var err := ResourceSaver.save(_sheet(id), OUT_DIR + "%s.tres" % id)
 		print("folha do carro %s: %s" % [id, error_string(err)])
 		failed = failed or err != OK
+	var fx := FarCarEffects.new()
+	fx.texture = load("res://assets/sprites/cars/far_effects.png")
+	fx.scales = PackedFloat32Array(Car.FAR_SCALES)
+	var rects: Array[Rect2i] = []
+	rects.assign(Car.far_effects().rects)
+	fx.rects = rects
+	var e := ResourceSaver.save(fx, OUT_DIR + "far_effects.tres")
+	print("efeitos de longe: %s" % error_string(e))
+	failed = failed or e != OK
 	quit(1 if failed else 0)
 
 

@@ -281,3 +281,47 @@ func test_sozinho_continua_como_antes() -> void:
 	assert_eq(sim.car_count(), 1)
 	assert_eq(sim.get_car_state(0).track_z_m, 0.0, "sem grid: larga na linha")
 	assert_eq(sim.get_car_state(0).x, 0.0)
+
+
+# --- dificuldade: câmbio do rival (pedido do usuário, 2026-11-14) ------------------------
+# No original o rival usa câmbio MANUAL; aqui depende da dificuldade (TuningData).
+
+func _com_dificuldade(d: TuningData.Difficulty) -> RaceSimulator:
+	var t: TuningData = tuning.duplicate()
+	t.difficulty = d
+	tuning = t
+	return RaceSimulator.new(t, 0, track, FIELD)
+
+
+func test_cambio_do_rival_depende_da_dificuldade() -> void:
+	var base := tuning
+	for d in [TuningData.Difficulty.FACIL, TuningData.Difficulty.NORMAL, TuningData.Difficulty.DIFICIL]:
+		tuning = base
+		var sim := _com_dificuldade(d)
+		assert_eq(sim.get_car_state(RaceSimulator.RIVAL_INDEX).gearbox, tuning.rival_gearbox[d], "dificuldade %d" % d)
+		assert_eq(sim.get_car_state(5).gearbox, CarState.Gearbox.AUTO, "os outros pilotos usam AUTO")
+		assert_eq(sim.get_car_state(RaceSimulator.PLAYER_INDEX).gearbox, CarState.Gearbox.AUTO, "o jogador escolhe o dele")
+	assert_eq(base.rival_gearbox[TuningData.Difficulty.FACIL], CarState.Gearbox.AUTO)
+	assert_eq(base.rival_gearbox[TuningData.Difficulty.NORMAL], CarState.Gearbox.MANUAL, "como o original")
+
+
+func test_rival_no_manual_sobe_as_5_marchas_e_reduz_depois_de_frear() -> void:
+	var sim := _com_dificuldade(TuningData.Difficulty.NORMAL)
+	var rival := sim.get_car_state(RaceSimulator.RIVAL_INDEX)
+	assert_eq(rival.gearbox, CarState.Gearbox.MANUAL)
+	# sozinho numa reta longa, longe do pelotão
+	rival.track_z_m = 70 * TrackData.SEGMENT_LENGTH_M
+	rival.x = 0.0
+	for i in range(2, FIELD):
+		sim.get_car_state(i).track_z_m += 600.0
+	var max_gear := 1
+	for k in 60 * 9:
+		sim.step(DT, CarInput.new())
+		max_gear = maxi(max_gear, rival.gear)
+	assert_eq(max_gear, 5, "subiu até a 5ª")
+	assert_gt(rival.speed_kmh, 180.0, "embalou")
+	# batida: velocidade lá embaixo numa marcha alta -> reduz
+	rival.speed_kmh = 50.0
+	for k in 30:
+		sim.step(DT, CarInput.new())
+	assert_lte(rival.gear, 2, "reduziu para sair de baixo")

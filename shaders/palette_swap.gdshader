@@ -21,6 +21,12 @@ uniform vec2 beam_far = vec2(128.0, 50.0);
 uniform vec2 beam_half = vec2(40.0, 56.0);
 uniform float beam_cap = 9.0;
 uniform float view_height = 112.0;
+// Faróis do pelotão (ticket 08): o mesmo facho de cada carro à frente, menor com a
+// distância. Por carro: (origem x, y, alcance x, y) e (meia largura perto, longe, ponta).
+const int MAX_CAR_BEAMS = 8;
+uniform int car_beam_count = 0;
+uniform vec4 car_beam_ends[MAX_CAR_BEAMS];
+uniform vec4 car_beam_sizes[MAX_CAR_BEAMS];
 // Luz dos postes visíveis: para cada um, a luminária (x, y) e o círculo no chão
 // (x, y do centro; raios x, y). O facho desce da luminária, alargando, até o círculo.
 // Bordas pontilhadas, sem degradê.
@@ -45,24 +51,39 @@ vec3 mapped(int i, int row) {
 	return texelFetch(maps, ivec2(i, row), 0).rgb;
 }
 
-bool in_cone(vec2 px) {
+bool in_beam(vec2 px, vec2 origin, vec2 far, vec2 half, float cap) {
 	vec2 p = px + 0.5;
 	bool odd = mod(px.x + px.y, 2.0) < 1.0;
 	// ponta arredondada no alcance
-	vec2 e = (p - beam_far) / max(vec2(beam_half.y, beam_cap), vec2(1.0));
+	vec2 e = (p - far) / max(vec2(half.y, cap), vec2(1.0));
 	float r = dot(e, e);
 	if (r < 0.82 || (r < 1.0 && odd)) {
 		return true;
 	}
-	if (p.y < beam_far.y || p.y > beam_origin.y) {
+	if (p.y < far.y || p.y > origin.y) {
 		return false;
 	}
 	// corpo do facho: do carro (estreito) até o alcance (largo)
-	float t = (beam_origin.y - p.y) / max(beam_origin.y - beam_far.y, 1.0);
-	float half_w = mix(beam_half.x, beam_half.y, t);
-	float d = abs(p.x - mix(beam_origin.x, beam_far.x, t));
-	// borda de 2 px em xadrez: o facho termina "pontilhado", sem degradê
-	return d < half_w - 2.0 || (d < half_w && odd);
+	float t = (origin.y - p.y) / max(origin.y - far.y, 1.0);
+	float half_w = mix(half.x, half.y, t);
+	float d = abs(p.x - mix(origin.x, far.x, t));
+	// borda em xadrez (2 px perto; 1 px nos fachos pequenos): termina "pontilhado"
+	float edge = min(2.0, max(half.x, 1.0));
+	return d < half_w - edge || (d < half_w && odd);
+}
+
+bool in_cone(vec2 px) {
+	if (in_beam(px, beam_origin, beam_far, beam_half, beam_cap)) {
+		return true;
+	}
+	for (int k = 0; k < car_beam_count; k++) {
+		vec4 a = car_beam_ends[k];
+		vec4 b = car_beam_sizes[k];
+		if (in_beam(px, a.xy, a.zw, b.xy, b.z)) {
+			return true;
+		}
+	}
+	return false;
 }
 
 bool in_lamp(vec2 px) {

@@ -82,6 +82,7 @@ static func sprites() -> Dictionary[String, PixelCanvas]:
 		"particles/nitro_flame_wide.png": _strip([Car.flame(0, true), Car.flame(1, true), Car.flame(2, true), Car.flame(3, true)]),
 		"particles/nitro_glow_wide.png": Car.nitro_glow(true),
 	}
+	sized["cars/far_effects.png"] = Car.far_effects().canvas
 	for id: StringName in Car.CAR_IDS:
 		sized["cars/%s_rear.png" % id] = Car.model_sheet(id)
 		sized["cars/%s_far.png" % id] = Car.far_sheet(id).canvas
