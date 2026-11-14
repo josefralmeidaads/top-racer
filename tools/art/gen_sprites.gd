@@ -10,6 +10,7 @@ const Pal := preload("res://scripts/art/top_racer_palette.gd")
 const Background := preload("res://tools/art/desert_background.gd")
 const Props := preload("res://tools/art/desert_props.gd")
 const Car := preload("res://tools/art/car_art.gd")
+const Pit := preload("res://tools/art/pit_art.gd")
 
 const SPRITES: String = "res://assets/sprites/"
 const PALETTE_DIR: String = "res://assets/palette/"
@@ -83,6 +84,11 @@ static func sprites() -> Dictionary[String, PixelCanvas]:
 	}
 	for id: StringName in Car.CAR_IDS:
 		sized["cars/%s_rear.png" % id] = Car.model_sheet(id)
+		sized["pit/car_top_%s.png" % id] = Pit.car_top(id)
+	sized["pit/pit_ground.png"] = Pit.ground()
+	sized["pit/fuel_gauge.png"] = Pit.gauge_under()
+	sized["pit/fuel_gauge_fill.png"] = Pit.gauge_fill(false)
+	sized["pit/fuel_gauge_reserve.png"] = Pit.gauge_fill(true)
 	for path: String in out:
 		if path.begins_with("background"):
 			sized[path] = out[path]

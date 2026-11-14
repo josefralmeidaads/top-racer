@@ -10,6 +10,10 @@ extends Node2D
 ## `--tunnel=40:80` cobre esses segmentos com um túnel (prévia das luzes no túnel);
 ## `--fuel=500` começa com esse combustível (prévia da pane seca).
 ## Prévia de clima: a ação `weather_next` (F2) troca o clima nas duas metades.
+## Pit (ticket 07): enquanto o carro do jogador está no pit, a metade de cima mostra a cena
+## de pit vista de cima no lugar da pista.
+
+const PIT_SCENE := preload("res://scenes/pit_scene.tscn")
 
 @export var tuning: TuningData
 ## Carro do jogador (id do TuningData); a folha dele é resources/cars/<id>.tres.
@@ -53,6 +57,8 @@ var _slide_px: float = 0.0
 ## Câmera de cada metade dentro de um túnel (cima: o carro do jogador).
 var _top_in_tunnel: bool = false
 var _bottom_in_tunnel: bool = false
+## Cena de pit na metade de cima (só enquanto o jogador está no pit).
+var _pit_view: PitScene
 
 @onready var _top_viewport: SubViewport = $TopView/SubViewport
 @onready var _bottom_viewport: SubViewport = $BottomView/SubViewport
@@ -87,6 +93,8 @@ func _ready() -> void:
 		gearbox = CarState.Gearbox.MANUAL
 	_sim.set_gearbox(RaceSimulator.PLAYER_INDEX, gearbox)
 	_sim.collision.connect(_on_collision)
+	_sim.pit_entered.connect(_on_pit_entered)
+	_sim.pit_exited.connect(_on_pit_exited)
 	_car = _sim.get_car_state(RaceSimulator.PLAYER_INDEX)
 	if _arg("fuel").is_valid_float():
 		start_fuel = _arg("fuel").to_float()
@@ -124,6 +132,23 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func simulator() -> RaceSimulator:
 	return _sim
+
+
+func _on_pit_entered(index: int) -> void:
+	if index != RaceSimulator.PLAYER_INDEX:
+		return
+	_pit_view = PIT_SCENE.instantiate()
+	_top_viewport.add_child(_pit_view)
+	_pit_view.bind(_car, tuning, car_id)
+	_top.visible = false
+
+
+func _on_pit_exited(index: int) -> void:
+	if index != RaceSimulator.PLAYER_INDEX or _pit_view == null:
+		return
+	_pit_view.queue_free()
+	_pit_view = null
+	_top.visible = true
 
 
 func _read_input() -> CarInput:

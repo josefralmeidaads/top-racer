@@ -9,6 +9,9 @@ extends RefCounted
 signal collision(car_index: int, kind: StringName)
 ## O tanque de um carro zerou (pane seca): ele morre até parar.
 signal fuel_empty(car_index: int)
+## Um carro entrou no pit lane (o simulador passa a dirigi-lo) / voltou à pista.
+signal pit_entered(car_index: int)
+signal pit_exited(car_index: int)
 
 const PLAYER_INDEX := 0
 const KMH_TO_MS := 1.0 / 3.6
@@ -30,6 +33,10 @@ var _nitro_was: Array[bool] = []
 ## Tempo de nitro que resta e quanto já queimou, por carro.
 var _nitro_left_s := PackedFloat32Array()
 var _nitro_on_s := PackedFloat32Array()
+## Acelerador no passo anterior, por carro, dentro do pit (sair antes = soltar e apertar).
+var _pit_accel_was: Array[bool] = []
+## Onde o carro volta à pista (fim do pit lane, na volta em que entrou), por carro.
+var _pit_exit_z_m := PackedFloat32Array()
 
 
 ## `track` nulo = reta sem fim e sem objetos.
@@ -48,6 +55,8 @@ func _init(tuning: TuningData, player_car_index: int, track: TrackData = null) -
 	_nitro_was.append(false)
 	_nitro_left_s.append(0.0)
 	_nitro_on_s.append(0.0)
+	_pit_accel_was.append(false)
+	_pit_exit_z_m.append(0.0)
 
 
 ## Avança o tempo real `dt_s` em passos fixos; o resto fica para a próxima chamada.
@@ -78,6 +87,9 @@ func condition() -> TuningData.Condition:
 
 func _tick(index: int, input: CarInput) -> void:
 	var car := _cars[index]
+	if car.pit != CarState.Pit.NONE:
+		_pit_stop(index, car, input)
+		return
 	var curve := _segment_at(car.track_z_m).curve if _track != null else 0.0
 	_shift(index, car, input)
 	_nitro(index, car, input)
@@ -92,6 +104,7 @@ func _tick(index: int, input: CarInput) -> void:
 	car.track_z_m += car.speed_kmh * KMH_TO_MS * _tick_s
 	car.offroad = _is_offroad(car)
 	_collide(index, car)
+	_enter_pit(index, car, input)
 	car.rpm = clampf(car.speed_kmh / _gear_top(car), 0.0, 1.0)
 	car.steer = input.steer
 	car.braking = input.brake
@@ -169,6 +182,58 @@ func _burn_fuel(index: int, car: CarState, input: CarInput) -> void:
 
 func _has_fuel(car: CarState) -> bool:
 	return car.fuel > 0.0
+
+
+## Entra no pit quando o carro está na faixa do pit lane: a partir daí o simulador o
+## dirige (`_pit_stop`).
+func _enter_pit(index: int, car: CarState, input: CarInput) -> void:
+	if _track == null or _track.pit_exit_segment < 0 or car.x <= _tuning.pit_entry_x:
+		return
+	if _segment_at(car.track_z_m).surface != SegmentData.Surface.PIT:
+		return
+	car.pit = CarState.Pit.ENTERING
+	car.nitro_active = false
+	_nitro_left_s[index] = 0.0
+	_pit_accel_was[index] = input.accelerate
+	var lap_m := _track.length_m()
+	var exit_z := floorf(car.track_z_m / lap_m) * lap_m + (_track.pit_exit_segment + 1) * TrackData.SEGMENT_LENGTH_M
+	_pit_exit_z_m[index] = exit_z if exit_z > car.track_z_m else exit_z + lap_m
+	pit_entered.emit(index)
+
+
+## Dentro do pit: freia até parar, reabastece até encher (ou até o piloto soltar e apertar o
+## acelerador de novo), acelera até a velocidade de saída e volta à pista no fim do pit
+## lane. Volante, freio e nitro não agem (no MANUAL, os botões de marcha sim); não gasta
+## combustível.
+func _pit_stop(index: int, car: CarState, input: CarInput) -> void:
+	var pressed := input.accelerate and not _pit_accel_was[index]
+	_pit_accel_was[index] = input.accelerate
+	match car.pit:
+		CarState.Pit.ENTERING:
+			car.speed_kmh = maxf(0.0, car.speed_kmh - _tuning.pit_stop_decel_kmh_s * _tick_s)
+			if car.speed_kmh == 0.0:
+				car.pit = CarState.Pit.REFUELING
+		CarState.Pit.REFUELING:
+			car.fuel = minf(_tuning.fuel_tank_units, car.fuel + _tuning.pit_refuel_per_s * _tick_s)
+			if car.fuel >= _tuning.fuel_tank_units or pressed:
+				car.pit = CarState.Pit.LEAVING
+		CarState.Pit.LEAVING:
+			car.speed_kmh = minf(_tuning.pit_exit_kmh, car.speed_kmh + _tuning.pit_exit_accel_kmh_s * _tick_s)
+	car.track_z_m = minf(car.track_z_m + car.speed_kmh * KMH_TO_MS * _tick_s, _pit_exit_z_m[index])
+	if car.pit == CarState.Pit.LEAVING and car.speed_kmh >= _tuning.pit_exit_kmh:
+		car.track_z_m = _pit_exit_z_m[index]
+		car.pit = CarState.Pit.NONE
+		pit_exited.emit(index)
+	car.x = _tuning.pit_lane_x if car.pit != CarState.Pit.NONE else _tuning.pit_return_x
+	car.lateral_speed = 0.0
+	car.push = 0.0
+	car.offroad = false
+	_shift(index, car, input)
+	car.rpm = clampf(car.speed_kmh / _gear_top(car), 0.0, 1.0)
+	car.steer = 0.0
+	car.braking = false
+	car.accelerating = car.pit == CarState.Pit.LEAVING
+	car.tire_squeal = car.pit == CarState.Pit.ENTERING
 
 
 ## Velocidade em que a rotação chega ao máximo na marcha atual.

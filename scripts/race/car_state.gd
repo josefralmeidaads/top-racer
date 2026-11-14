@@ -3,6 +3,9 @@ extends RefCounted
 ## Estado de um carro dentro do simulador. As cenas só leem.
 
 enum Gearbox { AUTO, MANUAL }
+## Pit stop: fora dele; entrando (freia sozinho até parar); reabastecendo; saindo
+## (acelera sozinho até voltar à pista).
+enum Pit { NONE, ENTERING, REFUELING, LEAVING }
 
 var spec: CarSpec
 var gearbox: Gearbox = Gearbox.AUTO
@@ -30,5 +33,7 @@ var nitros_left: int = 0
 var nitro_active: bool = false
 ## Combustível no tanque, em unidades (cheio = TuningData.fuel_tank_units; 0 = pane seca).
 var fuel: float = 0.0
+## Fase do pit stop (enquanto não é NONE, o simulador dirige o carro).
+var pit: Pit = Pit.NONE
 ## Empurrão lateral de uma batida, em meias larguras por segundo (0 = nenhum).
 var push: float = 0.0

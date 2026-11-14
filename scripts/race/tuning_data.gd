@@ -111,6 +111,24 @@ enum Condition { DRY, WET, ICE }
 @export var fuel_empty_decel_kmh_s: float = 56.0
 
 
+@export_group("Pit stop")
+## O carro entra no pit quando o centro dele passa disto, num segmento de pit (já dentro
+## da faixa do pit lane, à direita do asfalto).
+@export var pit_entry_x: float = 1.15
+## Onde o carro fica dentro do pit lane (meio da faixa).
+@export var pit_lane_x: float = 1.3
+## Onde o carro volta à pista: na faixa da direita do asfalto (a cena de pit corta, o
+## salto lateral não aparece).
+@export var pit_return_x: float = 0.8
+## Telemetria do original (t04, t06, t12): freia sozinho de ~185 a 0 em ~1,5 s,
+## reabastece a ~3.840 un/s (cheio em ~11 s) e sai acelerando sozinho até ~151 km/h
+## (~2,5 a 3 s) antes de voltar à pista. Dentro do pit não gasta combustível.
+@export var pit_stop_decel_kmh_s: float = 120.0
+@export var pit_refuel_per_s: float = 3840.0
+@export var pit_exit_kmh: float = 151.0
+@export var pit_exit_accel_kmh_s: float = 60.0
+
+
 @export_group("Piloto automático")
 ## Quanto o volante corrige por meia largura de distância da linha alvo.
 @export var pilot_gain: float = 4.0

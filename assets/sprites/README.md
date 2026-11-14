@@ -90,6 +90,10 @@ Os 4 carros (`vermelho` cunha, `branco` GT, `roxo` muscle, `azul` targa aberto),
 
 Partículas dos pneus (`scenes/player_car.tscn`, cores só da paleta, sorteadas por gradiente constante): fumaça branca com pneu cantando (arrancada, curva com G forte, freada forte; nitro no ticket 06), areia/grama/neve fora da pista (`RoadTheme.ground` e `ground_debris`; no gelo é sempre neve), água no asfalto molhado, pó no asfalto congelado e faíscas na batida. A grama suja o pneu, que limpa depois de alguns segundos no asfalto.
 
+## Pit stop (`pit/`, ticket 07)
+
+Gerado por `tools/art/pit_art.gd`: `pit_ground.png` (704×112, pit lane visto de cima, o carro anda da esquerda para a direita; marca de parada em x = 150, igual a `PitScene.stop_x`), `car_top_<id>.png` (72×34, carro de cada cor visto de cima, frente à direita) e o medidor `fuel_gauge.png` + `fuel_gauge_fill.png`/`fuel_gauge_reserve.png` (enchimento verde ou vermelho, revelado de baixo para cima pelo `TextureProgressBar`). Placeholder: a cena de pit definitiva é do ticket 14.
+
 ## Climas (troca de paleta)
 
 A cena é sempre desenhada com as cores do dia; no fim de cada metade, `shaders/palette_swap.gdshader` troca cada cor da paleta pela do clima (`resources/weather/*.tres`, gerados por `tools/art/make_weathers.gd`). Nada de arte duplicada: um cacto é o mesmo PNG de dia, à noite, na chuva e na neve. A lâmpada do poste de luz usa a cor `lamp`, que o clima deixa apagada de dia e acesa à noite. A paleta tem 92 cores (23 existem para os climas e as últimas para os carros).

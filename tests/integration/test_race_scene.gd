@@ -273,3 +273,28 @@ func test_pane_seca_para_o_carro_na_cena() -> void:
 	Input.action_release("accelerate")
 	assert_signal_emitted(race.simulator(), "fuel_empty")
 	assert_eq(car.fuel, 0.0)
+
+
+func test_pit_troca_a_metade_de_cima_pela_vista_de_cima_e_volta() -> void:
+	# ticket 07: só a metade do jogador muda; a de baixo continua com a pista
+	var race: Node = add_child_autofree(RACE_SCENE.instantiate())
+	await wait_process_frames(1)
+	var sim: RaceSimulator = race.simulator()
+	var car := sim.get_car_state(RaceSimulator.PLAYER_INDEX)
+	var track: TrackData = race.get_node("TopView/SubViewport/RoadView").track
+	car.track_z_m = (track.pit_entry_segment + 1) * TrackData.SEGMENT_LENGTH_M
+	car.x = 1.3
+	car.speed_kmh = 120.0
+	car.fuel = race.tuning.fuel_tank_units - 1000.0
+	Input.action_press("accelerate")
+	await wait_process_frames(3)
+	var top: SubViewport = race.get_node("TopView/SubViewport")
+	var pit := top.get_node_or_null("PitScene")
+	assert_not_null(pit, "a cena de pit entra na metade de cima")
+	assert_false(race.get_node("TopView/SubViewport/RoadView").visible, "a pista de cima some")
+	assert_true(race.get_node("BottomView/SubViewport/RoadView").visible, "a de baixo continua")
+	await wait_until(func() -> bool: return car.pit == CarState.Pit.NONE, 8.0)
+	await wait_process_frames(2)
+	Input.action_release("accelerate")
+	assert_null(top.get_node_or_null("PitScene"), "a cena de pit sai junto com o carro")
+	assert_true(race.get_node("TopView/SubViewport/RoadView").visible, "a pista volta")

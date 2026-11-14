@@ -1,4 +1,4 @@
-Status: ready-for-agent
+Status: done
 Type: feature
 Blocked by: 05
 Spec: ../spec.md
@@ -16,11 +16,45 @@ Entrada pelo trecho de pit da `TrackData`; troca para a **cena de pit vista de c
 ## Godot structure
 
 ### Scene tree
-    PitScene (Node2D, pit_scene.tscn, pit_scene.gd)   ← criada ao entrar no pit, liberada ao sair
-    ├── Ground (Sprite2D)
-    ├── Car (Sprite2D)     ← Tween de entrada até a marca STOP
-    └── FuelBar (TextureProgressBar)
+    Race (Node2D, race.tscn, race.gd)                      ← persiste
+    ├── TopView/SubViewport
+    │   ├── RoadView (road_view.tscn)                      ← escondida enquanto o jogador está no pit
+    │   └── PitScene (Node2D, pit_scene.tscn, pit_scene.gd) ← criada no `pit_entered`, liberada no `pit_exited`
+    │       ├── World (Node2D)                             ← rola para seguir o carro na saída
+    │       │   ├── Ground (Sprite2D, pit/pit_ground.png)
+    │       │   └── Car (Sprite2D, pit/car_top_<id>.png)
+    │       └── FuelGauge (TextureProgressBar, de baixo para cima)
+    └── BottomView/SubViewport/RoadView                    ← continua normal
 
-(Complete Primitives / Signals and calls / Data / Motion conforme `.agents/skills/godot/references/ticket-section.md` ao pegar o ticket.)
+### Primitives
+- Movimento do carro: posição lida do `CarState` (sem Tween): `PitScene.car_offset_m` = distância que falta para parar (entrando) ou já andada (saindo), × `px_per_m`.
+- Medidor: `TextureProgressBar` com `texture_progress_offset`; troca a textura de enchimento (verde/vermelho) abaixo de 25%.
+
+### Signals and calls
+- `RaceSimulator.pit_entered(i)` → `Race` instancia a `PitScene` na metade de cima, chama `bind(car, tuning, car_id)` e esconde a `RoadView` de cima.
+- `RaceSimulator.pit_exited(i)` → `Race` libera a `PitScene` e mostra a `RoadView`.
+
+### Data
+- `TuningData` (grupo Pit stop): `pit_entry_x`, `pit_lane_x`, `pit_return_x`, `pit_stop_decel_kmh_s`, `pit_refuel_per_s`, `pit_exit_kmh`, `pit_exit_accel_kmh_s`. Arte gerada por `tools/art/pit_art.gd` (via `gen_sprites.gd`).
+
+### Motion
+| Transição | Gatilho | Primitiva | Duração |
+|---|---|---|---|
+| Corte para a vista de cima | `pit_entered` | troca de nó | 1 quadro |
+| Carro desliza até o STOP | fase ENTERING | posição pela velocidade | ~1,5–1,8 s |
+| Medidor enche | fase REFUELING | `value` | até 11 s |
+| Carro sai, câmera acompanha | fase LEAVING | posição + rolagem do `World` | ~2,5 s |
+| Volta para a pista | `pit_exited` | troca de nó | 1 quadro |
+
+### Acceptance clips
+- `pit_stop.mp4`: entrar, parar, reabastecer até encher e sair; e sair antes com o tanque parcial (`tools/preview_pit.gd [--early]`).
 
 ## Comments
+
+### 2026-11-14 — done (Claude)
+- Comportamento medido na telemetria do original (t04, t06, t12): com o acelerador segurado o carro entra, freia sozinho (~185 → 0 em ~1,5 s), reabastece a ~3.810–3.840 un/s até **encher** e **sai sozinho**, acelerando até ~151 km/h (~2,5–3 s) antes de voltar à pista. No pit não gasta combustível; o cronômetro corre.
+- Simulador: `CarState.pit` (NONE, ENTERING, REFUELING, LEAVING), sinais `pit_entered`/`pit_exited`. Entra quando o carro está na faixa do pit lane (x > `pit_entry_x` num segmento PIT). Sair antes = **soltar e apertar** o acelerador de novo (segurar direto fica até encher, como no original). Volante, freio e nitro não agem lá dentro (nitro queimando apaga); no MANUAL, os botões de marcha sim. Volta à pista no fim do pit lane, na faixa da direita do asfalto (`pit_return_x`).
+- Custo de um pit em Las Vegas (piloto automático): tanque na reserva ~14,6 s, meio tanque ~9,5 s (original: +10 a +16 s numa volta com pit; teste).
+- Cena: metade de cima vira a vista de cima (a de baixo continua). Arte placeholder nossa gerada por script: asfalto, setas, caixa e "STOP" pintados, zebra amarela e preta, pneus empilhados, galão, caixa de ferramentas, carro de cada cor visto de cima, medidor F/E.
+- Testes: 9 no simulador + 3 da cena de pit + 1 da corrida (162 no total). Prévia `pit_stop.mp4`.
+- Pendências (não bloqueiam): a cena de pit não muda com o clima (noite/chuva) nem tem som; a entrada do pit lane ainda não tem a parede de pneus separando da pista; o rival e a IA vão ao pit no ticket 08.

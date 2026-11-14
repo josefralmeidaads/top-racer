@@ -664,3 +664,175 @@ func test_freio_continua_funcionando_na_pane_seca() -> void:
 		sim.step(DT, freio)
 		t += DT
 	assert_lt(t, ALVO_PANE_SECA_S - 0.5, "frear para antes de só deixar morrer")
+
+
+# --- ticket 07: pit lane e pit stop ----------------------------------------------------
+
+## Telemetria do original (t04, t06, t12): com o acelerador segurado, o carro entra, freia
+## sozinho de ~185 a 0 em ~1,5 s, reabastece a ~3.810–3.840 un/s até encher (cheio em
+## ~11 s), sai sozinho com o tanque cheio e acelera até ~151 km/h antes de voltar à pista.
+## Dentro do pit não gasta combustível.
+const ALVO_TANQUE_NO_PIT_S := 11.0
+const ALVO_PARADA_NO_PIT_S := 1.5
+const ALVO_SAIDA_DO_PIT_KMH := 151.0
+const PIT_ENTRADA := 20
+const PIT_SAIDA := 60
+const FAIXA_DO_PIT := 1.3
+
+
+## Reta de 1 km com pit lane do segmento 20 ao 60; o carro chega pela faixa do pit.
+func _no_pit_lane(velocidade_kmh: float, combustivel: float) -> RaceSimulator:
+	var track := TrackBuilder.new().add_straight(200).mark_pit(PIT_ENTRADA, PIT_SAIDA).build()
+	var sim := RaceSimulator.new(tuning, tuning.reference_car_index, track)
+	var carro := sim.get_car_state(RaceSimulator.PLAYER_INDEX)
+	carro.track_z_m = PIT_ENTRADA * TrackData.SEGMENT_LENGTH_M + 1.0
+	carro.x = FAIXA_DO_PIT
+	carro.speed_kmh = velocidade_kmh
+	carro.fuel = combustivel
+	return sim
+
+
+## Anda até o carro estar na fase `fase` do pit (ou o tempo acabar); devolve os segundos.
+func _ate_a_fase(sim: RaceSimulator, input: CarInput, fase: CarState.Pit, limite_s: float = 30.0) -> float:
+	var carro := sim.get_car_state(RaceSimulator.PLAYER_INDEX)
+	var t := 0.0
+	while carro.pit != fase and t < limite_s:
+		sim.step(DT, input)
+		t += DT
+	return t
+
+
+func test_entra_pela_faixa_do_pit_e_para_sozinho() -> void:
+	var sim := _no_pit_lane(185.0, 20000.0)
+	var carro := sim.get_car_state(RaceSimulator.PLAYER_INDEX)
+	watch_signals(sim)
+	_ate_a_fase(sim, _acelerando(), CarState.Pit.ENTERING, 3.0)
+	assert_signal_emit_count(sim, "pit_entered", 1)
+	assert_signal_emitted_with_parameters(sim, "pit_entered", [RaceSimulator.PLAYER_INDEX])
+	var parada := _ate_a_fase(sim, _acelerando(), CarState.Pit.REFUELING, 5.0)
+	assert_almost_eq(parada, ALVO_PARADA_NO_PIT_S, 0.3, "freia sozinho até parar, mesmo acelerando")
+	assert_eq(carro.speed_kmh, 0.0)
+	assert_almost_eq(carro.x, FAIXA_DO_PIT, 0.15, "parado na faixa do pit")
+
+
+func test_na_pista_ao_lado_do_pit_lane_nao_entra() -> void:
+	var sim := _no_pit_lane(185.0, 20000.0)
+	var carro := sim.get_car_state(RaceSimulator.PLAYER_INDEX)
+	carro.x = 0.0
+	watch_signals(sim)
+	sim.step(5.0, _acelerando())
+	assert_signal_not_emitted(sim, "pit_entered")
+	assert_eq(carro.pit, CarState.Pit.NONE)
+
+
+func test_tanque_vazio_enche_em_11_s() -> void:
+	var sim := _no_pit_lane(185.0, 0.0)
+	var carro := sim.get_car_state(RaceSimulator.PLAYER_INDEX)
+	_ate_a_fase(sim, _acelerando(), CarState.Pit.REFUELING, 5.0)
+	var t := 0.0
+	while carro.fuel < tuning.fuel_tank_units and t < 20.0:
+		sim.step(DT, _acelerando())
+		t += DT
+	assert_almost_eq(t, ALVO_TANQUE_NO_PIT_S, 1.0, "de vazio a cheio")
+	assert_eq(carro.fuel, tuning.fuel_tank_units, "não passa do tanque")
+
+
+func test_segurando_o_acelerador_fica_ate_encher_e_sai_sozinho() -> void:
+	var sim := _no_pit_lane(185.0, 30000.0)
+	var carro := sim.get_car_state(RaceSimulator.PLAYER_INDEX)
+	watch_signals(sim)
+	_ate_a_fase(sim, _acelerando(), CarState.Pit.LEAVING)
+	assert_eq(carro.fuel, tuning.fuel_tank_units, "só sai com o tanque cheio")
+	var velocidades: Array[float] = []
+	while carro.pit != CarState.Pit.NONE and velocidades.size() < 600:
+		sim.step(DT, _acelerando())
+		velocidades.append(carro.speed_kmh)
+	assert_signal_emit_count(sim, "pit_exited", 1)
+	assert_almost_eq(carro.speed_kmh, ALVO_SAIDA_DO_PIT_KMH, 5.0, "volta à pista a ~151 km/h")
+	assert_almost_eq(velocidades.size() * DT, 2.5, 0.6, "acelera sozinho até a saída")
+	assert_eq(carro.fuel, tuning.fuel_tank_units, "a saída do pit não gasta")
+
+
+func test_soltar_e_apertar_o_acelerador_sai_antes_com_o_tanque_parcial() -> void:
+	var sim := _no_pit_lane(185.0, 10000.0)
+	var carro := sim.get_car_state(RaceSimulator.PLAYER_INDEX)
+	_ate_a_fase(sim, _acelerando(), CarState.Pit.REFUELING, 5.0)
+	sim.step(2.0, _acelerando())
+	sim.step(DT, CarInput.new())
+	assert_eq(carro.pit, CarState.Pit.REFUELING, "soltar não sai: continua abastecendo")
+	sim.step(DT, _acelerando())
+	assert_eq(carro.pit, CarState.Pit.LEAVING, "apertar de novo sai")
+	var parcial := carro.fuel
+	assert_almost_eq(parcial, 10000.0 + 2.0 * 3840.0, 600.0)
+	_ate_a_fase(sim, _acelerando(), CarState.Pit.NONE, 10.0)
+	assert_eq(carro.fuel, parcial, "sai com o tanque parcial")
+
+
+func test_no_pit_o_volante_e_o_nitro_nao_agem() -> void:
+	var sim := _no_pit_lane(185.0, 20000.0)
+	var carro := sim.get_car_state(RaceSimulator.PLAYER_INDEX)
+	_ate_a_fase(sim, _acelerando(), CarState.Pit.ENTERING, 3.0)
+	var input := _acelerando_e(1.0)
+	input.nitro = true
+	sim.step(1.0, input)
+	assert_almost_eq(carro.x, FAIXA_DO_PIT, 0.15, "o volante não tira o carro da faixa")
+	assert_false(carro.nitro_active)
+	assert_eq(carro.nitros_left, tuning.nitro_count)
+	assert_false(carro.offroad)
+
+
+func test_volta_para_a_pista_no_fim_do_pit_lane_e_segue_correndo() -> void:
+	var sim := _no_pit_lane(185.0, 40000.0)
+	var carro := sim.get_car_state(RaceSimulator.PLAYER_INDEX)
+	_ate_a_fase(sim, _acelerando(), CarState.Pit.LEAVING)
+	_ate_a_fase(sim, _acelerando(), CarState.Pit.NONE, 10.0)
+	var fim_do_pit_m := (PIT_SAIDA + 1) * TrackData.SEGMENT_LENGTH_M
+	assert_almost_eq(carro.track_z_m, fim_do_pit_m, TrackData.SEGMENT_LENGTH_M, "no fim do pit lane")
+	assert_lt(carro.x, 1.0, "de volta ao asfalto")
+	assert_false(carro.offroad)
+	var x0 := carro.x
+	var antes := carro.fuel
+	var v0 := carro.speed_kmh
+	sim.step(1.0, _acelerando_e(-0.5))
+	assert_gt(carro.speed_kmh, v0, "acelera de novo")
+	assert_lt(carro.fuel, antes, "e volta a gastar")
+	assert_lt(carro.x, x0, "e o volante volta a agir")
+
+
+func test_no_manual_da_para_trocar_de_marcha_parado_no_pit() -> void:
+	var sim := _no_pit_lane(185.0, 20000.0)
+	var carro := sim.get_car_state(RaceSimulator.PLAYER_INDEX)
+	sim.set_gearbox(RaceSimulator.PLAYER_INDEX, CarState.Gearbox.MANUAL)
+	carro.gear = 5
+	_ate_a_fase(sim, _acelerando(), CarState.Pit.REFUELING, 5.0)
+	for i in 3:
+		var reduz := _acelerando()
+		reduz.gear_down = true
+		sim.step(DT, reduz)
+		sim.step(DT, _acelerando())
+	assert_eq(carro.gear, 2, "reduziu para sair do pit")
+
+
+## Tempo de Las Vegas do segmento 225 até o 60 da volta seguinte, com ou sem pit.
+func _trecho_dos_boxes(com_pit: bool, combustivel: float) -> float:
+	var track := LasVegasTrack.build()
+	var sim := RaceSimulator.new(tuning, tuning.reference_car_index, track)
+	var carro := sim.get_car_state(RaceSimulator.PLAYER_INDEX)
+	var piloto := Autopilot.new(track, tuning)
+	carro.track_z_m = 225 * TrackData.SEGMENT_LENGTH_M
+	carro.speed_kmh = 200.0
+	carro.fuel = combustivel
+	var t := 0.0
+	while carro.track_z_m < track.length_m() + 60 * TrackData.SEGMENT_LENGTH_M and t < 60.0:
+		var seg := track.segment_index_at(carro.track_z_m)
+		var mirar := com_pit and carro.track_z_m > track.length_m() and seg >= 2 and seg < track.pit_exit_segment
+		piloto.target_x = FAIXA_DO_PIT if mirar and carro.pit == CarState.Pit.NONE else 0.0
+		sim.step(DT, piloto.drive(carro))
+		t += DT
+	return t
+
+
+func test_pit_com_o_tanque_na_reserva_custa_10_a_16_s_na_volta() -> void:
+	# análise §6: uma volta com pit custou +10 a +16 s ao rival
+	var custo := _trecho_dos_boxes(true, 2000.0) - _trecho_dos_boxes(false, 40000.0)
+	assert_between(custo, 10.0, 16.0)
