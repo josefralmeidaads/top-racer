@@ -1,6 +1,6 @@
 # HANDOFF — TOP_RACER (retomar em outra conta/sessão sem perder nada)
 
-Atualizado em 2026-11-14, 18h15. **Fonte única** para continuar exatamente daqui. Não repete os outros documentos: aponta para eles. Leia só o necessário (poupa tokens).
+Atualizado em 2026-11-14, 18h45. **Fonte única** para continuar exatamente daqui. Não repete os outros documentos: aponta para eles. Leia só o necessário (poupa tokens).
 
 ## Permissões (dadas pelo usuário, valem em qualquer conta/sessão)
 
@@ -20,10 +20,10 @@ Permissão **total**: git (commit, push, branch, merge, fetch, pull) sem pergunt
   - Escuro e noite iguais (decisão do usuário).
   - Nitro: um reflexo embaixo de cada chama; 4 escapes = chama maior no meio de cada par + reflexo maior (`CarSheet.paired_exhausts`, `nitro_flame_wide`, `nitro_glow_wide`); 2 e 1 escape como estão.
 - **Proporção do pneu** (2026-11-14, pedido do usuário): base da carroceria `sill_y = 5.5` (era 7); para-choque, difusor, escapes e ponto da chama relativos a ela. Pneu à mostra 19–21% da altura (original ~13%, medido no emulador); `tests/unit/test_car_art.gd`. Comparação: `carros_antes_agora.png`.
-- **Pit**: carro visto de cima = mesmo modelo 3D do carro (`render_top`, CarSheet `top_*`); coreografia `PitCrew` com 4 pneus, mangueira em curva e troca de garrafa; **nitro recarrega no pit** (2 garrafas por corrida, mesa com cheias/vazias); o pit acompanha o clima (postes, farol, chuva, neve, marcas e cravos). Clima novo `gelo_noite`.
+- **Pit**: carro visto de cima = mesmo modelo 3D do carro (`render_top`, CarSheet `top_*`); coreografia `PitCrew` com 4 pneus, mangueira em curva e troca de garrafa; **nitro recarrega no pit** (2 garrafas por corrida, mesa com cheias/vazias); o pit acompanha o clima (postes, farol, chuva, neve, marcas e cravos). Clima novo `gelo_noite`. Último polimento: carros de cima com faróis, lanternas, vincos, frestas, tampa do combustível e grelhas; tanque do box com visor que esvazia; mangueira com contorno/corpo/brilho que estufa em pulsos com o fluxo.
 - **Pneu**: 3 fases com linhas que descem, ritmo do original (0,28 troca/s por km/h, teto 50/s) — `docs/referencia/analise-top-gear.md` §5.1.
 - **Túnel**: `SegmentData.tunnel`, `TrackData.mark_tunnel`; `race.gd` põe `resources/weather/tunel.tres` na metade cuja câmera está no túnel. Prévia: `--tunnel=a:b`. Las Vegas não tem túnel.
-- **Testes:** 187 GUT passando; `smell_check` 0; arte: determinismo, paleta (92 cores), emenda ok.
+- **Testes:** 189 GUT passando; `smell_check` 0; arte: determinismo, paleta (92 cores), emenda ok.
 - **Último vídeo aprovado para revisão:** `revisao_sincronizada.mp4` (grade 7 cenários × 4 carros, mesmo quadro, normal + câmera lenta). Como refazer: seção "Vídeo de revisão" abaixo.
 
 ## Próximo passo
@@ -89,6 +89,8 @@ Permissão **total**: git (commit, push, branch, merge, fetch, pull) sem pergunt
 - Um material de shader numa cena instanciada duas vezes é **compartilhado** sem `resource_local_to_scene`.
 - Duas cores com o mesmo RGB quebram a troca de paleta (teste garante cores únicas).
 - Testes de cena que mexem no nitro precisam do botão (`Input.action_press("nitro")`): o simulador é dono do `CarState` e sobrescreve `nitro_active`. Já `track_z_m` pode ser posto à mão (o simulador anda a partir dele).
+- Pit (2026-11-14): o chão passa pela troca de paleta do clima (`pit_weather.gdshader`, com BackBufferCopy antes) e o carro/equipe/objetos ficam numa camada própria com `palette_swap_sprite` (cores do carro no clima) — o mesmo esquema da pista, sem bugs. Chuva/neve com `CPUParticles2D` (o smell_check reclama de `queue_redraw` todo quadro). Mangueira: `Line2D.width_curve` animado, sem redesenhar à mão.
+- Mexer no renderizador dos carros (`car_model.gd`): conferir que `assets/sprites/cars/*_rear.png` saem **idênticos byte a byte** (`sha256sum` antes e depois); a vista de cima tem detalhes só dela (`_details_top`).
 - Um efeito de luz novo num clima precisa de `lit_map` diferente do `palette_map` (no `escuro` o `lit_map` era igual à noite: farol ligado não mostraria nada). O teste compara a luminância.
 
 ## Prompt de retomada (cole na nova sessão)
@@ -97,7 +99,7 @@ Permissão **total**: git (commit, push, branch, merge, fetch, pull) sem pergunt
 Leia HANDOFF.md e CLAUDE.md do TOP_RACER e siga-os. Responda sempre em português do Brasil.
 Você tem permissão total (git: commit, push, branch, merge, pull; baixar e instalar o que
 precisar, incluindo o Godot 4.7.2 Linux; apagar arquivos na minha pasta). Clone o repo, rode
-os testes GUT headless e confirme que os 187 passam. Depois faça o ticket 08 da fatia vertical (pilotos IA e rival) com
+os testes GUT headless e confirme que os 189 passam. Depois faça o ticket 08 da fatia vertical (pilotos IA e rival) com
 TDD, simule, me mande prévias, e então code-review, ticket done, commit, push e atualize
 minha pasta local pelo bundle.
 ```

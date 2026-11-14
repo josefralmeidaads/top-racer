@@ -85,7 +85,7 @@ func test_equipe_espera_na_calcada_e_trabalha_com_o_carro_parado() -> void:
 	pit.work_s = 3.5
 	await wait_process_frames(1)
 	assert_eq(sprite.frame, 0, "pneus novos montados")
-	assert_true(pit.get_node("CarLayer/FuelPulse").visible, "combustível correndo na mangueira")
+	assert_gt(pit.hose_swell(), 1.2, "combustível correndo na mangueira")
 
 
 func test_na_saida_a_equipe_volta_e_o_bico_sai() -> void:
@@ -95,7 +95,7 @@ func test_na_saida_a_equipe_volta_e_o_bico_sai() -> void:
 	pit.work_s = 6.0
 	pit.leave_s = 2.0
 	await wait_process_frames(1)
-	assert_false(pit.get_node("CarLayer/FuelPulse").visible)
+	assert_lte(pit.hose_swell(), 1.0, "sem fluxo")
 	var meia := float(_folha("azul").top_frame_size.y) / 2.0
 	for n in ["RearLeft", "RearRight", "FrontLeft", "FrontRight", "Fueler", "NitroCrew"]:
 		assert_gt(absf(pit.get_node("CarLayer/Crew/" + n).position.y - pit.lane_y), meia, "%s fora da faixa na saída" % n)
@@ -160,3 +160,34 @@ func test_chuva_tem_gotas_e_neve_tem_flocos_marcas_e_cravos() -> void:
 	assert_true(pit.get_node("World/Tracks").visible, "marcas de pneu na neve")
 	assert_eq((pit.get_node("CarLayer/Items/TireNewRL") as Sprite2D).texture, pit.tire_studs, "pneu com cravos")
 	assert_gt((pit.get_node("World/Tracks") as PitTracks).end_x, 0.0)
+
+
+func test_tanque_do_box_esvazia_conforme_o_carro_enche() -> void:
+	var pit: PitScene = add_child_autofree(PIT_SCENE.instantiate())
+	var carro := _carro(CarState.Pit.ENTERING, 120.0, 5000.0)
+	pit.bind(carro, tuning, _folha("vermelho"), _clima("arido"))
+	await wait_process_frames(1)
+	assert_almost_eq(pit.rig_level(), 1.0, 0.001, "tanque do box cheio na chegada")
+	carro.pit = CarState.Pit.REFUELING
+	carro.fuel = 5000.0 + tuning.fuel_tank_units * 0.5
+	await wait_process_frames(1)
+	assert_almost_eq(pit.rig_level(), 0.5, 0.01, "metade de um tanque passou para o carro")
+	var nivel: Sprite2D = pit.get_node("CarLayer/FuelRig/Level")
+	var cheio_h: float = pit.rig_level_px
+	assert_almost_eq(nivel.region_rect.size.y, roundf(cheio_h * 0.5), 1.0, "o visor mostra o nível")
+
+
+func test_mangueira_engrossa_com_o_combustivel_passando() -> void:
+	var pit: PitScene = add_child_autofree(PIT_SCENE.instantiate())
+	var carro := _carro(CarState.Pit.REFUELING, 0.0, 10000.0)
+	pit.bind(carro, tuning, _folha("azul"), _clima("arido"))
+	pit.work_s = 0.2
+	await wait_process_frames(1)
+	assert_lte(pit.hose_swell(), 1.0, "bico ainda não encaixado: mangueira mole e fina")
+	pit.work_s = 3.0
+	await wait_process_frames(1)
+	assert_gt(pit.hose_swell(), 1.2, "combustível passando: a mangueira estufa em pulsos")
+	carro.fuel = tuning.fuel_tank_units
+	carro.pit = CarState.Pit.LEAVING
+	await wait_process_frames(1)
+	assert_lte(pit.hose_swell(), 1.0, "sem fluxo, volta ao normal")

@@ -202,6 +202,7 @@ static func render_top(id: StringName, skip_wheels: int = 0) -> Render:
 		r.normals[fi] = world_n
 		_raster(pts, f.points, f.bias, f.mat, _level(world_n.dot(light)), fi, r, zbuf)
 	_shade_top(r, s)
+	_details_top(r, s)
 	var cx: float = s.half_w + s.wheel_out - s.wheel_w / 2.0
 	for z in [0.0, s.front_axle_z]:
 		for side in [-1.0, 1.0]:
@@ -253,6 +254,51 @@ static func _shade_top(r: Render, s: Shape) -> void:
 				v -= 0.7
 			shade[i] = clampi(_quantize(v, x, y), 0, 4)
 	r.shade = shade
+
+
+## Detalhes que só a vista de cima mostra, pintados sobre a lataria já renderizada (não
+## mudam a vista de trás): faróis na frente, lanternas na traseira, vinco do capô, frestas
+## das portas, tampa do combustível do lado direito (onde o frentista encaixa o bico) e,
+## nos carros com entrada de ar, as grelhas da tampa do motor.
+static func _details_top(r: Render, s: Shape) -> void:
+	var nose_hw := s.half_w - s.nose_inset
+	for side in [-1.0, 1.0]:
+		# faróis: lentes claras nos cantos da frente
+		_paint_top(r, s, Vector2(side * (nose_hw - 8.0), side * (nose_hw - 2.0)), Vector2(s.front_z - 4.0, s.front_z - 0.5), Mat.GLASS, 4)
+		# lanternas: filete vermelho nos cantos de trás
+		_paint_top(r, s, Vector2(side * s.lamp_inner, side * (s.lamp_outer + 1.0)), Vector2(REAR_Z, REAR_Z + 1.6), Mat.LAMP, 2)
+		# frestas das portas (dianteira e traseira), da lateral até a cabine
+		for z in [s.cabin_front_z - 2.0, s.cabin_rear_z + 2.0]:
+			_paint_top(r, s, Vector2(side * (s.cabin_base_hw + 1.0), side * (s.half_w - 0.5)), Vector2(z - 0.5, z + 0.5), Mat.BODY, 0)
+	# vinco do capô
+	_paint_top(r, s, Vector2(-0.6, 0.6), Vector2(s.cabin_front_z + 3.0, s.front_z - 6.0), Mat.BODY, 1)
+	# tampa do combustível: lado direito do carro, entre as rodas
+	var fz := s.front_axle_z / 2.0
+	_paint_top(r, s, Vector2(s.half_w - 4.5, s.half_w - 1.0), Vector2(fz - 2.0, fz + 2.0), Mat.RIM, 1)
+	_paint_top(r, s, Vector2(s.half_w - 3.5, s.half_w - 2.0), Vector2(fz - 1.0, fz + 1.0), Mat.DARK, 1)
+	if s.side_intake:
+		# grelhas na tampa do motor, atrás da cabine
+		for k in 4:
+			var z := s.cabin_rear_z - 3.5 - k * 3.03
+			for side in [-1.0, 1.0]:
+				_paint_top(r, s, Vector2(side * 4.5, side * 11.0), Vector2(z - 0.2, z + 0.2), Mat.DARK, 1)
+
+
+## Pinta um retângulo do modelo (x de `xs.x` a `xs.y`, z de `zs.x` a `zs.y`) visto de cima,
+## só onde já há lataria (não muda a silhueta).
+static func _paint_top(r: Render, s: Shape, xs: Vector2, zs: Vector2, mat: int, shade: int) -> void:
+	var a := _view_top(Vector3(minf(xs.x, xs.y), 0.0, minf(zs.x, zs.y)))
+	var b := _view_top(Vector3(maxf(xs.x, xs.y), 0.0, maxf(zs.x, zs.y)))
+	var p0 := Vector2(r.anchor.x + minf(a.x, b.x), r.anchor.y - maxf(a.y, b.y))
+	var p1 := Vector2(r.anchor.x + maxf(a.x, b.x), r.anchor.y - minf(a.y, b.y))
+	for y in range(floori(p0.y), maxi(ceili(p1.y), floori(p0.y) + 1)):
+		for x in range(floori(p0.x), maxi(ceili(p1.x), floori(p0.x) + 1)):
+			if x < 0 or y < 0 or x >= r.size.x or y >= r.size.y:
+				continue
+			var i := y * r.size.x + x
+			if r.mat[i] == Mat.BODY:
+				r.mat[i] = mat
+				r.shade[i] = shade
 
 
 ## Uma face plana convexa (normal para fora).

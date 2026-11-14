@@ -21,7 +21,7 @@ Entrada pelo trecho de pit da `TrackData`; troca para a **cena de pit vista de c
     │   ├── RoadView (road_view.tscn)                      ← escondida enquanto o jogador está no pit
     │   └── PitScene (Node2D, pit_scene.tscn, pit_scene.gd) ← criada no `pit_entered`, liberada no `pit_exited`
     │       ├── World (Node2D, rola)                       ← chão: passa pela troca de paleta do clima
-    │       │   ├── Ground, Table (mesa do nitro), LampA/LampB (postes do box)
+    │       │   ├── Ground, Table (mesa do nitro), LampA/LampB (postes do box, no muro do lado da pista)
     │       │   ├── Tracks (PitTracks)                     ← marcas de pneu na neve
     │       │   └── Shadow (silhueta do carro, da CarSheet)
     │       ├── WeatherCopy (BackBufferCopy) + WeatherRect (pit_weather.gdshader: clima, postes, farol, reflexos, raio)
@@ -29,7 +29,8 @@ Entrada pelo trecho de pit da `TrackData`; troca para a **cena de pit vista de c
     │       │   ├── TableBottles (garrafas cheias/vazias da mesa, uma por `nitro_refills`)
     │       │   ├── UnderCar/BottleNew, BottleOld          ← passam por baixo do carro
     │       │   ├── Car (CarSheet.top_texture, 16 quadros: rodas com/sem pneu)
-    │       │   ├── Hose + HoseCore (Line2D em curva) e FuelPulse
+    │       │   ├── FuelRig (tanque do box) com Level (visor que baixa: Sprite2D com região)
+    │       │   ├── Hose, HoseBody, HoseShine (Line2D em curva; largura por `width_curve`: estufa em pulsos)
     │       │   ├── Crew: RearLeft, RearRight, FrontLeft, FrontRight, Fueler, NitroCrew (9 poses)
     │       │   └── Items: Nozzle, TireNew/Old × 4 rodas
     │       ├── Precipitation (PitPrecipitation: Rain, Splash, Snow em CPUParticles2D)
@@ -89,3 +90,10 @@ Entrada pelo trecho de pit da `TrackData`; troca para a **cena de pit vista de c
 - **Clima no pit**: o chão usa a troca de paleta do clima da pista (`pit_weather.gdshader`): postes do box acesos e farol do carro em noite/escuro/tempestade/túnel/gelo à noite; chuva e tempestade com gotas, respingos e reflexos; raio na tempestade; neve com flocos, marcas de pneu e pneus com cravos. Carro e equipe com as cores do carro no clima.
 - **Lanternas no gelo** (pedido): gelo de dia apagadas; clima novo **gelo à noite** (`gelo_noite.tres`, também no F2) com farol, lanternas e postes acesos; tempestade continua acesa.
 - Testes: 187. Prévias: `pit_stop.mp4` (7 situações), `gelo_noite.mp4`.
+
+### 2026-11-14 — último polimento (pedido do usuário)
+- **Carros de cima mais detalhados** (`car_model.gd` `_details_top`, só na vista de cima): faróis, lanternas, vinco do capô, frestas das portas, tampa do combustível do lado direito (onde o bico encaixa) e grelhas da tampa do motor nos carros com entrada de ar.
+- **Tanque de combustível do box** no lugar do galão: tanque vermelho com faixa de atenção, tampa, carretel e **visor que esvazia** conforme o combustível passa para o carro (`PitScene.rig_level()`: um tanque de carro por parada).
+- **Mangueira de verdade**: três linhas (contorno, corpo e brilho) em curva; parada fica mole e fina; com combustível passando **estufa em pulsos** que correm do tanque ao bico, com força proporcional ao fluxo (abre devagar, diminui quando o tanque do carro está quase cheio) — `PitScene.hose_swell()`. Bico em forma de pistola (cabo, gatilho, ponta de metal).
+- Postes do box passam para o muro do lado da pista (a calçada ficou com mesa, tanque e caixa de ferramentas).
+- Testes: 189. Prévia: `pit_stop.mp4` (7 climas + câmera lenta), `carros_vistos_de_cima.png`.

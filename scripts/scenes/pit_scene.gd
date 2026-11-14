@@ -36,10 +36,21 @@ extends Node2D
 @export var table_center := Vector2(63, 100)
 @export var slot_step := Vector2(26, 10)
 ## Círculos de luz dos postes do box no chão (centro x, y e raios), em px do chão.
-@export var lamp_pools: Array[Vector4] = [Vector4(110, 52, 36, 28), Vector4(196, 52, 36, 28)]
+@export var lamp_pools: Array[Vector4] = [Vector4(100, 50, 36, 28), Vector4(210, 50, 36, 28)]
 ## Facho do farol: comprimento e meia altura (perto, longe).
 @export var beam_length: float = 70.0
 @export var beam_half := Vector2(5, 16)
+## Visor do tanque do box: altura do líquido cheio (px) e onde fica o fundo da janela,
+## relativo ao meio do tanque.
+@export var rig_level_px: float = 14.0
+@export var rig_window_bottom := Vector2(-13, 7)
+## Mangueira: largura do contorno, do corpo e do brilho (px); parada ela fica mole (fator
+## `hose_limp`); com combustível passando estufa em pulsos (`hose_bulge`) que correm do
+## tanque ao bico, tantos ao mesmo tempo (`hose_pulses`).
+@export var hose_widths := Vector3(5, 3, 1)
+@export var hose_limp: float = 0.8
+@export var hose_bulge: float = 0.55
+@export var hose_pulses: int = 3
 ## Clarão do raio na tempestade: a cada tantos segundos, por tanto tempo.
 @export var lightning_every_s: float = 5.3
 @export var lightning_flash_s: float = 0.1
@@ -58,6 +69,10 @@ var _slots: Array[Sprite2D] = []
 ## Garrafas cheias na mesa quando o carro chegou e o lugar da que a equipe leva (-1 = nenhum).
 var _full_at_entry: int = 0
 var _taken_slot: int = -1
+## Combustível do carro quando ele chegou (o tanque do box esvazia com o que passa).
+var _fuel_at_entry: float = 0.0
+## Espessura da mangueira ao longo dela (multiplica as larguras das três linhas).
+var _hose_curve := Curve.new()
 
 @onready var _world: Node2D = $World
 @onready var _tracks: PitTracks = $World/Tracks
@@ -66,9 +81,8 @@ var _taken_slot: int = -1
 @onready var _layer: Node2D = $CarLayer
 @onready var _table_bottles: Node2D = $CarLayer/TableBottles
 @onready var _car_sprite: Sprite2D = $CarLayer/Car
-@onready var _hose: Line2D = $CarLayer/Hose
-@onready var _hose_core: Line2D = $CarLayer/HoseCore
-@onready var _pulse: Sprite2D = $CarLayer/FuelPulse
+@onready var _hose_lines: Array[Line2D] = [$CarLayer/Hose, $CarLayer/HoseBody, $CarLayer/HoseShine]
+@onready var _rig_level: Sprite2D = $CarLayer/FuelRig/Level
 @onready var _rain: PitPrecipitation = $Precipitation
 @onready var _gauge: TextureProgressBar = $FuelGauge
 @onready var _actors := {
@@ -92,6 +106,7 @@ func bind(car: CarState, tuning: TuningData, sheet: CarSheet, weather: WeatherPr
 	_car = car
 	_tuning = tuning
 	_sheet = sheet
+	_fuel_at_entry = car.fuel
 	_car_sprite.texture = sheet.top_texture
 	_car_sprite.hframes = 16
 	_shadow.texture = sheet.top_shadow
@@ -142,6 +157,23 @@ func set_weather(weather: WeatherPreset) -> void:
 		_rain.kind = PitPrecipitation.Kind.STORM if weather.lightning else PitPrecipitation.Kind.RAIN
 	if _crew != null:
 		_update()
+
+
+## Quanto sobra no tanque do box (1 = cheio): ele tem um tanque de carro e esvazia com o que
+## passa para o carro nesta parada.
+func rig_level() -> float:
+	if _car == null:
+		return 1.0
+	return clampf(1.0 - (_car.fuel - _fuel_at_entry) / _tuning.fuel_tank_units, 0.0, 1.0)
+
+
+## Maior espessura da mangueira agora (1 = normal; menos = mole, sem fluxo; mais = estufada
+## pelo combustível passando).
+func hose_swell() -> float:
+	var m := 0.0
+	for k in _hose_curve.point_count:
+		m = maxf(m, _hose_curve.get_point_position(k).y)
+	return m
 
 
 ## Onde fica o lugar `i` da mesa das garrafas, em px do chão.
@@ -196,6 +228,7 @@ func _build_table(count: int) -> void:
 		var state := slot_state(i)
 		_slots[i].visible = state >= 0
 		_slots[i].texture = bottle_full if state == 1 else bottle_empty
+	_hose_curve.max_value = 2.0
 
 
 func _update() -> void:
@@ -239,12 +272,46 @@ func _update_crew() -> void:
 		if not e.car_tires[wheel]:
 			mask |= PitCrew.WHEEL_BITS[wheel]
 	_car_sprite.frame = mask
+	_update_fuel(e, origin)
+
+
+## Mangueira do tanque ao bico (estufando com o fluxo) e o visor do tanque do box.
+func _update_fuel(e: Dictionary, origin: Vector2) -> void:
 	var hose := PitCrew.hose_points(origin + PitCrew.CAN_OUTLET, origin + e.items.nozzle.pos)
-	_hose.points = hose
-	_hose_core.points = hose
-	_pulse.visible = e.flow >= 0.0 and _car.pit == CarState.Pit.REFUELING
-	if _pulse.visible:
-		_pulse.position = hose[clampi(int(e.flow * (hose.size() - 1)), 0, hose.size() - 1)]
+	var flowing: bool = e.flow_s >= 0.0 and _car.pit == CarState.Pit.REFUELING
+	var flow := 0.0
+	if flowing:
+		# o fluxo cresce ao abrir e diminui quando o tanque do carro está quase cheio
+		var left: float = (_tuning.fuel_tank_units - _car.fuel) / (0.04 * _tuning.fuel_tank_units)
+		flow = clampf(minf(float(e.flow_s) / 0.3, left), 0.0, 1.0)
+	_hose_curve.clear_points()
+	var steps := 16
+	for k in steps + 1:
+		var u := float(k) / steps
+		var w := hose_limp
+		if flow > 0.0:
+			var bump := 0.0
+			for j in hose_pulses:
+				var c := fposmod(float(e.flow) + float(j) / hose_pulses, 1.0)
+				bump = maxf(bump, exp(-pow((u - c) / 0.07, 2.0)))
+			w = 1.0 + flow * (0.15 + hose_bulge * bump)
+		_hose_curve.add_point(Vector2(u, w))
+	var widths := [hose_widths.x, hose_widths.y, hose_widths.z]
+	for i in _hose_lines.size():
+		var line: Line2D = _hose_lines[i]
+		line.width = widths[i]
+		line.width_curve = _hose_curve
+		var pts := hose
+		if i == 2:
+			# brilho do lado de cima do tubo
+			pts = PackedVector2Array()
+			for p in hose:
+				pts.append(p + Vector2(0, -1))
+		line.points = pts
+	var h := roundf(rig_level() * rig_level_px)
+	_rig_level.visible = h > 0.0
+	_rig_level.region_rect = Rect2(0, rig_level_px - h, _rig_level.texture.get_width(), h)
+	_rig_level.position = rig_window_bottom - Vector2(0, h)
 
 
 ## Luz do clima na tela: círculos dos postes, facho do farol e clarão do raio.

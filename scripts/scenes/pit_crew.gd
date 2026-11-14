@@ -77,10 +77,11 @@ func hatch() -> Vector2:
 
 ## Estado da equipe: `actors[nome] = {name, pos, pose (Pose), facing}`,
 ## `items[nome] = {pos, visible}`, `car_tires[roda]` (pneu montado), `nozzle_in` (bico no
-## bocal) e `flow` (fase 0..1 do combustível correndo na mangueira, ou -1). `swapped`: o
+## bocal), `flow` (fase 0..1 do combustível correndo na mangueira, ou -1) e `flow_s` (há quanto
+## tempo ele corre, ou -1). `swapped`: o
 ## simulador já recarregou o nitro nesta parada (decide o que o mecânico leva de volta).
 func state(stop_s: float, leave_s: float, swapped: bool = true) -> Dictionary:
-	var out := {actors = {}, items = {}, car_tires = {}, nozzle_in = false, flow = -1.0}
+	var out := {actors = {}, items = {}, car_tires = {}, nozzle_in = false, flow = -1.0, flow_s = -1.0}
 	var tracks := _tracks(swapped)
 	for actor: StringName in tracks:
 		var work: Array = tracks[actor].work
@@ -309,6 +310,7 @@ func _fuel_items(out: Dictionary, stop_s: float, leave_s: float) -> void:
 		out.nozzle_in = t >= 0.70
 		if out.nozzle_in:
 			out.flow = fposmod(t - 0.70, 0.5) / 0.5
+			out.flow_s = t - 0.70
 	out.items[&"nozzle"] = {pos = nozzle, visible = true}
 
 

@@ -63,13 +63,6 @@ static func _crew_area(c: PixelCanvas, rng: RandomNumberGenerator) -> void:
 	for x in [12, 46, 260, 296, 420, 456, 600, 636]:
 		_tire(c, x, 100)
 	# galão vermelho e caixa de ferramentas azul perto da parada, mangueira até o galão
-	var can := Rect2i(STOP_X - 30, CREW_TOP + 6, 12, 14)
-	c.fill_rect(can, Pal.RED)
-	c.fill_rect(Rect2i(can.position.x + 2, can.position.y + 2, 3, 10), Pal.CAR_RED_LIGHT)
-	c.fill_rect(Rect2i(can.end.x - 4, can.position.y - 3, 3, 3), Pal.GREY_DARK)
-	c.frame_rect(can, Pal.INK)
-	# bico do galão (a mangueira é desenhada pela cena, até a mão do frentista)
-	c.fill_rect(Rect2i(can.end.x - 2, can.position.y - 1, 3, 2), Pal.GREY_DARK)
 	# poeira de areia junto à calçada e à linha do pit lane (no gelo vira neve, na chuva
 	# areia molhada: a troca de paleta do clima cuida disso)
 	for i in 160:
@@ -189,11 +182,17 @@ static func _mechanic(pose: int) -> PixelCanvas:
 	return c
 
 
-## Bico da mangueira de combustível (encaixa no bocal do carro).
+## Bico da mangueira de combustível (pistola vista de cima, ponta para o alto): cabo escuro,
+## gatilho vermelho e a ponta de metal que encaixa no bocal do carro.
 static func nozzle() -> PixelCanvas:
-	var c := PixelCanvas.new(4, 5)
-	c.fill_rect(Rect2i(0, 1, 4, 4), Pal.GREY_DARK)
-	c.fill_rect(Rect2i(1, 0, 2, 2), Pal.GREY_LIGHT)
+	var c := PixelCanvas.new(7, 10)
+	c.fill_rect(Rect2i(2, 0, 2, 4), Pal.GREY_LIGHT)
+	c.set_px(2, 0, Pal.WHITE)
+	c.fill_rect(Rect2i(1, 3, 5, 3), Pal.GREY)
+	c.hline(2, 4, 3, Pal.GREY_LIGHT)
+	c.fill_rect(Rect2i(2, 6, 3, 4), Pal.GREY_DARK)
+	c.set_px(5, 6, Pal.RED)
+	c.set_px(5, 7, Pal.RED)
 	c.outline(Pal.INK)
 	return c
 
@@ -270,4 +269,49 @@ static func pit_lamp() -> PixelCanvas:
 	c.fill_rect(Rect2i(1, 0, 8, 5), Pal.GREY_DARK)
 	c.fill_rect(Rect2i(2, 1, 6, 3), Pal.LAMP)
 	c.outline(Pal.INK)
+	return c
+
+
+## Tanque de combustível do box (visto de cima, na calçada): cilindro vermelho deitado com
+## faixa de atenção, tampa, carretel da mangueira à direita (de onde ela sai) e o visor do
+## nível; o líquido do visor é um sprite à parte (fuel_rig_level), que a cena encurta
+## conforme o combustível passa para o carro.
+const RIG_SIZE := Vector2i(34, 20)
+## Janela do visor no tanque (o líquido ocupa o lado de dentro, de baixo para cima).
+const RIG_WINDOW := Rect2i(4, 3, 5, 14)
+
+
+static func fuel_rig() -> PixelCanvas:
+	var c := PixelCanvas.new(RIG_SIZE.x, RIG_SIZE.y)
+	var body := Rect2i(2, 1, 24, 18)
+	c.fill_rect(body, Pal.RED)
+	c.fill_rect(Rect2i(3, 2, 22, 3), Pal.CAR_RED_LIGHT)
+	c.fill_rect(Rect2i(3, 15, 22, 3), Pal.RED_DARK)
+	c.vline(2, 2, 17, Pal.RED_DARK)
+	# faixa de atenção amarela e preta
+	for x in range(11, 25):
+		for y in range(9, 12):
+			c.set_px(x, y, Pal.YELLOW if posmod(x + y, 4) < 2 else Pal.INK)
+	# tampa redonda
+	c.fill_ellipse(18.0, 5.5, 2.4, 2.4, Pal.GREY)
+	c.set_px(17, 4, Pal.GREY_LIGHT)
+	# visor do nível: moldura escura (o líquido é outro sprite)
+	c.fill_rect(RIG_WINDOW.grow(1), Pal.INK)
+	c.fill_rect(RIG_WINDOW, Pal.GREY_DARK)
+	# carretel da mangueira, de onde ela sai
+	c.fill_ellipse(29.5, 6.5, 4.2, 4.2, Pal.GREY_DARK)
+	c.fill_ellipse(29.5, 6.5, 2.6, 2.6, Pal.INK)
+	c.set_px(29, 6, Pal.GREY)
+	c.fill_rect(Rect2i(26, 12, 6, 6), Pal.GREY)
+	c.hline(27, 30, 13, Pal.GREY_LIGHT)
+	c.outline(Pal.INK)
+	return c
+
+
+## Líquido do visor (laranja com brilho), do tamanho da janela.
+static func fuel_rig_level() -> PixelCanvas:
+	var c := PixelCanvas.new(RIG_WINDOW.size.x, RIG_WINDOW.size.y)
+	c.fill(Pal.ORANGE)
+	c.vline(1, 0, RIG_WINDOW.size.y - 1, Pal.YELLOW)
+	c.hline(0, RIG_WINDOW.size.x - 1, 0, Pal.YELLOW)
 	return c
