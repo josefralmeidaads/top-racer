@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c43p1s1bc5ajq"
-path="res://.godot/imported/player_rear.png-29e1d5c918ba28e1e020fcc79e0b1465.ctex"
+uid="uid://b885vpvwndyrn"
+path="res://.godot/imported/branco_rear.png-80276e61da923546d7c844b7dc8afd40.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/cars/player_rear.png"
-dest_files=["res://.godot/imported/player_rear.png-29e1d5c918ba28e1e020fcc79e0b1465.ctex"]
+source_file="res://assets/sprites/cars/branco_rear.png"
+dest_files=["res://.godot/imported/branco_rear.png-80276e61da923546d7c844b7dc8afd40.ctex"]
 
 [params]
 

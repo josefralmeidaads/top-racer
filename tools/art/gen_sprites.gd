@@ -75,14 +75,26 @@ static func sprites() -> Dictionary[String, PixelCanvas]:
 		"particles/snow_impact_sheet.png": Props.impact_sheet(Pal.SNOW_SHADE, Pal.WHITE),
 		"particles/snow_drift.png": streak,
 		"particles/puff.png": Car.puff(),
-		"cars/player_rear.png": Car.rear_sheet(),
+		"particles/lamp_glow.png": Car.lamp_glow(),
+		"particles/nitro_glow.png": Car.nitro_glow(),
+		"particles/nitro_flame.png": _strip([Car.flame(0), Car.flame(1), Car.flame(2), Car.flame(3)]),
 	}
+	for id: StringName in Car.CAR_IDS:
+		sized["cars/%s_rear.png" % id] = Car.model_sheet(id)
 	for path: String in out:
 		if path.begins_with("background"):
 			sized[path] = out[path]
 			continue
 		sized.merge(sizes_of(path, out[path]))
 	return sized
+
+
+## Quadros lado a lado numa folha só.
+static func _strip(frames: Array[PixelCanvas]) -> PixelCanvas:
+	var out := PixelCanvas.new(frames[0].width * frames.size(), frames[0].height)
+	for i in frames.size():
+		out.blit(frames[i], i * frames[0].width, 0)
+	return out
 
 
 ## Os tamanhos de um sprite: "roadside/cactus.png" vira "roadside/cactus/100.png",

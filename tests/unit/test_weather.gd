@@ -121,3 +121,22 @@ func test_tabela_de_consulta_acha_cada_cor_da_paleta() -> void:
 		var c := P.RGB5[i]
 		var v := roundi(img.get_pixel(c.x + 32 * c.z, c.y).r * 255.0)
 		assert_eq(v - 1, i, "%s" % P.NAMES[i])
+
+
+func test_o_carro_mantem_a_cor_em_todo_clima() -> void:
+	var vermelhos := [P.CAR_RED_SHADOW, P.RED_DARK, P.RED, P.CAR_RED_LIGHT, P.CAR_RED_HI]
+	var azuis := [P.CAR_BLUE_SHADOW, P.CAR_BLUE_DARK, P.CAR_BLUE, P.CAR_BLUE_LIGHT, P.CAR_BLUE_HI]
+	for nome in NOMES:
+		var w := _clima(nome)
+		assert_eq(w.car_map.size(), P.count(), "%s: mapa do carro completo" % nome)
+		assert_true(w.car_map[P.RED] in vermelhos, "%s: o vermelho continua vermelho" % nome)
+		assert_true(w.car_map[P.CAR_BLUE] in azuis, "%s: o azul continua azul" % nome)
+	assert_eq(_clima(&"noite").car_map[P.RED], P.RED_DARK, "à noite desce um tom")
+	assert_eq(_clima(&"arido").car_map[P.RED], P.RED, "de dia, a cor do carro")
+	assert_eq(_clima(&"noite").car_map[P.TAIL_LIGHT], P.TAIL_LIGHT, "lanterna acesa à noite")
+	assert_eq(_clima(&"chuva").car_map[P.TAIL_LIGHT], P.TAIL_LIGHT, "e na chuva")
+	assert_eq(_clima(&"arido").car_map[P.TAIL_LIGHT], P.CAR_RED_LIGHT, "apagada de dia")
+	for nome in [&"noite", &"escuro", &"chuva", &"tempestade"]:
+		assert_true(_clima(nome).car_lights, "%s: luzes do carro acesas" % nome)
+	for nome in [&"arido", &"gelo"]:
+		assert_false(_clima(nome).car_lights, "%s: luzes apagadas" % nome)

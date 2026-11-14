@@ -12,6 +12,11 @@ extends Resource
 @export var lit_map := PackedInt32Array()
 ## Cor durante o clarão de um raio (só usado com `lightning`).
 @export var flash_map := PackedInt32Array()
+## Cor de cada índice no carro do jogador (e no que sai dos pneus): o carro desce tons
+## dentro da própria cor (o vermelho continua vermelho à noite), sem virar cinza.
+@export var car_map := PackedInt32Array()
+## Lanternas e faróis do carro acesos (noite, pista escura, chuva, tempestade).
+@export var car_lights: bool = false
 ## Cor sob a luz de um poste (só usado com `lamp_pools`): mais clara que a noite, mais
 ## quente e mais baixa que o dia.
 @export var lamp_map := PackedInt32Array()

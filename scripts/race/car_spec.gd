@@ -11,3 +11,15 @@ extends Resource
 ## Multiplica a aceleração de todas as marchas (1,0 = carro de referência).
 ## Calibrado como 2,98 s / (0–100 medido do carro).
 @export var accel_scale: float = 1.0
+## Aderência da ficha (baixa < 1 < alta): divide a centrífuga e multiplica metade do
+## esterço, junto com a condição do asfalto.
+@export var grip: float = 1.0
+## Força do freio (1,0 = TuningData.brake_kmh_s).
+@export var brake_scale: float = 1.0
+## Força do nitro (1,0 = TuningData.nitro_accel_kmh_s).
+@export var nitro_scale: float = 1.0
+## MANUAL: velocidade máxima da 1ª à 4ª deste carro (vazio = a do TuningData).
+@export var manual_gear_top_kmh := PackedFloat32Array()
+## Consumo acima de 150 km/h, em unidades de tanque por segundo (análise §5; o tanque e
+## o gasto entram no ticket 05).
+@export var fuel_per_s_fast: float = 180.0

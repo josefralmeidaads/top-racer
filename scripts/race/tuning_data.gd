@@ -87,6 +87,17 @@ enum Condition { DRY, WET, ICE }
 @export var squeal_brake_kmh: float = 120.0
 
 
+@export_group("Nitro")
+## Por corrida (análise §6: N×3).
+@export var nitro_count: int = 3
+## Quanto dura, a aceleração e o teto enquanto queima: de 68 km/h chega a 215 em
+## ~2,3 s no original; o rival chegou a ~265 km/h com nitro.
+@export var nitro_duration_s: float = 2.4
+@export var nitro_accel_kmh_s: float = 64.0
+@export var nitro_top_kmh: float = 265.0
+## O pneu canta no começo do nitro.
+@export var nitro_squeal_s: float = 0.6
+
 @export_group("Piloto automático")
 ## Quanto o volante corrige por meia largura de distância da linha alvo.
 @export var pilot_gain: float = 4.0
@@ -96,6 +107,14 @@ enum Condition { DRY, WET, ICE }
 ## (≈ centrifugal / steer_rate: segura a curva sem erro no seco).
 @export var pilot_anticipation: float = 0.29
 @export var pilot_look_ahead_segments: int = 3
+## Usa nitro acima desta velocidade quando os próximos segmentos são quase retos.
+@export var pilot_nitro_min_kmh: float = 120.0
+@export var pilot_nitro_clear_segments: int = 55
+@export var pilot_nitro_max_curve: float = 0.3
+## Freia quando a curva à frente (a `pilot_brake_ahead_segments`) pediria mais que
+## `pilot_brake_need` de volante na velocidade atual.
+@export var pilot_brake_ahead_segments: int = 12
+@export var pilot_brake_need: float = 0.85
 
 
 func gear_count() -> int:
@@ -112,9 +131,11 @@ func shift_up_speed(gear: int) -> float:
 	return auto_shift_up_kmh[gear - 1]
 
 
-## Velocidade máxima da marcha `gear` no MANUAL para um carro de máxima `top_kmh`.
-func manual_gear_top(gear: int, top_kmh: float) -> float:
-	return manual_gear_top_kmh[gear - 1] if gear <= manual_gear_top_kmh.size() else top_kmh
+## Velocidade máxima da marcha `gear` no MANUAL para o carro `spec` (as marchas da ficha
+## dele, ou as daqui; a 5ª vai até a máxima do carro).
+func manual_gear_top(gear: int, spec: CarSpec) -> float:
+	var tops := spec.manual_gear_top_kmh if not spec.manual_gear_top_kmh.is_empty() else manual_gear_top_kmh
+	return tops[gear - 1] if gear <= tops.size() else spec.top_speed_kmh
 
 
 func grip_of(condition: Condition) -> float:

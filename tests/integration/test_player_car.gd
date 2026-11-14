@@ -24,20 +24,25 @@ func test_reto_no_asfalto_seco_nada_sai_dos_pneus() -> void:
 		assert_false(view.get_node(nome).emitting, nome)
 
 
-func test_virar_e_frear_trocam_o_quadro_do_carro() -> void:
+func test_virar_passa_pela_curva_leve_ate_a_forte_e_frear_acende_a_luz() -> void:
+	# ritmo observado no original: curva leve em ~0,1 s, forte em ~0,25 s
 	var body: Sprite2D = view.get_node("Body")
 	car.speed_kmh = 100.0
 	await wait_process_frames(1)
-	assert_eq(body.frame_coords.x / 2, 1, "reto: coluna do meio")
-	assert_eq(body.frame_coords.y, 0, "sem freio")
+	assert_eq(body.frame_coords.x / 2, 2, "reto: coluna do meio")
+	assert_eq(body.frame_coords.y % 4, 0, "sem freio")
 	car.steer = -1.0
 	car.braking = true
-	await wait_process_frames(1)
-	assert_eq(body.frame_coords.x / 2, 0, "virando à esquerda")
-	assert_eq(body.frame_coords.y, 1, "luz de freio")
+	var viradas := {}
+	for i in 30:
+		await wait_seconds(0.02)
+		viradas[body.frame_coords.x / 2] = true
+	assert_true(viradas.has(1), "passou pela curva leve à esquerda")
+	assert_eq(body.frame_coords.x / 2, 0, "chegou à curva forte à esquerda")
+	assert_eq(body.frame_coords.y % 4, 1, "luz de freio")
 	car.steer = 1.0
-	await wait_process_frames(1)
-	assert_eq(body.frame_coords.x / 2, 2, "virando à direita")
+	await wait_seconds(0.7)
+	assert_eq(body.frame_coords.x / 2, 4, "curva forte à direita")
 
 
 func test_pneu_gira_em_movimento_e_para_parado() -> void:
@@ -72,17 +77,17 @@ func test_grama_suja_o_pneu_e_a_sujeira_fica_um_tempo() -> void:
 	car.speed_kmh = 60.0
 	await wait_process_frames(2)
 	assert_true(_cores(view.get_node("Dirt")).has(P.GREEN), "levanta grama")
-	assert_gte(body.frame_coords.y, 2, "pneu sujo de grama")
+	assert_gte(body.frame_coords.y % 4, 2, "pneu sujo de grama")
 	car.offroad = false
 	car.speed_kmh = 120.0
 	await wait_process_frames(2)
-	assert_gte(body.frame_coords.y, 2, "a sujeira não some na hora")
+	assert_gte(body.frame_coords.y % 4, 2, "a sujeira não some na hora")
 	view.dirty_time_s = 0.05
 	car.offroad = true
 	await wait_process_frames(1)
 	car.offroad = false
 	await wait_seconds(0.2)
-	assert_lt(body.frame_coords.y, 2, "o pneu limpa depois de rodar no asfalto")
+	assert_lt(body.frame_coords.y % 4, 2, "o pneu limpa depois de rodar no asfalto")
 
 
 func test_neve_na_pista_de_gelo_levanta_po_de_gelo() -> void:
@@ -148,3 +153,83 @@ func _cores(p: CPUParticles2D) -> Array[int]:
 	else:
 		out.append(P.index_of(p.color))
 	return out
+
+
+func test_subida_e_descida_trocam_a_inclinacao_do_carro() -> void:
+	var body: Sprite2D = view.get_node("Body")
+	car.speed_kmh = 120.0
+	await wait_process_frames(1)
+	assert_eq(body.frame_coords.y / 4, 1, "plano")
+	view.set_slope(0.15)
+	await wait_process_frames(1)
+	assert_eq(body.frame_coords.y / 4, 2, "subida: aparece mais tampa e teto")
+	view.set_slope(-0.15)
+	await wait_process_frames(1)
+	assert_eq(body.frame_coords.y / 4, 0, "descida")
+
+
+func test_nitro_acende_a_chama_nos_escapes_e_as_lanternas() -> void:
+	var body: Sprite2D = view.get_node("Body")
+	var chama: Sprite2D = view.get_node("FlameLeft")
+	car.speed_kmh = 150.0
+	await wait_process_frames(1)
+	assert_false(chama.visible)
+	car.nitro_active = true
+	var quadros := {}
+	for i in 12:
+		await wait_process_frames(1)
+		quadros[chama.frame] = true
+	assert_true(chama.visible, "chama no escape")
+	assert_gt(quadros.size(), 1, "a chama tremula (anima)")
+	assert_eq(body.frame_coords.y % 2, 1, "lanternas acesas no nitro")
+	car.nitro_active = false
+	await wait_process_frames(1)
+	assert_false(chama.visible)
+
+
+func test_particulas_saem_dos_pneus_do_quadro_atual() -> void:
+	var smoke: CPUParticles2D = view.get_node("TireSmoke")
+	car.speed_kmh = 100.0
+	await wait_process_frames(1)
+	var reto := smoke.emission_points
+	assert_eq(reto, view.sheet.rear_tires_of(2, 1), "pneus do quadro reto")
+	car.steer = 1.0
+	await wait_seconds(0.5)
+	assert_ne(smoke.emission_points, reto, "virando, os pneus mudam de lugar na tela")
+
+
+func test_farol_nasce_na_frente_do_carro() -> void:
+	await wait_process_frames(1)
+	assert_lt(view.front_offset().y, -2.0, "a frente fica acima do pé do carro na tela")
+
+
+func test_lanternas_brilham_a_noite_e_mais_forte_na_freada() -> void:
+	var glow: Sprite2D = view.get_node("LampGlowLeft")
+	car.speed_kmh = 120.0
+	await wait_process_frames(1)
+	assert_false(glow.visible, "de dia, sem freio, a lanterna não brilha")
+	car.braking = true
+	await wait_process_frames(1)
+	assert_true(glow.visible, "de dia, a freada acende o brilho")
+	car.braking = false
+	view.set_lights(true)
+	await wait_process_frames(1)
+	assert_true(glow.visible, "à noite a lanterna já fica acesa")
+	assert_eq(glow.frame, 0, "brilho fraco")
+	car.braking = true
+	await wait_process_frames(1)
+	assert_eq(glow.frame, 1, "freando, brilho maior e mais forte")
+	assert_almost_eq(glow.position, view.sheet.lamps_of(2, 1)[0], Vector2(0.01, 0.01), "em cima da lanterna desenhada")
+
+
+func test_nitro_a_noite_ilumina_o_asfalto_e_solta_fagulhas() -> void:
+	var reflexo: Sprite2D = view.get_node("NitroGlow")
+	car.speed_kmh = 150.0
+	car.nitro_active = true
+	await wait_process_frames(2)
+	assert_true(view.get_node("NitroSparks").emitting, "fagulhas do nitro")
+	assert_false(reflexo.visible, "de dia o reflexo não aparece")
+	view.set_lights(true)
+	await wait_process_frames(2)
+	assert_true(reflexo.visible, "à noite o fogo ilumina o asfalto")
+	assert_lt(reflexo.get_index(), view.get_node("Body").get_index(), "o reflexo fica no chão, embaixo do carro")

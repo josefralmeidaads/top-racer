@@ -75,3 +75,21 @@ Columns: 8
 255  90  74	car_red_light
 255  41  57	tail_light
 255 173 140	brake_light
+ 82   8  24	car_red_shadow
+255 140 140	car_red_hi
+ 74  82 115	car_white_shadow
+132 140 173	car_white_dark
+198 206 231	car_white
+231 239 255	car_white_light
+255 255 239	car_white_hi
+ 66  16  99	car_purple_shadow
+115  33 156	car_purple_dark
+173  57 214	car_purple
+222 107 247	car_purple_light
+255 189 255	car_purple_hi
+ 16  33  99	car_blue_shadow
+ 33  66 165	car_blue_dark
+ 57 107 231	car_blue
+107 165 255	car_blue_light
+189 222 255	car_blue_hi
+165 189 247	glass_hi

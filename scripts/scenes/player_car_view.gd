@@ -1,17 +1,34 @@
 class_name PlayerCarView
 extends Node2D
-## Carro do jogador visto de trás (ticket 04). Só lê o CarState do simulador: vira o
-## sprite com o volante, acende a luz de freio, gira o pneu com a velocidade e solta o
-## que sai dos pneus: fumaça branca (pneu cantando), areia, grama ou neve (fora da
-## pista), água (asfalto molhado), pó de gelo (asfalto congelado) e faíscas (batida).
-## O pé do carro fica na origem deste nó. Partículas só com cores da paleta (a troca de
-## paleta do clima continua valendo para elas).
+## Carro do jogador visto de trás (tickets 04 e 06). Só lê o CarState do simulador:
+## escolhe o quadro da folha (CarSheet) pela virada do carro e pela inclinação do chão,
+## acende a luz de freio, gira o pneu com a velocidade e solta o que sai dos pneus:
+## fumaça branca (pneu cantando: arrancada, curva forte, nitro, batida), areia, grama
+## ou neve (fora da pista), água (molhado), pó de gelo (gelo), faíscas (batida) e a
+## chama do nitro nos escapes. O pé do carro (meio do eixo traseiro) fica na origem
+## deste nó; partículas e chamas saem dos pontos de referência do quadro atual.
+## Cores só da paleta: a CarLayer troca a paleta do carro pelo clima.
+
+## Folha do carro e pontos de referência de cada quadro (trocar a folha troca o desenho).
+@export var sheet: CarSheet:
+	set(value):
+		sheet = value
+		if is_node_ready():
+			_apply_sheet()
+## Quão rápido o carro gira até a virada do volante (por segundo): no original a curva
+## leve aparece em ~0,1 s e a forte em ~0,25 s.
+@export var yaw_rate: float = 4.0
+## Virada a partir da qual o quadro é de curva leve e de curva forte.
+@export var yaw_light: float = 0.3
+@export var yaw_hard: float = 0.8
+## Inclinação do chão (sobe/anda) a partir da qual o quadro é de subida ou descida.
+@export var pitch_slope: float = 0.05
+## Quadros por segundo da chama do nitro.
+@export var flame_fps: float = 20.0
 
 ## Fases do pneu por segundo a cada km/h, e o máximo (acima disso piscaria demais).
 @export var tread_hz_per_kmh: float = 0.09
 @export var max_tread_hz: float = 18.0
-## Volante a partir do qual o sprite mostra o carro virando.
-@export var lean_steer: float = 0.3
 ## Velocidades mínimas: chão levantado fora da pista, água no molhado, pó no gelo.
 @export var dirt_min_kmh: float = 8.0
 @export var spray_min_kmh: float = 30.0
@@ -22,6 +39,15 @@ extends Node2D
 @export var crash_smoke_s: float = 0.35
 
 var _car: CarState
+## Virada atual do carro (-1 a 1), que persegue o volante.
+var _yaw: float = 0.0
+var _slope: float = 0.0
+var _flame_t: float = 0.0
+var _yaw_index: int = -1
+var _pitch_index: int = -1
+var _single_pipe: bool = false
+## Lanternas e faróis acesos pelo clima (noite, escuro, chuva).
+var _lights_on: bool = false
 var _ground: RoadTheme.Ground = RoadTheme.Ground.SAND
 var _ground_debris := PackedColorArray()
 var _condition: TuningData.Condition = TuningData.Condition.DRY
@@ -32,6 +58,10 @@ var _crash_smoke_left_s: float = 0.0
 var _ramps_stale: bool = true
 
 @onready var _body: Sprite2D = %Body
+@onready var _flames: Array[Sprite2D] = [%FlameLeft, %FlameRight]
+@onready var _lamp_glows: Array[Sprite2D] = [%LampGlowLeft, %LampGlowRight]
+@onready var _nitro_glow: Sprite2D = %NitroGlow
+@onready var _nitro_sparks: CPUParticles2D = %NitroSparks
 @onready var _smoke: CPUParticles2D = %TireSmoke
 @onready var _dirt: CPUParticles2D = %Dirt
 @onready var _spray: CPUParticles2D = %Spray
@@ -39,16 +69,40 @@ var _ramps_stale: bool = true
 
 
 func _ready() -> void:
-	# o pé do carro fica na origem, seja qual for o tamanho do quadro da folha
-	_body.offset.y = -height() / 2.0
+	_apply_sheet()
 	_smoke.color_initial_ramp = _ramp(_palette([TopRacerPalette.WHITE, TopRacerPalette.GREY_LIGHT]))
 	_sparks.color_initial_ramp = _ramp(_palette([TopRacerPalette.YELLOW, TopRacerPalette.ORANGE, TopRacerPalette.WHITE]))
+	_nitro_sparks.color_initial_ramp = _ramp(_palette([TopRacerPalette.YELLOW, TopRacerPalette.ORANGE, TopRacerPalette.WHITE]))
 	_update_ramps()
 
 
-## Altura do carro na tela, em pixels (um quadro da folha).
-func height() -> float:
-	return float(_body.texture.get_height()) / _body.vframes
+func _apply_sheet() -> void:
+	_body.texture = sheet.texture
+	_body.hframes = sheet.yaw_count * 2
+	_body.vframes = sheet.pitch_count * sheet.variant_count
+	# o pé do carro fica na origem deste nó
+	_body.offset = Vector2(sheet.frame_size) / 2.0 - sheet.origin
+	_yaw_index = -1
+
+
+## Lanternas acesas pelo clima: halo nas lanternas e o fogo do nitro iluminando o asfalto.
+func set_lights(on: bool) -> void:
+	_lights_on = on
+
+
+## Inclinação do chão sob o carro (metros que sobe por metro andado).
+func set_slope(slope: float) -> void:
+	_slope = slope
+
+
+## Virada atual do carro (-1 a 1).
+func yaw() -> float:
+	return _yaw
+
+
+## Frente do carro no quadro atual, relativa ao pé (de onde saem os faróis).
+func front_offset() -> Vector2:
+	return sheet.front_of(_yaw_now(), _pitch_now())
 
 
 ## O carro que esta vista desenha (uma vez, na largada).
@@ -91,9 +145,17 @@ func _process(delta: float) -> void:
 		_dirty_left_s = dirty_time_s
 	elif not _car.offroad and moving:
 		_dirty_left_s = maxf(0.0, _dirty_left_s - delta)
-	var lean := 0 if absf(_car.steer) < lean_steer else int(signf(_car.steer))
-	var row := (1 if _car.braking else 0) + (2 if _dirty_left_s > 0.0 else 0)
-	_body.frame_coords = Vector2i((lean + 1) * 2 + int(_tread) % 2, row)
+	_yaw = move_toward(_yaw, _car.steer, yaw_rate * delta)
+	var yaw_i := _yaw_now()
+	var pitch_i := _pitch_now()
+	var lit := _car.braking or _car.nitro_active
+	var variant := (1 if lit else 0) + (2 if _dirty_left_s > 0.0 else 0)
+	_body.frame_coords = sheet.coords(yaw_i, pitch_i, variant, int(_tread) % 2)
+	if yaw_i != _yaw_index or pitch_i != _pitch_index:
+		_yaw_index = yaw_i
+		_pitch_index = pitch_i
+		_place_emitters()
+	_update_flames(delta)
 	# trepida na areia/grama: 1 px para cima a cada fase do pneu
 	_body.position.y = -1.0 if _car.offroad and moving and int(_tread) % 2 == 0 else 0.0
 	_crash_smoke_left_s = maxf(0.0, _crash_smoke_left_s - delta)
@@ -104,6 +166,64 @@ func _process(delta: float) -> void:
 	var wet := _condition == TuningData.Condition.WET and speed > spray_min_kmh
 	var ice := _condition == TuningData.Condition.ICE and speed > ice_powder_min_kmh
 	_spray.emitting = not _car.offroad and (wet or ice)
+
+
+func _yaw_now() -> int:
+	var side := 0
+	if absf(_yaw) >= yaw_hard:
+		side = 2
+	elif absf(_yaw) >= yaw_light:
+		side = 1
+	return sheet.straight_yaw() + side * int(signf(_yaw))
+
+
+func _pitch_now() -> int:
+	if _slope > pitch_slope:
+		return sheet.level_pitch() + 1
+	if _slope < -pitch_slope:
+		return sheet.level_pitch() - 1
+	return sheet.level_pitch()
+
+
+## Fumaça, chão e água saem dos pneus de trás do quadro atual; faíscas das quinas; a
+## chama, dos escapes.
+func _place_emitters() -> void:
+	var tires := sheet.rear_tires_of(_yaw_index, _pitch_index)
+	_smoke.emission_points = tires
+	_dirt.emission_points = tires
+	var spray := PackedVector2Array()
+	for t in tires:
+		spray.append(t + Vector2(-2.0, 0.0))
+		spray.append(t + Vector2(2.0, 0.0))
+	_spray.emission_points = spray
+	_sparks.emission_points = PackedVector2Array([tires[0] + Vector2(-6.0, -8.0), tires[1] + Vector2(6.0, -8.0)])
+	var pipes := sheet.exhausts_of(_yaw_index, _pitch_index)
+	for i in _flames.size():
+		_flames[i].position = pipes[i]
+	_nitro_sparks.emission_points = pipes
+	_nitro_glow.position = Vector2((pipes[0].x + pipes[1].x) / 2.0, 1.0)
+	var lamps := sheet.lamps_of(_yaw_index, _pitch_index)
+	for i in _lamp_glows.size():
+		_lamp_glows[i].position = lamps[i]
+	# carro de um escape só: uma chama
+	_single_pipe = pipes[0].is_equal_approx(pipes[1])
+
+
+## Chama do nitro (quadros alternando enquanto queima), fagulhas e, com as luzes do clima,
+## o reflexo do fogo no asfalto; halo nas lanternas: aceso à noite/chuva/escuro e no
+## nitro, maior e mais forte na freada (de dia, só na freada).
+func _update_flames(delta: float) -> void:
+	var on := _car.nitro_active
+	_flame_t = _flame_t + delta * flame_fps if on else 0.0
+	_nitro_sparks.emitting = on
+	_nitro_glow.visible = on and _lights_on
+	_nitro_glow.frame = int(_flame_t) % _nitro_glow.hframes
+	for glow in _lamp_glows:
+		glow.visible = _lights_on or _car.braking or on
+		glow.frame = 1 if _car.braking else 0
+	for i in _flames.size():
+		_flames[i].visible = on and not (i == 1 and _single_pipe)
+		_flames[i].frame = (int(_flame_t) + i * 2) % _flames[i].hframes
 
 
 ## No gelo, fora da pista é neve, seja qual for o tema.

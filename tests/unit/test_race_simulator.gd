@@ -98,6 +98,13 @@ func _simulador_de_referencia() -> RaceSimulator:
 	return RaceSimulator.new(tuning, tuning.reference_car_index)
 
 
+func _indice(id: String) -> int:
+	for i in tuning.cars.size():
+		if tuning.cars[i].id == StringName(id):
+			return i
+	return -1
+
+
 ## Simulador com o carro `id` como jogador; falha o teste e devolve null se o carro não existir.
 func _simulador_com(id: String) -> RaceSimulator:
 	for i in tuning.cars.size():
@@ -248,7 +255,7 @@ func test_manual_nao_troca_sozinho_e_limita_a_velocidade_pela_marcha() -> void:
 	var carro := sim.get_car_state(RaceSimulator.PLAYER_INDEX)
 	_dirigir(sim, 6.0, 1.0, 0.0)
 	assert_eq(carro.gear, 1, "sem trocar, fica na 1ª")
-	assert_almost_eq(carro.speed_kmh, tuning.manual_gear_top_kmh[0], 1.0, "no limite da 1ª")
+	assert_almost_eq(carro.speed_kmh, tuning.manual_gear_top(1, carro.spec), 1.0, "no limite da 1ª da ficha")
 	assert_almost_eq(carro.rpm, 1.0, 0.02, "rotação no máximo")
 
 
@@ -282,7 +289,7 @@ func test_reduzir_em_alta_segura_o_carro_no_limite_da_marcha() -> void:
 		sim.step(DT, _acelerando())
 	assert_eq(carro.gear, 2)
 	sim.step(3.0, _acelerando())
-	assert_almost_eq(carro.speed_kmh, tuning.manual_gear_top_kmh[1], 2.0, "o motor segura no limite da 2ª")
+	assert_almost_eq(carro.speed_kmh, tuning.manual_gear_top(2, carro.spec), 2.0, "o motor segura no limite da 2ª")
 
 
 # --- condição da pista (clima) ------------------------------------------------------------
@@ -350,6 +357,23 @@ func test_piloto_automatico_completa_uma_volta_de_las_vegas_sem_sair_da_pista() 
 	assert_gt(carro.track_z_m, track.length_m(), "completou a volta")
 	assert_false(saiu, "sem sair da pista")
 	assert_lt(tempo, 35.0, "num tempo de corrida (1,2 km)")
+	assert_lt(carro.nitros_left, tuning.nitro_count, "usou nitro numa reta")
+
+
+func test_piloto_automatico_freia_antes_de_curva_fechada_demais() -> void:
+	var track := TrackBuilder.new().add_straight(200).add_curve(6, 20, 6, 3.5).add_straight(20).build()
+	var sim := RaceSimulator.new(tuning, tuning.reference_car_index, track)
+	var carro := sim.get_car_state(RaceSimulator.PLAYER_INDEX)
+	var piloto := Autopilot.new(track, tuning)
+	var freou := false
+	var saiu := false
+	while carro.track_z_m < track.length_m() - 30.0:
+		var input := piloto.drive(carro)
+		freou = freou or input.brake
+		sim.step(DT, input)
+		saiu = saiu or carro.offroad
+	assert_true(freou, "freou antes da curva")
+	assert_false(saiu, "e fez a curva sem sair")
 
 
 func _reta(segmentos: int) -> TrackData:
@@ -368,3 +392,146 @@ func _dirigir(sim: RaceSimulator, segundos: float, acel: float, steer: float) ->
 	input.accelerate = acel > 0.0
 	input.steer = steer
 	sim.step(segundos, input)
+
+
+# --- ticket 06: nitro ------------------------------------------------------------------
+
+func test_nitro_de_68_chega_a_200_em_ate_2_5_s() -> void:
+	# análise §6: do mesmo ponto (68 km/h), com nitro chega a 215 em ~2,3 s
+	var sim := RaceSimulator.new(tuning, tuning.reference_car_index, _reta(800))
+	var carro := sim.get_car_state(RaceSimulator.PLAYER_INDEX)
+	while carro.speed_kmh < 68.0:
+		sim.step(DT, _acelerando())
+	var nitro := _acelerando()
+	nitro.nitro = true
+	sim.step(DT, nitro)
+	assert_true(carro.nitro_active, "nitro aceso")
+	var tempo := DT
+	while carro.speed_kmh < 200.0 and tempo < 5.0:
+		sim.step(DT, _acelerando())
+		tempo += DT
+	assert_lte(tempo, 2.5, "68 -> 200 km/h com nitro")
+	assert_eq(carro.nitros_left, tuning.nitro_count - 1)
+
+
+func test_sem_nitro_do_mesmo_ponto_fica_bem_abaixo() -> void:
+	var sim := RaceSimulator.new(tuning, tuning.reference_car_index, _reta(800))
+	var carro := sim.get_car_state(RaceSimulator.PLAYER_INDEX)
+	while carro.speed_kmh < 68.0:
+		sim.step(DT, _acelerando())
+	sim.step(2.3, _acelerando())
+	assert_lt(carro.speed_kmh, 150.0, "sem nitro, ~120 km/h no original")
+
+
+func test_tres_nitros_por_corrida_e_o_quarto_nao_faz_nada() -> void:
+	var sim := RaceSimulator.new(tuning, tuning.reference_car_index, _reta(4000))
+	var carro := sim.get_car_state(RaceSimulator.PLAYER_INDEX)
+	assert_eq(carro.nitros_left, 3)
+	var nitro := _acelerando()
+	nitro.nitro = true
+	for i in 3:
+		sim.step(DT, nitro)
+		sim.step(4.0, _acelerando())
+		assert_false(carro.nitro_active, "o nitro acaba sozinho")
+	assert_eq(carro.nitros_left, 0)
+	var v := carro.speed_kmh
+	sim.step(DT, nitro)
+	assert_false(carro.nitro_active, "4º acionamento: nada")
+	assert_lte(carro.speed_kmh, v + 1.0)
+
+
+func test_segurar_o_botao_gasta_um_nitro_so() -> void:
+	var sim := RaceSimulator.new(tuning, tuning.reference_car_index, _reta(4000))
+	var carro := sim.get_car_state(RaceSimulator.PLAYER_INDEX)
+	var nitro := _acelerando()
+	nitro.nitro = true
+	sim.step(6.0, nitro)
+	assert_eq(carro.nitros_left, 2)
+
+
+func test_nitro_canta_pneu_na_saida() -> void:
+	var sim := RaceSimulator.new(tuning, tuning.reference_car_index, _reta(800))
+	var carro := sim.get_car_state(RaceSimulator.PLAYER_INDEX)
+	sim.step(4.0, _acelerando())
+	assert_false(carro.tire_squeal)
+	var nitro := _acelerando()
+	nitro.nitro = true
+	sim.step(DT, nitro)
+	sim.step(0.2, _acelerando())
+	assert_true(carro.tire_squeal, "a força do nitro faz o pneu cantar")
+
+
+# --- fichas dos 4 carros (análise §5): cada um com a sua mecânica -----------------------
+
+func test_cada_carro_faz_68_a_200_com_nitro_em_ate_2_5_s(p = use_parameters(CARROS)) -> void:
+	var sim := _simulador_com(p)
+	if sim == null:
+		return
+	var carro := sim.get_car_state(RaceSimulator.PLAYER_INDEX)
+	while carro.speed_kmh < 68.0:
+		sim.step(DT, _acelerando())
+	var nitro := _acelerando()
+	nitro.nitro = true
+	sim.step(DT, nitro)
+	var tempo := DT
+	while carro.speed_kmh < 200.0 and tempo < 5.0:
+		sim.step(DT, _acelerando())
+		tempo += DT
+	assert_lte(tempo, 2.5, "%s: 68 -> 200 com nitro" % p)
+
+
+func test_aderencia_alta_segura_mais_a_curva_que_a_baixa() -> void:
+	# ficha: branco aderência alta, vermelho baixa; mesma curva, mesma velocidade
+	var track := TrackBuilder.new().add_straight(150).add_curve(8, 14, 8, 2.0).add_straight(40).build()
+	var desvio := {}
+	for id in ["branco", "vermelho"]:
+		var sim := RaceSimulator.new(tuning, _indice(id), track)
+		var carro := sim.get_car_state(RaceSimulator.PLAYER_INDEX)
+		var input := _acelerando()
+		while carro.track_z_m < 150 * TrackData.SEGMENT_LENGTH_M:
+			input.accelerate = carro.speed_kmh < 180.0
+			sim.step(DT, input)
+		var x0 := carro.x
+		while carro.track_z_m < 164 * TrackData.SEGMENT_LENGTH_M:
+			input.accelerate = carro.speed_kmh < 180.0
+			sim.step(DT, input)
+		desvio[id] = absf(carro.x - x0)
+	assert_lt(desvio["branco"], desvio["vermelho"] * 0.92, "o branco escorrega menos")
+
+
+func test_marchas_do_manual_sao_de_cada_carro() -> void:
+	var limites := {}
+	for id in CARROS:
+		var sim := _simulador_com(id)
+		sim.set_gearbox(RaceSimulator.PLAYER_INDEX, CarState.Gearbox.MANUAL)
+		sim.step(8.0, _acelerando())
+		limites[id] = sim.get_car_state(RaceSimulator.PLAYER_INDEX).speed_kmh
+	assert_lt(limites["branco"], limites["vermelho"], "o branco tem marchas curtas (1ª acaba antes)")
+	assert_ne(limites["roxo"], limites["azul"])
+
+
+func test_consumo_da_ficha_segue_a_ordem_medida() -> void:
+	# análise §5, acima de 150 km/h: vermelho 210, roxo 187, azul 164, branco 144 un/s
+	var consumo := {}
+	for c: CarSpec in tuning.cars:
+		consumo[String(c.id)] = c.fuel_per_s_fast
+	assert_gt(consumo["vermelho"], consumo["roxo"])
+	assert_gt(consumo["roxo"], consumo["azul"])
+	assert_gt(consumo["azul"], consumo["branco"])
+
+
+func test_freio_e_de_cada_carro() -> void:
+	var parada := {}
+	for id in ["branco", "roxo"]:
+		var sim := _simulador_com(id)
+		var carro := sim.get_car_state(RaceSimulator.PLAYER_INDEX)
+		while carro.speed_kmh < 150.0:
+			sim.step(DT, _acelerando())
+		var freio := CarInput.new()
+		freio.brake = true
+		var t := 0.0
+		while carro.speed_kmh > 0.0 and t < 5.0:
+			sim.step(DT, freio)
+			t += DT
+		parada[id] = t
+	assert_lt(parada["branco"], parada["roxo"], "o branco freia melhor que o pesado roxo")

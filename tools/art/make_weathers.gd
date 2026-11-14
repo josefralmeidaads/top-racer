@@ -51,6 +51,8 @@ func _map(changes: Dictionary) -> PackedInt32Array:
 func _save(file: String, name: String, palette: PackedInt32Array, lit_map: PackedInt32Array,
 		flash: PackedInt32Array, lamp: PackedInt32Array, effects: Dictionary) -> void:
 	var w := WeatherPreset.new()
+	w.car_map = _car_map(CAR_SHADE.get(file, 0), CAR_LIGHTS_ON.has(file))
+	w.car_lights = CAR_LIGHTS_ON.has(file)
 	w.display_name = name
 	w.palette_map = palette
 	w.lit_map = lit_map
@@ -60,6 +62,34 @@ func _save(file: String, name: String, palette: PackedInt32Array, lit_map: Packe
 		w.set(key, effects[key])
 	var err := ResourceSaver.save(w, OUT + file + ".tres")
 	print("clima %s: %s" % [file, error_string(err)])
+
+
+## Carro: quantos tons ele desce em cada clima (dentro da própria cor) e em quais climas
+## as lanternas ficam acesas.
+const CAR_SHADE := {"noite": 1, "escuro": 1, "tempestade": 1}
+const CAR_LIGHTS_ON := ["noite", "escuro", "chuva", "tempestade"]
+## Rampas do carro, do mais escuro ao mais claro: cada cor desce dentro da sua.
+const CAR_RAMPS: Array[Array] = [
+	[P.CAR_RED_SHADOW, P.RED_DARK, P.RED, P.CAR_RED_LIGHT, P.CAR_RED_HI],
+	[P.CAR_WHITE_SHADOW, P.CAR_WHITE_DARK, P.CAR_WHITE, P.CAR_WHITE_LIGHT, P.CAR_WHITE_HI],
+	[P.CAR_PURPLE_SHADOW, P.CAR_PURPLE_DARK, P.CAR_PURPLE, P.CAR_PURPLE_LIGHT, P.CAR_PURPLE_HI],
+	[P.CAR_BLUE_SHADOW, P.CAR_BLUE_DARK, P.CAR_BLUE, P.CAR_BLUE_LIGHT, P.CAR_BLUE_HI],
+	[P.INK, P.HAZE_DARK, P.HAZE, P.GLASS_HI],
+	[P.INK, P.GREY_DARK, P.GREY, P.GREY_LIGHT, P.WHITE],
+	[P.INK, P.BROWN_DARK, P.BROWN, P.BROWN_LIGHT],
+]
+
+
+## Mapa do carro: identidade, cada rampa descendo `shade` tons, lanternas acesas ou não.
+func _car_map(shade: int, lights_on: bool) -> PackedInt32Array:
+	var m := PackedInt32Array()
+	for i in P.count():
+		m.append(i)
+	for ramp in CAR_RAMPS:
+		for k in ramp.size():
+			m[ramp[k]] = ramp[maxi(0, k - shade)]
+	m[P.TAIL_LIGHT] = P.TAIL_LIGHT if lights_on else P.CAR_RED_LIGHT
+	return m
 
 
 const NIGHT := {

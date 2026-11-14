@@ -14,10 +14,11 @@ const MAX_POOLS := 16
 ## Centro da lâmpada no sprite do poste de luz (texels; ver desert_props.street_lamp).
 const LAMP_HEAD_TEXEL := Vector2(6.0, 7.0)
 @export var lamp_pool_m := Vector2(9.0, 3.0)
-## Faróis do carro: meia largura do facho na frente do carro e no alcance (px), e quanto
-## a ponta do facho vira com o volante todo.
-@export var headlight_half_width_px := Vector2(44.0, 20.0)
-@export var headlight_turn_px: float = 26.0
+## Faróis do carro: meia largura do facho na frente do carro e no alcance (px), altura
+## da ponta arredondada e quanto a ponta vira com o carro virado ao máximo.
+@export var headlight_half_width_px := Vector2(20.0, 50.0)
+@export var headlight_cap_px: float = 9.0
+@export var headlight_turn_px: float = 34.0
 ## Quantas palhas secas ficam rolando ao mesmo tempo (se o tema tiver palha).
 @export var tumbleweed_count: int = 3
 ## Onde elas nascem à frente da câmera (metros) e quão rápido cruzam a pista
@@ -62,6 +63,7 @@ var _camera_speed_ms: float = 50.0
 @onready var _drift: CPUParticles2D = %Drift
 @onready var _lightning: Lightning = %Lightning
 @onready var _weather_rect: ColorRect = %Weather
+@onready var _car_layer: Node2D = %CarLayer
 
 
 ## Palha seca rolando: posição na frente da câmera (metros), lateral (meias larguras de
@@ -214,9 +216,9 @@ func _setup_effects(view_size: Vector2i, horizon_y: float, effects_seed: int) ->
 	var glint := TopRacerPalette.color(TopRacerPalette.WET_GLINT)
 	mat.set_shader_parameter("glint_color", Vector3(glint.r, glint.g, glint.b))
 	# facho fixo (metade sem carro); a metade do jogador chama set_headlights a cada quadro
-	mat.set_shader_parameter("cone", Vector4(view_size.x / 2.0, horizon_y + (h - horizon_y) * 0.3, view_size.x * 0.46, view_size.x * 0.06))
-	mat.set_shader_parameter("cone_bottom", h)
-	mat.set_shader_parameter("cone_top_x", view_size.x / 2.0)
+	set_headlights(Vector2(view_size.x / 2.0, h), Vector2(view_size.x / 2.0, horizon_y + (h - horizon_y) * 0.35), 0.0)
+	var car_mat := _car_layer.material as ShaderMaterial
+	car_mat.set_shader_parameter("lookup", palette_lookup())
 	_weather_rect.size = Vector2(view_size)
 	if _weather == null:
 		set_weather(load("res://resources/weather/arido.tres"))
@@ -228,7 +230,11 @@ func _setup_effects(view_size: Vector2i, horizon_y: float, effects_seed: int) ->
 func set_weather(weather: WeatherPreset) -> void:
 	_weather = weather
 	var mat := _weather_rect.material as ShaderMaterial
-	mat.set_shader_parameter("maps", _maps_texture(weather))
+	var maps := _maps_texture(weather)
+	mat.set_shader_parameter("maps", maps)
+	var car_mat := _car_layer.material as ShaderMaterial
+	car_mat.set_shader_parameter("maps", _car_maps_texture(weather))
+	car_mat.set_shader_parameter("active", true)
 	mat.set_shader_parameter("headlights", weather.headlights)
 	mat.set_shader_parameter("lamp_pools", weather.lamp_pools)
 	mat.set_shader_parameter("pool_count", 0)
@@ -271,14 +277,20 @@ func ground_y_at(ahead_m: float) -> float:
 	return _projection.ground_y_ahead(track, camera, ahead_m)
 
 
-## Faróis de um carro: o facho começa em `front` (centro da frente do carro, na tela),
-## alcança `reach_m` metros à frente e vira `turn` (−1 a 1, o volante) para o lado.
-func set_headlights(front: Vector2, reach_m: float, turn: float) -> void:
+## Faróis de um carro: o facho nasce em `origin` (a frente do carro, na tela), vai até
+## `far` (o chão no alcance) e a ponta vira `turn` (−1 a 1, a virada do carro) para o lado.
+func set_headlights(origin: Vector2, far: Vector2, turn: float) -> void:
 	var mat := _weather_rect.material as ShaderMaterial
-	var top_y := ground_y_at(reach_m)
-	mat.set_shader_parameter("cone", Vector4(front.x, top_y, headlight_half_width_px.x, headlight_half_width_px.y))
-	mat.set_shader_parameter("cone_bottom", front.y)
-	mat.set_shader_parameter("cone_top_x", front.x + turn * headlight_turn_px)
+	var far_y := clampf(far.y, _horizon_y + headlight_cap_px, origin.y - headlight_cap_px)
+	mat.set_shader_parameter("beam_origin", origin)
+	mat.set_shader_parameter("beam_far", Vector2(far.x + turn * headlight_turn_px, far_y))
+	mat.set_shader_parameter("beam_half", headlight_half_width_px)
+	mat.set_shader_parameter("beam_cap", headlight_cap_px)
+
+
+## Pixels de tela por meia largura de pista a `ahead_m` metros da câmera.
+func px_per_half_width(ahead_m: float) -> float:
+	return _projection.focal_px() / ahead_m * settings.road_half_width_m
 
 
 func weather() -> WeatherPreset:
@@ -292,6 +304,7 @@ func lightning() -> Lightning:
 
 func _on_flash_changed(on: bool) -> void:
 	(_weather_rect.material as ShaderMaterial).set_shader_parameter("flash", on)
+	(_car_layer.material as ShaderMaterial).set_shader_parameter("row", 2 if on else 0)
 
 
 ## Luz de um poste desenhado em `full` (retângulo inteiro na tela, textura de `tex`):
@@ -334,6 +347,18 @@ static func _maps_texture(weather: WeatherPreset) -> ImageTexture:
 	for row in 4:
 		for i in n:
 			img.set_pixel(i, row, TopRacerPalette.color(rows[row][i]))
+	return ImageTexture.create_from_image(img)
+
+
+## Cores do carro no clima: linha 0 = clima, 2 = clarão do raio (as cores do dia).
+static func _car_maps_texture(weather: WeatherPreset) -> ImageTexture:
+	var n := TopRacerPalette.count()
+	var img := Image.create_empty(n, 3, false, Image.FORMAT_RGB8)
+	for i in n:
+		var c := weather.car_map[i] if weather.car_map.size() == n else i
+		img.set_pixel(i, 0, TopRacerPalette.color(c))
+		img.set_pixel(i, 1, TopRacerPalette.color(c))
+		img.set_pixel(i, 2, TopRacerPalette.color(i))
 	return ImageTexture.create_from_image(img)
 
 

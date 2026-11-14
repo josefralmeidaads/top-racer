@@ -9,6 +9,11 @@ id = &"vermelho"
 display_name = "Vermelho"
 top_speed_kmh = 220.0
 accel_scale = 1.0
+grip = 0.9
+brake_scale = 1.0
+nitro_scale = 1.0
+manual_gear_top_kmh = PackedFloat32Array(64, 100, 132, 174)
+fuel_per_s_fast = 210.0
 
 [sub_resource type="Resource" id="car_branco"]
 script = ExtResource("2_car")
@@ -16,6 +21,11 @@ id = &"branco"
 display_name = "Branco"
 top_speed_kmh = 210.0
 accel_scale = 1.468
+grip = 1.12
+brake_scale = 1.12
+nitro_scale = 0.95
+manual_gear_top_kmh = PackedFloat32Array(54, 88, 118, 160)
+fuel_per_s_fast = 144.0
 
 [sub_resource type="Resource" id="car_roxo"]
 script = ExtResource("2_car")
@@ -23,6 +33,11 @@ id = &"roxo"
 display_name = "Roxo"
 top_speed_kmh = 215.0
 accel_scale = 1.096
+grip = 0.9
+brake_scale = 0.88
+nitro_scale = 1.15
+manual_gear_top_kmh = PackedFloat32Array(62, 98, 130, 172)
+fuel_per_s_fast = 187.0
 
 [sub_resource type="Resource" id="car_azul"]
 script = ExtResource("2_car")
@@ -30,6 +45,11 @@ id = &"azul"
 display_name = "Azul"
 top_speed_kmh = 215.0
 accel_scale = 1.373
+grip = 1.0
+brake_scale = 1.0
+nitro_scale = 1.0
+manual_gear_top_kmh = PackedFloat32Array(58, 94, 124, 166)
+fuel_per_s_fast = 164.0
 
 [resource]
 script = ExtResource("1_tuning")

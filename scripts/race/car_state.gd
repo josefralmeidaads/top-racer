@@ -25,5 +25,8 @@ var braking: bool = false
 var accelerating: bool = false
 ## Pneu cantando: arrancada, curva com G forte ou freada forte (fumaça branca).
 var tire_squeal: bool = false
+## Nitros que sobram nesta corrida e se um está queimando agora.
+var nitros_left: int = 0
+var nitro_active: bool = false
 ## Empurrão lateral de uma batida, em meias larguras por segundo (0 = nenhum).
 var push: float = 0.0

@@ -30,6 +30,13 @@ enum {
 	WINDOW_WARM, WINDOW_ORANGE, WET_GLINT,
 	# carro (ticket 04): brilho da lataria vermelha, lanterna e luz de freio
 	CAR_RED_LIGHT, TAIL_LIGHT, BRAKE_LIGHT,
+	# rampas de 5 tons dos 4 carros (sombra, escuro, médio, claro, brilho); o vermelho usa
+	# red_dark, red e car_red_light no meio
+	CAR_RED_SHADOW, CAR_RED_HI,
+	CAR_WHITE_SHADOW, CAR_WHITE_DARK, CAR_WHITE, CAR_WHITE_LIGHT, CAR_WHITE_HI,
+	CAR_PURPLE_SHADOW, CAR_PURPLE_DARK, CAR_PURPLE, CAR_PURPLE_LIGHT, CAR_PURPLE_HI,
+	CAR_BLUE_SHADOW, CAR_BLUE_DARK, CAR_BLUE, CAR_BLUE_LIGHT, CAR_BLUE_HI,
+	GLASS_HI,
 }
 
 const NAMES: Array[String] = [
@@ -55,6 +62,11 @@ const NAMES: Array[String] = [
 	"flash",
 	"window_warm", "window_orange", "wet_glint",
 	"car_red_light", "tail_light", "brake_light",
+	"car_red_shadow", "car_red_hi",
+	"car_white_shadow", "car_white_dark", "car_white", "car_white_light", "car_white_hi",
+	"car_purple_shadow", "car_purple_dark", "car_purple", "car_purple_light", "car_purple_hi",
+	"car_blue_shadow", "car_blue_dark", "car_blue", "car_blue_light", "car_blue_hi",
+	"glass_hi",
 ]
 
 ## Canais de 5 bits (R, G, B).
@@ -103,6 +115,13 @@ const RGB5: Array[Vector3i] = [
 	# carro: lanterna de dia quase igual ao vermelho (apagada); à noite e na chuva o
 	# clima a mantém acesa. A luz de freio é sempre acesa.
 	Vector3i(31, 11, 9), Vector3i(31, 5, 7), Vector3i(31, 21, 17),
+	# rampas dos carros: luz do alto à esquerda, brilho quase branco no fio das arestas
+	Vector3i(10, 1, 3), Vector3i(31, 17, 17),
+	Vector3i(9, 10, 14), Vector3i(16, 17, 21), Vector3i(24, 25, 28), Vector3i(28, 29, 31), Vector3i(31, 31, 29),
+	Vector3i(8, 2, 12), Vector3i(14, 4, 19), Vector3i(21, 7, 26), Vector3i(27, 13, 30), Vector3i(31, 23, 31),
+	Vector3i(2, 4, 12), Vector3i(4, 8, 20), Vector3i(7, 13, 28), Vector3i(13, 20, 31), Vector3i(23, 27, 31),
+	# reflexo no vidro do carro
+	Vector3i(20, 23, 30),
 ]
 
 static var _colors := PackedColorArray()

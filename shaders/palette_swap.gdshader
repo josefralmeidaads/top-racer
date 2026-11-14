@@ -12,13 +12,14 @@ uniform sampler2D lookup : filter_nearest;
 uniform sampler2D maps : filter_nearest;
 uniform bool flash = false;
 uniform bool headlights = false;
-// Facho dos faróis (px): x = centro embaixo (na frente do carro), y = linha de cima (o
-// alcance), z = meia largura embaixo, w = meia largura em cima. O facho vai de
-// `cone_bottom` (a frente do carro) até `cone.y`; em cima o centro fica em `cone_top_x`
-// (vira com o volante).
-uniform vec4 cone = vec4(128.0, 60.0, 110.0, 14.0);
-uniform float cone_bottom = 112.0;
-uniform float cone_top_x = 128.0;
+// Facho dos faróis (px), como a luz do poste invertida: nasce na frente do carro
+// (`beam_origin`, meia largura `beam_half.x`), abre até o alcance (`beam_far`, meia
+// largura `beam_half.y`) e termina numa ponta arredondada (elipse de altura `beam_cap`).
+// A ponta vira com o carro; bordas pontilhadas, sem degradê.
+uniform vec2 beam_origin = vec2(128.0, 112.0);
+uniform vec2 beam_far = vec2(128.0, 50.0);
+uniform vec2 beam_half = vec2(40.0, 56.0);
+uniform float beam_cap = 9.0;
 uniform float view_height = 112.0;
 // Luz dos postes visíveis: para cada um, a luminária (x, y) e o círculo no chão
 // (x, y do centro; raios x, y). O facho desce da luminária, alargando, até o círculo.
@@ -45,17 +46,23 @@ vec3 mapped(int i, int row) {
 }
 
 bool in_cone(vec2 px) {
-	if (px.y < cone.y || px.y > cone_bottom) {
-		return false;
-	}
-	float t = (px.y - cone.y) / max(cone_bottom - cone.y, 1.0);
-	float half_w = mix(cone.w, cone.z, t);
-	float d = abs(px.x + 0.5 - mix(cone_top_x, cone.x, t));
-	if (d < half_w - 2.0) {
+	vec2 p = px + 0.5;
+	bool odd = mod(px.x + px.y, 2.0) < 1.0;
+	// ponta arredondada no alcance
+	vec2 e = (p - beam_far) / max(vec2(beam_half.y, beam_cap), vec2(1.0));
+	float r = dot(e, e);
+	if (r < 0.82 || (r < 1.0 && odd)) {
 		return true;
 	}
+	if (p.y < beam_far.y || p.y > beam_origin.y) {
+		return false;
+	}
+	// corpo do facho: do carro (estreito) até o alcance (largo)
+	float t = (beam_origin.y - p.y) / max(beam_origin.y - beam_far.y, 1.0);
+	float half_w = mix(beam_half.x, beam_half.y, t);
+	float d = abs(p.x - mix(beam_origin.x, beam_far.x, t));
 	// borda de 2 px em xadrez: o facho termina "pontilhado", sem degradê
-	return d < half_w && mod(px.x + px.y, 2.0) < 1.0;
+	return d < half_w - 2.0 || (d < half_w && odd);
 }
 
 bool in_lamp(vec2 px) {

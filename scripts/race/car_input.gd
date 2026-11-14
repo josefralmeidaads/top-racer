@@ -10,3 +10,5 @@ var steer: float = 0.0
 ## só quando o botão é apertado, não enquanto fica segurado.
 var gear_up: bool = false
 var gear_down: bool = false
+## Botão do nitro como está: aciona um nitro quando é apertado.
+var nitro: bool = false

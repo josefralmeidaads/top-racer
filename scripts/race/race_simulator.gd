@@ -24,6 +24,10 @@ var _push_left_s: PackedFloat32Array = PackedFloat32Array()
 ## Botões do câmbio no passo anterior, por carro: troca só na borda (apertou).
 var _gear_up_was: Array[bool] = []
 var _gear_down_was: Array[bool] = []
+var _nitro_was: Array[bool] = []
+## Tempo de nitro que resta e quanto já queimou, por carro.
+var _nitro_left_s := PackedFloat32Array()
+var _nitro_on_s := PackedFloat32Array()
 
 
 ## `track` nulo = reta sem fim e sem objetos.
@@ -33,10 +37,14 @@ func _init(tuning: TuningData, player_car_index: int, track: TrackData = null) -
 	_tick_s = 1.0 / float(tuning.tick_rate_hz)
 	var player := CarState.new()
 	player.spec = tuning.cars[player_car_index]
+	player.nitros_left = tuning.nitro_count
 	_cars.append(player)
 	_push_left_s.append(0.0)
 	_gear_up_was.append(false)
 	_gear_down_was.append(false)
+	_nitro_was.append(false)
+	_nitro_left_s.append(0.0)
+	_nitro_on_s.append(0.0)
 
 
 ## Avança o tempo real `dt_s` em passos fixos; o resto fica para a próxima chamada.
@@ -69,9 +77,10 @@ func _tick(index: int, input: CarInput) -> void:
 	var car := _cars[index]
 	var curve := _segment_at(car.track_z_m).curve if _track != null else 0.0
 	_shift(index, car, input)
+	_nitro(index, car, input)
 	_longitudinal(car, input)
 	var drift := _centrifugal(car, curve)
-	var steer_rate := _tuning.steer_rate * minf(1.0, car.speed_kmh / _tuning.steer_full_kmh) * _half_grip()
+	var steer_rate := _tuning.steer_rate * minf(1.0, car.speed_kmh / _tuning.steer_full_kmh) * _half_grip(car)
 	car.lateral_speed = input.steer * steer_rate + drift + car.push
 	car.x += car.lateral_speed * _tick_s
 	car.x = clampf(car.x, -_tuning.max_lateral, _tuning.max_lateral)
@@ -83,7 +92,7 @@ func _tick(index: int, input: CarInput) -> void:
 	car.steer = input.steer
 	car.braking = input.brake
 	car.accelerating = input.accelerate
-	car.tire_squeal = _squeals(car, input, drift)
+	car.tire_squeal = _squeals(car, input, drift) or (car.nitro_active and _nitro_on_s[index] < _tuning.nitro_squeal_s and not car.offroad)
 
 
 ## Acelerar, frear, soltar, teto fora da pista e limite da marcha (MANUAL).
@@ -91,13 +100,18 @@ func _longitudinal(car: CarState, input: CarInput) -> void:
 	var top := car.spec.top_speed_kmh
 	if car.gearbox == CarState.Gearbox.MANUAL:
 		top = minf(top, _gear_top(car))
+	if car.nitro_active:
+		top = _tuning.nitro_top_kmh
 	if car.offroad:
 		top = minf(top, _tuning.offroad_top_kmh)
 	if input.brake:
-		car.speed_kmh -= _tuning.brake_kmh_s * _grip * _tick_s
+		car.speed_kmh -= _tuning.brake_kmh_s * car.spec.brake_scale * _grip * _tick_s
 	elif input.accelerate:
 		if car.speed_kmh < top:
-			var accel := _tuning.gear_accel(car.gear) * car.spec.accel_scale * _half_grip()
+			var accel := _tuning.gear_accel(car.gear) * car.spec.accel_scale
+			if car.nitro_active:
+				accel = maxf(accel, _tuning.nitro_accel_kmh_s * car.spec.nitro_scale)
+			accel *= _half_grip(car)
 			car.speed_kmh = minf(car.speed_kmh + accel * _tick_s, top)
 	else:
 		car.speed_kmh -= _tuning.coast_kmh_s * _tick_s
@@ -120,10 +134,25 @@ func _shift(index: int, car: CarState, input: CarInput) -> void:
 	_gear_down_was[index] = input.gear_down
 
 
+## Aciona um nitro na borda do botão (se sobrar e nenhum estiver queimando) e o apaga
+## quando o tempo acaba.
+func _nitro(index: int, car: CarState, input: CarInput) -> void:
+	if input.nitro and not _nitro_was[index] and car.nitros_left > 0 and not car.nitro_active:
+		car.nitros_left -= 1
+		car.nitro_active = true
+		_nitro_left_s[index] = _tuning.nitro_duration_s
+		_nitro_on_s[index] = 0.0
+	_nitro_was[index] = input.nitro
+	if car.nitro_active:
+		_nitro_left_s[index] -= _tick_s
+		_nitro_on_s[index] += _tick_s
+		car.nitro_active = _nitro_left_s[index] > 0.0
+
+
 ## Velocidade em que a rotação chega ao máximo na marcha atual.
 func _gear_top(car: CarState) -> float:
 	if car.gearbox == CarState.Gearbox.MANUAL:
-		return _tuning.manual_gear_top(car.gear, car.spec.top_speed_kmh)
+		return _tuning.manual_gear_top(car.gear, car.spec)
 	if car.gear < _tuning.gear_count():
 		return _tuning.shift_up_speed(car.gear)
 	return car.spec.top_speed_kmh
@@ -132,11 +161,12 @@ func _gear_top(car: CarState) -> float:
 ## Deslocamento lateral por segundo que a curva impõe (para fora da curva).
 func _centrifugal(car: CarState, curve: float) -> float:
 	var s := car.speed_kmh / _tuning.centrifugal_ref_kmh
-	return -curve * _tuning.centrifugal * s * s / _grip
+	return -curve * _tuning.centrifugal * s * s / (_grip * car.spec.grip)
 
 
-func _half_grip() -> float:
-	return 0.5 + 0.5 * _grip
+## Metade do efeito da aderência (asfalto × ficha do carro): esterço e aceleração.
+func _half_grip(car: CarState) -> float:
+	return 0.5 + 0.5 * _grip * car.spec.grip
 
 
 func _is_offroad(car: CarState) -> bool:

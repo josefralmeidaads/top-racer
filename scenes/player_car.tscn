@@ -1,23 +1,65 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/scenes/player_car_view.gd" id="1_view"]
-[ext_resource type="Texture2D" path="res://assets/sprites/cars/player_rear.png" id="2_sheet"]
+[ext_resource type="Resource" path="res://resources/cars/vermelho.tres" id="2_sheet"]
 [ext_resource type="Texture2D" path="res://assets/sprites/particles/puff.png" id="3_puff"]
+[ext_resource type="Texture2D" path="res://assets/sprites/particles/nitro_flame.png" id="4_flame"]
+[ext_resource type="Texture2D" path="res://assets/sprites/particles/lamp_glow.png" id="5_lamp_glow"]
+[ext_resource type="Texture2D" path="res://assets/sprites/particles/nitro_glow.png" id="6_nitro_glow"]
 
 [node name="PlayerCar" type="Node2D"]
+use_parent_material = true
 script = ExtResource("1_view")
+sheet = ExtResource("2_sheet")
+
+[node name="NitroGlow" type="Sprite2D" parent="."]
+unique_name_in_owner = true
+visible = false
+use_parent_material = true
+texture = ExtResource("6_nitro_glow")
+position = Vector2(0, 1)
+hframes = 4
 
 [node name="Body" type="Sprite2D" parent="."]
 unique_name_in_owner = true
-texture = ExtResource("2_sheet")
-hframes = 6
-vframes = 4
-frame = 2
+use_parent_material = true
+
+[node name="LampGlowLeft" type="Sprite2D" parent="."]
+unique_name_in_owner = true
+visible = false
+use_parent_material = true
+texture = ExtResource("5_lamp_glow")
+hframes = 2
+
+[node name="LampGlowRight" type="Sprite2D" parent="."]
+unique_name_in_owner = true
+visible = false
+use_parent_material = true
+texture = ExtResource("5_lamp_glow")
+hframes = 2
+
+[node name="FlameLeft" type="Sprite2D" parent="."]
+unique_name_in_owner = true
+visible = false
+use_parent_material = true
+texture = ExtResource("4_flame")
+offset = Vector2(0, 5)
+hframes = 4
+
+[node name="FlameRight" type="Sprite2D" parent="."]
+unique_name_in_owner = true
+visible = false
+use_parent_material = true
+texture = ExtResource("4_flame")
+offset = Vector2(0, 5)
+flip_h = true
+hframes = 4
 
 [node name="TireSmoke" type="CPUParticles2D" parent="."]
 unique_name_in_owner = true
+use_parent_material = true
 emitting = false
-amount = 16
+amount = 18
 lifetime = 0.45
 texture = ExtResource("3_puff")
 emission_shape = 4
@@ -32,6 +74,7 @@ scale_amount_max = 2.0
 
 [node name="Dirt" type="CPUParticles2D" parent="."]
 unique_name_in_owner = true
+use_parent_material = true
 emitting = false
 amount = 36
 lifetime = 0.55
@@ -48,6 +91,7 @@ scale_amount_max = 2.0
 
 [node name="Spray" type="CPUParticles2D" parent="."]
 unique_name_in_owner = true
+use_parent_material = true
 emitting = false
 amount = 32
 lifetime = 0.35
@@ -63,6 +107,7 @@ scale_amount_max = 2.0
 
 [node name="Sparks" type="CPUParticles2D" parent="."]
 unique_name_in_owner = true
+use_parent_material = true
 emitting = false
 amount = 12
 lifetime = 0.3
@@ -75,3 +120,17 @@ spread = 90.0
 gravity = Vector2(0, 160)
 initial_velocity_min = 40.0
 initial_velocity_max = 90.0
+
+[node name="NitroSparks" type="CPUParticles2D" parent="."]
+unique_name_in_owner = true
+use_parent_material = true
+emitting = false
+amount = 14
+lifetime = 0.25
+emission_shape = 4
+emission_points = PackedVector2Array(-12, -5, 12, -5)
+direction = Vector2(0, 1)
+spread = 55.0
+gravity = Vector2(0, 60)
+initial_velocity_min = 30.0
+initial_velocity_max = 70.0

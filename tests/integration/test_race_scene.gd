@@ -30,15 +30,20 @@ func test_a_camera_do_rival_percorre_a_pista_e_da_a_volta() -> void:
 	assert_gt(road.strip_count(), 20, "continua desenhando depois da linha de chegada")
 
 
-func test_carro_do_jogador_na_metade_de_cima_antes_da_chuva_e_da_troca_de_paleta() -> void:
+func test_carro_por_cima_do_facho_com_as_cores_do_clima_proprias() -> void:
+	# o facho dos faróis acende o chão na troca de paleta; o carro vem depois, com a sua
+	# própria troca de cores (desce tons dentro da cor dele), para a luz não pintá-lo
 	var race: Node = add_child_autofree(RACE_SCENE.instantiate())
 	await wait_process_frames(1)
 	var view: Node = race.get_node("TopView/SubViewport/RoadView")
 	var layer := view.get_node("CarLayer")
-	assert_not_null(layer.get_node_or_null("PlayerCar"), "o carro está na metade de cima")
-	assert_gt(layer.get_index(), view.get_node("Roadside").get_index(), "por cima dos objetos de beira")
-	assert_lt(layer.get_index(), view.get_node("Rain").get_index(), "a chuva cai na frente dele")
-	assert_lt(layer.get_index(), view.get_node("Weather").get_index(), "e o clima troca as cores dele também")
+	var player: Node2D = layer.get_node_or_null("PlayerCar")
+	assert_not_null(player, "o carro está na metade de cima")
+	assert_gt(layer.get_index(), view.get_node("Weather").get_index(), "desenhado depois da troca de paleta")
+	var mat := layer.material as ShaderMaterial
+	assert_eq(mat.shader.resource_path, "res://shaders/palette_swap_sprite.gdshader")
+	assert_true(mat.get_shader_parameter("active"), "com as cores do clima")
+	assert_true(player.use_parent_material and player.get_node("Body").use_parent_material, "o carro usa a troca da camada")
 
 
 func test_acelerar_anda_e_a_camera_segue_o_carro() -> void:
@@ -54,7 +59,11 @@ func test_acelerar_anda_e_a_camera_segue_o_carro() -> void:
 	assert_gt(car.speed_kmh, 0.0, "acelerou")
 	assert_gt(car.x, 0.0, "virou à direita")
 	assert_almost_eq(view.camera.z_m, car.track_z_m - view.settings.car_distance_m, 0.001, "câmera atrás do carro")
-	assert_almost_eq(view.camera.x, car.x, 0.001, "câmera na linha do carro")
+	# o carro desliza na tela para o lado em que anda, e fica sobre a pista no lugar certo
+	var player: Node2D = view.get_node("CarLayer/PlayerCar")
+	var na_pista := (car.x - view.camera.x) * view.px_per_half_width(view.settings.car_distance_m)
+	assert_almost_eq(player.position.x - 128.0, na_pista, 1.0, "o carro na tela = o carro na pista")
+	assert_gt(player.position.x, 128.0, "virando à direita, desliza para a direita")
 
 
 func test_piloto_automatico_dirige_pela_pista() -> void:
@@ -79,16 +88,33 @@ func test_farois_saem_da_frente_do_carro_e_viram_com_ele() -> void:
 	var player: Node2D = view.get_node("CarLayer/PlayerCar")
 	var mat := view.get_node("Weather").material as ShaderMaterial
 	await wait_process_frames(2)
-	var bottom: float = mat.get_shader_parameter("cone_bottom")
-	assert_lt(bottom, player.position.y, "a luz começa na frente do carro, não embaixo dele")
-	var reto: float = mat.get_shader_parameter("cone_top_x")
+	var origem: Vector2 = mat.get_shader_parameter("beam_origin")
+	var ponta: Vector2 = mat.get_shader_parameter("beam_far")
+	assert_almost_eq(origem.x, player.position.x, 3.0, "nasce no carro")
+	assert_lt(origem.y, player.position.y, "na frente do carro, acima do pé")
+	assert_lt(ponta.y, origem.y, "vai para a frente")
+	var largura: Vector2 = mat.get_shader_parameter("beam_half")
+	assert_gt(largura.y, largura.x, "estreito no carro, abre na ponta")
 	Input.action_press("accelerate")
 	Input.action_press("steer_left")
-	await wait_process_frames(10)
-	var virando: float = mat.get_shader_parameter("cone_top_x")
+	await wait_seconds(0.6)
+	var virando: Vector2 = mat.get_shader_parameter("beam_far")
+	var origem_virando: Vector2 = mat.get_shader_parameter("beam_origin")
 	Input.action_release("accelerate")
 	Input.action_release("steer_left")
-	assert_lt(virando, reto, "o facho vira com o volante")
+	assert_lt(virando.x - origem_virando.x, ponta.x - origem.x - 5.0, "a ponta do facho vira com o carro")
+
+
+func test_escolhe_o_carro_e_a_folha_dele() -> void:
+	var race: Node = RACE_SCENE.instantiate()
+	race.car_id = &"branco"
+	add_child_autofree(race)
+	await wait_process_frames(2)
+	var car: CarState = race.simulator().get_car_state(RaceSimulator.PLAYER_INDEX)
+	assert_eq(car.spec.id, &"branco", "a ficha do branco no simulador")
+	var player = race.get_node("TopView/SubViewport/RoadView/CarLayer/PlayerCar")
+	assert_eq(player.sheet.resource_path, "res://resources/cars/branco.tres", "e o desenho dele")
+	assert_eq(player.get_node("Body").texture, player.sheet.texture, "desenhado com a folha do branco")
 
 
 func test_o_calor_nao_deforma_os_objetos_de_beira() -> void:

@@ -1,0 +1,37 @@
+extends SceneTree
+## Gera resources/cars/<id>.tres (CarSheet) de cada carro: a folha e os pontos de
+## referência de cada quadro, calculados pelo mesmo modelo que desenhou a folha.
+## Rodar depois de gen_sprites.gd e do --import (tools/art/generate.* já faz isso).
+
+const Car := preload("res://tools/art/car_art.gd")
+const Model := preload("res://tools/art/car_model.gd")
+const OUT_DIR := "res://resources/cars/"
+
+
+func _init() -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT_DIR))
+	var failed := false
+	for id: StringName in Car.CAR_IDS:
+		var err := ResourceSaver.save(_sheet(id), OUT_DIR + "%s.tres" % id)
+		print("folha do carro %s: %s" % [id, error_string(err)])
+		failed = failed or err != OK
+	quit(1 if failed else 0)
+
+
+func _sheet(id: StringName) -> CarSheet:
+	var sheet := CarSheet.new()
+	sheet.texture = load("res://assets/sprites/cars/%s_rear.png" % id)
+	sheet.frame_size = Model.FRAME
+	sheet.origin = Model.ANCHOR
+	sheet.yaw_count = Car.YAWS_DEG.size()
+	sheet.pitch_count = Car.PITCHES_DEG.size()
+	sheet.variant_count = Car.VARIANTS
+	for a: Dictionary in Car.model_anchors(id):
+		for p: Vector2 in a.exhausts:
+			sheet.exhausts.append(p - Model.ANCHOR)
+		for p: Vector2 in a.rear_tires:
+			sheet.rear_tires.append(p - Model.ANCHOR)
+		for p: Vector2 in a.lamps:
+			sheet.lamps.append(p - Model.ANCHOR)
+		sheet.fronts.append(a.front - Model.ANCHOR)
+	return sheet
