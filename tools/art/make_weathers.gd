@@ -18,10 +18,13 @@ func _init() -> void:
 	var night := _map(NIGHT)
 	var tunnel := _map(NIGHT.merged(TUNNEL, true))
 	var tunnel_lit := _map(LIT.merged(TUNNEL, true))
+	var tunnel_lamp := _map(LAMP_LIGHT.merged(TUNNEL, true))
 	var lit := _map(LIT)
 	var rain := _map(RAIN)
-	var storm := _map(RAIN.merged(STORM_SKY, true))
-	var storm_lit := _map(RAIN.merged(STORM_SKY, true).merged(STORM_LIT, true))
+	# na tempestade os postes ficam acesos (lâmpada e luz no chão), como o farol
+	var storm := _map(RAIN.merged(STORM_SKY, true).merged(LAMP_ON, true))
+	var storm_lit := _map(RAIN.merged(STORM_SKY, true).merged(STORM_LIT, true).merged(LAMP_ON, true))
+	var storm_lamp := _map(RAIN.merged(STORM_SKY, true).merged(STORM_LIT, true).merged(STORM_LAMP, true).merged(LAMP_ON, true))
 	var flash := _map(FLASH)
 	var lamp := _map(LAMP_LIGHT)
 	var tumble := WeatherPreset.Roller.TUMBLEWEED
@@ -31,12 +34,12 @@ func _init() -> void:
 	_save("noite", "Noite com iluminação", night, lit, night, lamp, {headlights = true, lamp_pools = true})
 	_save("escuro", "Pista escura", night, lit, night, lamp, {headlights = true, lamp_pools = true})
 	_save("chuva", "Chuva", rain, rain, rain, rain, {rain = true, wet_glints = true, wind_gusts = true, condition = COND_WET})
-	_save("tempestade", "Tempestade", storm, storm_lit, flash, storm,
-			{headlights = true, rain = true, lightning = true, wet_glints = true, wind_gusts = true, condition = COND_WET})
+	_save("tempestade", "Tempestade", storm, storm_lit, flash, storm_lamp,
+			{headlights = true, lamp_pools = true, rain = true, lightning = true, wet_glints = true, wind_gusts = true, condition = COND_WET})
 	_save("gelo", "Gelo", ice, ice, ice, ice, {snow = true, roller = snowball, snow_drift = true, condition = COND_ICE})
 	# túnel (ticket mundo-vivo/08): não entra na troca de climas; a corrida põe esta luz na
 	# metade cuja câmera está dentro de um túnel, seja qual for o clima lá fora
-	_save("tunel", "Túnel", tunnel, tunnel_lit, tunnel, tunnel, {headlights = true})
+	_save("tunel", "Túnel", tunnel, tunnel_lit, tunnel, tunnel_lamp, {headlights = true, lamp_pools = true})
 	quit()
 
 
@@ -166,13 +169,23 @@ const STORM_SKY := {
 	P.WINDOW_WARM: P.STORM, P.WINDOW_ORANGE: P.STORM,
 }
 
-## Túnel (até o ticket 05 desenhar teto e paredes): a noite sem céu, sem janelas e sem
-## postes acesos; só o farol e o nitro iluminam.
+## Sob a luz de um poste na tempestade: o chão molhado fica quente e claro (a areia
+## volta à cor seca), para o círculo de luz aparecer na chuva.
+const STORM_LAMP := {
+	P.SAND_LIGHT: P.SAND_LIGHT, P.SAND: P.SAND, P.SAND_DARK: P.SAND_DARK, P.SAND_SHADOW: P.SAND_SHADOW,
+	P.ASPHALT_LIGHT: P.GREY_LIGHT, P.ASPHALT: P.STORM_LIGHT, P.ASPHALT_DARK: P.WET_ROAD_SHEEN,
+}
+
+## Lâmpada do poste acesa (nos climas em que ela não vem acesa pelo mapa).
+const LAMP_ON := {P.LAMP: P.LAMP}
+
+## Túnel (até o ticket 05 desenhar teto e paredes): a noite sem céu e sem janelas; o
+## farol, os postes e o nitro iluminam.
 const TUNNEL := {
 	P.SKY_ZENITH: P.INK, P.SKY_HIGH: P.INK, P.SKY_MID: P.INK, P.SKY_LOW: P.NIGHT_SKY_TOP,
 	P.SKY_HAZE: P.NIGHT_SKY_TOP, P.CLOUD_SHADE: P.INK, P.CLOUD: P.INK, P.SUN: P.INK,
 	P.HAZE_DARK: P.INK, P.HAZE: P.NIGHT_SKY_TOP, P.HAZE_LIGHT: P.NIGHT_SKY_TOP,
-	P.LAMP: P.GREY_DARK, P.WINDOW_WARM: P.NIGHT_SILHOUETTE, P.WINDOW_ORANGE: P.NIGHT_SILHOUETTE,
+	P.WINDOW_WARM: P.NIGHT_SILHOUETTE, P.WINDOW_ORANGE: P.NIGHT_SILHOUETTE,
 }
 
 ## Sob os faróis na tempestade: o chão molhado volta um tom para o dia (o asfalto brilha).

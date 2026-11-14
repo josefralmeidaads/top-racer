@@ -10,10 +10,11 @@ Atualizado em 2026-11-14, 12h (ticket mundo-vivo/08 feito e ajustado; pneu em mo
 - **Luzes (ticket 08):** farol em **escuro, noite, tempestade e túnel** (apagado no dia, chuva e gelo — confirmado pelo usuário); lanternas em escuro, noite, chuva, tempestade e túnel (usuário aprovou como estão); **um reflexo do nitro embaixo de cada chama** (`NitroGlowLeft/Right`), como no azul. A chama sai do escape mais à esquerda e do mais à direita.
 - **Túnel:** `SegmentData.tunnel` (flag), `TrackData.mark_tunnel/is_tunnel_at`. `race.gd` põe `resources/weather/tunel.tres` na metade cuja câmera está no túnel (farol, lanternas, nitro no asfalto, sem chuva); o simulador mantém o asfalto do clima. Prévia: `-- --tunnel=110:150`. Las Vegas não tem túnel.
 - **Ajustes de 2026-11-14 (depois da prévia):** escuro e noite ficam iguais (usuário quis tudo ligado nas duas); o **nitro não acende o halo** da lanterna (só freada e luzes do ambiente); carros de **4 escapes** (vermelho, roxo) soltam uma **chama maior no meio de cada par** com reflexo maior (`CarSheet.paired_exhausts`, `nitro_flame_wide`, `nitro_glow_wide`).
+- **Postes** acesos (lâmpada e luz no chão) sempre que o farol acende: noite, escuro, tempestade e túnel. Não apagam mais com o carro andando (antes, 1 px de pé coberto pela pista apagava a luz; `RoadView.lamp_hidden_px`).
 - **Pneu em movimento:** 3 fases com linhas claras (`tread_line`) que descem pelo pneu, ritmo do original medido no emulador (0,28 troca/s por km/h, teto 50/s, nunca mais de uma por quadro). Números em `docs/referencia/analise-top-gear.md` §5.1.
 - **Cores do que sai dos pneus** seguem o clima (`car_map` parte do `palette_map`; rampas do carro e placa com tom próprio).
-- **Testes:** 135 GUT passando; `smell_check` 0; arte com determinismo, paleta (92 cores) e emenda verificados.
-- **Prévias entregues:** `previa_luzes_ticket08.mp4`, `luzes_*.png` e o **vídeo de revisão completo** `revisao_completa_efeitos.mp4` (4 carros × 6 climas + chão de grama, cada um com arrancada, freada, nitro, fora da pista com batidas, volta ao asfalto e túnel). Roteiro: `tools/preview_review.gd`.
+- **Testes:** 138 GUT passando; `smell_check` 0; arte com determinismo, paleta (92 cores) e emenda verificados.
+- **Prévias entregues:** `previa_luzes_ticket08.mp4`, `luzes_*.png` e o **vídeo de revisão sincronizado** `revisao_sincronizada.mp4` (grade 7 cenários × 4 carros no mesmo quadro, normal e câmera lenta) e o `revisao_completa_efeitos.mp4` (4 carros × 6 climas + chão de grama, cada um com arrancada, freada, nitro, fora da pista com batidas, volta ao asfalto e túnel). Roteiro: `tools/preview_review.gd`.
 
 ## Próximo passo
 
@@ -78,7 +79,7 @@ Atualizado em 2026-11-14, 12h (ticket mundo-vivo/08 feito e ajustado; pneu em mo
 Leia HANDOFF.md e CLAUDE.md do TOP_RACER e siga-os. Responda sempre em português do Brasil.
 Você tem permissão total de git neste projeto (commit, push, branch, merge, pull) e eu
 autorizo baixar o Godot 4.7.2 Linux. Clone o repo, rode os testes GUT headless e confirme
-que os 135 passam. Depois faça o ticket 05 da fatia vertical (combustível e pane seca) com
+que os 138 passam. Depois faça o ticket 05 da fatia vertical (combustível e pane seca) com
 TDD, simule, me mande prévias, e então code-review, ticket done, commit, push e atualize
 minha pasta local pelo bundle.
 ```

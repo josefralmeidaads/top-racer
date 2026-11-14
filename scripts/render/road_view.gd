@@ -14,6 +14,8 @@ const MAX_POOLS := 16
 ## Centro da lâmpada no sprite do poste de luz (texels; ver desert_props.street_lamp).
 const LAMP_HEAD_TEXEL := Vector2(6.0, 7.0)
 @export var lamp_pool_m := Vector2(9.0, 3.0)
+## Linhas do pé do poste que a pista da frente pode cobrir sem apagar a luz.
+@export var lamp_hidden_px: int = 3
 ## Faróis do carro: meia largura do facho na frente do carro e no alcance (px), altura
 ## da ponta arredondada e quanto a ponta vira com o carro virado ao máximo.
 @export var headlight_half_width_px := Vector2(20.0, 50.0)
@@ -170,13 +172,18 @@ func _place_object(obj: RoadsideObject, strip: RoadStrip) -> void:
 	var texture := sizes.textures[pick.x]
 	if not _roadside.add(texture, pick.y, x, strip.near.y, strip.clip_y):
 		return
-	if obj.kind == RoadsideObject.STREET_LAMP and _lamp_heads.size() < MAX_POOLS:
-		# Só um poste inteiro e visível acende: o facho sai da luminária desenhada.
+	if obj.kind == RoadsideObject.STREET_LAMP:
+		# Acende o poste que aparece quase inteiro (o facho sai da luminária desenhada); um
+		# morro na frente que corta só o pé (arredondamento da pista) não o apaga.
 		var full := _roadside.last_full_rect()
-		if _roadside.last_drawn_rect().size.y < full.size.y:
+		if full.size.y - _roadside.last_drawn_rect().size.y > lamp_hidden_px:
 			return
 		var light := lamp_light(full, Vector2i(texture.get_size()), lamp_pool_m, strip.near_scale, _view_size.x)
 		if not light.is_empty():
+			# de longe para perto: cheio, sai o mais longe (o de perto fica aceso)
+			if _lamp_heads.size() == MAX_POOLS:
+				_lamp_heads.remove_at(0)
+				_pools.remove_at(0)
 			_lamp_heads.append(light[0])
 			_pools.append(light[1])
 

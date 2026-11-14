@@ -94,7 +94,7 @@ Partículas dos pneus (`scenes/player_car.tscn`, cores só da paleta, sorteadas 
 
 A cena é sempre desenhada com as cores do dia; no fim de cada metade, `shaders/palette_swap.gdshader` troca cada cor da paleta pela do clima (`resources/weather/*.tres`, gerados por `tools/art/make_weathers.gd`). Nada de arte duplicada: um cacto é o mesmo PNG de dia, à noite, na chuva e na neve. A lâmpada do poste de luz usa a cor `lamp`, que o clima deixa apagada de dia e acesa à noite. A paleta tem 92 cores (23 existem para os climas e as últimas para os carros).
 
-Farol (`WeatherPreset.headlights`, cores de `lit_map`): aceso em pista escura, noite e tempestade; apagado de dia, na chuva e no gelo. O túnel (`resources/weather/tunel.tres`, segmentos com `SegmentData.tunnel`) não entra na troca de climas: `race.gd` põe essa luz na metade cuja câmera está dentro do túnel, com farol e lanternas acesos, seja qual for o clima lá fora.
+Farol (`WeatherPreset.headlights`, cores de `lit_map`): aceso em pista escura, noite e tempestade; apagado de dia, na chuva e no gelo. Postes (`lamp_pools`, lâmpada `lamp` acesa) acesos sempre que o farol acende: noite, pista escura, tempestade e túnel. O túnel (`resources/weather/tunel.tres`, segmentos com `SegmentData.tunnel`) não entra na troca de climas: `race.gd` põe essa luz na metade cuja câmera está dentro do túnel, com farol e lanternas acesos, seja qual for o clima lá fora.
 
 ## Objetos de beira (`roadside/<tipo>/<percentual>.png`)
 

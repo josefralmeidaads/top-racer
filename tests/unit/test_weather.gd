@@ -181,4 +181,17 @@ func test_tunel_e_escuro_com_farol_e_lanternas_e_sem_chuva() -> void:
 	assert_true(w.headlights and w.car_lights, "farol e lanternas acesos")
 	assert_lt(_lum(w.palette_map[P.ASPHALT_LIGHT]), _lum(P.ASPHALT_LIGHT), "o túnel é escuro")
 	assert_gt(_lum(w.lit_map[P.ASPHALT_LIGHT]), _lum(w.palette_map[P.ASPHALT_LIGHT]), "o farol clareia o asfalto")
-	assert_false(w.rain or w.snow or w.lightning or w.dust or w.heat_haze or w.lamp_pools, "coberto: sem clima lá dentro")
+	assert_false(w.rain or w.snow or w.lightning or w.dust or w.heat_haze, "coberto: sem clima lá dentro")
+
+
+## Pedido de 2026-11-14: poste sempre aceso onde o farol e as lanternas acendem (noite,
+## pista escura, tempestade e túnel): lâmpada acesa e círculo de luz no chão.
+func test_postes_acesos_onde_o_farol_acende() -> void:
+	var climas: Array[WeatherPreset] = [_clima(&"noite"), _clima(&"escuro"), _clima(&"tempestade"), load("res://resources/weather/tunel.tres")]
+	for w in climas:
+		assert_true(w.headlights, "%s: farol aceso" % w.display_name)
+		assert_true(w.lamp_pools, "%s: luz dos postes no chão" % w.display_name)
+		assert_eq(w.palette_map[P.LAMP], P.LAMP, "%s: lâmpada do poste acesa" % w.display_name)
+		assert_eq(w.lit_map[P.LAMP], P.LAMP, "%s: acesa também dentro do facho do farol" % w.display_name)
+		for i in [P.ASPHALT_LIGHT, P.SAND]:
+			assert_gt(_lum(w.lamp_map[i]), _lum(w.palette_map[i]), "%s: a luz do poste clareia %s" % [w.display_name, P.NAMES[i]])

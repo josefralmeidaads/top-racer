@@ -51,3 +51,8 @@ roxo, azul), **todos os climas**, **com 1 e 2 (ou mais) escapes** e **dentro do 
 - `escuro` e `noite` continuam iguais (decisão do usuário: tudo ligado nas duas).
 - O **nitro não acende mais o halo** das lanternas: só a freada (de dia) e as luzes do ambiente (escuro, noite, chuva, tempestade, túnel), mais forte na freada. O quadro da luz de freio do carro continua aceso no nitro (ticket 06).
 - **4 escapes** (vermelho, roxo; `CarSheet.paired_exhausts`): uma chama maior no meio de cada par (`nitro_flame_wide`, 16×14: o fogo se mistura) e reflexo um pouco maior (`nitro_glow_wide`, 32×9), 2 reflexos. Branco (2) e azul (1) como estavam.
+
+### 2026-11-14 — postes acesos com o farol (pedido do usuário, TDD)
+- Poste sempre aceso (lâmpada e círculo de luz no chão) onde farol e lanternas acendem: noite, pista escura, **tempestade** (antes apagado: agora `LAMP_ON` e `lamp_map` = chão molhado clareado) e **túnel** (antes eu tinha apagado as lâmpadas). Teste `test_postes_acesos_onde_o_farol_acende`.
+- **Poste apagando com o carro andando** (era a causa principal do "poste perdeu a luz"): o poste só acendia se aparecesse 100% inteiro; a pista da frente cobria o pé dele por 1 px de arredondamento e a luz piscava/sumia. Agora tolera `lamp_hidden_px` (3 px) e, se houver mais postes que vagas (`MAX_POOLS`), sai o mais longe. Testes em `tests/integration/test_lamp_pools.gd`.
+- Na tempestade o círculo de luz do poste deixa a areia com a cor seca e o asfalto mais claro (`STORM_LAMP`), para aparecer na chuva.
