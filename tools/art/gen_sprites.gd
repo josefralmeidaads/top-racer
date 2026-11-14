@@ -89,6 +89,11 @@ static func sprites() -> Dictionary[String, PixelCanvas]:
 	sized["pit/fuel_gauge.png"] = Pit.gauge_under()
 	sized["pit/fuel_gauge_fill.png"] = Pit.gauge_fill(false)
 	sized["pit/fuel_gauge_reserve.png"] = Pit.gauge_fill(true)
+	sized["pit/crew.png"] = Pit.crew_sheet()
+	sized["pit/loose_tire.png"] = Pit.loose_tire()
+	sized["pit/nitro_bottle.png"] = Pit.nitro_bottle()
+	sized["pit/fuel_rig.png"] = Pit.fuel_rig()
+	sized["pit/car_shadow.png"] = Pit.car_shadow()
 	for path: String in out:
 		if path.begins_with("background"):
 			sized[path] = out[path]

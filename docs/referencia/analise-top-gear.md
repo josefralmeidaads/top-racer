@@ -70,6 +70,8 @@ A ficha mostra 4 eixos: velocidade máxima, 0–100 km/h, aderência, consumo. M
 
 A banda de rodagem do carro do jogador alterna entre 2 estados (faixa clara visível ou não) num ritmo proporcional à velocidade: ~9 trocas/s a 37 km/h, ~17/s a 63 km/h, ~29/s a 104 km/h, ~38/s a 137 km/h, ~43/s a 152 km/h, ~45/s a 162 km/h — cerca de **0,28 troca por segundo a cada km/h**. Parado, não troca. No TOP_RACER: 3 fases com linhas que descem (dá direção ao giro), mesmo ritmo, teto de 50/s.
 
+**Proporção do pneu visto de trás** (emulador, 2026-11-14, só composição): o carro do jogador tem ~48 × 30 px e o pneu aparece só numa faixa de ~4 px sob a carroceria (~13% da altura). No TOP_RACER o pneu à mostra caiu de 25–28% para 19–21% (`car_model.gd`, `sill_y`; teste `test_car_art.gd`), mantendo a banda de rodagem animada visível.
+
 ## 6. Física e regras de corrida (medidas)
 
 - **Velocidade interna**: valor de 16 bits ≈ **42 unidades por km/h** (correlação 0,9999 com o painel).

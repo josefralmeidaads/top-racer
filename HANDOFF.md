@@ -1,6 +1,6 @@
 # HANDOFF — TOP_RACER (retomar em outra conta/sessão sem perder nada)
 
-Atualizado em 2026-11-14, 15h30. **Fonte única** para continuar exatamente daqui. Não repete os outros documentos: aponta para eles. Leia só o necessário (poupa tokens).
+Atualizado em 2026-11-14, 16h30. **Fonte única** para continuar exatamente daqui. Não repete os outros documentos: aponta para eles. Leia só o necessário (poupa tokens).
 
 ## Permissões (dadas pelo usuário, valem em qualquer conta/sessão)
 
@@ -19,9 +19,11 @@ Permissão **total**: git (commit, push, branch, merge, fetch, pull) sem pergunt
   - Postes acesos (lâmpada + luz no chão) onde o farol acende: noite, escuro, tempestade, túnel; não apagam com o carro andando (`RoadView.lamp_hidden_px`).
   - Escuro e noite iguais (decisão do usuário).
   - Nitro: um reflexo embaixo de cada chama; 4 escapes = chama maior no meio de cada par + reflexo maior (`CarSheet.paired_exhausts`, `nitro_flame_wide`, `nitro_glow_wide`); 2 e 1 escape como estão.
+- **Proporção do pneu** (2026-11-14, pedido do usuário): base da carroceria `sill_y = 5.5` (era 7); para-choque, difusor, escapes e ponto da chama relativos a ela. Pneu à mostra 19–21% da altura (original ~13%, medido no emulador); `tests/unit/test_car_art.gd`. Comparação: `carros_antes_agora.png`.
+- **Pit**: equipe de boxes (troca de pneus, mangueira, garrafa de nitro só visual), sombra do carro.
 - **Pneu**: 3 fases com linhas que descem, ritmo do original (0,28 troca/s por km/h, teto 50/s) — `docs/referencia/analise-top-gear.md` §5.1.
 - **Túnel**: `SegmentData.tunnel`, `TrackData.mark_tunnel`; `race.gd` põe `resources/weather/tunel.tres` na metade cuja câmera está no túnel. Prévia: `--tunnel=a:b`. Las Vegas não tem túnel.
-- **Testes:** 162 GUT passando; `smell_check` 0; arte: determinismo, paleta (92 cores), emenda ok.
+- **Testes:** 166 GUT passando; `smell_check` 0; arte: determinismo, paleta (92 cores), emenda ok.
 - **Último vídeo aprovado para revisão:** `revisao_sincronizada.mp4` (grade 7 cenários × 4 carros, mesmo quadro, normal + câmera lenta). Como refazer: seção "Vídeo de revisão" abaixo.
 
 ## Próximo passo
@@ -71,7 +73,7 @@ Permissão **total**: git (commit, push, branch, merge, fetch, pull) sem pergunt
 - **Commit** no clone com `user.name "José Almeida"` / `josefralmeidaads@users.noreply.github.com`, push com `-c push.negotiate=true`.
 - **Prévia com freada e nitro**: `xvfb-run -a -s "-screen 0 1280x1024x24" godot --path . --rendering-driver opengl3 --write-movie /tmp/p/f.png --fixed-fps 60 --quit-after 1160 -s res://tools/preview_drive.gd -- --car=azul --weather=escuro` (nitros nos quadros 520 e 900; com `--tunnel=110:150` o segundo nitro e a última freada caem dentro do túnel). ~30 s por clipe; a máquina da nuvem tem 2 núcleos (rodar 2 em paralelo). Num `xargs`, não passe argumento vazio (`''`): ele some e embaralha os outros.
 - **Vídeo de revisão completo**: `tools/preview_review.gd` (`--fixed-fps 60 --quit-after 1260`, `--tunnel=70:125`, `--ground=grass` para simular grama). Linha do tempo no cabeçalho do script.
-- **Rever o original no emulador** (só comportamento; a REA **não** aceita 65816, só 6502): `pip install stable-retro numpy pillow`, copiar `tools/analise-original/{emu,vis,vis2,race}.py` para uma pasta à parte e rodar com `TG_ROM=<rom anexada>` (`new_race`, depois `campaign.wait_go(E)` para esperar a largada, depois `E.step(['X',...])` acelera e `E.screen()`; velocidade em `0x1E5A` ≈ km/h × 38). Rodar com `PYTHONPATH=<pasta dos scripts>`.
+- **Rever o original no emulador** (só comportamento e proporção; a REA **não** aceita 65816, só 6502). Se o PyPI estiver bloqueado (como em 2026-11-14): `git clone --depth 1 https://github.com/Farama-Foundation/stable-retro /tmp/stable-retro`, comentar no `CMakeLists.txt` todos os `add_core(...)` menos o `snes`, `cmake -S . -B build -DBUILD_TESTS=OFF -DBUILD_FBNEO=OFF -DBUILD_N64=OFF && make -C build -j2 stable_retro`, copiar `build/stable_retro/_retro.so` e `build/stable_retro/cores/*` para `stable_retro/`, envolver o `import RetroEnv` do `__init__.py` num try (sem gymnasium) e rodar com `PYTHONPATH=/tmp/stable-retro`. Senão: `pip install stable-retro numpy pillow`, copiar `tools/analise-original/{emu,vis,vis2,race}.py` para uma pasta à parte e rodar com `TG_ROM=<rom anexada>` (`new_race`, depois `campaign.wait_go(E)` para esperar a largada, depois `E.step(['X',...])` acelera e `E.screen()`; velocidade em `0x1E5A` ≈ km/h × 38). Rodar com `PYTHONPATH=<pasta dos scripts>`.
 - **Atualizar o PC do usuário** (pasta `C:\Users\Jose\Documents\TOP_RACER`, git local **sem credenciais** no ambiente do Claude): `git bundle create <saída>.bundle <commit_antigo>..main` → `device_commit_files` para a **raiz** da pasta (não dá para gravar em `.git`) → no `device_bash`: `git fetch ./x.bundle main:refs/remotes/origin/main && git merge --ff-only origin/main && rm x.bundle`. Para o git não deixar `.lock`, pedir **uma vez por sessão** a permissão de apagar na pasta (`device_request_delete_permission`). O usuário também pode só rodar `git pull` no PowerShell.
 - **Referência do original**: só **composição** (proporções, escala, densidade), nunca pixels/cores/sprites (ADR-0002/0006; recusado com explicação ao usuário). Emulação: `pip install stable-retro numpy pillow`, scripts de `tools/analise-original/` com `TG_ROM` apontando para a ROM que o usuário anexar. A REA/Ghidra **não lê** o 65816 do SNES.
 
@@ -95,7 +97,7 @@ Permissão **total**: git (commit, push, branch, merge, fetch, pull) sem pergunt
 Leia HANDOFF.md e CLAUDE.md do TOP_RACER e siga-os. Responda sempre em português do Brasil.
 Você tem permissão total (git: commit, push, branch, merge, pull; baixar e instalar o que
 precisar, incluindo o Godot 4.7.2 Linux; apagar arquivos na minha pasta). Clone o repo, rode
-os testes GUT headless e confirme que os 162 passam. Depois faça o ticket 08 da fatia vertical (pilotos IA e rival) com
+os testes GUT headless e confirme que os 166 passam. Depois faça o ticket 08 da fatia vertical (pilotos IA e rival) com
 TDD, simule, me mande prévias, e então code-review, ticket done, commit, push e atualize
 minha pasta local pelo bundle.
 ```

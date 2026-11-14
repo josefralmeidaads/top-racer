@@ -22,7 +22,15 @@ Entrada pelo trecho de pit da `TrackData`; troca para a **cena de pit vista de c
     │   └── PitScene (Node2D, pit_scene.tscn, pit_scene.gd) ← criada no `pit_entered`, liberada no `pit_exited`
     │       ├── World (Node2D)                             ← rola para seguir o carro na saída
     │       │   ├── Ground (Sprite2D, pit/pit_ground.png)
-    │       │   └── Car (Sprite2D, pit/car_top_<id>.png)
+    │       │   ├── FuelRig (Sprite2D, pit/fuel_rig.png)       ← bomba de onde sai a mangueira
+    │       │   ├── Shadow (Sprite2D, pit/car_shadow.png)      ← segue o carro
+    │       │   ├── Car (Sprite2D, pit/car_top_<id>.png)
+    │       │   └── Crew (Node2D)                              ← equipe; recua quando o carro não está parado
+    │       │       ├── Hose (Line2D)                          ← só abastecendo
+    │       │       ├── NitroBottle (Sprite2D)                 ← sai e volta (só visual)
+    │       │       ├── TireCrewRear / TireCrewFront (Sprite2D, pit/crew.png, 5 poses)
+    │       │       ├── Fueler / NitroCrew (Sprite2D, pit/crew.png)
+    │       │       └── TireRear / TireFront (Sprite2D, pit/loose_tire.png) ← pneu puxado
     │       └── FuelGauge (TextureProgressBar, de baixo para cima)
     └── BottomView/SubViewport/RoadView                    ← continua normal
 
@@ -58,3 +66,7 @@ Entrada pelo trecho de pit da `TrackData`; troca para a **cena de pit vista de c
 - Cena: metade de cima vira a vista de cima (a de baixo continua). Arte placeholder nossa gerada por script: asfalto, setas, caixa e "STOP" pintados, zebra amarela e preta, pneus empilhados, galão, caixa de ferramentas, carro de cada cor visto de cima, medidor F/E.
 - Testes: 9 no simulador + 3 da cena de pit + 1 da corrida (162 no total). Prévia `pit_stop.mp4`.
 - Pendências (não bloqueiam): a cena de pit não muda com o clima (noite/chuva) nem tem som; a entrada do pit lane ainda não tem a parede de pneus separando da pista; o rival e a IA vão ao pit no ticket 08.
+
+### 2026-11-14 — polimento pedido pelo usuário (Claude)
+- Equipe de boxes nossa (macacão laranja, capacete branco), gerada por script: dois mecânicos trocam os pneus de baixo (parafusadeira → recuam segurando o pneu → põem o novo → apertam), um abastece com a mangueira da bomba e um troca a garrafa de nitro atrás do carro. Só trabalham com o carro parado; na entrada e na saída ficam afastados. Linha do tempo pura e testada (`PitScene.tire_pull_px`, `tire_pose`, `bottle_pull_px`).
+- Sombra sob o carro. A garrafa de nitro é **só visual**: a recarga no pit foi recusada no grill-me (Q10); confirmar com o usuário se ele quer mudar isso.

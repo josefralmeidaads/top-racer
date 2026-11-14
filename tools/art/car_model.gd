@@ -57,7 +57,10 @@ class Shape:
 	var half_w := 24.0
 	var front_z := 70.0
 	var front_axle_z := 52.0
-	var sill_y := 7.0
+	## Base da carroceria: o pneu aparece só abaixo dela (≈ 20% da altura do carro visto de
+	## trás; o original mostra ~13%, medido no emulador em 2026-11-14). Para-choque, difusor,
+	## escapes e o ponto da chama do nitro acompanham esta altura.
+	var sill_y := 5.5
 	var rear_top := 15.0
 	var nose_top := 13.0
 	var nose_inset := 3.0
@@ -218,7 +221,7 @@ static func render(id: StringName, yaw_deg: float, pitch_deg: float, phase: int)
 	if s.exhausts.size() == 4:
 		flames = [(s.exhausts[0] + s.exhausts[1]) / 2.0, (s.exhausts[2] + s.exhausts[3]) / 2.0]
 	for x in flames:
-		r.exhausts.append(_screen(_view(Vector3(x, 5.5, REAR_Z), yaw_deg, pitch_deg)))
+		r.exhausts.append(_screen(_view(Vector3(x, s.sill_y - 1.5, REAR_Z), yaw_deg, pitch_deg)))
 	for side in [-1.0, 1.0]:
 		var tx: float = side * (s.half_w + 0.4 - s.wheel_w / 2.0)
 		r.rear_tires.append(_screen(_view(Vector3(tx, 1.0, -2.0), yaw_deg, pitch_deg)))
@@ -450,11 +453,11 @@ static func _rear_face(f: Array[Face], s: Shape) -> void:
 			if s.lamp_slats:
 				f.append(_rect_rear(side * s.lamp_outer, side * s.lamp_inner, 11.0, 11.5, z, Mat.DARK, 0.8))
 	f.append(_rect_rear(-5.5, 5.5, 9.5, 12.5, z, Mat.PLATE, 0.6))
-	f.append(_rect_rear(-hw, hw, s.sill_y, 8.0, z, Mat.RIM if s.chrome_bumper else Mat.TRIM))
+	f.append(_rect_rear(-hw, hw, s.sill_y, s.sill_y + 1.0, z, Mat.RIM if s.chrome_bumper else Mat.TRIM))
 	f.append(_rect_rear(-11.0, 11.0, s.sill_y - 2.0, s.sill_y, z + 1.0, Mat.TRIM))
 	for x in s.exhausts:
-		f.append(_rect_rear(x - 2.0, x + 2.0, 4.5, 6.5, z - 0.2, Mat.PIPE, 0.8))
-		f.append(_rect_rear(x - 1.0, x + 1.0, 5.0, 6.0, z - 0.3, Mat.DARK, 1.0))
+		f.append(_rect_rear(x - 2.0, x + 2.0, s.sill_y - 2.5, s.sill_y - 0.5, z - 0.2, Mat.PIPE, 0.8))
+		f.append(_rect_rear(x - 1.0, x + 1.0, s.sill_y - 2.0, s.sill_y - 1.0, z - 0.3, Mat.DARK, 1.0))
 
 
 static func _rect_rear(x0: float, x1: float, y0: float, y1: float, z: float, mat: int, bias: float = 0.4) -> Face:
