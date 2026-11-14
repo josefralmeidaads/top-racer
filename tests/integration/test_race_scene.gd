@@ -16,10 +16,11 @@ func test_duas_metades_de_256x112_cada_uma_com_a_sua_pista() -> void:
 		assert_gt(roadside.item_count(), 10, "%s desenha objetos de beira" % nome)
 
 
-func test_a_camera_percorre_a_pista_e_da_a_volta() -> void:
+func test_a_camera_do_rival_percorre_a_pista_e_da_a_volta() -> void:
+	# até o ticket 08 a metade de baixo não tem carro: a câmera anda sozinha
 	var race: Node = add_child_autofree(RACE_SCENE.instantiate())
 	await wait_process_frames(2)
-	var view: RoadView = race.get_node("TopView/SubViewport/RoadView")
+	var view: RoadView = race.get_node("BottomView/SubViewport/RoadView")
 	var z0 := view.camera.z_m
 	await wait_process_frames(30)
 	assert_gt(view.camera.z_m, z0, "andou")
@@ -27,6 +28,67 @@ func test_a_camera_percorre_a_pista_e_da_a_volta() -> void:
 	await wait_process_frames(30)
 	var road: RoadRenderer = view.get_node("Road")
 	assert_gt(road.strip_count(), 20, "continua desenhando depois da linha de chegada")
+
+
+func test_carro_do_jogador_na_metade_de_cima_antes_da_chuva_e_da_troca_de_paleta() -> void:
+	var race: Node = add_child_autofree(RACE_SCENE.instantiate())
+	await wait_process_frames(1)
+	var view: Node = race.get_node("TopView/SubViewport/RoadView")
+	var layer := view.get_node("CarLayer")
+	assert_not_null(layer.get_node_or_null("PlayerCar"), "o carro está na metade de cima")
+	assert_gt(layer.get_index(), view.get_node("Roadside").get_index(), "por cima dos objetos de beira")
+	assert_lt(layer.get_index(), view.get_node("Rain").get_index(), "a chuva cai na frente dele")
+	assert_lt(layer.get_index(), view.get_node("Weather").get_index(), "e o clima troca as cores dele também")
+
+
+func test_acelerar_anda_e_a_camera_segue_o_carro() -> void:
+	var race: Node = add_child_autofree(RACE_SCENE.instantiate())
+	await wait_process_frames(1)
+	Input.action_press("accelerate")
+	Input.action_press("steer_right")
+	await wait_process_frames(40)
+	Input.action_release("accelerate")
+	Input.action_release("steer_right")
+	var car: CarState = race.simulator().get_car_state(RaceSimulator.PLAYER_INDEX)
+	var view: RoadView = race.get_node("TopView/SubViewport/RoadView")
+	assert_gt(car.speed_kmh, 0.0, "acelerou")
+	assert_gt(car.x, 0.0, "virou à direita")
+	assert_almost_eq(view.camera.z_m, car.track_z_m - view.settings.car_distance_m, 0.001, "câmera atrás do carro")
+	assert_almost_eq(view.camera.x, car.x, 0.001, "câmera na linha do carro")
+
+
+func test_piloto_automatico_dirige_pela_pista() -> void:
+	var race: Node = RACE_SCENE.instantiate()
+	race.autopilot = true
+	add_child_autofree(race)
+	await wait_process_frames(600)
+	var car: CarState = race.simulator().get_car_state(RaceSimulator.PLAYER_INDEX)
+	assert_gt(car.track_z_m, 0.0)
+	assert_false(car.offroad)
+
+
+func test_farois_saem_da_frente_do_carro_e_viram_com_ele() -> void:
+	var race: Node = add_child_autofree(RACE_SCENE.instantiate())
+	await wait_process_frames(1)
+	var ev := InputEventAction.new()
+	ev.action = "weather_next"
+	ev.pressed = true
+	race._unhandled_input(ev)
+	var view: RoadView = race.get_node("TopView/SubViewport/RoadView")
+	assert_true(view.weather().headlights, "noite")
+	var player: Node2D = view.get_node("CarLayer/PlayerCar")
+	var mat := view.get_node("Weather").material as ShaderMaterial
+	await wait_process_frames(2)
+	var bottom: float = mat.get_shader_parameter("cone_bottom")
+	assert_lt(bottom, player.position.y, "a luz começa na frente do carro, não embaixo dele")
+	var reto: float = mat.get_shader_parameter("cone_top_x")
+	Input.action_press("accelerate")
+	Input.action_press("steer_left")
+	await wait_process_frames(10)
+	var virando: float = mat.get_shader_parameter("cone_top_x")
+	Input.action_release("accelerate")
+	Input.action_release("steer_left")
+	assert_lt(virando, reto, "o facho vira com o volante")
 
 
 func test_o_calor_nao_deforma_os_objetos_de_beira() -> void:
@@ -55,6 +117,7 @@ func test_troca_de_clima_nas_duas_metades() -> void:
 	assert_false(top.get_node("Dust").emitting, "sem poeira na chuva")
 	await wait_process_frames(3)
 	assert_gt(top.get_node("Road").strip_count(), 20, "a pista continua sendo desenhada")
+	assert_eq(race.simulator().condition(), TuningData.Condition.WET, "chuva molha o asfalto do simulador")
 
 
 func test_troca_de_paleta_le_a_tela_depois_dos_objetos() -> void:

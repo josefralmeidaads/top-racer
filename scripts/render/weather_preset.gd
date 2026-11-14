@@ -19,6 +19,9 @@ extends Resource
 ## O que rola pela pista com o vento.
 enum Roller { NONE, TUMBLEWEED, SNOW }
 
+## Asfalto (seco, molhado ou gelo): muda a aderência no simulador.
+@export var condition: TuningData.Condition = TuningData.Condition.DRY
+
 @export_group("Efeitos")
 @export var roller: Roller = Roller.NONE
 @export var dust: bool = false

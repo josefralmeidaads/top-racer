@@ -28,6 +28,8 @@ enum {
 	SNOW, SNOW_SHADE, ICE_ROAD, ICE_ROAD_LIGHT, FROST_GREEN,
 	FLASH,
 	WINDOW_WARM, WINDOW_ORANGE, WET_GLINT,
+	# carro (ticket 04): brilho da lataria vermelha, lanterna e luz de freio
+	CAR_RED_LIGHT, TAIL_LIGHT, BRAKE_LIGHT,
 }
 
 const NAMES: Array[String] = [
@@ -52,6 +54,7 @@ const NAMES: Array[String] = [
 	"snow", "snow_shade", "ice_road", "ice_road_light", "frost_green",
 	"flash",
 	"window_warm", "window_orange", "wet_glint",
+	"car_red_light", "tail_light", "brake_light",
 ]
 
 ## Canais de 5 bits (R, G, B).
@@ -97,6 +100,9 @@ const RGB5: Array[Vector3i] = [
 	# janelas da cidade (de dia quase iguais à fachada; à noite o clima as acende) e
 	# reflexo no asfalto molhado
 	Vector3i(18, 21, 29), Vector3i(19, 21, 28), Vector3i(24, 27, 31),
+	# carro: lanterna de dia quase igual ao vermelho (apagada); à noite e na chuva o
+	# clima a mantém acesa. A luz de freio é sempre acesa.
+	Vector3i(31, 11, 9), Vector3i(31, 5, 7), Vector3i(31, 21, 17),
 ]
 
 static var _colors := PackedColorArray()

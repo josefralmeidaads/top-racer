@@ -52,6 +52,8 @@ func _init() -> void:
 	theme.tumbleweed_height_m = 0.9
 	theme.dust_color = Pal.color(Pal.SAND_LIGHT)
 	theme.heat_haze = true
+	theme.ground = RoadTheme.Ground.SAND
+	theme.ground_debris = PackedColorArray([Pal.color(Pal.SAND_LIGHT), Pal.color(Pal.BONE), Pal.color(Pal.SAND_DARK)])
 	for entry: Array in BACKDROPS:
 		var layer := BackdropLayer.new()
 		layer.texture = load(SPRITES + "background/" + entry[0])

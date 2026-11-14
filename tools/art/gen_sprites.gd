@@ -9,6 +9,7 @@ extends SceneTree
 const Pal := preload("res://scripts/art/top_racer_palette.gd")
 const Background := preload("res://tools/art/desert_background.gd")
 const Props := preload("res://tools/art/desert_props.gd")
+const Car := preload("res://tools/art/car_art.gd")
 
 const SPRITES: String = "res://assets/sprites/"
 const PALETTE_DIR: String = "res://assets/palette/"
@@ -73,6 +74,8 @@ static func sprites() -> Dictionary[String, PixelCanvas]:
 		"particles/splash_sheet.png": Props.impact_sheet(Pal.GREY_LIGHT, Pal.WHITE),
 		"particles/snow_impact_sheet.png": Props.impact_sheet(Pal.SNOW_SHADE, Pal.WHITE),
 		"particles/snow_drift.png": streak,
+		"particles/puff.png": Car.puff(),
+		"cars/player_rear.png": Car.rear_sheet(),
 	}
 	for path: String in out:
 		if path.begins_with("background"):

@@ -26,10 +26,11 @@ func test_os_seis_climas_existem_com_mapa_completo() -> void:
 func test_arido_nao_muda_nada() -> void:
 	var w := _clima(&"arido")
 	for i in P.count():
-		if i == P.LAMP:
+		if i in [P.LAMP, P.TAIL_LIGHT]:
 			continue
 		assert_eq(w.palette_map[i], i, "%s igual" % P.NAMES[i])
 	assert_eq(w.palette_map[P.LAMP], P.GREY_LIGHT, "de dia a lâmpada do poste fica apagada")
+	assert_eq(w.palette_map[P.TAIL_LIGHT], P.CAR_RED_LIGHT, "e a lanterna do carro também")
 	assert_true(w.roller == WeatherPreset.Roller.TUMBLEWEED and w.dust and w.heat_haze)
 	assert_false(w.rain or w.snow or w.lightning or w.headlights)
 
@@ -43,6 +44,7 @@ func test_noite_escurece_tudo_menos_luzes_e_placas_refletivas() -> void:
 			assert_lte(_lum(w.palette_map[i]), _lum(i) + 0.01, "%s: %s não clareia" % [nome, P.NAMES[i]])
 		assert_lt(_lum(w.palette_map[P.SKY_HAZE]), _lum(P.SKY_HAZE) * 0.3, "%s: céu noturno (menos de 30%% do dia)" % nome)
 		assert_eq(w.palette_map[P.LAMP], P.LAMP, "%s: lâmpada acesa" % nome)
+		assert_eq(w.palette_map[P.TAIL_LIGHT], P.TAIL_LIGHT, "%s: lanterna do carro acesa" % nome)
 	assert_true(_clima(&"noite").headlights, "noite com faróis")
 	assert_false(_clima(&"escuro").headlights, "pista escura sem faróis")
 	var noite := _clima(&"noite")
@@ -56,6 +58,10 @@ func test_chuva_molha_asfalto_e_areia() -> void:
 		assert_true(w.palette_map[P.SAND] in [P.WET_SAND, P.WET_SAND_DARK], "%s: areia molhada" % nome)
 		assert_true(w.rain, "%s: chove" % nome)
 		assert_false(w.roller != WeatherPreset.Roller.NONE or w.dust or w.heat_haze)
+		assert_eq(w.condition, TuningData.Condition.WET, "%s: asfalto molhado no simulador (aderência)" % nome)
+	assert_eq(_clima(&"gelo").condition, TuningData.Condition.ICE, "gelo escorrega")
+	for nome in [&"arido", &"noite", &"escuro"]:
+		assert_eq(_clima(nome).condition, TuningData.Condition.DRY, "%s: seco" % nome)
 	assert_true(_clima(&"tempestade").lightning, "tempestade com raios")
 	assert_false(_clima(&"chuva").lightning)
 	var t := _clima(&"tempestade")

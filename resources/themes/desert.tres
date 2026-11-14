@@ -381,6 +381,7 @@ object_heights_m = Dictionary[StringName, float]({
 &"rock": 1.8,
 &"street_lamp": 8.0
 })
+ground_debris = PackedColorArray(1, 0.87058824, 0.5803922, 1, 0.9372549, 0.9372549, 0.87058824, 1, 0.8392157, 0.6117647, 0.32156864, 1)
 tumbleweed_frames = Array[ExtResource("6_rs8a2")]([SubResource("Resource_hsbw8"), SubResource("Resource_hbdvj"), SubResource("Resource_h2njg"), SubResource("Resource_okata")])
 snow_roller_frames = Array[ExtResource("6_rs8a2")]([SubResource("Resource_jsypc"), SubResource("Resource_xr5vo"), SubResource("Resource_njdty"), SubResource("Resource_nbxos")])
 dust_color = Color(1, 0.87058824, 0.5803922, 1)

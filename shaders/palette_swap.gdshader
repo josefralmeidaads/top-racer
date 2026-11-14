@@ -12,9 +12,13 @@ uniform sampler2D lookup : filter_nearest;
 uniform sampler2D maps : filter_nearest;
 uniform bool flash = false;
 uniform bool headlights = false;
-// Facho dos faróis (px): x = centro, y = linha de cima, z = meia largura no pé da tela,
-// w = meia largura na linha de cima.
+// Facho dos faróis (px): x = centro embaixo (na frente do carro), y = linha de cima (o
+// alcance), z = meia largura embaixo, w = meia largura em cima. O facho vai de
+// `cone_bottom` (a frente do carro) até `cone.y`; em cima o centro fica em `cone_top_x`
+// (vira com o volante).
 uniform vec4 cone = vec4(128.0, 60.0, 110.0, 14.0);
+uniform float cone_bottom = 112.0;
+uniform float cone_top_x = 128.0;
 uniform float view_height = 112.0;
 // Luz dos postes visíveis: para cada um, a luminária (x, y) e o círculo no chão
 // (x, y do centro; raios x, y). O facho desce da luminária, alargando, até o círculo.
@@ -41,12 +45,12 @@ vec3 mapped(int i, int row) {
 }
 
 bool in_cone(vec2 px) {
-	if (px.y < cone.y) {
+	if (px.y < cone.y || px.y > cone_bottom) {
 		return false;
 	}
-	float t = (px.y - cone.y) / max(view_height - cone.y, 1.0);
+	float t = (px.y - cone.y) / max(cone_bottom - cone.y, 1.0);
 	float half_w = mix(cone.w, cone.z, t);
-	float d = abs(px.x + 0.5 - cone.x);
+	float d = abs(px.x + 0.5 - mix(cone_top_x, cone.x, t));
 	if (d < half_w - 2.0) {
 		return true;
 	}

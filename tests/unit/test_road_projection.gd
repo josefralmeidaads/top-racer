@@ -134,3 +134,30 @@ func test_linha_da_tela_interpola_a_faixa_em_perspectiva() -> void:
 	# metade das linhas ainda não se chegou à metade da distância (z = média harmônica).
 	assert_lt(meio.z, 0.5, "na metade da tela, menos da metade do segmento")
 	assert_gt(meio.z, 0.0)
+
+
+func test_altura_do_chao_interpola_dentro_do_segmento() -> void:
+	var pista := TrackBuilder.new().add_straight(10).add_hill(10, 10.0).add_straight(10).build()
+	assert_eq(RoadProjection.ground_height_at(pista, 25.0), 0.0, "na reta, chão no zero")
+	var topo := RoadProjection.ground_height_at(pista, 20 * TrackData.SEGMENT_LENGTH_M + 1.0)
+	assert_almost_eq(topo, 10.0, 0.001, "depois do morro, no alto")
+	var meio := RoadProjection.ground_height_at(pista, 15 * TrackData.SEGMENT_LENGTH_M)
+	assert_between(meio, 2.0, 8.0, "no meio da subida, no meio do caminho")
+
+
+func test_camera_medida_do_chao_sob_o_carro_mantem_o_carro_no_asfalto_nos_morros() -> void:
+	# como nos jogos de 16 bits, a altura da câmera é medida do chão sob o carro: o pé do
+	# carro fica sempre na mesma linha da tela, sobre a pista, na subida e na crista
+	var pista := TrackBuilder.new().add_straight(10).add_hill(20, 15.0).add_hill(20, -15.0).add_straight(10).build()
+	var p := _projecao()
+	var camera := RoadCamera.new()
+	camera.height_ref_ahead_m = 3.8
+	var linhas: Array[float] = []
+	for z in [2.0, 60.0, 100.0, 150.0, 200.0, 230.0]:
+		camera.z_m = z
+		linhas.append(p.ground_y_ahead(pista, camera, 3.8))
+	for y in linhas:
+		assert_almost_eq(y, linhas[0], 0.01, "pé do carro na mesma linha")
+	var sem_ref := RoadCamera.new()
+	sem_ref.z_m = 200.0
+	assert_ne(snappedf(p.ground_y_ahead(pista, sem_ref, 3.8), 0.1), snappedf(linhas[0], 0.1), "medindo do chão sob a câmera, a descida o tiraria do lugar")

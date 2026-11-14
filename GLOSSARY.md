@@ -19,6 +19,10 @@ Termos do domínio. Use estes nomes no código, nos tickets e nos testes.
 | **Pit stop** | Parada para reabastecer, mostrada numa cena vista de cima. | — |
 | **Fora da pista** | Superfície fora do asfalto; impõe teto de velocidade. | off-road |
 | **Empurrão** | Deslocamento lateral temporário após batida. | knockback |
+| **Centrífuga** | Deslocamento para fora da curva, crescente com a velocidade; esterçar compensa. | derrapagem |
+| **Aderência** | Quanto o pneu segura, pela condição do asfalto (seco, molhado, gelo). | grip (em texto) |
+| **Pneu cantando** | Arrancada, curva com G forte ou freada forte: solta fumaça branca. | burnout |
+| **Piloto automático** | `Autopilot`: dirige pela linha lateral alvo; base da IA. | bot |
 | **Câmbio** | AUTO ou MANUAL, 5 marchas. | transmissão |
 | **Ficha do carro** | Velocidade máxima, 0–100, aderência, consumo. | atributos |
 | **Classificar** | Terminar na zona de corte (≤5º por padrão) e seguir na campanha. | passar de fase |

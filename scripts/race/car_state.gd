@@ -2,9 +2,28 @@ class_name CarState
 extends RefCounted
 ## Estado de um carro dentro do simulador. As cenas só leem.
 
+enum Gearbox { AUTO, MANUAL }
+
 var spec: CarSpec
+var gearbox: Gearbox = Gearbox.AUTO
 var speed_kmh: float = 0.0
 ## Marcha atual, de 1 a 5.
 var gear: int = 1
+## Rotação do motor de 0 (marcha lenta) a 1 (limite da marcha).
+var rpm: float = 0.0
 ## Distância percorrida na pista, em metros.
 var track_z_m: float = 0.0
+## Posição lateral em meias larguras de pista: -1 borda esquerda, +1 borda direita.
+var x: float = 0.0
+## Quanto o carro anda de lado (meias larguras/s): volante + centrífuga + empurrão.
+var lateral_speed: float = 0.0
+## Fora do asfalto (e fora da faixa do pit): velocidade limitada.
+var offroad: bool = false
+## O que o piloto fez neste passo (a cena desenha o carro virando e a luz de freio).
+var steer: float = 0.0
+var braking: bool = false
+var accelerating: bool = false
+## Pneu cantando: arrancada, curva com G forte ou freada forte (fumaça branca).
+var tire_squeal: bool = false
+## Empurrão lateral de uma batida, em meias larguras por segundo (0 = nenhum).
+var push: float = 0.0

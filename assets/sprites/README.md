@@ -28,6 +28,7 @@ GODOT=/caminho/godot tools/art/generate.sh --verify
 | `tools/art/desert_background.gd` | Céu com sol, nuvens, cidade e serra ao longe, mesas e dunas (512 px, emendam sem costura) |
 | `tools/art/desert_props.gd` | Cactos (3), pedra e rocha grande, arbusto, poste, placas de curva e do pit, outdoors, palha seca (4 quadros) |
 | `tools/art/make_desert_theme.gd` | Gera `resources/themes/desert.tres` (cores do chão da paleta, camadas, alturas dos objetos) |
+| `tools/art/car_art.gd` | Carro do jogador visto de trás (placeholder do ticket 04) e a baforada `puff` das partículas dos pneus |
 | `tools/art/check_palette.gd` | Verificador: todo pixel é transparente ou uma cor da paleta |
 | `tools/art/check_tiling.gd` | Verificador: cada camada pintada em x e x + 512 bate pixel a pixel |
 
@@ -67,10 +68,21 @@ A poeira (`CPUParticles2D` na `RoadView`, cor `sand_light`) e o tremor de calor 
 | `raindrop.png` | 1×4 | pingo de chuva (diagonal) |
 | `splash.png` | 3×2 | respingo no asfalto |
 | `snowflake.png` | 2×2 | floco de neve |
+| `puff.png` | 4×4 | baforada branca (máscara): a partícula tinge com uma cor da paleta (fumaça do pneu, areia, água) |
+
+## Carro do jogador (`cars/player_rear.png`)
+
+Placeholder do ticket 04 (os 4 carros finais são do ticket 14): cupê esportivo em cunha visto de trás, desenho nosso, sem marca nem modelo real. Folha de 6×4 quadros de 52×30, pé do carro na base do quadro, desenhado em 1:1 a `RoadViewSettings.car_distance_m` (3,8 m) da câmera.
+
+- Coluna = (inclinação + 1) × 2 + fase do pneu: inclinação −1/0/+1 vira a carroceria e mostra a lateral; o **pneu é largo e baixo** sob o para-choque, com a banda de rodagem em 2 fases que alternam conforme a velocidade (até 18 Hz), como a composição observada no original (só comportamento, ADR-0002).
+- Linha 0 normal, 1 freando (luz de freio e 3ª luz), 2 pneu sujo de grama, 3 sujo e freando.
+- Cores próprias: `car_red_light` (brilho), `tail_light` (lanterna: apagada de dia, acesa à noite e na chuva pela troca de paleta) e `brake_light` (sempre acesa).
+
+Partículas dos pneus (`scenes/player_car.tscn`, cores só da paleta, sorteadas por gradiente constante): fumaça branca com pneu cantando (arrancada, curva com G forte, freada forte; nitro no ticket 06), areia/grama/neve fora da pista (`RoadTheme.ground` e `ground_debris`; no gelo é sempre neve), água no asfalto molhado, pó no asfalto congelado e faíscas na batida. A grama suja o pneu, que limpa depois de alguns segundos no asfalto.
 
 ## Climas (troca de paleta)
 
-A cena é sempre desenhada com as cores do dia; no fim de cada metade, `shaders/palette_swap.gdshader` troca cada cor da paleta pela do clima (`resources/weather/*.tres`, gerados por `tools/art/make_weathers.gd`). Nada de arte duplicada: um cacto é o mesmo PNG de dia, à noite, na chuva e na neve. A lâmpada do poste de luz usa a cor `lamp`, que o clima deixa apagada de dia e acesa à noite. A paleta tem 67 cores (as 23 últimas existem para os climas).
+A cena é sempre desenhada com as cores do dia; no fim de cada metade, `shaders/palette_swap.gdshader` troca cada cor da paleta pela do clima (`resources/weather/*.tres`, gerados por `tools/art/make_weathers.gd`). Nada de arte duplicada: um cacto é o mesmo PNG de dia, à noite, na chuva e na neve. A lâmpada do poste de luz usa a cor `lamp`, que o clima deixa apagada de dia e acesa à noite. A paleta tem 73 cores (23 existem para os climas e as 3 últimas para o carro).
 
 ## Objetos de beira (`roadside/<tipo>/<percentual>.png`)
 
@@ -90,6 +102,6 @@ A cena é sempre desenhada com as cores do dia; no fim de cada metade, `shaders/
 | `sign_pits.png` | 48×44 | 3,5 m | `pit_sign` |
 | `billboard_cola.png` / `billboard_casino.png` / `billboard_motel.png` | 64×48 | 7,5 m | outdoors com marcas inventadas |
 
-## Paleta — 67 cores
+## Paleta — 73 cores
 
 Fonte da verdade: `scripts/art/top_racer_palette.gd`. Exportada para `assets/palette/` (`.gpl` para GIMP/Aseprite/Pixelorama, `.hex`, `.png` 44×1). Ordem estável: novas cores entram no fim. Grupos: ink; céu (5); nuvens e sol (4); névoa da distância (3); mesas (4); areia (4); asfalto (3); zebra e faixa (3); cactos (4); madeira (3); metal (3); placa amarela (2); letreiros (3); arbusto seco (2).

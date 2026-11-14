@@ -8,6 +8,8 @@ extends SceneTree
 
 const P := preload("res://scripts/art/top_racer_palette.gd")
 const OUT := "res://resources/weather/"
+const COND_WET := TuningData.Condition.WET
+const COND_ICE := TuningData.Condition.ICE
 
 
 func _init() -> void:
@@ -25,10 +27,10 @@ func _init() -> void:
 	_save("arido", "Árido", day, day, day, day, {roller = tumble, dust = true, heat_haze = true})
 	_save("noite", "Noite com iluminação", night, lit, night, lamp, {headlights = true, lamp_pools = true})
 	_save("escuro", "Pista escura", night, night, night, lamp, {lamp_pools = true})
-	_save("chuva", "Chuva", rain, rain, rain, rain, {rain = true, wet_glints = true, wind_gusts = true})
+	_save("chuva", "Chuva", rain, rain, rain, rain, {rain = true, wet_glints = true, wind_gusts = true, condition = COND_WET})
 	_save("tempestade", "Tempestade", storm, storm, flash, storm,
-			{rain = true, lightning = true, wet_glints = true, wind_gusts = true})
-	_save("gelo", "Gelo", ice, ice, ice, ice, {snow = true, roller = snowball, snow_drift = true})
+			{rain = true, lightning = true, wet_glints = true, wind_gusts = true, condition = COND_WET})
+	_save("gelo", "Gelo", ice, ice, ice, ice, {snow = true, roller = snowball, snow_drift = true, condition = COND_ICE})
 	quit()
 
 
@@ -39,6 +41,8 @@ func _map(changes: Dictionary) -> PackedInt32Array:
 	for i in P.count():
 		m.append(i)
 	m[P.LAMP] = P.GREY_LIGHT
+	# lanterna traseira apagada (vermelho claro da lente); acesa onde o clima a mantém
+	m[P.TAIL_LIGHT] = P.CAR_RED_LIGHT
 	for k in changes:
 		m[k] = changes[k]
 	return m
@@ -75,6 +79,7 @@ const NIGHT := {
 	P.GREY_DARK: P.NIGHT_ROAD_DARK, P.GREY: P.GREY_DARK, P.GREY_LIGHT: P.GREY,
 	P.OLIVE: P.NIGHT_GREEN, P.OLIVE_LIGHT: P.NIGHT_GREEN,
 	P.LAMP: P.LAMP, P.WINDOW_WARM: P.LAMP, P.WINDOW_ORANGE: P.ORANGE,
+	P.CAR_RED_LIGHT: P.RED, P.TAIL_LIGHT: P.TAIL_LIGHT,
 }
 
 ## Sob os faróis: as cores do dia, um tom mais escuras no chão (o resto do quadro é noite).
@@ -87,6 +92,7 @@ const LIT := {
 	P.LAMP: P.LAMP, P.WINDOW_WARM: P.LAMP, P.WINDOW_ORANGE: P.ORANGE,
 	P.HAZE_DARK: P.NIGHT_SKY_TOP, P.HAZE: P.NIGHT_SILHOUETTE, P.HAZE_LIGHT: P.NIGHT_HAZE,
 	P.CLOUD_SHADE: P.NIGHT_SKY, P.CLOUD: P.NIGHT_HAZE, P.SUN: P.CLOUD_SHADE,
+	P.TAIL_LIGHT: P.TAIL_LIGHT,
 }
 
 ## Sob a luz de um poste à noite: tons quentes e baixos (nem noite, nem dia).
@@ -100,7 +106,7 @@ const LAMP_LIGHT := {
 	P.MESA_LIGHT: P.MESA_DARK, P.MESA: P.MESA_DARK, P.MESA_DARK: P.MESA_SHADOW,
 	P.ASPHALT_LIGHT: P.ASPHALT, P.ASPHALT: P.ASPHALT_DARK, P.ASPHALT_DARK: P.NIGHT_ROAD,
 	P.GREEN_HI: P.GREEN, P.GREEN_LIGHT: P.GREEN, P.GREEN: P.GREEN_DARK,
-	P.BONE: P.GREY_LIGHT, P.WHITE: P.BONE,
+	P.BONE: P.GREY_LIGHT, P.WHITE: P.BONE, P.TAIL_LIGHT: P.TAIL_LIGHT,
 }
 
 const RAIN := {
@@ -112,6 +118,7 @@ const RAIN := {
 	P.ASPHALT_LIGHT: P.WET_ROAD_SHEEN, P.ASPHALT: P.WET_ROAD, P.ASPHALT_DARK: P.WET_ROAD,
 	P.GREEN_HI: P.GREEN_LIGHT, P.GREEN_LIGHT: P.GREEN, P.GREEN: P.GREEN_DARK,
 	P.BONE: P.GREY_LIGHT, P.WINDOW_WARM: P.STORM_LIGHT, P.WINDOW_ORANGE: P.STORM_LIGHT,
+	P.TAIL_LIGHT: P.TAIL_LIGHT,
 }
 
 ## Tempestade: céu mais fechado que na chuva.

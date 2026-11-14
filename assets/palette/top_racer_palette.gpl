@@ -72,3 +72,6 @@ Columns: 8
 148 173 239	window_warm
 156 173 231	window_orange
 198 222 255	wet_glint
+255  90  74	car_red_light
+255  41  57	tail_light
+255 173 140	brake_light

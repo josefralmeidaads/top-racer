@@ -60,6 +60,9 @@ mouse_filter = 2
 unique_name_in_owner = true
 script = ExtResource("6_roadside")
 
+[node name="CarLayer" type="Node2D" parent="."]
+unique_name_in_owner = true
+
 [node name="Dust" type="CPUParticles2D" parent="."]
 unique_name_in_owner = true
 emitting = false

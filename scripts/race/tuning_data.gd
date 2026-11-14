@@ -2,6 +2,10 @@ class_name TuningData
 extends Resource
 ## Fonte única dos números de tuning (ADR-0003). Valores iniciais: análise §5–§6.
 ## Cada ticket acrescenta aqui só os campos que usa, junto com o teste de tuning dele.
+## Medidas laterais em meias larguras de pista (como `CarState.x`).
+
+## Condição do asfalto (vem do clima): muda a aderência.
+enum Condition { DRY, WET, ICE }
 
 @export var tick_rate_hz: int = 60
 
@@ -15,6 +19,83 @@ extends Resource
 @export var gear_accel_kmh_s: PackedFloat32Array = PackedFloat32Array([50.0, 33.0, 26.0, 18.0, 10.0])
 ## Velocidades em que o câmbio AUTO sobe de marcha (1→2, 2→3, 3→4, 4→5).
 @export var auto_shift_up_kmh: PackedFloat32Array = PackedFloat32Array([40.0, 77.0, 96.0, 130.0])
+## MANUAL: velocidade máxima da 1ª à 4ª (a 5ª vai até a máxima do carro). Acima das
+## trocas do AUTO: quem segura a marcha ganha aceleração (não medido).
+@export var manual_gear_top_kmh: PackedFloat32Array = PackedFloat32Array([62.0, 98.0, 128.0, 170.0])
+## Freio-motor ao reduzir acima do limite da marcha (não medido).
+@export var engine_brake_kmh_s: float = 40.0
+
+@export_group("Pedais")
+## Não medidos no original (o mesmo vale para os outros números marcados "não medido"):
+## escolhidos para frear de 220 a 0 em ~2 s.
+@export var brake_kmh_s: float = 110.0
+## Perda sem acelerar nem frear (não medido).
+@export var coast_kmh_s: float = 18.0
+
+@export_group("Direção e centrífuga")
+## Deslocamento lateral com o volante todo, a partir de `steer_full_kmh`; abaixo disso
+## cresce com a velocidade (parado, o carro não vai de lado).
+@export var steer_rate: float = 1.9
+@export var steer_full_kmh: float = 80.0
+## A curva empurra para fora `centrifugal` × curva × (v / centrifugal_ref_kmh)², por
+## segundo: sem esterçar, acima de ~150 km/h o carro sai pela tangente (análise §6).
+@export var centrifugal: float = 0.55
+@export var centrifugal_ref_kmh: float = 200.0
+## O carro não passa disto para os lados.
+@export var max_lateral: float = 3.5
+
+@export_group("Fora da pista")
+## Teto na areia, grama ou neve (análise §6: ~66 km/h; o carro não trava).
+@export var offroad_top_kmh: float = 66.0
+## Quão rápido o carro cai para o teto ao sair da pista (não medido).
+@export var offroad_decel_kmh_s: float = 160.0
+## Faixa do pit lane à direita do asfalto (a mesma largura que o render desenha).
+@export var pit_lane_width: float = 0.6
+
+@export_group("Colisão")
+## Meia largura do carro.
+@export var car_half_width: float = 0.18
+## Objetos de beira que são obstáculo e a meia largura de cada um (o resto, como arbusto
+## e rocha grande ao longe, o carro atravessa).
+@export var solid_objects: Dictionary[StringName, float] = {
+	&"cactus": 0.1, &"cactus_small": 0.08, &"cactus_barrel": 0.1, &"rock": 0.16,
+	&"pole": 0.05, &"street_lamp": 0.05, &"curve_sign_left": 0.12, &"curve_sign_right": 0.12,
+	&"pit_sign": 0.14, &"billboard_cola": 0.6, &"billboard_casino": 0.6, &"billboard_motel": 0.6,
+}
+## Velocidade que sobra ao bater num objeto de beira. Não medido: a análise §6 mediu
+## 157 → 66 km/h (×0,42) na batida entre carros (ticket 08); como fora da pista o carro
+## já está a ~66 km/h, o objeto tira menos.
+@export var object_hit_speed_factor: float = 0.6
+## Batida "de frente" (quase no mesmo x do objeto): o empurrão vai para dentro da pista.
+@export var head_on_tolerance: float = 0.05
+## Empurrão lateral: velocidade inicial, que cai a zero em `push_time_s` (~40 quadros).
+@export var push_speed: float = 2.0
+@export var push_time_s: float = 0.7
+
+@export_group("Aderência")
+## Por `Condition` (seco, molhado, gelo): divide a centrífuga, multiplica o freio e
+## metade do esterço e da aceleração.
+@export var grip: PackedFloat32Array = PackedFloat32Array([1.0, 0.8, 0.55])
+
+@export_group("Pneu cantando")
+## Arrancada: canta acelerando na 1ª abaixo disto.
+@export var squeal_launch_kmh: float = 25.0
+## Curva: canta quando a centrífuga passa disto (meias larguras/s) e o piloto esterça
+## contra ela: curva 2,0 acima de ~150 km/h, curva 2,5 acima de ~130 km/h.
+@export var squeal_centrifugal: float = 0.6
+## Freada: canta freando acima disto.
+@export var squeal_brake_kmh: float = 120.0
+
+
+@export_group("Piloto automático")
+## Quanto o volante corrige por meia largura de distância da linha alvo.
+@export var pilot_gain: float = 4.0
+## Amortecimento pela velocidade lateral (meias larguras/s).
+@export var pilot_damping: float = 0.25
+## Antecipa a curva: volante = curva à frente × (v / centrifugal_ref_kmh)² × isto
+## (≈ centrifugal / steer_rate: segura a curva sem erro no seco).
+@export var pilot_anticipation: float = 0.29
+@export var pilot_look_ahead_segments: int = 3
 
 
 func gear_count() -> int:
@@ -29,3 +110,12 @@ func gear_accel(gear: int) -> float:
 ## Velocidade em que o AUTO sai da marcha `gear` (1 a 4) para a seguinte.
 func shift_up_speed(gear: int) -> float:
 	return auto_shift_up_kmh[gear - 1]
+
+
+## Velocidade máxima da marcha `gear` no MANUAL para um carro de máxima `top_kmh`.
+func manual_gear_top(gear: int, top_kmh: float) -> float:
+	return manual_gear_top_kmh[gear - 1] if gear <= manual_gear_top_kmh.size() else top_kmh
+
+
+func grip_of(condition: Condition) -> float:
+	return grip[condition]

@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/scenes/race.gd" id="1_race"]
 [ext_resource type="PackedScene" path="res://scenes/road_view.tscn" id="2_view"]
@@ -9,9 +9,12 @@
 [ext_resource type="Resource" path="res://resources/weather/chuva.tres" id="7_w4"]
 [ext_resource type="Resource" path="res://resources/weather/tempestade.tres" id="8_w5"]
 [ext_resource type="Resource" path="res://resources/weather/gelo.tres" id="9_w6"]
+[ext_resource type="Resource" path="res://resources/tuning_padrao.tres" id="10_tuning"]
+[ext_resource type="PackedScene" path="res://scenes/player_car.tscn" id="11_car"]
 
 [node name="Race" type="Node2D"]
 script = ExtResource("1_race")
+tuning = ExtResource("10_tuning")
 weathers = Array[Resource]([ExtResource("4_w1"), ExtResource("5_w2"), ExtResource("6_w3"), ExtResource("7_w4"), ExtResource("8_w5"), ExtResource("9_w6")])
 
 [node name="TopView" type="SubViewportContainer" parent="."]
@@ -25,6 +28,8 @@ size = Vector2i(256, 112)
 render_target_update_mode = 4
 
 [node name="RoadView" parent="TopView/SubViewport" instance=ExtResource("2_view")]
+
+[node name="PlayerCar" parent="TopView/SubViewport/RoadView/CarLayer" instance=ExtResource("11_car")]
 
 [node name="BottomView" type="SubViewportContainer" parent="."]
 offset_top = 112.0
@@ -42,12 +47,21 @@ render_target_update_mode = 4
 [node name="WeatherLabel" type="Label" parent="."]
 unique_name_in_owner = true
 offset_left = 4.0
-offset_top = 98.0
+offset_top = 114.0
 offset_right = 252.0
-offset_bottom = 110.0
+offset_bottom = 126.0
 theme_override_font_sizes/font_size = 8
 text = "CLIMA"
 horizontal_alignment = 2
+
+[node name="CarLabel" type="Label" parent="."]
+unique_name_in_owner = true
+offset_left = 4.0
+offset_top = 2.0
+offset_right = 180.0
+offset_bottom = 14.0
+theme_override_font_sizes/font_size = 8
+text = "0 KM/H"
 
 [node name="Thunder" type="AudioStreamPlayer" parent="."]
 unique_name_in_owner = true

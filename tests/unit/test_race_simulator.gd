@@ -105,3 +105,266 @@ func _simulador_com(id: String) -> RaceSimulator:
 			return RaceSimulator.new(tuning, i)
 	fail_test("carro %s não existe no TuningData" % id)
 	return null
+
+
+# --- ticket 04: direção, freio, centrífuga, fora da pista, colisão ----------------------
+
+## Teto fora da pista (análise §6): ~66 km/h.
+const TETO_FORA_KMH := 66.0
+
+
+func test_esterçar_move_o_carro_para_o_lado() -> void:
+	var sim := RaceSimulator.new(tuning, tuning.reference_car_index, _reta(200))
+	_dirigir(sim, 4.0, 1.0, 0.0)
+	var x0 := sim.get_car_state(RaceSimulator.PLAYER_INDEX).x
+	_dirigir(sim, 0.4, 1.0, 1.0)
+	assert_gt(sim.get_car_state(RaceSimulator.PLAYER_INDEX).x, x0 + 0.1, "direita = x maior")
+	var x1 := sim.get_car_state(RaceSimulator.PLAYER_INDEX).x
+	_dirigir(sim, 0.4, 1.0, -1.0)
+	assert_lt(sim.get_car_state(RaceSimulator.PLAYER_INDEX).x, x1 - 0.1, "esquerda = x menor")
+
+
+func test_freio_para_o_carro_mais_rapido_que_soltar_o_acelerador() -> void:
+	var freando := RaceSimulator.new(tuning, tuning.reference_car_index, _reta(400))
+	var soltando := RaceSimulator.new(tuning, tuning.reference_car_index, _reta(400))
+	for sim: RaceSimulator in [freando, soltando]:
+		_dirigir(sim, 6.0, 1.0, 0.0)
+	var freio := CarInput.new()
+	freio.brake = true
+	freando.step(1.0, freio)
+	soltando.step(1.0, CarInput.new())
+	var v_freio := freando.get_car_state(RaceSimulator.PLAYER_INDEX).speed_kmh
+	var v_solto := soltando.get_car_state(RaceSimulator.PLAYER_INDEX).speed_kmh
+	assert_lt(v_solto, 140.0, "sem acelerar, o carro perde velocidade")
+	assert_lt(v_freio, v_solto - 40.0, "o freio tira bem mais")
+	freando.step(3.0, freio)
+	assert_eq(freando.get_car_state(RaceSimulator.PLAYER_INDEX).speed_kmh, 0.0, "e para (sem dar ré)")
+
+
+func test_em_curva_sem_esterçar_acima_de_150_o_carro_sai_da_pista() -> void:
+	var track := TrackBuilder.new().add_straight(100).add_curve(8, 14, 8, 2.0).add_straight(40).build()
+	var sim := RaceSimulator.new(tuning, tuning.reference_car_index, track)
+	var carro := sim.get_car_state(RaceSimulator.PLAYER_INDEX)
+	var input := _acelerando()
+	var max_x := 0.0
+	var v_na_curva := 0.0
+	while carro.track_z_m < 100 * TrackData.SEGMENT_LENGTH_M + 40 * 5.0:
+		sim.step(DT, input)
+		if v_na_curva == 0.0 and carro.track_z_m >= 100 * TrackData.SEGMENT_LENGTH_M:
+			v_na_curva = carro.speed_kmh
+		max_x = maxf(max_x, absf(carro.x))
+	assert_gt(v_na_curva, 150.0, "entrou na curva acima de 150 km/h")
+	assert_gt(max_x, 1.0, "a centrífuga levou o carro para fora (|x| > 1)")
+	assert_lt(carro.x, 0.0, "curva à direita empurra para fora, à esquerda")
+
+
+func test_esterçando_o_carro_segura_a_curva_mais_fechada_de_las_vegas_a_220() -> void:
+	var track := TrackBuilder.new().add_straight(160).add_curve(8, 16, 8, 2.5).add_straight(10).build()
+	var sim := RaceSimulator.new(tuning, tuning.reference_car_index, track)
+	var carro := sim.get_car_state(RaceSimulator.PLAYER_INDEX)
+	var piloto := Autopilot.new(track, tuning)
+	var pior := 0.0
+	while carro.track_z_m < track.length_m() - 20.0:
+		sim.step(DT, piloto.drive(carro))
+		if carro.track_z_m > 160 * TrackData.SEGMENT_LENGTH_M:
+			pior = maxf(pior, absf(carro.x))
+	assert_gt(carro.speed_kmh, 200.0)
+	assert_lt(pior, 1.0, "esterçando dá para fazer a curva sem sair da pista")
+
+
+func test_fora_da_pista_a_velocidade_converge_para_66() -> void:
+	var sim := RaceSimulator.new(tuning, tuning.reference_car_index, _reta(600))
+	var carro := sim.get_car_state(RaceSimulator.PLAYER_INDEX)
+	_dirigir(sim, 8.0, 1.0, 0.0)
+	assert_gt(carro.speed_kmh, 150.0, "chegou rápido")
+	while carro.x > -1.8:
+		sim.step(DT, _acelerando_e(-1.0))
+	assert_true(carro.offroad, "na areia")
+	_dirigir(sim, 4.0, 1.0, 0.0)
+	assert_almost_eq(carro.speed_kmh, TETO_FORA_KMH, 5.0, "de cima: cai para ~66")
+	var parado := RaceSimulator.new(tuning, tuning.reference_car_index, _reta(600))
+	while parado.get_car_state(0).x > -1.8:
+		parado.step(DT, _acelerando_e(-1.0))
+	_dirigir(parado, 10.0, 1.0, 0.0)
+	assert_almost_eq(parado.get_car_state(0).speed_kmh, TETO_FORA_KMH, 5.0, "de baixo: não passa de ~66")
+
+
+func test_o_pit_lane_nao_conta_como_fora_da_pista() -> void:
+	var track := TrackBuilder.new().add_straight(120).mark_pit(0, 119).build()
+	var sim := RaceSimulator.new(tuning, tuning.reference_car_index, track)
+	var carro := sim.get_car_state(RaceSimulator.PLAYER_INDEX)
+	while carro.x < 1.0 + tuning.pit_lane_width * 0.5:
+		sim.step(DT, _acelerando_e(1.0))
+	assert_false(carro.offroad, "na faixa do pit, à direita do asfalto")
+
+
+func test_bater_num_cacto_tira_velocidade_e_empurra_de_lado_por_07_s() -> void:
+	var track := TrackBuilder.new().add_straight(160).add_object(120, RoadsideObject.CACTUS, -1.4).build()
+	var sim := RaceSimulator.new(tuning, tuning.reference_car_index, track)
+	var carro := sim.get_car_state(RaceSimulator.PLAYER_INDEX)
+	var batidas: Array = []
+	sim.collision.connect(func(i: int, kind: StringName) -> void: batidas.append([i, kind]))
+	var antes := 0.0
+	while batidas.is_empty() and carro.track_z_m < 150 * TrackData.SEGMENT_LENGTH_M:
+		antes = carro.speed_kmh
+		# vai para a linha do cacto e segue reto
+		var steer := clampf((-1.4 - carro.x) * 4.0, -1.0, 1.0)
+		sim.step(DT, _acelerando_e(steer))
+	assert_eq(batidas.size(), 1, "bateu uma vez")
+	if batidas.is_empty():
+		return
+	assert_eq(batidas[0], [RaceSimulator.PLAYER_INDEX, RoadsideObject.CACTUS])
+	assert_almost_eq(carro.speed_kmh, antes * tuning.object_hit_speed_factor, 1.0, "perde velocidade na batida")
+	# empurrão: o carro anda de lado sozinho até parar, em ~0,7 s
+	var x := carro.x
+	var tempo := 0.0
+	var parado_em := -1.0
+	while tempo < 2.0:
+		sim.step(DT, _acelerando())
+		tempo += DT
+		if parado_em < 0.0 and absf(carro.x - x) < 1e-5:
+			parado_em = tempo
+		x = carro.x
+	assert_gt(carro.x, -1.4, "empurrado para longe do cacto (para dentro)")
+	assert_almost_eq(parado_em, 0.7, 0.1, "o empurrão some em ~0,7 s")
+
+
+func test_arbusto_nao_e_obstaculo() -> void:
+	var track := TrackBuilder.new().add_straight(60).add_object(30, RoadsideObject.BUSH, -1.4).build()
+	var sim := RaceSimulator.new(tuning, tuning.reference_car_index, track)
+	var batidas := [0]
+	sim.collision.connect(func(_i: int, _k: StringName) -> void: batidas[0] += 1)
+	var carro := sim.get_car_state(RaceSimulator.PLAYER_INDEX)
+	while carro.track_z_m < 40 * TrackData.SEGMENT_LENGTH_M:
+		sim.step(DT, _acelerando_e(clampf((-1.4 - carro.x) * 4.0, -1.0, 1.0)))
+	assert_eq(batidas[0], 0)
+
+
+# --- câmbio MANUAL ------------------------------------------------------------------------
+
+func test_manual_nao_troca_sozinho_e_limita_a_velocidade_pela_marcha() -> void:
+	var sim := RaceSimulator.new(tuning, tuning.reference_car_index, _reta(800))
+	sim.set_gearbox(RaceSimulator.PLAYER_INDEX, CarState.Gearbox.MANUAL)
+	var carro := sim.get_car_state(RaceSimulator.PLAYER_INDEX)
+	_dirigir(sim, 6.0, 1.0, 0.0)
+	assert_eq(carro.gear, 1, "sem trocar, fica na 1ª")
+	assert_almost_eq(carro.speed_kmh, tuning.manual_gear_top_kmh[0], 1.0, "no limite da 1ª")
+	assert_almost_eq(carro.rpm, 1.0, 0.02, "rotação no máximo")
+
+
+func test_manual_sobe_e_desce_marcha_pelos_botoes() -> void:
+	var sim := RaceSimulator.new(tuning, tuning.reference_car_index, _reta(800))
+	sim.set_gearbox(RaceSimulator.PLAYER_INDEX, CarState.Gearbox.MANUAL)
+	var carro := sim.get_car_state(RaceSimulator.PLAYER_INDEX)
+	var sobe := _acelerando()
+	sobe.gear_up = true
+	sim.step(0.5, sobe)
+	assert_eq(carro.gear, 2, "segurar o botão troca uma vez só")
+	sim.step(DT, _acelerando())
+	sim.step(DT, sobe)
+	assert_eq(carro.gear, 3, "soltou e apertou de novo: troca de novo")
+	var desce := _acelerando()
+	desce.gear_down = true
+	sim.step(DT, _acelerando())
+	sim.step(DT, desce)
+	assert_eq(carro.gear, 2)
+
+
+func test_reduzir_em_alta_segura_o_carro_no_limite_da_marcha() -> void:
+	var sim := RaceSimulator.new(tuning, tuning.reference_car_index, _reta(800))
+	_dirigir(sim, 8.0, 1.0, 0.0)
+	sim.set_gearbox(RaceSimulator.PLAYER_INDEX, CarState.Gearbox.MANUAL)
+	var carro := sim.get_car_state(RaceSimulator.PLAYER_INDEX)
+	var desce := _acelerando()
+	desce.gear_down = true
+	for i in 3:
+		sim.step(DT, desce)
+		sim.step(DT, _acelerando())
+	assert_eq(carro.gear, 2)
+	sim.step(3.0, _acelerando())
+	assert_almost_eq(carro.speed_kmh, tuning.manual_gear_top_kmh[1], 2.0, "o motor segura no limite da 2ª")
+
+
+# --- condição da pista (clima) ------------------------------------------------------------
+
+func test_no_gelo_a_centrifuga_leva_mais_longe_e_o_freio_rende_menos() -> void:
+	var track := TrackBuilder.new().add_straight(100).add_curve(8, 14, 8, 2.0).add_straight(40).build()
+	var resultados := {}
+	for cond: TuningData.Condition in [TuningData.Condition.DRY, TuningData.Condition.WET, TuningData.Condition.ICE]:
+		var sim := RaceSimulator.new(tuning, tuning.reference_car_index, track)
+		sim.set_condition(cond)
+		var carro := sim.get_car_state(RaceSimulator.PLAYER_INDEX)
+		while carro.track_z_m < 100 * TrackData.SEGMENT_LENGTH_M + 14 * 5.0:
+			sim.step(DT, _acelerando())
+		var x := absf(carro.x)
+		var freio := CarInput.new()
+		freio.brake = true
+		var v0 := carro.speed_kmh
+		sim.step(1.0, freio)
+		resultados[cond] = [x, v0 - carro.speed_kmh]
+	var seco: Array = resultados[TuningData.Condition.DRY]
+	var molhado: Array = resultados[TuningData.Condition.WET]
+	var gelo: Array = resultados[TuningData.Condition.ICE]
+	assert_gt(molhado[0], seco[0], "molhado escorrega mais que seco")
+	assert_gt(gelo[0], molhado[0], "gelo escorrega mais que molhado")
+	assert_lt(gelo[1], seco[1], "no gelo o freio tira menos velocidade em 1 s")
+
+
+# --- pneus: fumaça e água (o que a cena desenha sai daqui) ---------------------------------
+
+func test_pneu_canta_na_arrancada_e_para_depois() -> void:
+	var sim := RaceSimulator.new(tuning, tuning.reference_car_index, _reta(400))
+	var carro := sim.get_car_state(RaceSimulator.PLAYER_INDEX)
+	sim.step(0.1, _acelerando())
+	assert_true(carro.tire_squeal, "arrancada com tudo")
+	sim.step(3.0, _acelerando())
+	assert_false(carro.tire_squeal, "em velocidade, reto, não canta")
+
+
+func test_pneu_canta_esterçando_forte_contra_a_centrifuga() -> void:
+	var track := TrackBuilder.new().add_straight(120).add_curve(8, 30, 8, 2.5).build()
+	var sim := RaceSimulator.new(tuning, tuning.reference_car_index, track)
+	var carro := sim.get_car_state(RaceSimulator.PLAYER_INDEX)
+	var piloto := Autopilot.new(track, tuning)
+	var cantou := false
+	while carro.track_z_m < track.length_m() - 30.0:
+		sim.step(DT, piloto.drive(carro))
+		if carro.track_z_m > 128 * TrackData.SEGMENT_LENGTH_M and carro.tire_squeal:
+			cantou = true
+	assert_true(cantou, "curva fechada em alta: G forte, pneu canta")
+
+
+# --- piloto automático (base da IA do ticket 08 e do smoke da cena) ----------------------
+
+func test_piloto_automatico_completa_uma_volta_de_las_vegas_sem_sair_da_pista() -> void:
+	var track := LasVegasTrack.build()
+	var sim := RaceSimulator.new(tuning, tuning.reference_car_index, track)
+	var carro := sim.get_car_state(RaceSimulator.PLAYER_INDEX)
+	var piloto := Autopilot.new(track, tuning)
+	var tempo := 0.0
+	var saiu := false
+	while carro.track_z_m < track.length_m() and tempo < 60.0:
+		sim.step(DT, piloto.drive(carro))
+		tempo += DT
+		saiu = saiu or carro.offroad
+	assert_gt(carro.track_z_m, track.length_m(), "completou a volta")
+	assert_false(saiu, "sem sair da pista")
+	assert_lt(tempo, 35.0, "num tempo de corrida (1,2 km)")
+
+
+func _reta(segmentos: int) -> TrackData:
+	return TrackBuilder.new().add_straight(segmentos).build()
+
+
+func _acelerando_e(steer: float) -> CarInput:
+	var input := _acelerando()
+	input.steer = steer
+	return input
+
+
+## Dirige `segundos` com o acelerador (`acel` 0 ou 1) e o volante em `steer`.
+func _dirigir(sim: RaceSimulator, segundos: float, acel: float, steer: float) -> void:
+	var input := CarInput.new()
+	input.accelerate = acel > 0.0
+	input.steer = steer
+	sim.step(segundos, input)

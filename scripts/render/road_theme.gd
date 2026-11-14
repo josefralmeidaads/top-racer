@@ -24,6 +24,13 @@ extends Resource
 ## Altura no mundo, em metros, por tipo: define a escala do sprite.
 @export var object_heights_m: Dictionary[StringName, float] = {}
 
+@export_group("Fora da pista")
+## O que fica fora do asfalto: decide o que o pneu levanta (areia, grama ou neve).
+enum Ground { SAND, GRASS, SNOW }
+@export var ground: Ground = Ground.SAND
+## Cores do que o pneu levanta fora da pista (claro e escuro).
+@export var ground_debris: PackedColorArray = PackedColorArray()
+
 @export_group("Ambiente")
 ## Quadros da palha seca que rola pela pista, cada um com seus tamanhos (vazio = sem palha).
 @export var tumbleweed_frames: Array[SpriteSizes] = []

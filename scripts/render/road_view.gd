@@ -14,6 +14,10 @@ const MAX_POOLS := 16
 ## Centro da lâmpada no sprite do poste de luz (texels; ver desert_props.street_lamp).
 const LAMP_HEAD_TEXEL := Vector2(6.0, 7.0)
 @export var lamp_pool_m := Vector2(9.0, 3.0)
+## Faróis do carro: meia largura do facho na frente do carro e no alcance (px), e quanto
+## a ponta do facho vira com o volante todo.
+@export var headlight_half_width_px := Vector2(44.0, 20.0)
+@export var headlight_turn_px: float = 26.0
 ## Quantas palhas secas ficam rolando ao mesmo tempo (se o tema tiver palha).
 @export var tumbleweed_count: int = 3
 ## Onde elas nascem à frente da câmera (metros) e quão rápido cruzam a pista
@@ -209,7 +213,10 @@ func _setup_effects(view_size: Vector2i, horizon_y: float, effects_seed: int) ->
 	mat.set_shader_parameter("asphalt_indices", Vector3i(TopRacerPalette.ASPHALT_DARK, TopRacerPalette.ASPHALT, TopRacerPalette.ASPHALT_LIGHT))
 	var glint := TopRacerPalette.color(TopRacerPalette.WET_GLINT)
 	mat.set_shader_parameter("glint_color", Vector3(glint.r, glint.g, glint.b))
+	# facho fixo (metade sem carro); a metade do jogador chama set_headlights a cada quadro
 	mat.set_shader_parameter("cone", Vector4(view_size.x / 2.0, horizon_y + (h - horizon_y) * 0.3, view_size.x * 0.46, view_size.x * 0.06))
+	mat.set_shader_parameter("cone_bottom", h)
+	mat.set_shader_parameter("cone_top_x", view_size.x / 2.0)
 	_weather_rect.size = Vector2(view_size)
 	if _weather == null:
 		set_weather(load("res://resources/weather/arido.tres"))
@@ -257,6 +264,21 @@ func set_weather(weather: WeatherPreset) -> void:
 	_drift.visible = weather.snow_drift
 	_lightning.visible = weather.lightning
 	_lightning.set_process(weather.lightning)
+
+
+## Linha da tela onde fica o chão a `ahead_m` metros à frente da câmera (com os morros).
+func ground_y_at(ahead_m: float) -> float:
+	return _projection.ground_y_ahead(track, camera, ahead_m)
+
+
+## Faróis de um carro: o facho começa em `front` (centro da frente do carro, na tela),
+## alcança `reach_m` metros à frente e vira `turn` (−1 a 1, o volante) para o lado.
+func set_headlights(front: Vector2, reach_m: float, turn: float) -> void:
+	var mat := _weather_rect.material as ShaderMaterial
+	var top_y := ground_y_at(reach_m)
+	mat.set_shader_parameter("cone", Vector4(front.x, top_y, headlight_half_width_px.x, headlight_half_width_px.y))
+	mat.set_shader_parameter("cone_bottom", front.y)
+	mat.set_shader_parameter("cone_top_x", front.x + turn * headlight_turn_px)
 
 
 func weather() -> WeatherPreset:

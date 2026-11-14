@@ -18,6 +18,9 @@ extends Resource
 @export_range(0.1, 0.9) var horizon_ratio: float = 0.27
 ## Metros de deslocamento lateral por unidade de `SegmentData.curve` e por segmento.
 @export var curve_m_per_unit: float = 0.5
+## Onde o carro do jogador fica à frente da câmera (pé do sprite): ~109 de 112 linhas,
+## com 2 linhas de asfalto embaixo dele, como na referência.
+@export var car_distance_m: float = 3.8
 ## Plano de corte: o que está mais perto que isto não é projetado.
 @export var near_m: float = 0.5
 ## Comprimento de cada listra de tom (chão, asfalto e zebra), em metros no mundo: a

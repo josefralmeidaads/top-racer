@@ -40,7 +40,7 @@ func build_strips(track: TrackData, camera: RoadCamera, out: Array[RoadStrip]) -
 	var cam_z := fposmod(camera.z_m, track.length_m())
 	var base := floori(cam_z / seg_len)
 	var frac := cam_z / seg_len - base
-	var cam_y := lerpf(_elevation_near(segments, base), segments[base].elevation_m, frac) + settings.camera_height_m
+	var cam_y := ground_height_at(track, cam_z + camera.height_ref_ahead_m) + settings.camera_height_m
 	var cam_x := camera.x * settings.road_half_width_m
 	var k := settings.curve_m_per_unit
 	var half_w := settings.road_half_width_m
@@ -82,6 +82,21 @@ func build_strips(track: TrackData, camera: RoadCamera, out: Array[RoadStrip]) -
 		max_y = p2.y
 		count += 1
 	return count
+
+
+## Linha da tela do chão `ahead_m` metros à frente da `camera`, seguindo os morros (o pé
+## do carro do jogador fica aqui; com `height_ref_ahead_m` no carro, a linha é fixa).
+func ground_y_ahead(track: TrackData, camera: RoadCamera, ahead_m: float) -> float:
+	var cam_y := ground_height_at(track, camera.z_m + camera.height_ref_ahead_m) + settings.camera_height_m
+	return project(0.0, ground_height_at(track, camera.z_m + ahead_m) - cam_y, ahead_m).y
+
+
+## Altura do chão na distância `track_z_m` (dando a volta), interpolada dentro do segmento.
+static func ground_height_at(track: TrackData, track_z_m: float) -> float:
+	var z := fposmod(track_z_m, track.length_m())
+	var i := floori(z / TrackData.SEGMENT_LENGTH_M)
+	var frac := z / TrackData.SEGMENT_LENGTH_M - i
+	return lerpf(_elevation_near(track.segments, i), track.segments[i].elevation_m, frac)
 
 
 ## Altura da borda de perto do segmento `i` = borda de longe do anterior.

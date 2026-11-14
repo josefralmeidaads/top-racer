@@ -6,7 +6,7 @@ Jogo de corrida 2D em pixel art, feito em **Godot 4.7.2** (GDScript, renderer Co
 
 - Resolução interna 256x224 (estilo SNES), janela 1024x896, escala inteira, filtro nearest, snap de pixel.
 - Cena inicial: `res://scenes/main.tscn`. Código em `scripts/`, cenas em `scenes/`, arte/som em `assets/`, testes em `tests/`.
-- Ações de input (Project Settings > Input Map): `accelerate`, `brake`, `steer_left`, `steer_right`, `nitro`, `pause`. Use sempre as ações, nunca teclas fixas.
+- Ações de input (Project Settings > Input Map): `accelerate`, `brake`, `steer_left`, `steer_right`, `nitro`, `gear_up` (E / R1), `gear_down` (Q / L1), `pause`, `weather_next` (F2, prévia de clima). Use sempre as ações, nunca teclas fixas.
 - Rodar o Godot pela linha de comando (PowerShell, na raiz):
   - `. .\tools\godot-path.ps1` define `$GodotBin`
   - `& $GodotBin --headless --path . --quit` checa o projeto sem janela
