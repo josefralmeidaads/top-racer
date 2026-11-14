@@ -45,8 +45,6 @@ func test_noite_escurece_tudo_menos_luzes_e_placas_refletivas() -> void:
 		assert_lt(_lum(w.palette_map[P.SKY_HAZE]), _lum(P.SKY_HAZE) * 0.3, "%s: céu noturno (menos de 30%% do dia)" % nome)
 		assert_eq(w.palette_map[P.LAMP], P.LAMP, "%s: lâmpada acesa" % nome)
 		assert_eq(w.palette_map[P.TAIL_LIGHT], P.TAIL_LIGHT, "%s: lanterna do carro acesa" % nome)
-	assert_true(_clima(&"noite").headlights, "noite com faróis")
-	assert_false(_clima(&"escuro").headlights, "pista escura sem faróis")
 	var noite := _clima(&"noite")
 	assert_gt(_lum(noite.lit_map[P.ASPHALT_LIGHT]), _lum(noite.palette_map[P.ASPHALT_LIGHT]), "o farol clareia o asfalto")
 
@@ -140,3 +138,47 @@ func test_o_carro_mantem_a_cor_em_todo_clima() -> void:
 		assert_true(_clima(nome).car_lights, "%s: luzes do carro acesas" % nome)
 	for nome in [&"arido", &"gelo"]:
 		assert_false(_clima(nome).car_lights, "%s: luzes apagadas" % nome)
+
+
+## O que sai dos pneus (areia, grama, neve) é pintado com o mapa do carro: segue a cor do
+## clima (à noite a areia levantada é a areia da noite), mas a placa fica legível.
+func test_o_que_sai_dos_pneus_segue_o_clima() -> void:
+	for nome in [&"noite", &"escuro", &"chuva", &"tempestade", &"gelo"]:
+		var w := _clima(nome)
+		for i in [P.SAND_LIGHT, P.SAND_DARK, P.GREEN, P.GREEN_DARK]:
+			assert_eq(w.car_map[i], w.palette_map[i], "%s: %s com a cor do clima" % [nome, P.NAMES[i]])
+		assert_eq(w.car_map[P.BONE], P.BONE, "%s: placa do carro" % nome)
+	var tunel: WeatherPreset = load("res://resources/weather/tunel.tres")
+	assert_eq(tunel.car_map[P.SAND_LIGHT], tunel.palette_map[P.SAND_LIGHT], "túnel: areia escura")
+
+
+## Ticket mundo-vivo/08: farol aceso em pista escura, noite e tempestade (e no túnel);
+## de dia, na chuva e no gelo, apagado.
+func test_farol_aceso_no_escuro_na_noite_e_na_tempestade() -> void:
+	for nome in [&"noite", &"escuro", &"tempestade"]:
+		var w := _clima(nome)
+		assert_true(w.headlights, "%s: farol aceso" % nome)
+		for i in [P.ASPHALT_LIGHT, P.ASPHALT]:
+			assert_gt(_lum(w.lit_map[i]), _lum(w.palette_map[i]), "%s: o farol clareia %s" % [nome, P.NAMES[i]])
+	for nome in [&"arido", &"chuva", &"gelo"]:
+		assert_false(_clima(nome).headlights, "%s: farol apagado" % nome)
+
+
+func test_lanternas_acesas_no_escuro_na_noite_na_chuva_e_na_tempestade() -> void:
+	for nome in [&"noite", &"escuro", &"chuva", &"tempestade"]:
+		var w := _clima(nome)
+		assert_true(w.car_lights, "%s: lanternas acesas" % nome)
+		assert_eq(w.car_map[P.TAIL_LIGHT], P.TAIL_LIGHT, "%s: lente acesa no carro" % nome)
+	for nome in [&"arido", &"gelo"]:
+		assert_false(_clima(nome).car_lights, "%s: lanternas apagadas" % nome)
+
+
+func test_tunel_e_escuro_com_farol_e_lanternas_e_sem_chuva() -> void:
+	var w: WeatherPreset = load("res://resources/weather/tunel.tres")
+	assert_not_null(w, "iluminação do túnel")
+	for mapa in [w.palette_map, w.lit_map, w.flash_map, w.lamp_map, w.car_map]:
+		assert_eq(mapa.size(), P.count(), "uma cor de destino por cor da paleta")
+	assert_true(w.headlights and w.car_lights, "farol e lanternas acesos")
+	assert_lt(_lum(w.palette_map[P.ASPHALT_LIGHT]), _lum(P.ASPHALT_LIGHT), "o túnel é escuro")
+	assert_gt(_lum(w.lit_map[P.ASPHALT_LIGHT]), _lum(w.palette_map[P.ASPHALT_LIGHT]), "o farol clareia o asfalto")
+	assert_false(w.rain or w.snow or w.lightning or w.dust or w.heat_haze or w.lamp_pools, "coberto: sem clima lá dentro")

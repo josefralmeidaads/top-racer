@@ -12,7 +12,15 @@ use_parent_material = true
 script = ExtResource("1_view")
 sheet = ExtResource("2_sheet")
 
-[node name="NitroGlow" type="Sprite2D" parent="."]
+[node name="NitroGlowLeft" type="Sprite2D" parent="."]
+unique_name_in_owner = true
+visible = false
+use_parent_material = true
+texture = ExtResource("6_nitro_glow")
+position = Vector2(0, 1)
+hframes = 4
+
+[node name="NitroGlowRight" type="Sprite2D" parent="."]
 unique_name_in_owner = true
 visible = false
 use_parent_material = true

@@ -1,4 +1,4 @@
-Status: in-progress
+Status: done
 Type: feature
 Blocked by: 01, 03
 Spec: ../spec.md
@@ -77,3 +77,5 @@ Ligar o simulador ao render: o carro do jogador (sprite placeholder visto de tr�
 - Farol nasce na frente do carro, abre com ponta arredondada e vira com ele. O carro tem cores próprias por clima (não fica cinza) e halo nas lanternas.
 - 4 modelos (ticket 14 antecipado) e ficha por carro. Pendências do usuário: `mundo-vivo/issues/08`.
 
+### 2026-11-14 — done (Claude)
+- Code-review em dois eixos (standards e spec) sobre `baefba8..` feito. Corrigido: `--car` desconhecido derrubava a cena (agora usa o carro de referência, com ficha e desenho do mesmo carro); o que sai dos pneus usava as cores do dia à noite (o `car_map` agora parte das cores do clima e só as rampas do carro e a placa ficam com tom próprio). README dos sprites atualizado.

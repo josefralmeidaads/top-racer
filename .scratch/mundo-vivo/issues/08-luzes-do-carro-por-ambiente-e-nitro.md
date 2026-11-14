@@ -1,4 +1,4 @@
-Status: ready-for-agent
+Status: done
 Type: task
 Blocked by: —
 Pedido do usuário: 2026-11-14 (prints do vídeo `previa_carros_farol_nitro.mp4`)
@@ -30,7 +30,7 @@ roxo, azul), **todos os climas**, **com 1 e 2 (ou mais) escapes** e **dentro do 
 - `PlayerCarView`: com nitro e luzes do ambiente, há **um reflexo por chama visível**, cada
   um embaixo do seu escape (x do reflexo = x do escape), para os 4 carros.
 - `WeatherPreset`: `headlights` verdadeiro em `noite`, `escuro`, `tempestade`; falso em
-  `arido`, `chuva`, `gelo` (chuva: decidir com o usuário se acende — hoje não).
+  `arido`, `chuva`, `gelo` (chuva: o usuário confirmou farol apagado, 2026-11-14).
 - `car_lights` (lanternas) verdadeiro em `noite`, `escuro`, `chuva`, `tempestade`.
 - Túnel: segmento com `SegmentData.Surface.TUNNEL` (ou flag) → `race.gd` liga faróis e
   lanternas e o reflexo do nitro aparece, em qualquer clima.
@@ -38,3 +38,11 @@ roxo, azul), **todos os climas**, **com 1 e 2 (ou mais) escapes** e **dentro do 
   freando e com nitro.
 
 ## Comments
+
+### 2026-11-14 — done (Claude), TDD
+- **Reflexo por chama:** `PlayerCarView` tem `NitroGlowLeft`/`NitroGlowRight`, cada um no x do seu escape e na linha do chão (`nitro_glow_y`); carro de um escape mostra um só. Testado nos 4 carros, reto e virando.
+- **Farol:** `headlights` em `noite`, `escuro` e `tempestade` (com `lit_map` próprio: na tempestade o chão molhado clareia um tom, `STORM_LIT`); apagado em `arido`, `chuva` e `gelo`.
+- **Lanternas:** sem mudança nos climas (escuro, noite, chuva, tempestade) e acesas no túnel.
+- **Túnel:** `SegmentData.tunnel` (flag) + `TrackData.mark_tunnel`/`is_tunnel_at` + `TrackBuilder.mark_tunnel`. `race.gd` troca a luz da metade cuja câmera está num túnel para `resources/weather/tunel.tres` (escuro, farol, lanternas, nitro iluminando o asfalto; sem chuva/neve lá dentro), em qualquer clima; o asfalto do simulador continua o do clima. Prévia: `-- --tunnel=110:150`. O desenho do túnel (teto, paredes, boca, luzes do teto) continua no ticket 05.
+- Clipes conferidos: 4 carros × (dia, noite, escuro, chuva, tempestade) + túnel (dia e chuva), freando e com nitro.
+- Observação: no vermelho (2 pares) e no roxo (4 no meio) a chama sai do escape mais à esquerda e do mais à direita; um reflexo por chama mostrada.

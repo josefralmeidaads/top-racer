@@ -14,4 +14,6 @@ enum Surface {
 ## tem a altura do segmento anterior (a do último segmento, para o segmento 0).
 @export var elevation_m: float = 0.0
 @export var surface: Surface = Surface.ROAD
+## Trecho coberto (túnel): sem luz do céu, o carro liga farol e lanternas lá dentro.
+@export var tunnel: bool = false
 @export var objects: Array[RoadsideObject] = []

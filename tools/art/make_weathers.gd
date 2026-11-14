@@ -16,9 +16,12 @@ func _init() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
 	var day := _map({P.LAMP: P.GREY_LIGHT})
 	var night := _map(NIGHT)
+	var tunnel := _map(NIGHT.merged(TUNNEL, true))
+	var tunnel_lit := _map(LIT.merged(TUNNEL, true))
 	var lit := _map(LIT)
 	var rain := _map(RAIN)
 	var storm := _map(RAIN.merged(STORM_SKY, true))
+	var storm_lit := _map(RAIN.merged(STORM_SKY, true).merged(STORM_LIT, true))
 	var flash := _map(FLASH)
 	var lamp := _map(LAMP_LIGHT)
 	var tumble := WeatherPreset.Roller.TUMBLEWEED
@@ -26,11 +29,14 @@ func _init() -> void:
 	var ice := _map(ICE)
 	_save("arido", "Árido", day, day, day, day, {roller = tumble, dust = true, heat_haze = true})
 	_save("noite", "Noite com iluminação", night, lit, night, lamp, {headlights = true, lamp_pools = true})
-	_save("escuro", "Pista escura", night, night, night, lamp, {lamp_pools = true})
+	_save("escuro", "Pista escura", night, lit, night, lamp, {headlights = true, lamp_pools = true})
 	_save("chuva", "Chuva", rain, rain, rain, rain, {rain = true, wet_glints = true, wind_gusts = true, condition = COND_WET})
-	_save("tempestade", "Tempestade", storm, storm, flash, storm,
-			{rain = true, lightning = true, wet_glints = true, wind_gusts = true, condition = COND_WET})
+	_save("tempestade", "Tempestade", storm, storm_lit, flash, storm,
+			{headlights = true, rain = true, lightning = true, wet_glints = true, wind_gusts = true, condition = COND_WET})
 	_save("gelo", "Gelo", ice, ice, ice, ice, {snow = true, roller = snowball, snow_drift = true, condition = COND_ICE})
+	# túnel (ticket mundo-vivo/08): não entra na troca de climas; a corrida põe esta luz na
+	# metade cuja câmera está dentro de um túnel, seja qual for o clima lá fora
+	_save("tunel", "Túnel", tunnel, tunnel_lit, tunnel, tunnel, {headlights = true})
 	quit()
 
 
@@ -51,7 +57,7 @@ func _map(changes: Dictionary) -> PackedInt32Array:
 func _save(file: String, name: String, palette: PackedInt32Array, lit_map: PackedInt32Array,
 		flash: PackedInt32Array, lamp: PackedInt32Array, effects: Dictionary) -> void:
 	var w := WeatherPreset.new()
-	w.car_map = _car_map(CAR_SHADE.get(file, 0), CAR_LIGHTS_ON.has(file))
+	w.car_map = _car_map(palette, CAR_SHADE.get(file, 0), CAR_LIGHTS_ON.has(file))
 	w.car_lights = CAR_LIGHTS_ON.has(file)
 	w.display_name = name
 	w.palette_map = palette
@@ -65,9 +71,9 @@ func _save(file: String, name: String, palette: PackedInt32Array, lit_map: Packe
 
 
 ## Carro: quantos tons ele desce em cada clima (dentro da própria cor) e em quais climas
-## as lanternas ficam acesas.
-const CAR_SHADE := {"noite": 1, "escuro": 1, "tempestade": 1}
-const CAR_LIGHTS_ON := ["noite", "escuro", "chuva", "tempestade"]
+## as lanternas ficam acesas (o farol é o efeito `headlights` de cada clima).
+const CAR_SHADE := {"noite": 1, "escuro": 1, "tempestade": 1, "tunel": 1}
+const CAR_LIGHTS_ON := ["noite", "escuro", "chuva", "tempestade", "tunel"]
 ## Rampas do carro, do mais escuro ao mais claro: cada cor desce dentro da sua.
 const CAR_RAMPS: Array[Array] = [
 	[P.CAR_RED_SHADOW, P.RED_DARK, P.RED, P.CAR_RED_LIGHT, P.CAR_RED_HI],
@@ -80,11 +86,12 @@ const CAR_RAMPS: Array[Array] = [
 ]
 
 
-## Mapa do carro: identidade, cada rampa descendo `shade` tons, lanternas acesas ou não.
-func _car_map(shade: int, lights_on: bool) -> PackedInt32Array:
-	var m := PackedInt32Array()
-	for i in P.count():
-		m.append(i)
+## Mapa do carro: as cores do clima (o que sai dos pneus, areia, grama, neve, fica com a
+## cor do clima), cada rampa do carro descendo `shade` tons dentro da própria cor, a placa
+## legível e as lanternas acesas ou não.
+func _car_map(weather: PackedInt32Array, shade: int, lights_on: bool) -> PackedInt32Array:
+	var m := weather.duplicate()
+	m[P.BONE] = P.BONE
 	for ramp in CAR_RAMPS:
 		for k in ramp.size():
 			m[ramp[k]] = ramp[maxi(0, k - shade)]
@@ -156,6 +163,23 @@ const STORM_SKY := {
 	P.SKY_ZENITH: P.STORM_DARK, P.SKY_HIGH: P.STORM_DARK, P.SKY_MID: P.STORM_DARK, P.SKY_LOW: P.STORM,
 	P.SKY_HAZE: P.STORM, P.CLOUD: P.STORM, P.CLOUD_SHADE: P.STORM_DARK, P.HAZE_LIGHT: P.STORM,
 	P.WINDOW_WARM: P.STORM, P.WINDOW_ORANGE: P.STORM,
+}
+
+## Túnel (até o ticket 05 desenhar teto e paredes): a noite sem céu, sem janelas e sem
+## postes acesos; só o farol e o nitro iluminam.
+const TUNNEL := {
+	P.SKY_ZENITH: P.INK, P.SKY_HIGH: P.INK, P.SKY_MID: P.INK, P.SKY_LOW: P.NIGHT_SKY_TOP,
+	P.SKY_HAZE: P.NIGHT_SKY_TOP, P.CLOUD_SHADE: P.INK, P.CLOUD: P.INK, P.SUN: P.INK,
+	P.HAZE_DARK: P.INK, P.HAZE: P.NIGHT_SKY_TOP, P.HAZE_LIGHT: P.NIGHT_SKY_TOP,
+	P.LAMP: P.GREY_DARK, P.WINDOW_WARM: P.NIGHT_SILHOUETTE, P.WINDOW_ORANGE: P.NIGHT_SILHOUETTE,
+}
+
+## Sob os faróis na tempestade: o chão molhado volta um tom para o dia (o asfalto brilha).
+const STORM_LIT := {
+	P.ASPHALT_LIGHT: P.STORM_LIGHT, P.ASPHALT: P.WET_ROAD_SHEEN, P.ASPHALT_DARK: P.ASPHALT_DARK,
+	P.SAND_LIGHT: P.SAND_DARK, P.SAND: P.SAND_SHADOW, P.SAND_DARK: P.WET_SAND, P.SAND_SHADOW: P.WET_SAND_DARK,
+	P.MESA_LIGHT: P.MESA_LIGHT, P.MESA: P.MESA, P.MESA_DARK: P.MESA_DARK,
+	P.GREEN_HI: P.GREEN_HI, P.GREEN_LIGHT: P.GREEN_LIGHT, P.GREEN: P.GREEN, P.BONE: P.BONE,
 }
 
 ## Clarão do raio: céu branco-azulado, o chão volta às cores do dia por um instante.

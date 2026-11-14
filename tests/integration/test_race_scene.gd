@@ -167,3 +167,91 @@ func test_cada_metade_tem_a_sua_luz() -> void:
 	var top: Material = race.get_node("TopView/SubViewport/RoadView/Weather").material
 	var bottom: Material = race.get_node("BottomView/SubViewport/RoadView/Weather").material
 	assert_ne(top, bottom, "um material por metade")
+
+
+## Ticket mundo-vivo/08: dentro do túnel o carro liga farol e lanternas sozinho (em qualquer
+## clima) e o nitro ilumina o asfalto; saindo, volta a luz do clima.
+func test_tunel_liga_farol_e_lanternas_e_o_nitro_ilumina_o_asfalto() -> void:
+	var race: Node = RACE_SCENE.instantiate()
+	race.tunnel_segments = Vector2i(40, 80)
+	add_child_autofree(race)
+	await wait_process_frames(2)
+	var top: RoadView = race.get_node("TopView/SubViewport/RoadView")
+	var player: PlayerCarView = top.get_node("CarLayer/PlayerCar")
+	var mat := top.get_node("Weather").material as ShaderMaterial
+	var car: CarState = race.simulator().get_car_state(RaceSimulator.PLAYER_INDEX)
+	assert_false(top.weather().headlights, "de dia, fora do túnel, farol apagado")
+	assert_false(player.get_node("LampGlowLeft").visible, "e lanterna apagada")
+	car.track_z_m = 50 * TrackData.SEGMENT_LENGTH_M
+	car.speed_kmh = 150.0
+	Input.action_press("accelerate")
+	Input.action_press("nitro")
+	await wait_process_frames(3)
+	Input.action_release("nitro")
+	Input.action_release("accelerate")
+	assert_true(car.nitro_active, "nitro queimando")
+	assert_eq(top.weather().resource_path.get_file(), "tunel.tres", "luz do túnel")
+	assert_true(mat.get_shader_parameter("headlights"), "farol aceso no túnel")
+	assert_true(player.get_node("LampGlowLeft").visible, "lanternas acesas no túnel")
+	assert_true(player.get_node("NitroGlowLeft").visible, "o nitro ilumina o asfalto no túnel")
+	assert_eq(race.simulator().condition(), TuningData.Condition.DRY, "o asfalto continua o do clima")
+	car.track_z_m = 90 * TrackData.SEGMENT_LENGTH_M
+	await wait_process_frames(2)
+	assert_eq(top.weather().resource_path.get_file(), "arido.tres", "saiu: volta o clima")
+	assert_false(mat.get_shader_parameter("headlights"), "farol apagado de novo")
+
+
+func test_tunel_liga_farol_e_lanternas_em_todo_clima() -> void:
+	var race: Node = RACE_SCENE.instantiate()
+	race.tunnel_segments = Vector2i(40, 80)
+	add_child_autofree(race)
+	await wait_process_frames(1)
+	var top: RoadView = race.get_node("TopView/SubViewport/RoadView")
+	var player: PlayerCarView = top.get_node("CarLayer/PlayerCar")
+	var car: CarState = race.simulator().get_car_state(RaceSimulator.PLAYER_INDEX)
+	var ev := InputEventAction.new()
+	ev.action = "weather_next"
+	ev.pressed = true
+	for i in race.weathers.size():
+		car.track_z_m = 60 * TrackData.SEGMENT_LENGTH_M
+		await wait_process_frames(2)
+		var fora: String = race.weathers[i].resource_path.get_file()
+		assert_true(top.weather().headlights, "%s lá fora: farol aceso no túnel" % fora)
+		assert_true(player.get_node("LampGlowLeft").visible, "%s lá fora: lanternas acesas no túnel" % fora)
+		car.track_z_m = 0.0
+		await wait_process_frames(2)
+		assert_eq(top.weather().resource_path.get_file(), fora, "saiu do túnel: o clima de antes")
+		race._unhandled_input(ev)
+
+
+func test_carro_desconhecido_usa_o_carro_de_referencia() -> void:
+	var race: Node = RACE_SCENE.instantiate()
+	race.car_id = &"nao_existe"
+	add_child_autofree(race)
+	await wait_process_frames(2)
+	var player = race.get_node("TopView/SubViewport/RoadView/CarLayer/PlayerCar")
+	assert_not_null(player.sheet, "desenha um carro mesmo assim")
+	var car: CarState = race.simulator().get_car_state(RaceSimulator.PLAYER_INDEX)
+	assert_eq(player.sheet.resource_path.get_file().get_basename(), String(car.spec.id), "a folha e a ficha do mesmo carro")
+
+
+func test_tunel_na_chuva_liga_o_farol_e_a_saida_volta_a_chuva() -> void:
+	var race: Node = RACE_SCENE.instantiate()
+	race.tunnel_segments = Vector2i(40, 80)
+	add_child_autofree(race)
+	await wait_process_frames(1)
+	var ev := InputEventAction.new()
+	ev.action = "weather_next"
+	ev.pressed = true
+	for i in 3:
+		race._unhandled_input(ev)
+	var top: RoadView = race.get_node("TopView/SubViewport/RoadView")
+	var car: CarState = race.simulator().get_car_state(RaceSimulator.PLAYER_INDEX)
+	car.track_z_m = 60 * TrackData.SEGMENT_LENGTH_M
+	await wait_process_frames(2)
+	assert_true(top.weather().headlights, "farol no túnel mesmo com chuva lá fora")
+	assert_false(top.get_node("Rain").emitting, "não chove dentro do túnel")
+	assert_eq(race.simulator().condition(), TuningData.Condition.WET, "o simulador segue o clima")
+	car.track_z_m = 100 * TrackData.SEGMENT_LENGTH_M
+	await wait_process_frames(2)
+	assert_eq(top.weather().resource_path.get_file(), "chuva.tres", "saiu: chuva de novo")

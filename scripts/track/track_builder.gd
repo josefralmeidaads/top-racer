@@ -36,6 +36,12 @@ func mark_pit(entry: int, exit: int) -> TrackBuilder:
 	return self
 
 
+## Marca um túnel do segmento `first` ao `last`, inclusive.
+func mark_tunnel(first: int, last: int) -> TrackBuilder:
+	_track.mark_tunnel(first, last)
+	return self
+
+
 func add_object(segment_index: int, kind: StringName, offset: float) -> TrackBuilder:
 	_track.segments[segment_index].objects.append(RoadsideObject.create(kind, offset))
 	return self

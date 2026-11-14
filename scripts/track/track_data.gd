@@ -24,6 +24,17 @@ func segment_index_at(track_z_m: float) -> int:
 	return posmod(floori(track_z_m / SEGMENT_LENGTH_M), segments.size())
 
 
+## A distância `track_z_m` fica dentro de um túnel (dando a volta na linha).
+func is_tunnel_at(track_z_m: float) -> bool:
+	return segments[segment_index_at(track_z_m)].tunnel
+
+
+## Marca como túnel do segmento `first` ao `last`, inclusive.
+func mark_tunnel(first: int, last: int) -> void:
+	for i in range(first, last + 1):
+		segments[posmod(i, segments.size())].tunnel = true
+
+
 ## Começo de curva: o segmento `index` curva e o anterior era reta ou curvava
 ## para o outro lado (contracurva colada).
 func is_curve_start(index: int) -> bool:

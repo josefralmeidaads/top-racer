@@ -6,7 +6,8 @@ extends Node2D
 ## Linha de comando: `-- --weather=chuva` começa num clima, `--car=branco` escolhe o
 ## carro (vermelho, branco, roxo, azul), `--gearbox=manual` usa o
 ## câmbio MANUAL e `--autopilot` dirige sozinho (clipes de revisão); `--autopilot=-1.6`
-## dirige sozinho nessa linha lateral (fora da pista, para rever areia e batidas).
+## dirige sozinho nessa linha lateral (fora da pista, para rever areia e batidas);
+## `--tunnel=40:80` cobre esses segmentos com um túnel (prévia das luzes no túnel).
 ## Prévia de clima: a ação `weather_next` (F2) troca o clima nas duas metades.
 
 @export var tuning: TuningData
@@ -31,6 +32,13 @@ extends Node2D
 @export var rival_x: float = -0.4
 ## Climas na ordem da troca.
 @export var weathers: Array[WeatherPreset] = []
+## Luz dentro de um túnel (ticket mundo-vivo/08): farol e lanternas acesos e o nitro
+## iluminando o asfalto, seja qual for o clima lá fora. Só as cores e efeitos: o asfalto
+## do simulador continua o do clima.
+@export var tunnel_lighting: WeatherPreset
+## Segmentos cobertos por um túnel (primeiro, último), para prévias e testes; (-1, -1) =
+## só os túneis da própria pista.
+@export var tunnel_segments := Vector2i(-1, -1)
 
 var _weather_index: int = 0
 var _sim: RaceSimulator
@@ -39,6 +47,9 @@ var _pilot: Autopilot
 var _input := CarInput.new()
 var _track: TrackData
 var _slide_px: float = 0.0
+## Câmera de cada metade dentro de um túnel (cima: o carro do jogador).
+var _top_in_tunnel: bool = false
+var _bottom_in_tunnel: bool = false
 
 @onready var _top_viewport: SubViewport = $TopView/SubViewport
 @onready var _bottom_viewport: SubViewport = $BottomView/SubViewport
@@ -53,6 +64,11 @@ var _slide_px: float = 0.0
 func _ready() -> void:
 	var track := LasVegasTrack.build()
 	_track = track
+	var span := _arg("tunnel").split(":")
+	if span.size() == 2 and span[0].is_valid_int() and span[1].is_valid_int():
+		tunnel_segments = Vector2i(span[0].to_int(), span[1].to_int())
+	if tunnel_segments.x >= 0:
+		track.mark_tunnel(tunnel_segments.x, tunnel_segments.y)
 	_top.camera.height_ref_ahead_m = _top.settings.car_distance_m
 	_top.setup(track, _top_viewport.size)
 	_bottom.camera.z_m = rival_lead_m
@@ -61,6 +77,8 @@ func _ready() -> void:
 	_top.lightning().struck.connect(_thunder.rumble_after)
 	if not _arg("car").is_empty():
 		car_id = StringName(_arg("car"))
+	# carro desconhecido: o de referência, com a ficha e o desenho dele
+	car_id = tuning.cars[_car_index(car_id)].id
 	_sim = RaceSimulator.new(tuning, _car_index(car_id), track)
 	if _arg("gearbox") == "manual":
 		gearbox = CarState.Gearbox.MANUAL
@@ -85,6 +103,7 @@ func _process(delta: float) -> void:
 	_slide_px = lerpf(_slide_px, target, minf(1.0, slide_rate * delta))
 	_follow_car()
 	_bottom.camera.z_m += camera_speed_kmh * RaceSimulator.KMH_TO_MS * delta
+	_update_tunnels()
 	var box := "AUTO" if _car.gearbox == CarState.Gearbox.AUTO else "MANUAL"
 	_car_label.text = "%3d KM/H  %s:%d  RPM %3d%%  N×%d" % [roundi(_car.speed_kmh), box, _car.gear, roundi(_car.rpm * 100.0), _car.nitros_left]
 
@@ -138,14 +157,42 @@ func _on_collision(car_index: int, _kind: StringName) -> void:
 		_player.on_collision()
 
 
+## Clima nas duas metades e no simulador; a metade dentro de um túnel fica com a luz do
+## túnel.
 func _apply_weather() -> void:
 	var w := weathers[_weather_index]
-	_top.set_weather(w)
-	_bottom.set_weather(w)
 	_sim.set_condition(w.condition)
 	_player.set_condition(w.condition)
-	_player.set_lights(w.car_lights)
+	_light_top()
+	_light_bottom()
 	_weather_label.text = "CLIMA: %s  [F2]" % w.display_name.to_upper()
+
+
+## Entrou ou saiu de um túnel: troca a luz só da metade que mudou. A de baixo usa o ponto
+## da pista onde estaria o carro do rival (à frente da câmera).
+func _update_tunnels() -> void:
+	var top := _track.is_tunnel_at(_car.track_z_m)
+	if top != _top_in_tunnel:
+		_top_in_tunnel = top
+		_light_top()
+	var bottom := _track.is_tunnel_at(_bottom.camera.z_m + _bottom.settings.car_distance_m)
+	if bottom != _bottom_in_tunnel:
+		_bottom_in_tunnel = bottom
+		_light_bottom()
+
+
+func _light_top() -> void:
+	var w := _lighting(_top_in_tunnel)
+	_top.set_weather(w)
+	_player.set_lights(w.car_lights)
+
+
+func _light_bottom() -> void:
+	_bottom.set_weather(_lighting(_bottom_in_tunnel))
+
+
+func _lighting(in_tunnel: bool) -> WeatherPreset:
+	return tunnel_lighting if in_tunnel and tunnel_lighting != null else weathers[_weather_index]
 
 
 func _index_of(file_name: String) -> int:

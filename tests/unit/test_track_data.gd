@@ -58,3 +58,12 @@ func test_pit_lane_fica_marcado_entre_a_entrada_e_a_saida() -> void:
 		var no_pit := i >= 5 and i <= 20
 		var esperado := SegmentData.Surface.PIT if no_pit else SegmentData.Surface.ROAD
 		assert_eq(pista.segments[i].surface, esperado, "superfície do segmento %d" % i)
+
+
+func test_tunel_e_um_trecho_marcado_na_pista() -> void:
+	var pista := TrackBuilder.new().add_straight(30).mark_tunnel(10, 19).build()
+	assert_false(pista.is_tunnel_at(9 * 5.0 + 1.0), "antes da boca")
+	assert_true(pista.is_tunnel_at(10 * 5.0), "na boca")
+	assert_true(pista.is_tunnel_at(19 * 5.0 + 4.9), "no fim")
+	assert_false(pista.is_tunnel_at(20 * 5.0), "saiu")
+	assert_true(pista.is_tunnel_at(pista.length_m() + 12 * 5.0), "na volta seguinte também")

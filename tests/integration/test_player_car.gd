@@ -223,7 +223,7 @@ func test_lanternas_brilham_a_noite_e_mais_forte_na_freada() -> void:
 
 
 func test_nitro_a_noite_ilumina_o_asfalto_e_solta_fagulhas() -> void:
-	var reflexo: Sprite2D = view.get_node("NitroGlow")
+	var reflexo: Sprite2D = view.get_node("NitroGlowLeft")
 	car.speed_kmh = 150.0
 	car.nitro_active = true
 	await wait_process_frames(2)
@@ -233,3 +233,35 @@ func test_nitro_a_noite_ilumina_o_asfalto_e_solta_fagulhas() -> void:
 	await wait_process_frames(2)
 	assert_true(reflexo.visible, "à noite o fogo ilumina o asfalto")
 	assert_lt(reflexo.get_index(), view.get_node("Body").get_index(), "o reflexo fica no chão, embaixo do carro")
+
+
+## Ticket mundo-vivo/08: um reflexo no asfalto embaixo de cada chama, como no carro de um
+## escape (azul), em todos os carros, reto e virando.
+func test_nitro_um_reflexo_embaixo_de_cada_chama_nos_quatro_carros(
+		p = use_parameters([[&"vermelho", 2], [&"branco", 2], [&"roxo", 2], [&"azul", 1]])) -> void:
+	view.sheet = load("res://resources/cars/%s.tres" % p[0])
+	view.set_lights(true)
+	car.speed_kmh = 150.0
+	car.nitro_active = true
+	for virada in [0.0, 1.0]:
+		car.steer = virada
+		await wait_seconds(0.4)
+		var chamas: Array[Sprite2D] = []
+		var reflexos: Array[Sprite2D] = []
+		for lado in ["Left", "Right"]:
+			var chama: Sprite2D = view.get_node("Flame" + lado)
+			var reflexo: Sprite2D = view.get_node("NitroGlow" + lado)
+			if chama.visible:
+				chamas.append(chama)
+			if reflexo.visible:
+				reflexos.append(reflexo)
+				assert_lt(reflexo.get_index(), view.get_node("Body").get_index(), "%s: reflexo no chão, embaixo do carro" % p[0])
+		assert_eq(chamas.size(), p[1], "%s: chamas" % p[0])
+		assert_eq(reflexos.size(), chamas.size(), "%s (virada %s): um reflexo por chama" % [p[0], virada])
+		for i in mini(chamas.size(), reflexos.size()):
+			assert_almost_eq(reflexos[i].position.x, chamas[i].position.x, 0.01, "%s: reflexo embaixo do fogo" % p[0])
+			assert_gt(reflexos[i].position.y, chamas[i].position.y, "%s: no asfalto, abaixo do escape" % p[0])
+	view.set_lights(false)
+	await wait_process_frames(1)
+	for lado in ["Left", "Right"]:
+		assert_false(view.get_node("NitroGlow" + lado).visible, "%s: de dia, sem reflexo" % p[0])

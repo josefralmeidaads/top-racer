@@ -1,27 +1,23 @@
 # HANDOFF — TOP_RACER (retomar em outra conta/sessão sem perder nada)
 
-Atualizado em 2026-11-14, 09h40 (carros com quadros reais, 4 modelos, farol, lanternas e nitro). **Fonte única** para continuar exatamente daqui. Não repete os outros documentos: aponta para eles. Leia só o necessário (poupa tokens).
+Atualizado em 2026-11-14, 11h (ticket mundo-vivo/08 feito: luzes por ambiente, reflexo do nitro por chama, túnel). **Fonte única** para continuar exatamente daqui. Não repete os outros documentos: aponta para eles. Leia só o necessário (poupa tokens).
 
 ## Onde paramos
 
-- **Fatia vertical** (`.scratch/fatia-vertical/`): 01–03 `done`; **04** implementado e revisado (commit `76436cd`), depois **refeito a pedido do usuário** (quadros reais de curva/subida, farol novo); **06 (nitro)** implementado com TDD; parte do **14** feita (os 4 carros). Falta o code-review desta rodada e marcar 04/06 `done`.
-- **Carros** (`tools/art/car_model.gd` + `car_art.gd`): modelo 3D simples renderizado em pixel art por script (z-buffer, 5 tons por cor, faixas de sombreado, filete de brilho, vinco, borda iluminada, retrovisores). Folha por carro `assets/sprites/cars/<id>_rear.png` (5 viradas × 3 inclinações × 2 fases do pneu × 4 variações) e `resources/cars/<id>.tres` (`CarSheet`: pontos de escapes, pneus, lanternas, frente). 4 modelos: **vermelho** cunha (2 pares de escapes), **branco** GT (lanternas redondas, cromado, defletor), **roxo** muscle (aerofólio, paralamas, 4 escapes centrais), **azul** targa aberto (1 escape). `--car=<id>`.
-- **Fichas** (`CarSpec` em `resources/tuning_padrao.tres`): velocidade, aceleração, aderência, freio, marchas do MANUAL, força do nitro e consumo (consumo só é usado no ticket 05).
-- **Movimento** (do original, observado no emulador): curva leve ~0,1 s e forte ~0,25 s; lateral do lado da curva; carro desliza ~15–20 px na tela; subida mostra mais tampa/teto.
-- **Luz**: farol nasce na frente do carro, abre com ponta arredondada e vira com ele (`palette_swap.gdshader`, `beam_*`); o carro fica **depois** da troca de paleta com mapa de cor próprio por clima (`WeatherPreset.car_map`, `palette_swap_sprite.gdshader`): nunca fica cinza. Halo das lanternas (aprovado pelo usuário) e reflexo do nitro no asfalto.
-- **Nitro**: 3 por corrida, 68→200 km/h em ≤2,5 s, chama nos escapes, fagulhas, pneu canta na saída, reflexo no asfalto com as luzes do ambiente. `Autopilot` freia antes de curva fechada e usa nitro em reta longa.
-- **Testes:** 120 GUT passando; `smell_check` 0; arte com determinismo, paleta (91 cores) e emenda verificados.
-- **Prévias entregues:** `previa_carros_farol_nitro.mp4`, `carros_4_modelos.png`, `noite_chuva_freio_nitro.png`. Roteiro de prévia com freada e nitro: `tools/preview_drive.gd`.
+- **Fatia vertical** (`.scratch/fatia-vertical/`): 01–04 e **06 `done`** (code-review em dois eixos feito em 2026-11-14). Do **14**, os 4 carros estão prontos; faltam tamanhos menores para rivais, checagem de âncora no `--verify`, cena de pit e fonte do HUD.
+- **Mundo vivo** (`.scratch/mundo-vivo/`): **08 `done`**. 05 (túneis) tem só a luz; falta o desenho do túnel.
+- **Carros** (`tools/art/car_model.gd` + `car_art.gd`): modelo 3D simples renderizado em pixel art por script. Folha `assets/sprites/cars/<id>_rear.png` e `resources/cars/<id>.tres` (`CarSheet`). 4 modelos: **vermelho** cunha (2 pares de escapes), **branco** GT, **roxo** muscle (4 escapes no meio), **azul** targa (1 escape). `--car=<id>` (desconhecido → carro de referência). Detalhes em `assets/sprites/README.md`.
+- **Luzes (ticket 08):** farol em **escuro, noite, tempestade e túnel** (apagado no dia, chuva e gelo — confirmado pelo usuário); lanternas em escuro, noite, chuva, tempestade e túnel (usuário aprovou como estão); **um reflexo do nitro embaixo de cada chama** (`NitroGlowLeft/Right`), como no azul. A chama sai do escape mais à esquerda e do mais à direita.
+- **Túnel:** `SegmentData.tunnel` (flag), `TrackData.mark_tunnel/is_tunnel_at`. `race.gd` põe `resources/weather/tunel.tres` na metade cuja câmera está no túnel (farol, lanternas, nitro no asfalto, sem chuva); o simulador mantém o asfalto do clima. Prévia: `-- --tunnel=110:150`. Las Vegas não tem túnel.
+- **Cores do que sai dos pneus** seguem o clima (`car_map` parte do `palette_map`; rampas do carro e placa com tom próprio).
+- **Testes:** 130 GUT passando; `smell_check` 0; arte com determinismo, paleta (91 cores) e emenda verificados.
+- **Prévias entregues:** `previa_luzes_ticket08.mp4` e imagens `luzes_*.png` (4 carros × climas + túnel).
 
-## Próximo passo (pedido do usuário, 2026-11-14 09h38) — FAZER PRIMEIRO
+## Próximo passo
 
-**Ticket `.scratch/mundo-vivo/issues/08-luzes-do-carro-por-ambiente-e-nitro.md`**, com TDD, em todos os carros, climas, 1 e 2+ escapes e túnel:
-1. **Reflexo do nitro embaixo de CADA chama** (hoje sai 1 no meio dos 2 fogos). O do carro de 1 escape (azul) está certo e é o modelo. Em `player_car_view.gd`, `NitroGlow` vira um por escape (posição x = x do escape, y = chão).
-2. **Faróis acesos em pista escura, noite, tempestade e túnel** (hoje só noite: `make_weathers.gd` põe `headlights` só em `noite`; o print do azul em pista escura veio sem farol).
-3. **Lanternas acesas com os mesmos efeitos** em escuro, noite, tempestade, chuva e túnel (já ok nos climas; falta túnel).
-4. **Túnel** (`mundo-vivo/issues/05-tuneis.md`): dentro do túnel liga farol e lanterna sozinho e o nitro ilumina o asfalto.
-
-Depois: code-review (skill `code-review`, dois agentes), marcar 04 e 06 `done` (comentário no 14: carros feitos), commit, push, bundle para a pasta do usuário. Então **ticket 05** (combustível; `CarSpec.fuel_per_s_fast` já existe).
+1. **Ticket 05 da fatia** (combustível e pane seca): `CarSpec.fuel_per_s_fast` já existe, mas a unidade/valor (180) parece errada — revisar no TDD.
+2. Pendências do code-review (julgamento, não bloqueiam): `_single_pipe` deduzido por coordenada (podia ser campo da `CarSheet`); `race.gd` virando orquestrador gordo (`_follow_car`); linha 1 não usada em `_car_maps_texture`; halo da lanterna acende com nitro de dia (o ticket diz "de dia só na freada" — confirmar com o usuário).
+3. Decidir com o usuário: `escuro` e `noite` agora só diferem no nome (os dois têm postes acesos e farol). Sugestão: pista escura sem os postes acesos.
 
 ## Leia nesta ordem (só o necessário)
 
@@ -55,7 +51,7 @@ Depois: code-review (skill `code-review`, dois agentes), marcar 04 e 06 `done` (
 - **Clipe para revisar**: `xvfb-run -a -s "-screen 0 1280x1024x24" godot --path . --rendering-driver opengl3 --write-movie /tmp/mv/f.png --fixed-fps 60 --quit-after 480 -- --weather=noite`, depois abrir os quadros. Conferir de perto, não só "rodou".
 - **Verificação Godot**: `python3 .agents/skills/godot/scripts/smell_check.py scripts scenes` (0 achados).
 - **Commit** no clone com `user.name "José Almeida"` / `josefralmeidaads@users.noreply.github.com`, push com `-c push.negotiate=true`.
-- **Prévia com freada e nitro**: `xvfb-run -a -s "-screen 0 1280x1024x24" godot --path . --rendering-driver opengl3 --write-movie /tmp/p/f.png --fixed-fps 60 --quit-after 1300 -s res://tools/preview_drive.gd -- --car=azul --weather=escuro`.
+- **Prévia com freada e nitro**: `xvfb-run -a -s "-screen 0 1280x1024x24" godot --path . --rendering-driver opengl3 --write-movie /tmp/p/f.png --fixed-fps 60 --quit-after 1160 -s res://tools/preview_drive.gd -- --car=azul --weather=escuro` (nitros nos quadros 520 e 900; com `--tunnel=110:150` o segundo nitro e a última freada caem dentro do túnel). ~30 s por clipe; a máquina da nuvem tem 2 núcleos (rodar 2 em paralelo). Num `xargs`, não passe argumento vazio (`''`): ele some e embaralha os outros.
 - **Rever o original no emulador** (só comportamento; a REA **não** aceita 65816, só 6502): `pip install stable-retro numpy pillow`, copiar `tools/analise-original/{emu,vis,vis2,race}.py` para uma pasta à parte e rodar com `TG_ROM=<rom anexada>` (`new_race`, depois `E.step([...])` e `E.screen()`).
 - **Atualizar o PC do usuário** (pasta `C:\Users\Jose\Documents\TOP_RACER`, git local **sem credenciais** no ambiente do Claude): `git bundle create <saída>.bundle <commit_antigo>..main` → `device_commit_files` para a **raiz** da pasta (não dá para gravar em `.git`) → no `device_bash`: `git fetch ./x.bundle main:refs/remotes/origin/main && git merge --ff-only origin/main && rm x.bundle`. Para o git não deixar `.lock`, pedir **uma vez por sessão** a permissão de apagar na pasta (`device_request_delete_permission`). O usuário também pode só rodar `git pull` no PowerShell.
 - **Referência do original**: só **composição** (proporções, escala, densidade), nunca pixels/cores/sprites (ADR-0002/0006; recusado com explicação ao usuário). Emulação: `pip install stable-retro numpy pillow`, scripts de `tools/analise-original/` com `TG_ROM` apontando para a ROM que o usuário anexar. A REA/Ghidra **não lê** o 65816 do SNES.
@@ -71,6 +67,8 @@ Depois: code-review (skill `code-review`, dois agentes), marcar 04 e 06 `done` (
 - Dois efeitos que leem a tela (calor + troca de paleta) precisam de `BackBufferCopy` entre eles.
 - Um material de shader numa cena instanciada duas vezes é **compartilhado** sem `resource_local_to_scene`.
 - Duas cores com o mesmo RGB quebram a troca de paleta (teste garante cores únicas).
+- Testes de cena que mexem no nitro precisam do botão (`Input.action_press("nitro")`): o simulador é dono do `CarState` e sobrescreve `nitro_active`. Já `track_z_m` pode ser posto à mão (o simulador anda a partir dele).
+- Um efeito de luz novo num clima precisa de `lit_map` diferente do `palette_map` (no `escuro` o `lit_map` era igual à noite: farol ligado não mostraria nada). O teste compara a luminância.
 
 ## Prompt de retomada (cole na nova sessão)
 
@@ -78,10 +76,9 @@ Depois: code-review (skill `code-review`, dois agentes), marcar 04 e 06 `done` (
 Leia HANDOFF.md e CLAUDE.md do TOP_RACER e siga-os. Responda sempre em português do Brasil.
 Você tem permissão total de git neste projeto (commit, push, branch, merge, pull) e eu
 autorizo baixar o Godot 4.7.2 Linux. Clone o repo, rode os testes GUT headless e confirme
-que os 120 passam. Depois faça o ticket .scratch/mundo-vivo/issues/08 (luzes do carro por
-ambiente, reflexo do nitro embaixo de cada chama, faróis em escuro/noite/tempestade/túnel)
-com TDD, simule todos os carros e climas, me mande prévias em vídeo e imagens, e então
-code-review, tickets done, commit, push e atualize minha pasta local pelo bundle.
+que os 130 passam. Depois faça o ticket 05 da fatia vertical (combustível e pane seca) com
+TDD, simule, me mande prévias, e então code-review, ticket done, commit, push e atualize
+minha pasta local pelo bundle.
 ```
 
 ## Na máquina do usuário (Windows), se for trabalhar localmente

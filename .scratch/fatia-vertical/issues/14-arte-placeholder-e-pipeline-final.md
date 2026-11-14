@@ -24,3 +24,7 @@ Decisão Q16 / ADR-0006. Portar e adaptar o pipeline de arte do projeto `josefra
 - Pipeline portado do `scanline-racer`: `PixelCanvas`, `PixelFont`, paleta própria `TopRacerPalette` (44 cores, 5 bits por canal), verificadores de paleta, emenda e determinismo (`tools/art/generate.ps1 -Verify` / `generate.sh --verify`).
 - Deserto pronto: céu com sol, nuvens, cidade e serra, mesas e dunas em 4 camadas; 3 cactos, pedra, arbusto, poste, placas de curva e do pit, 3 outdoors. Tema gerado por `tools/art/make_desert_theme.gd`.
 - **Falta neste ticket:** os 4 carros vistos de trás (vários tamanhos e quadros de curva), a cena de pit vista de cima e a fonte do HUD.
+
+### 2026-11-14 — carros feitos (Claude)
+- Os 4 carros vistos de trás estão prontos (`tools/art/car_model.gd` + `car_art.gd`, folhas `cars/<id>_rear.png` e `resources/cars/<id>.tres`), com quadros de curva, subida/descida, pneu, freio e sujeira; README dos sprites atualizado.
+- **Falta neste ticket:** tamanhos menores dos carros para os rivais ao longe, checagem de âncora dos carros no `--verify`, a cena de pit vista de cima e a fonte do HUD.

@@ -25,6 +25,8 @@ extends Node2D
 @export var pitch_slope: float = 0.05
 ## Quadros por segundo da chama do nitro.
 @export var flame_fps: float = 20.0
+## Linha do reflexo do nitro no asfalto, relativa ao pé do carro (chão, embaixo do fogo).
+@export var nitro_glow_y: float = 1.0
 
 ## Fases do pneu por segundo a cada km/h, e o máximo (acima disso piscaria demais).
 @export var tread_hz_per_kmh: float = 0.09
@@ -46,7 +48,7 @@ var _flame_t: float = 0.0
 var _yaw_index: int = -1
 var _pitch_index: int = -1
 var _single_pipe: bool = false
-## Lanternas e faróis acesos pelo clima (noite, escuro, chuva).
+## Lanternas acesas pelo clima ou pelo túnel (escuro, noite, chuva, tempestade, túnel).
 var _lights_on: bool = false
 var _ground: RoadTheme.Ground = RoadTheme.Ground.SAND
 var _ground_debris := PackedColorArray()
@@ -60,7 +62,8 @@ var _ramps_stale: bool = true
 @onready var _body: Sprite2D = %Body
 @onready var _flames: Array[Sprite2D] = [%FlameLeft, %FlameRight]
 @onready var _lamp_glows: Array[Sprite2D] = [%LampGlowLeft, %LampGlowRight]
-@onready var _nitro_glow: Sprite2D = %NitroGlow
+## Um reflexo do fogo no asfalto por chama, embaixo do escape dela.
+@onready var _nitro_glows: Array[Sprite2D] = [%NitroGlowLeft, %NitroGlowRight]
 @onready var _nitro_sparks: CPUParticles2D = %NitroSparks
 @onready var _smoke: CPUParticles2D = %TireSmoke
 @onready var _dirt: CPUParticles2D = %Dirt
@@ -201,7 +204,8 @@ func _place_emitters() -> void:
 	for i in _flames.size():
 		_flames[i].position = pipes[i]
 	_nitro_sparks.emission_points = pipes
-	_nitro_glow.position = Vector2((pipes[0].x + pipes[1].x) / 2.0, 1.0)
+	for i in _nitro_glows.size():
+		_nitro_glows[i].position = Vector2(pipes[i].x, nitro_glow_y)
 	var lamps := sheet.lamps_of(_yaw_index, _pitch_index)
 	for i in _lamp_glows.size():
 		_lamp_glows[i].position = lamps[i]
@@ -209,15 +213,16 @@ func _place_emitters() -> void:
 	_single_pipe = pipes[0].is_equal_approx(pipes[1])
 
 
-## Chama do nitro (quadros alternando enquanto queima), fagulhas e, com as luzes do clima,
-## o reflexo do fogo no asfalto; halo nas lanternas: aceso à noite/chuva/escuro e no
+## Chama do nitro (quadros alternando enquanto queima), fagulhas e, com as luzes do clima
+## (ou do túnel), o reflexo de cada fogo no asfalto, embaixo do seu escape; halo nas lanternas: aceso à noite/chuva/escuro e no
 ## nitro, maior e mais forte na freada (de dia, só na freada).
 func _update_flames(delta: float) -> void:
 	var on := _car.nitro_active
 	_flame_t = _flame_t + delta * flame_fps if on else 0.0
 	_nitro_sparks.emitting = on
-	_nitro_glow.visible = on and _lights_on
-	_nitro_glow.frame = int(_flame_t) % _nitro_glow.hframes
+	for i in _nitro_glows.size():
+		_nitro_glows[i].visible = on and _lights_on and not (i == 1 and _single_pipe)
+		_nitro_glows[i].frame = (int(_flame_t) + i * 2) % _nitro_glows[i].hframes
 	for glow in _lamp_glows:
 		glow.visible = _lights_on or _car.braking or on
 		glow.frame = 1 if _car.braking else 0
