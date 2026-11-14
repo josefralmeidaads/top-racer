@@ -21,6 +21,8 @@ var frame := 0
 
 func _initialize() -> void:
 	race = load("res://scenes/race.tscn").instantiate()
+	# sozinho na pista (ticket 08): a prévia compara carros e climas, sem o pelotão
+	race.field_size = 1
 	root.add_child(race)
 
 

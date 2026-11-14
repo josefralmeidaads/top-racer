@@ -1,11 +1,14 @@
 class_name RaceSimulator
 extends RefCounted
 ## Simulador de corrida puro (ADR-0004): sem nós, passo fixo, testável headless.
-## Por enquanto: o carro do jogador numa pista (TrackData) ou numa reta sem fim, com
-## direção, freio, centrífuga, teto fora da pista, batida em objetos de beira e câmbio
-## AUTO/MANUAL. Números no TuningData (ADR-0003).
+## O carro do jogador numa pista (TrackData) ou numa reta sem fim, com direção, freio,
+## centrífuga, teto fora da pista, batida em objetos de beira e câmbio AUTO/MANUAL; com
+## `field_size` > 1 (ticket 08), o rival e os pilotos IA no grid (o jogador em último, o
+## rival ao lado), dirigidos pelo próprio simulador (AiDriver), e as batidas entre carros.
+## Números no TuningData (ADR-0003).
 
-## Um carro bateu num objeto de beira (`kind` = RoadsideObject.kind).
+## Um carro bateu num objeto de beira (`kind` = RoadsideObject.kind) ou noutro carro
+## (`kind` = CAR_HIT; os dois carros avisam).
 signal collision(car_index: int, kind: StringName)
 ## O tanque de um carro zerou (pane seca): ele morre até parar.
 signal fuel_empty(car_index: int)
@@ -14,6 +17,9 @@ signal pit_entered(car_index: int)
 signal pit_exited(car_index: int)
 
 const PLAYER_INDEX := 0
+## O rival (metade de baixo da tela), quando há mais de um carro.
+const RIVAL_INDEX := 1
+const CAR_HIT := &"car"
 const KMH_TO_MS := 1.0 / 3.6
 const _STEP_EPSILON := 1e-6
 
@@ -39,19 +45,55 @@ var _pit_accel_was: Array[bool] = []
 var _pit_exit_z_m := PackedFloat32Array()
 ## Tempo parado no pit nesta parada, por carro.
 var _pit_stopped_s := PackedFloat32Array()
+## Piloto de cada carro (nulo = o jogador) e se ele está dirigindo.
+var _drivers: Array[AiDriver] = []
+var _ai_on: Array[bool] = []
+## Carros em ordem de lugar na pista (dando a volta), de trás para a frente, e a posição
+## de cada carro nessa ordem; refeitos a cada passo.
+var _ring := PackedInt32Array()
+var _ring_pos := PackedInt32Array()
+var _time_s: float = 0.0
+var _idle := CarInput.new()
 
 
-## `track` nulo = reta sem fim e sem objetos.
-func _init(tuning: TuningData, player_car_index: int, track: TrackData = null) -> void:
+## `track` nulo = reta sem fim e sem objetos. `field_size` > 1 põe o rival e os pilotos IA
+## no grid, atrás da linha de largada; sozinho, o jogador larga na linha.
+func _init(tuning: TuningData, player_car_index: int, track: TrackData = null, field_size: int = 1) -> void:
 	_tuning = tuning
 	_track = track
 	_tick_s = 1.0 / float(tuning.tick_rate_hz)
-	var player := CarState.new()
-	player.spec = tuning.cars[player_car_index]
-	player.nitros_left = tuning.nitro_count
-	player.fuel = tuning.fuel_tank_units
-	player.nitro_refills_left = tuning.nitro_refills
-	_cars.append(player)
+	_add_car(tuning.cars[player_car_index], tuning.player_name, 1.0, null)
+	if field_size <= 1:
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = tuning.ai_seed
+	var rival_spec := tuning.cars[(player_car_index + tuning.rival_car_offset) % tuning.cars.size()]
+	_add_car(rival_spec, tuning.rival_name, tuning.rival_pace, _new_driver(rng))
+	for i in range(2, field_size):
+		var pace := rng.randf_range(tuning.ai_pace_range.x, tuning.ai_pace_range.y)
+		var name := tuning.ai_names[(i - 2) % tuning.ai_names.size()]
+		_add_car(tuning.cars[i % tuning.cars.size()], name, pace, _new_driver(rng))
+	for i in field_size:
+		_place_on_grid(_cars[i], _grid_slot(i, field_size))
+		if _drivers[i] != null:
+			_drivers[i].start_x = _cars[i].x
+
+
+func _new_driver(rng: RandomNumberGenerator) -> AiDriver:
+	return AiDriver.new(_track, _tuning, rng) if _track != null else null
+
+
+func _add_car(spec: CarSpec, driver_name: String, pace: float, driver: AiDriver) -> void:
+	var car := CarState.new()
+	car.spec = spec
+	car.driver_name = driver_name
+	car.pace = pace
+	car.nitros_left = _tuning.nitro_count
+	car.fuel = _tuning.fuel_tank_units
+	car.nitro_refills_left = _tuning.nitro_refills
+	_cars.append(car)
+	_drivers.append(driver)
+	_ai_on.append(driver != null)
 	_push_left_s.append(0.0)
 	_gear_up_was.append(false)
 	_gear_down_was.append(false)
@@ -63,16 +105,82 @@ func _init(tuning: TuningData, player_car_index: int, track: TrackData = null) -
 	_pit_stopped_s.append(0.0)
 
 
+## Lugar no grid (0 = pole): o jogador em último, o rival logo à frente, os outros na ordem.
+static func _grid_slot(index: int, field_size: int) -> int:
+	if index == PLAYER_INDEX:
+		return field_size - 1
+	if index == RIVAL_INDEX:
+		return field_size - 2
+	return index - 2
+
+
+## Duas colunas escalonadas: lugares pares na da direita (mais à frente), ímpares na da
+## esquerda.
+func _place_on_grid(car: CarState, slot: int) -> void:
+	var row := slot / 2
+	var left := slot % 2 == 1
+	car.track_z_m = -_tuning.grid_front_m - row * _tuning.grid_row_gap_m - (_tuning.grid_stagger_m if left else 0.0)
+	car.x = _tuning.grid_columns_x.x if left else _tuning.grid_columns_x.y
+
+
 ## Avança o tempo real `dt_s` em passos fixos; o resto fica para a próxima chamada.
 func step(dt_s: float, player_input: CarInput) -> void:
 	_accumulator_s += dt_s
 	while _accumulator_s >= _tick_s - _STEP_EPSILON:
 		_accumulator_s -= _tick_s
-		_tick(PLAYER_INDEX, player_input)
+		_time_s += _tick_s
+		_rubber_band()
+		_sort_ring()
+		for i in _cars.size():
+			_tick(i, _input_for(i, player_input))
+		if _cars.size() > 1:
+			_collide_cars()
 
 
 func get_car_state(index: int) -> CarState:
 	return _cars[index]
+
+
+func car_count() -> int:
+	return _cars.size()
+
+
+## Índices dos carros do 1º ao último (quem andou mais na pista vai à frente).
+func get_standings() -> PackedInt32Array:
+	var order: Array[int] = []
+	for i in _cars.size():
+		order.append(i)
+	order.sort_custom(func(a: int, b: int) -> bool:
+		var za := _cars[a].track_z_m
+		var zb := _cars[b].track_z_m
+		return za > zb or (za == zb and a < b))
+	return PackedInt32Array(order)
+
+
+## O carro é dirigido pelo simulador (rival e pilotos IA).
+func is_ai(index: int) -> bool:
+	return _ai_on[index]
+
+
+## Põe um piloto IA no carro `index` (o piloto automático do jogador nos clipes): segue a
+## linha `line_x` sem ruído, desvia do pelotão e vai ao pit como os outros.
+func drive_with_ai(index: int, line_x: float = 0.0) -> void:
+	if _track == null:
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = _tuning.ai_seed + index
+	var driver := AiDriver.new(_track, _tuning, rng)
+	driver.line_x = line_x
+	driver.noise_amp = 0.0
+	driver.start_x = _cars[index].x
+	driver.nitro_min_kmh = _tuning.pilot_nitro_min_kmh
+	_drivers[index] = driver
+	_ai_on[index] = true
+
+
+## Liga ou desliga o piloto IA de um carro (desligado, o carro fica sem comando: testes).
+func set_ai(index: int, on: bool) -> void:
+	_ai_on[index] = on and _drivers[index] != null
 
 
 func set_gearbox(index: int, gearbox: CarState.Gearbox) -> void:
@@ -87,6 +195,103 @@ func set_condition(condition: TuningData.Condition) -> void:
 
 func condition() -> TuningData.Condition:
 	return _condition
+
+
+func _input_for(index: int, player_input: CarInput) -> CarInput:
+	if _ai_on[index]:
+		var ahead := _car_ahead(index)
+		var gap := _gap_m(_cars[index], _cars[ahead]) if ahead >= 0 else INF
+		return _drivers[index].drive(_cars[index], _cars[ahead] if ahead >= 0 else null, gap, _time_s)
+	return player_input if index == PLAYER_INDEX else _idle
+
+
+## O carro mais próximo à frente de `index`, na faixa dele (até `ai_avoid_ahead_m`); -1 se
+## não há. Quem está no pit não conta.
+func _car_ahead(index: int) -> int:
+	var car := _cars[index]
+	if car.pit != CarState.Pit.NONE:
+		return -1
+	var n := _ring.size()
+	for k in range(1, n):
+		var j := _ring[(_ring_pos[index] + k) % n]
+		var other := _cars[j]
+		if _gap_m(car, other) > _tuning.ai_avoid_ahead_m:
+			return -1
+		if other.pit == CarState.Pit.NONE and absf(other.x - car.x) < _tuning.ai_avoid_width:
+			return j
+	return -1
+
+
+## Distância de `a` até `b` andando para a frente (dando a volta na pista).
+func _gap_m(a: CarState, b: CarState) -> float:
+	if _track == null:
+		return b.track_z_m - a.track_z_m
+	return fposmod(b.track_z_m - a.track_z_m, _track.length_m())
+
+
+func _lap_z(car: CarState) -> float:
+	return fposmod(car.track_z_m, _track.length_m()) if _track != null else car.track_z_m
+
+
+func _sort_ring() -> void:
+	var n := _cars.size()
+	if _ring.size() != n:
+		_ring.resize(n)
+		_ring_pos.resize(n)
+	if n == 1:
+		return
+	var order: Array[int] = []
+	for i in n:
+		order.append(i)
+	order.sort_custom(func(a: int, b: int) -> bool:
+		var za := _lap_z(_cars[a])
+		var zb := _lap_z(_cars[b])
+		return za < zb or (za == zb and a < b))
+	for k in n:
+		_ring[k] = order[k]
+		_ring_pos[order[k]] = k
+
+
+## Rubber-band leve: o rival ganha ritmo atrás do jogador e alivia muito à frente.
+func _rubber_band() -> void:
+	if _cars.size() <= RIVAL_INDEX or not _ai_on[RIVAL_INDEX]:
+		return
+	var gap := _cars[PLAYER_INDEX].track_z_m - _cars[RIVAL_INDEX].track_z_m
+	_cars[RIVAL_INDEX].pace = _tuning.rival_pace + clampf(gap / _tuning.rival_band_m, -1.0, 1.0) * _tuning.rival_band_max
+
+
+## Batidas entre carros: quem vem atrás, mais rápido, na mesma linha, perde velocidade
+## (análise §6: 157 → 66) e os dois se empurram para os lados (o empurrão se desfaz como
+## o dos objetos). Fora quem está no pit.
+func _collide_cars() -> void:
+	var n := _ring.size()
+	_sort_ring()
+	for k in n:
+		var rear_i := _ring[k]
+		var rear := _cars[rear_i]
+		if rear.pit != CarState.Pit.NONE or _push_left_s[rear_i] > 0.0:
+			continue
+		for m in range(1, mini(4, n)):
+			var front_i := _ring[(k + m) % n]
+			var front := _cars[front_i]
+			var dz := _gap_m(rear, front)
+			if dz < 0.0 or dz >= _tuning.car_length_m:
+				break
+			if front.pit != CarState.Pit.NONE or absf(rear.x - front.x) >= 2.0 * _tuning.car_half_width:
+				continue
+			if rear.speed_kmh <= front.speed_kmh:
+				continue
+			rear.speed_kmh *= _tuning.car_hit_speed_factor
+			var away := signf(rear.x - front.x)
+			if away == 0.0:
+				away = -1.0 if rear.x > 0.0 else 1.0
+			rear.push = away * _tuning.push_speed
+			front.push = -away * _tuning.push_speed
+			_push_left_s[rear_i] = _tuning.push_time_s
+			_push_left_s[front_i] = _tuning.push_time_s
+			collision.emit(rear_i, CAR_HIT)
+			collision.emit(front_i, CAR_HIT)
+			break
 
 
 func _tick(index: int, input: CarInput) -> void:
@@ -118,7 +323,7 @@ func _tick(index: int, input: CarInput) -> void:
 
 ## Acelerar, frear, soltar, teto fora da pista e limite da marcha (MANUAL).
 func _longitudinal(car: CarState, input: CarInput) -> void:
-	var top := car.spec.top_speed_kmh
+	var top := car.spec.top_speed_kmh * car.pace
 	if car.gearbox == CarState.Gearbox.MANUAL:
 		top = minf(top, _gear_top(car))
 	if car.nitro_active:
@@ -129,7 +334,7 @@ func _longitudinal(car: CarState, input: CarInput) -> void:
 		car.speed_kmh -= _tuning.brake_kmh_s * car.spec.brake_scale * _grip * _tick_s
 	elif input.accelerate and _has_fuel(car):
 		if car.speed_kmh < top:
-			var accel := _tuning.gear_accel(car.gear) * car.spec.accel_scale
+			var accel := _tuning.gear_accel(car.gear) * car.spec.accel_scale * car.pace
 			if car.nitro_active:
 				accel = maxf(accel, _tuning.nitro_accel_kmh_s * car.spec.nitro_scale)
 			accel *= _half_grip(car)

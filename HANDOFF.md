@@ -1,6 +1,6 @@
 # HANDOFF — TOP_RACER (retomar em outra conta/sessão sem perder nada)
 
-Atualizado em 2026-11-14, 18h45. **Fonte única** para continuar exatamente daqui. Não repete os outros documentos: aponta para eles. Leia só o necessário (poupa tokens).
+Atualizado em 2026-11-14, 19h50. **Fonte única** para continuar exatamente daqui. Não repete os outros documentos: aponta para eles. Leia só o necessário (poupa tokens).
 
 ## Permissões (dadas pelo usuário, valem em qualquer conta/sessão)
 
@@ -8,7 +8,7 @@ Permissão **total**: git (commit, push, branch, merge, fetch, pull) sem pergunt
 
 ## Onde paramos (tudo `done`, commitado e enviado)
 
-- **Fatia vertical** (`.scratch/fatia-vertical/`): 01–07 `done`. 05 (2026-11-14): `CarState.fuel`, sinal `fuel_empty`, consumo ∝ velocidade, `--fuel=<un>` na cena. 07 (2026-11-14): `CarState.pit` (ENTERING/REFUELING/LEAVING), sinais `pit_entered`/`pit_exited`, `PitScene` na metade de cima; sair antes = soltar e apertar o acelerador; prévia `tools/preview_pit.gd [--early]`. Do 14, os 4 carros prontos (faltam tamanhos para rivais, checagem de âncora no `--verify`, cena de pit, fonte do HUD).
+- **Fatia vertical** (`.scratch/fatia-vertical/`): 01–08 `done`. 08 (2026-11-14): 20 carros no simulador (jogador em 20º, rival MAX FAGULHA em 19º ao lado, 18 pilotos IA com nomes inventados), `AiDriver` (linha com ruído, desvio, nitro em reta, pit com < 20% de tanque), rival com ritmo 1,05 e rubber-band ±4%, batida entre carros ×0,42 com empurrão; pelotão desenhado nas duas metades (tamanhos prontos `cars/<id>_far.png`, `CarSheet.far_sizes`), câmera de baixo segue o rival, pit do rival na metade de baixo; `--autopilot` agora usa o piloto da IA (`--autopilot=<x>` continua o simples); `--field=1` corre sozinho. Detalhes no próprio ticket. 05 (2026-11-14): `CarState.fuel`, sinal `fuel_empty`, consumo ∝ velocidade, `--fuel=<un>` na cena. 07 (2026-11-14): `CarState.pit` (ENTERING/REFUELING/LEAVING), sinais `pit_entered`/`pit_exited`, `PitScene` na metade de cima; sair antes = soltar e apertar o acelerador; prévia `tools/preview_pit.gd [--early]`. Do 14, os 4 carros prontos (faltam tamanhos para rivais, checagem de âncora no `--verify`, cena de pit, fonte do HUD).
 - **Mundo vivo** (`.scratch/mundo-vivo/`): 08 `done`. 05 (túneis) tem só a luz; falta o desenho.
 - **Carros**: 4 modelos (`tools/art/car_model.gd` + `car_art.gd`, folhas `cars/<id>_rear.png`, `resources/cars/<id>.tres`): **vermelho** (2 pares de escapes), **branco** (2), **roxo** (4 no meio), **azul** (1). `--car=<id>`.
 - **Regras de luz acordadas com o usuário (não mudar sem ele pedir):**
@@ -23,12 +23,12 @@ Permissão **total**: git (commit, push, branch, merge, fetch, pull) sem pergunt
 - **Pit**: carro visto de cima = mesmo modelo 3D do carro (`render_top`, CarSheet `top_*`); coreografia `PitCrew` com 4 pneus, mangueira em curva e troca de garrafa; **nitro recarrega no pit** (2 garrafas por corrida, mesa com cheias/vazias); o pit acompanha o clima (postes, farol, chuva, neve, marcas e cravos). Clima novo `gelo_noite`. Último polimento: carros de cima com faróis, lanternas, vincos, frestas, tampa do combustível e grelhas; tanque do box com visor que esvazia; mangueira com contorno/corpo/brilho que estufa em pulsos com o fluxo.
 - **Pneu**: 3 fases com linhas que descem, ritmo do original (0,28 troca/s por km/h, teto 50/s) — `docs/referencia/analise-top-gear.md` §5.1.
 - **Túnel**: `SegmentData.tunnel`, `TrackData.mark_tunnel`; `race.gd` põe `resources/weather/tunel.tres` na metade cuja câmera está no túnel. Prévia: `--tunnel=a:b`. Las Vegas não tem túnel.
-- **Testes:** 189 GUT passando; `smell_check` 0; arte: determinismo, paleta (92 cores), emenda ok.
+- **Testes:** 211 GUT passando; `smell_check` 0; arte: determinismo, paleta (92 cores), emenda ok.
 - **Último vídeo aprovado para revisão:** `revisao_sincronizada.mp4` (grade 7 cenários × 4 carros, mesmo quadro, normal + câmera lenta). Como refazer: seção "Vídeo de revisão" abaixo.
 
 ## Próximo passo
 
-1. **Ticket 08 da fatia** (pilotos IA e rival), com TDD: o simulador hoje tem só o carro do jogador (`_cars` com 1). A IA parte do `Autopilot`; vai ao pit abaixo de um limiar de combustível (mirar `pit_lane_x` no pit lane, como `tools/preview_pit.gd`). Rival na metade de baixo (hoje a câmera de baixo anda sozinha).
+1. **Ticket 09 da fatia** (voltas, posições e fim de corrida), com TDD: o grid já fica atrás da linha (z negativo; o jogador em −59 m), `get_standings()` ordena por `track_z_m`; falta contar voltas a partir da largada, `lap_completed`/`race_finished`, e terminar quando o jogador completa (ou depois do rival, análise §6). Decidir com o usuário (ticket 08): halo das lanternas no pelotão à noite; rival com câmbio MANUAL como no original.
 2. Som do pit (e do resto) entra no ticket 12 (áudio). O túnel usa a luz do túnel em qualquer clima (sem neve dentro): confirmar com o usuário se o gelo deve continuar dentro do túnel.
 3. Pendências do code-review (não bloqueiam): `_single_pipe` por coordenada (podia ser campo da `CarSheet`); `race.gd` gordo (`_follow_car`); linha 1 sem uso em `_car_maps_texture`; cena de pit sem clima/som; entrada do pit lane sem parede de pneus.
 4. A volta de Las Vegas tem ~23 s no piloto automático (original ~45 s): 3 voltas gastam só 30% do tanque. Rever com o usuário quando o traçado ganhar a distância do original.
@@ -82,11 +82,11 @@ Pedido do usuário (2026-11-14): lembrar **todos** os detalhes, variedades e dis
 
 | Onde | O quê |
 |---|---|
-| `scripts/race/` | simulador puro: `RaceSimulator` (direção, freio, centrífuga, fora da pista, batidas, câmbio, aderência por clima × ficha, nitro), `TuningData`, `CarSpec` (ficha por carro), `CarState`, `CarInput`, `Autopilot` (curva, freada, nitro) |
+| `scripts/race/` | simulador puro: `RaceSimulator` (20 carros, grid, direção, freio, centrífuga, fora da pista, batidas em objetos e entre carros, câmbio, aderência por clima × ficha, nitro, pit, rubber-band do rival), `TuningData`, `CarSpec` (ficha por carro), `CarState`, `CarInput`, `Autopilot` (curva, freada, nitro), `AiDriver` (piloto IA) |
 | `scripts/track/` | `TrackData`, `SegmentData`, `RoadsideObject`, `TrackBuilder` (scatter_mix, row), `tracks/las_vegas.gd` |
 | `scripts/render/` | `RoadProjection` (puro), `RoadRenderer` (pista **linha a linha**, listras de 2,5 m), `RoadsideRenderer` (sprites em retângulo de pixels inteiros + sombra), `SpriteSizes` (tamanhos prontos em 1:1), `RoadView` (uma metade: fundo, pista, objetos, efeitos, clima), `WeatherPreset`, `Lightning`, `RoadTheme`, `BackdropLayer`, `RoadViewSettings` |
 | `scripts/art/` | `TopRacerPalette` (92 cores, 5 bits/canal, **cada RGB único**), `PixelCanvas` (com `reduced`, `pieces`), `PixelFont` |
-| `scripts/scenes/` | `race.gd` (tela dividida, dono do simulador, câmera de cima segue o carro, troca de clima; `--autopilot[=x]`, `--gearbox=manual`, `--weather=`), `player_car_view.gd` (quadro por virada/inclinação, partículas nos pontos da `CarSheet`, chamas, halos, reflexo do nitro; só lê o `CarState`), `thunder.gd` |
+| `scripts/scenes/` | `race.gd` (tela dividida, dono do simulador, cada `RaceHalf` segue o seu carro — jogador em cima, rival embaixo —, troca de clima; `--autopilot[=x]`, `--gearbox=manual`, `--weather=`, `--field=`), `player_car_view.gd` (quadro por virada/inclinação, partículas nos pontos da `CarSheet`, chamas, halos, reflexo do nitro; só lê o `CarState`), `thunder.gd` |
 | `scenes/` | `main.tscn` → `race.tscn` (TopView/BottomView, SubViewport 256×112) → `road_view.tscn` (+ `CarLayer/PlayerCar` = `player_car.tscn` na metade de cima) |
 | `shaders/` | `palette_swap.gdshader` (clima por tabela de consulta; faróis; luz dos postes; clarão; reflexo molhado), `heat_haze.gdshader` |
 | `tools/art/` | `gen_sprites.gd`, `car_model.gd` (render dos carros), `car_art.gd`, `make_car_sheet.gd`, `desert_background.gd`, `desert_props.gd`, `make_desert_theme.gd`, `make_weathers.gd`, `check_palette.gd`, `check_tiling.gd`, `generate.ps1`/`generate.sh` |
@@ -123,6 +123,7 @@ Pedido do usuário (2026-11-14): lembrar **todos** os detalhes, variedades e dis
 - Duas cores com o mesmo RGB quebram a troca de paleta (teste garante cores únicas).
 - Testes de cena que mexem no nitro precisam do botão (`Input.action_press("nitro")`): o simulador é dono do `CarState` e sobrescreve `nitro_active`. Já `track_z_m` pode ser posto à mão (o simulador anda a partir dele).
 - Pit (2026-11-14): o chão passa pela troca de paleta do clima (`pit_weather.gdshader`, com BackBufferCopy antes) e o carro/equipe/objetos ficam numa camada própria com `palette_swap_sprite` (cores do carro no clima) — o mesmo esquema da pista, sem bugs. Chuva/neve com `CPUParticles2D` (o smell_check reclama de `queue_redraw` todo quadro). Mangueira: `Line2D.width_curve` animado, sem redesenhar à mão.
+- Ticket 08: o grid fica na reta de chegada; prévia que põe um carro ali no quadro 1 bate no grid parado (esperar o pelotão sair, ou `field_size = 1`). Testes de cena que contam quadros headless rodam mais rápido que 1/60 s por quadro: medir por tempo (`wait_seconds`). O pelotão do original larga em filas quase encostadas: 6 m entre filas.
 - Mexer no renderizador dos carros (`car_model.gd`): conferir que `assets/sprites/cars/*_rear.png` saem **idênticos byte a byte** (`sha256sum` antes e depois); a vista de cima tem detalhes só dela (`_details_top`).
 - Um efeito de luz novo num clima precisa de `lit_map` diferente do `palette_map` (no `escuro` o `lit_map` era igual à noite: farol ligado não mostraria nada). O teste compara a luminância.
 
@@ -132,7 +133,7 @@ Pedido do usuário (2026-11-14): lembrar **todos** os detalhes, variedades e dis
 Leia HANDOFF.md e CLAUDE.md do TOP_RACER e siga-os. Responda sempre em português do Brasil.
 Você tem permissão total (git: commit, push, branch, merge, pull; baixar e instalar o que
 precisar, incluindo o Godot 4.7.2 Linux; apagar arquivos na minha pasta). Clone o repo, rode
-os testes GUT headless e confirme que os 189 passam. Depois faça o ticket 08 da fatia vertical (pilotos IA e rival) com
+os testes GUT headless e confirme que os 211 passam. Depois faça o ticket 09 da fatia vertical (voltas, posições e fim de corrida) com
 TDD, simule, me mande prévias, e então code-review, ticket done, commit, push e atualize
 minha pasta local pelo bundle.
 ```

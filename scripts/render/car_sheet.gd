@@ -39,6 +39,36 @@ extends Resource
 @export var top_front := Vector2.ZERO
 
 
+@export_group("De longe (adversários na pista)")
+## O mesmo modelo desenhado em vários tamanhos (como os objetos de beira): linha = tamanho,
+## quadro = virada × far_variants + freando. Pé do carro no meio da base de cada quadro.
+@export var far_texture: Texture2D
+## Escala de cada tamanho (1 = o quadro do carro a RoadViewSettings.car_distance_m).
+@export var far_scales := PackedFloat32Array()
+@export var far_variants: int = 2
+## Retângulo de cada quadro na folha, na ordem tamanho → virada → variação.
+@export var far_rects: Array[Rect2i] = []
+
+## Tamanhos prontos por quadro de longe (feitos uma vez, na primeira vez que são pedidos).
+var _far_cache: Dictionary[int, SpriteSizes] = {}
+
+
+## Os tamanhos prontos do carro de longe na virada `yaw`, freando ou não, do maior ao menor.
+func far_sizes(yaw: int, braking: bool) -> SpriteSizes:
+	var frame := yaw * far_variants + (1 if braking else 0)
+	if _far_cache.has(frame):
+		return _far_cache[frame]
+	var sizes := SpriteSizes.new()
+	var per_size := yaw_count * far_variants
+	for k in far_scales.size():
+		var atlas := AtlasTexture.new()
+		atlas.atlas = far_texture
+		atlas.region = Rect2(far_rects[k * per_size + frame])
+		sizes.textures.append(atlas)
+	_far_cache[frame] = sizes
+	return sizes
+
+
 func straight_yaw() -> int:
 	return yaw_count / 2
 

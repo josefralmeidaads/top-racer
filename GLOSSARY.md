@@ -12,7 +12,11 @@ Termos do domínio. Use estes nomes no código, nos tickets e nos testes.
 | **Grid** | Posições de largada dos 20 carros. | — |
 | **Volta** | Passagem completa pela linha de chegada. | — |
 | **Rival** | O adversário principal, com IA melhor e destaque no HUD. | COMPUTER, chefe |
-| **Piloto IA** | Cada um dos outros 19 adversários. | bot |
+| **Piloto IA** | Cada um dos outros 18 adversários (`AiDriver`): linha própria com ruído, desvia de quem está à frente, nitro em reta, pit com pouco combustível. | bot |
+| **Pelotão** | Os outros carros vistos na pista de cada metade da tela, nos tamanhos prontos de longe (`CarSheet.far_sizes`). | tráfego |
+| **Ritmo** | `CarState.pace`: multiplica a velocidade máxima e a aceleração da ficha (IA abaixo de 1, rival acima). | skill |
+| **Rubber-band** | Ajuste leve do ritmo do rival pela distância ao jogador (atrás acelera, muito à frente alivia). | catch-up |
+| **Batida entre carros** | Quem vem atrás, mais rápido, na mesma linha, perde velocidade (×0,42) e os dois se empurram para os lados. | — |
 | **Nitro** | Impulso de velocidade limitado (3 por corrida). | turbo, boost |
 | **Combustível** | Recurso gasto ao acelerar; acabou, o carro para. | gasolina (em código) |
 | **Pit lane** | Faixa lateral que leva ao pit stop. | box |

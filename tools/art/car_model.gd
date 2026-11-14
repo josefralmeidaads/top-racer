@@ -329,16 +329,24 @@ class Render:
 	## vista de cima: o tamanho do carro de cima).
 	var size := FRAME
 	var anchor := ANCHOR
+	## Pixels de tela por unidade do modelo (1 = o quadro grande).
+	var scale := 1.0
 	var rear_tires: Array[Vector2] = []
 	var lamps: Array[Vector2] = []
 	var front := Vector2.ZERO
 
 
-static func render(id: StringName, yaw_deg: float, pitch_deg: float, phase: int) -> Render:
+## `scale` < 1 desenha o mesmo modelo menor, direto no tamanho pedido (os carros de longe:
+## tamanhos prontos sem reamostrar); os pontos de referência só valem em escala 1.
+static func render(id: StringName, yaw_deg: float, pitch_deg: float, phase: int, scale: float = 1.0) -> Render:
 	var s := shape_of(id)
 	var faces := _faces(s, phase, yaw_deg)
 	var r := Render.new()
 	r.phase = phase
+	if scale != 1.0:
+		r.scale = scale
+		r.size = Vector2i(ceili(FRAME.x * scale), ceili(FRAME.y * scale))
+		r.anchor = ANCHOR * scale
 	var n := r.size.x * r.size.y
 	r.mat.resize(n)
 	r.mat.fill(-1)
@@ -713,7 +721,7 @@ static func _level(d: float) -> int:
 static func _raster(pts: Array[Vector3], model_pts: Array[Vector3], bias: float, mat: int, level: int, face_id: int, r: Render, zbuf: PackedFloat32Array) -> void:
 	var scr: Array[Vector3] = []
 	for v in pts:
-		var sp := Vector2(r.anchor.x + v.x, r.anchor.y - v.y)
+		var sp := Vector2(r.anchor.x + v.x * r.scale, r.anchor.y - v.y * r.scale)
 		scr.append(Vector3(sp.x, sp.y, v.z - bias))
 	for t in range(1, scr.size() - 1):
 		_tri(scr[0], scr[t], scr[t + 1], Vector3(model_pts[0].y, model_pts[t].y, model_pts[t + 1].y), mat, level, face_id, r, zbuf)

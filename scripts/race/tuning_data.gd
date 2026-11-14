@@ -154,6 +154,74 @@ enum Condition { DRY, WET, ICE }
 @export var pilot_brake_need: float = 0.85
 
 
+@export_group("Grid e batidas entre carros")
+## Carros na corrida (análise §6: 20). O jogador larga em último e o rival ao lado dele.
+@export var field_size: int = 20
+## Grid em 2 colunas escalonadas (composição do original, só proporção): a coluna da
+## direita fica `grid_stagger_m` à frente da esquerda; filas a cada `grid_row_gap_m`; a
+## primeira fila `grid_front_m` atrás da linha.
+@export var grid_row_gap_m: float = 6.0
+@export var grid_stagger_m: float = 3.0
+@export var grid_front_m: float = 2.0
+@export var grid_columns_x := Vector2(-0.4, 0.4)
+## Comprimento do carro para as batidas entre carros (não medido).
+@export var car_length_m: float = 4.0
+## Velocidade que sobra a quem bate atrás de outro carro (análise §6: 157 → 66 km/h).
+@export var car_hit_speed_factor: float = 0.42
+
+@export_group("Pilotos IA e rival")
+## Semente dos pilotos (linha, ruído, ritmo): a corrida se repete igual.
+@export var ai_seed: int = 2026
+## Ritmo (multiplica a velocidade máxima e a aceleração da ficha) de cada piloto IA,
+## sorteado neste intervalo; o do rival fica acima de todos.
+@export var ai_pace_range := Vector2(0.9, 0.975)
+@export var rival_pace: float = 1.05
+## Rubber-band leve do rival: até ±`rival_band_max` no ritmo, cheio a `rival_band_m` de
+## distância do jogador (atrás acelera, à frente alivia).
+@export var rival_band_max: float = 0.04
+@export var rival_band_m: float = 400.0
+## Rival: carro da ficha `jogador + isto` (o rival escolhe um carro diferente do seu).
+@export var rival_car_offset: int = 2
+## Linha lateral de cada piloto (sorteada em ±isto) e o ruído em volta dela (amplitude e
+## frequências em Hz).
+@export var ai_line_range: float = 0.55
+@export var ai_line_noise: float = 0.15
+@export var ai_line_noise_hz := Vector2(0.05, 0.2)
+## Desvio: olha até `ai_avoid_ahead_m` à frente; desvia de quem estiver a menos de
+## `ai_avoid_width` para o lado e que ele alcança em menos de `ai_avoid_ttc_s`, passando a
+## `ai_pass_offset` dele; tira o pé se ainda estiver na mesma linha a menos de
+## `ai_lift_gap_m`.
+@export var ai_avoid_ahead_m: float = 30.0
+@export var ai_avoid_width: float = 0.5
+@export var ai_pass_offset: float = 0.55
+@export var ai_avoid_ttc_s: float = 1.5
+@export var ai_lift_gap_m: float = 7.0
+## Freia se ainda estiver na mesma linha, mais rápido, a menos disto.
+@export var ai_brake_gap_m: float = 5.5
+## Na largada o piloto segura a coluna do grid e passa para a linha dele ao longo disto.
+@export var ai_start_hold_s: float = 6.0
+## Até onde o piloto vai para o lado (fora do pit).
+@export var ai_max_x: float = 0.85
+## Vai ao pit com o tanque abaixo desta fração; mira o pit lane quando ele começa a menos
+## de `ai_pit_aim_ahead_m`.
+@export var ai_pit_fuel_ratio: float = 0.2
+@export var ai_pit_aim_ahead_m: float = 10.0
+## Velocidade mínima para queimar nitro na reta, sorteada por piloto (uns usam cedo, outros
+## só no embalo).
+@export var ai_nitro_min_kmh := Vector2(120.0, 190.0)
+
+@export_group("Pilotos")
+## Nomes inventados (nenhum piloto real). O jogador, o rival e os 18 outros.
+@export var player_name: String = "JOGADOR"
+@export var rival_name: String = "MAX FAGULHA"
+@export var ai_names: PackedStringArray = PackedStringArray([
+	"BIA GRAXA", "JOCA BIELA", "NINA RAJADA", "TEO CROMADO", "LIA MIRAGEM", "RUI CASCALHO",
+	"DORA NEBLINA", "VITO ASFALTO", "KIKA CENTELHA", "ZECA POEIRA", "LUNA DUNAS", "BETO TURBO",
+	"IVO CHICANE", "MEL ZEBRA", "GUTO TURBINA", "SOL FAROL", "NICO VENTANIA", "ANA CURVA",
+	"OTO MARCHA",
+])
+
+
 func gear_count() -> int:
 	return gear_accel_kmh_s.size()
 

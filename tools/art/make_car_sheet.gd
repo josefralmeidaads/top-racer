@@ -36,6 +36,12 @@ func _sheet(id: StringName) -> CarSheet:
 		for p: Vector2 in a.lamps:
 			sheet.lamps.append(p - Model.ANCHOR)
 		sheet.fronts.append(a.front - Model.ANCHOR)
+	sheet.far_texture = load("res://assets/sprites/cars/%s_far.png" % id)
+	sheet.far_scales = PackedFloat32Array(Car.FAR_SCALES)
+	sheet.far_variants = Car.FAR_VARIANTS
+	var rects: Array[Rect2i] = []
+	rects.assign(Car.far_sheet(id).rects)
+	sheet.far_rects = rects
 	sheet.top_texture = load("res://assets/sprites/pit/car_top_%s.png" % id)
 	sheet.top_shadow = load("res://assets/sprites/pit/car_shadow_%s.png" % id)
 	sheet.top_frame_size = Model.TOP_FRAME

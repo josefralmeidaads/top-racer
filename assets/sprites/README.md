@@ -121,3 +121,4 @@ Farol (`WeatherPreset.headlights`, cores de `lit_map`): aceso em pista escura, n
 ## Paleta — 73 cores
 
 Fonte da verdade: `scripts/art/top_racer_palette.gd`. Exportada para `assets/palette/` (`.gpl` para GIMP/Aseprite/Pixelorama, `.hex`, `.png` 44×1). Ordem estável: novas cores entram no fim. Grupos: ink; céu (5); nuvens e sol (4); névoa da distância (3); mesas (4); areia (4); asfalto (3); zebra e faixa (3); cactos (4); madeira (3); metal (3); placa amarela (2); letreiros (3); arbusto seco (2).
+- **De longe (pelotão, ticket 08)**: `cars/<id>_far.png`, o mesmo modelo desenhado direto em 15 escalas (1:1 até 5%, `car_art.FAR_SCALES`), sem reamostrar: linha = tamanho, quadro = virada × 2 (normal, freando), no plano. `CarSheet.far_sizes(virada, freando)` monta os `SpriteSizes`; a `RoadView` desenha o pelotão na `CarLayer` (cores do carro no clima), de longe para perto, em 1:1.

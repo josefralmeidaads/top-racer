@@ -46,6 +46,60 @@ static func model_anchors(id: StringName) -> Array[Dictionary]:
 	return out
 
 
+## Tamanhos dos carros de longe (adversários na pista), do maior ao menor: o mesmo
+## modelo desenhado direto em cada escala (1 = o quadro do carro do jogador, a 3,8 m da
+## câmera). Os degraus dos objetos de beira e mais 4 bem pequenos: o pelotão aparece até
+## perto do horizonte (~75 m), como no original (só a composição).
+const FAR_SCALES: Array[float] = [1.0, 0.875, 0.75, 0.625, 0.5, 0.4375, 0.375, 0.3125, 0.25, 0.1875, 0.125, 0.1, 0.08, 0.065, 0.05]
+## Variações de longe: normal e freando (sem fase do pneu, sem sujeira).
+const FAR_VARIANTS := 2
+
+
+## Folha dos carros de longe: uma linha por tamanho (FAR_SCALES), e nela, quadro a quadro,
+## virada × FAR_VARIANTS + freando, no plano. Cada quadro tem a largura inteira do quadro
+## escalado (o pé do carro no meio) e vai até a última linha com tinta (o pé no chão).
+## Devolve {canvas, rects}: rects na ordem tamanho → virada → variação.
+static func far_sheet(id: StringName) -> Dictionary:
+	var rows: Array[Array] = []
+	var width := 0
+	var height := 0
+	for scale in FAR_SCALES:
+		var frames: Array[PixelCanvas] = []
+		var bottom := 0
+		for yi in YAWS_DEG.size():
+			var r: Model.Render = Model.render(id, YAWS_DEG[yi], 0.0, 0, scale)
+			for v in FAR_VARIANTS:
+				var c := _canvas(Model.colors(r, id, v == 1, false), r.size)
+				frames.append(c)
+				bottom = maxi(bottom, _last_row(c) + 1)
+		rows.append([frames, bottom])
+		width = maxi(width, frames[0].width * frames.size())
+		height += bottom
+	var sheet := PixelCanvas.new(width, height)
+	var rects: Array[Rect2i] = []
+	var y := 0
+	for row in rows:
+		var frames: Array = row[0]
+		var h: int = row[1]
+		for k in frames.size():
+			var c: PixelCanvas = frames[k]
+			var cell := Rect2i(k * c.width, y, c.width, h)
+			var cut := PixelCanvas.new(c.width, h)
+			cut.blit(c, 0, 0)
+			sheet.blit(cut, cell.position.x, cell.position.y)
+			rects.append(cell)
+		y += h
+	return {canvas = sheet, rects = rects}
+
+
+static func _last_row(c: PixelCanvas) -> int:
+	for y in range(c.height - 1, -1, -1):
+		for x in c.width:
+			if c.is_opaque(x, y):
+				return y
+	return -1
+
+
 static func _canvas(colors: PackedInt32Array, size: Vector2i = Model.FRAME) -> PixelCanvas:
 	var c := PixelCanvas.new(size.x, size.y)
 	for i in colors.size():

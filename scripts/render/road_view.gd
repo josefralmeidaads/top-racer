@@ -49,6 +49,12 @@ var _rng := RandomNumberGenerator.new()
 var _horizon_scroll_px: float = 0.0
 var _drift_s: float = 0.0
 var _last_z: float = 0.0
+## Carros na pista (o pelotão), a folha de cada um e o desta metade (não é desenhado aqui:
+## é o carro grande da CarLayer). Cada quadro: (distância à frente da câmera, índice).
+var _cars: Array[CarState] = []
+var _car_sheets: Array[CarSheet] = []
+var _own_car: int = -1
+var _car_queue: Array[Vector2] = []
 ## Metros que a câmera andou neste quadro, e a velocidade dela (média suave).
 var _moved_m: float = 0.0
 var _camera_speed_ms: float = 50.0
@@ -66,6 +72,7 @@ var _camera_speed_ms: float = 50.0
 @onready var _lightning: Lightning = %Lightning
 @onready var _weather_rect: ColorRect = %Weather
 @onready var _car_layer: Node2D = %CarLayer
+@onready var _opponents: RoadsideRenderer = %Opponents
 
 
 ## Palha seca rolando: posição na frente da câmera (metros), lateral (meias larguras de
@@ -98,6 +105,7 @@ func _process(delta: float) -> void:
 	_road.show_strips(_strips, count)
 	_move_tumbleweeds(delta)
 	_place_objects(count)
+	_place_cars(count)
 	_time_s += delta
 	if _weather != null and _weather.wind_gusts:
 		# rajadas: o ângulo da chuva oscila (duas ondas), parecendo redemoinhos de vento
@@ -186,6 +194,76 @@ func _place_object(obj: RoadsideObject, strip: RoadStrip) -> void:
 				_pools.remove_at(0)
 			_lamp_heads.append(light[0])
 			_pools.append(light[1])
+
+
+# --- o pelotão -----------------------------------------------------------------------
+
+## Liga os carros da corrida a esta metade: `sheets[i]` desenha `cars[i]`; `own` é o carro
+## que a câmera desta metade segue (fica de fora: ele é o carro grande).
+func set_cars(cars: Array[CarState], sheets: Array[CarSheet], own: int) -> void:
+	_cars = cars
+	_car_sheets = sheets
+	_own_car = own
+
+
+## Quantos carros do pelotão aparecem nesta metade agora.
+func cars_drawn() -> int:
+	return _opponents.item_count()
+
+
+## Os outros carros, de longe para perto, no tamanho pronto da distância (em 1:1, sem
+## reamostrar), cortados pela pista da frente nos morros. Ficam na CarLayer (depois da
+## troca de paleta, com as cores do carro no clima, como o carro grande) e antes dele.
+func _place_cars(count: int) -> void:
+	_opponents.clear()
+	_car_queue.clear()
+	var lap_m := track.length_m()
+	for i in _cars.size():
+		if i == _own_car:
+			continue
+		var ahead := fposmod(_cars[i].track_z_m - camera.z_m, lap_m)
+		if ahead >= settings.car_distance_m * 0.5:
+			_car_queue.append(Vector2(ahead, i))
+	_car_queue.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x > b.x)
+	var cam_z := fposmod(camera.z_m, lap_m)
+	var k := count - 1
+	for item in _car_queue:
+		while k >= 0 and _strips[k].near_z_m - cam_z > item.x:
+			k -= 1
+		if k < 0:
+			break
+		if item.x < _strips[k].far_z_m - cam_z:
+			_place_car(_cars[int(item.y)], _car_sheets[int(item.y)], _strips[k], item.x, cam_z)
+	_opponents.commit()
+
+
+func _place_car(car: CarState, sheet: CarSheet, s: RoadStrip, ahead_m: float, cam_z: float) -> void:
+	var p := _ground_point(s, ahead_m, cam_z)
+	var sizes := sheet.far_sizes(far_yaw(car.steer, sheet.yaw_count), car.braking)
+	var pick := sizes.pick(sizes.textures[0].get_height() * settings.car_distance_m / ahead_m)
+	if pick.x < 0:
+		return
+	_opponents.add(sizes.textures[pick.x], pick.y, p.x + car.x * p.z, p.y, s.clip_y, false)
+
+
+## Quadro de virada de um carro pelo volante (-1..1): forte, leve ou reto.
+static func far_yaw(steer: float, yaw_count: int) -> int:
+	var mid := yaw_count >> 1
+	if absf(steer) < 0.15:
+		return mid
+	var step := 2 if absf(steer) >= 0.6 else 1
+	return clampi(mid + step * int(signf(steer)), 0, yaw_count - 1)
+
+
+## Ponto do chão a `ahead_m` da câmera dentro da faixa `s`: (centro da pista na tela,
+## linha da tela, pixels por meia largura).
+func _ground_point(s: RoadStrip, ahead_m: float, cam_z: float) -> Vector3:
+	var z1 := s.near_z_m - cam_z
+	var z2 := s.far_z_m - cam_z
+	var frac := (ahead_m - z1) / (z2 - z1)
+	var hw := 1.0 / lerpf(1.0 / s.near.z, 1.0 / s.far.z, frac)
+	var row_t := (hw - s.near.z) / (s.far.z - s.near.z) if s.far.z != s.near.z else 0.0
+	return Vector3(lerpf(s.near.x, s.far.x, row_t), lerpf(s.near.y, s.far.y, row_t), hw)
 
 
 # --- efeitos do tema: palha seca, poeira e calor ----------------------------------------
@@ -411,12 +489,9 @@ func _move_tumbleweeds(delta: float) -> void:
 
 
 func _place_tumbleweed(t: Tumbleweed, s: RoadStrip, cam_z: float) -> void:
-	var z1 := s.near_z_m - cam_z
-	var z2 := s.far_z_m - cam_z
-	var frac := (t.ahead_m - z1) / (z2 - z1)
-	var hw := 1.0 / lerpf(1.0 / s.near.z, 1.0 / s.far.z, frac)
-	var row_t := (hw - s.near.z) / (s.far.z - s.near.z) if s.far.z != s.near.z else 0.0
-	var ground_y := lerpf(s.near.y, s.far.y, row_t)
+	var p := _ground_point(s, t.ahead_m, cam_z)
+	var hw := p.z
+	var ground_y := p.y
 	var px_per_m := hw / settings.road_half_width_m
 	var frames := _roller_frames
 	var sizes := frames[int(t.phase * 2.0) % frames.size()]
@@ -424,4 +499,4 @@ func _place_tumbleweed(t: Tumbleweed, s: RoadStrip, cam_z: float) -> void:
 	if pick.x < 0:
 		return
 	var hop := absf(sin(t.phase)) * 0.6 * px_per_m
-	_roadside.add(sizes.textures[pick.x], pick.y, lerpf(s.near.x, s.far.x, row_t) + t.x * hw, ground_y - hop, s.clip_y, hop < 1.0)
+	_roadside.add(sizes.textures[pick.x], pick.y, p.x + t.x * hw, ground_y - hop, s.clip_y, hop < 1.0)

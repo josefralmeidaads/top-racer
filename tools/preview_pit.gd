@@ -22,6 +22,8 @@ var early := false
 
 func _initialize() -> void:
 	race = load("res://scenes/race.tscn").instantiate()
+	# sozinho na pista (ticket 08): a prévia compara carros e climas, sem o pelotão
+	race.field_size = 1
 	root.add_child(race)
 	early = OS.get_cmdline_user_args().has("--early")
 

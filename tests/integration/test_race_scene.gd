@@ -16,18 +16,57 @@ func test_duas_metades_de_256x112_cada_uma_com_a_sua_pista() -> void:
 		assert_gt(roadside.item_count(), 10, "%s desenha objetos de beira" % nome)
 
 
-func test_a_camera_do_rival_percorre_a_pista_e_da_a_volta() -> void:
-	# até o ticket 08 a metade de baixo não tem carro: a câmera anda sozinha
+func test_a_metade_de_baixo_segue_o_rival_e_da_a_volta() -> void:
+	# ticket 08: a câmera de baixo fica atrás do carro do rival (a IA dirige)
 	var race: Node = add_child_autofree(RACE_SCENE.instantiate())
+	await wait_process_frames(2)
+	var view: RoadView = race.get_node("BottomView/SubViewport/RoadView")
+	var rival: CarState = race.simulator().get_car_state(RaceSimulator.RIVAL_INDEX)
+	var z0 := rival.track_z_m
+	await wait_process_frames(60)
+	assert_gt(rival.track_z_m, z0, "o rival larga sozinho")
+	assert_almost_eq(view.camera.z_m, rival.track_z_m - view.settings.car_distance_m, 0.001, "câmera atrás do rival")
+	var car: PlayerCarView = view.get_node("CarLayer/RivalCar")
+	assert_eq(car.sheet.resource_path, "res://resources/cars/%s.tres" % rival.spec.id, "com o carro dele")
+	assert_ne(rival.spec.id, race.simulator().get_car_state(RaceSimulator.PLAYER_INDEX).spec.id, "outro carro")
+	rival.track_z_m = view.track.length_m() - 1.0
+	await wait_process_frames(30)
+	var road: RoadRenderer = view.get_node("Road")
+	assert_gt(road.strip_count(), 20, "continua desenhando depois da linha de chegada")
+
+
+func test_o_pelotao_aparece_nas_duas_metades_atras_da_troca_de_paleta() -> void:
+	var race: Node = add_child_autofree(RACE_SCENE.instantiate())
+	await wait_process_frames(3)
+	for nome in ["TopView", "BottomView"]:
+		var view: RoadView = race.get_node("%s/SubViewport/RoadView" % nome)
+		assert_gt(view.cars_drawn(), 10, "%s: o grid à frente" % nome)
+		var opponents: Node2D = view.get_node("CarLayer/Opponents")
+		assert_true(opponents.use_parent_material, "%s: cores do carro no clima" % nome)
+		assert_eq(opponents.get_index(), 0, "%s: antes do carro grande" % nome)
+	# só o jogador e o rival perto: de cima se vê o rival (ao lado, um pouco à frente); de
+	# baixo, o jogador fica atrás da câmera e o rival é o carro grande
+	var sim: RaceSimulator = race.simulator()
+	for i in range(2, sim.car_count()):
+		sim.get_car_state(i).track_z_m += 500.0
+	await wait_process_frames(2)
+	var top: RoadView = race.get_node("TopView/SubViewport/RoadView")
+	var bottom: RoadView = race.get_node("BottomView/SubViewport/RoadView")
+	assert_eq(top.cars_drawn(), 1, "de cima: o rival")
+	assert_eq(bottom.cars_drawn(), 0, "de baixo: ninguém à frente")
+
+
+func test_sozinho_a_camera_de_baixo_anda_sem_carro() -> void:
+	var race: Node = RACE_SCENE.instantiate()
+	race.field_size = 1
+	add_child_autofree(race)
 	await wait_process_frames(2)
 	var view: RoadView = race.get_node("BottomView/SubViewport/RoadView")
 	var z0 := view.camera.z_m
 	await wait_process_frames(30)
 	assert_gt(view.camera.z_m, z0, "andou")
-	view.camera.z_m = view.track.length_m() - 1.0
-	await wait_process_frames(30)
-	var road: RoadRenderer = view.get_node("Road")
-	assert_gt(road.strip_count(), 20, "continua desenhando depois da linha de chegada")
+	assert_eq(view.cars_drawn(), 0)
+	assert_false(view.get_node("CarLayer/RivalCar").visible)
 
 
 func test_carro_por_cima_do_facho_com_as_cores_do_clima_proprias() -> void:
@@ -49,6 +88,7 @@ func test_carro_por_cima_do_facho_com_as_cores_do_clima_proprias() -> void:
 func test_acelerar_anda_e_a_camera_segue_o_carro() -> void:
 	var race: Node = add_child_autofree(RACE_SCENE.instantiate())
 	await wait_process_frames(1)
+	var x0: float = race.simulator().get_car_state(RaceSimulator.PLAYER_INDEX).x
 	Input.action_press("accelerate")
 	Input.action_press("steer_right")
 	await wait_process_frames(40)
@@ -57,7 +97,7 @@ func test_acelerar_anda_e_a_camera_segue_o_carro() -> void:
 	var car: CarState = race.simulator().get_car_state(RaceSimulator.PLAYER_INDEX)
 	var view: RoadView = race.get_node("TopView/SubViewport/RoadView")
 	assert_gt(car.speed_kmh, 0.0, "acelerou")
-	assert_gt(car.x, 0.0, "virou à direita")
+	assert_gt(car.x, x0, "virou à direita")
 	assert_almost_eq(view.camera.z_m, car.track_z_m - view.settings.car_distance_m, 0.001, "câmera atrás do carro")
 	# o carro desliza na tela para o lado em que anda, e fica sobre a pista no lugar certo
 	var player: Node2D = view.get_node("CarLayer/PlayerCar")
@@ -70,9 +110,11 @@ func test_piloto_automatico_dirige_pela_pista() -> void:
 	var race: Node = RACE_SCENE.instantiate()
 	race.autopilot = true
 	add_child_autofree(race)
-	await wait_process_frames(600)
+	await wait_process_frames(1)
 	var car: CarState = race.simulator().get_car_state(RaceSimulator.PLAYER_INDEX)
-	assert_gt(car.track_z_m, 0.0)
+	var z0 := car.track_z_m
+	await wait_seconds(6.0)
+	assert_gt(car.track_z_m - z0, 120.0, "anda no meio do pelotão sem ficar preso")
 	assert_false(car.offroad)
 
 

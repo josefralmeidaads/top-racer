@@ -8,6 +8,11 @@ enum Gearbox { AUTO, MANUAL }
 enum Pit { NONE, ENTERING, REFUELING, LEAVING }
 
 var spec: CarSpec
+## Nome do piloto (inventado; o do jogador vem do TuningData).
+var driver_name: String = ""
+## Ritmo: multiplica a velocidade máxima e a aceleração da ficha (1 = o carro como é; os
+## pilotos IA ficam um pouco abaixo, o rival acima deles, com rubber-band).
+var pace: float = 1.0
 var gearbox: Gearbox = Gearbox.AUTO
 var speed_kmh: float = 0.0
 ## Marcha atual, de 1 a 5.

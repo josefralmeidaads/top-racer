@@ -183,4 +183,9 @@ mouse_filter = 2
 unique_name_in_owner = true
 material = SubResource("ShaderMaterial_car")
 
+[node name="Opponents" type="Node2D" parent="CarLayer"]
+unique_name_in_owner = true
+use_parent_material = true
+script = ExtResource("6_roadside")
+
 [connection signal="flash_changed" from="Lightning" to="." method="_on_flash_changed"]

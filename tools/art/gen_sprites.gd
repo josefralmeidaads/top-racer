@@ -84,6 +84,7 @@ static func sprites() -> Dictionary[String, PixelCanvas]:
 	}
 	for id: StringName in Car.CAR_IDS:
 		sized["cars/%s_rear.png" % id] = Car.model_sheet(id)
+		sized["cars/%s_far.png" % id] = Car.far_sheet(id).canvas
 		sized["pit/car_top_%s.png" % id] = Car.top_sheet(id)
 		sized["pit/car_shadow_%s.png" % id] = Car.top_shadow(id)
 	sized["pit/pit_ground.png"] = Pit.ground()

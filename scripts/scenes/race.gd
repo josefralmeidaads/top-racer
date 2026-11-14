@@ -1,16 +1,17 @@
 extends Node2D
 ## Cena da corrida, tela sempre dividida (ADR-0005): jogador em cima, rival embaixo.
-## Ticket 04: o carro do jogador anda pelo RaceSimulator (direção, freio, centrífuga,
-## teto fora da pista, batidas, câmbio AUTO/MANUAL); a câmera de cima segue o carro.
-## A de baixo ainda anda sozinha em velocidade fixa (o rival vem no ticket 08).
+## O RaceSimulator move os 20 carros (ticket 08: o jogador em 20º, o rival ao lado, 18
+## pilotos IA); cada metade (RaceHalf) segue o seu carro com a câmera e desenha os outros
+## na pista (RoadView.set_cars).
 ## Linha de comando: `-- --weather=chuva` começa num clima, `--car=branco` escolhe o
 ## carro (vermelho, branco, roxo, azul), `--gearbox=manual` usa o
-## câmbio MANUAL e `--autopilot` dirige sozinho (clipes de revisão); `--autopilot=-1.6`
+## câmbio MANUAL e `--autopilot` dirige sozinho com o piloto da IA (clipes de revisão); `--autopilot=-1.6`
 ## dirige sozinho nessa linha lateral (fora da pista, para rever areia e batidas);
 ## `--tunnel=40:80` cobre esses segmentos com um túnel (prévia das luzes no túnel);
-## `--fuel=500` começa com esse combustível (prévia da pane seca).
+## `--fuel=500` começa com esse combustível (prévia da pane seca); `--field=1` corre
+## sozinho (sem rival nem IA).
 ## Prévia de clima: a ação `weather_next` (F2) troca o clima nas duas metades.
-## Pit (ticket 07): enquanto o carro do jogador está no pit, a metade de cima mostra a cena
+## Pit (ticket 07): enquanto o jogador (ou o rival) está no pit, a metade dele mostra a cena
 ## de pit vista de cima no lugar da pista.
 
 const PIT_SCENE := preload("res://scenes/pit_scene.tscn")
@@ -21,6 +22,8 @@ const PIT_SCENE := preload("res://scenes/pit_scene.tscn")
 @export var gearbox: CarState.Gearbox = CarState.Gearbox.AUTO
 ## Dirige sozinho (smoke da cena e clipes).
 @export var autopilot: bool = false
+## Carros na corrida (0 = o do TuningData; 1 = o jogador sozinho, sem rival).
+@export var field_size: int = 0
 ## Alcance dos faróis, em metros à frente do carro.
 @export var headlight_reach_m: float = 20.0
 ## O carro desliza na tela para o lado em que anda (px por meia largura/s), como no
@@ -30,11 +33,8 @@ const PIT_SCENE := preload("res://scenes/pit_scene.tscn")
 @export var slide_rate: float = 8.0
 ## Distância (m) para medir a inclinação do chão sob o carro (subida/descida).
 @export var slope_span_m: float = 4.0
-## Velocidade da câmera do rival enquanto ele não existe.
+## Velocidade da câmera de baixo quando não há rival (`field_size` 1).
 @export var camera_speed_kmh: float = 180.0
-## Onde a câmera de baixo (rival) começa: metros à frente e posição lateral.
-@export var rival_lead_m: float = 30.0
-@export var rival_x: float = -0.4
 ## Climas na ordem da troca.
 @export var weathers: Array[WeatherPreset] = []
 ## Luz dentro de um túnel (ticket mundo-vivo/08): farol e lanternas acesos e o nitro
@@ -53,20 +53,20 @@ var _car: CarState
 var _pilot: Autopilot
 var _input := CarInput.new()
 var _track: TrackData
-var _slide_px: float = 0.0
-## Câmera de cada metade dentro de um túnel (cima: o carro do jogador).
-var _top_in_tunnel: bool = false
-var _bottom_in_tunnel: bool = false
-## Cena de pit na metade de cima (só enquanto o jogador está no pit).
-var _pit_view: PitScene
+## Metade de cima (jogador) e de baixo (rival).
+var _top_half: RaceHalf
+var _bottom_half: RaceHalf
+var _halves: Array[RaceHalf] = []
 
 @onready var _top_viewport: SubViewport = $TopView/SubViewport
 @onready var _bottom_viewport: SubViewport = $BottomView/SubViewport
 @onready var _top: RoadView = $TopView/SubViewport/RoadView
 @onready var _bottom: RoadView = $BottomView/SubViewport/RoadView
 @onready var _player: PlayerCarView = $TopView/SubViewport/RoadView/CarLayer/PlayerCar
+@onready var _rival: PlayerCarView = $BottomView/SubViewport/RoadView/CarLayer/RivalCar
 @onready var _weather_label: Label = %WeatherLabel
 @onready var _car_label: Label = %CarLabel
+@onready var _rival_label: Label = %RivalLabel
 @onready var _thunder: Thunder = %Thunder
 
 
@@ -78,17 +78,14 @@ func _ready() -> void:
 		tunnel_segments = Vector2i(span[0].to_int(), span[1].to_int())
 	if tunnel_segments.x >= 0:
 		track.mark_tunnel(tunnel_segments.x, tunnel_segments.y)
-	_top.camera.height_ref_ahead_m = _top.settings.car_distance_m
-	_top.setup(track, _top_viewport.size)
-	_bottom.camera.z_m = rival_lead_m
-	_bottom.camera.x = rival_x
-	_bottom.setup(track, _bottom_viewport.size, 2)
 	_top.lightning().struck.connect(_thunder.rumble_after)
 	if not _arg("car").is_empty():
 		car_id = StringName(_arg("car"))
 	# carro desconhecido: o de referência, com a ficha e o desenho dele
 	car_id = tuning.cars[_car_index(car_id)].id
-	_sim = RaceSimulator.new(tuning, _car_index(car_id), track)
+	if _arg("field").is_valid_int():
+		field_size = _arg("field").to_int()
+	_sim = RaceSimulator.new(tuning, _car_index(car_id), track, field_size if field_size > 0 else tuning.field_size)
 	if _arg("gearbox") == "manual":
 		gearbox = CarState.Gearbox.MANUAL
 	_sim.set_gearbox(RaceSimulator.PLAYER_INDEX, gearbox)
@@ -101,27 +98,59 @@ func _ready() -> void:
 	if start_fuel >= 0.0:
 		_car.fuel = minf(start_fuel, tuning.fuel_tank_units)
 	var line := _arg("autopilot")
-	if autopilot or OS.get_cmdline_user_args().has("--autopilot") or line.is_valid_float():
+	if line.is_valid_float():
+		# numa linha fixa (até fora da pista): o piloto automático simples, sem desvio
 		_pilot = Autopilot.new(track, tuning)
-		_pilot.target_x = line.to_float() if line.is_valid_float() else 0.0
-	_player.sheet = load("res://resources/cars/%s.tres" % car_id)
-	_player.bind(_car)
-	_player.set_ground(_top.road_theme.ground, _top.road_theme.ground_debris)
+		_pilot.target_x = line.to_float()
+	elif autopilot or OS.get_cmdline_user_args().has("--autopilot"):
+		# no meio do pelotão: o mesmo piloto da IA, que desvia de quem está à frente
+		_sim.drive_with_ai(RaceSimulator.PLAYER_INDEX)
+	_top_half = RaceHalf.new(_top_viewport, _top, _player, RaceSimulator.PLAYER_INDEX)
+	_halves = [_top_half]
+	if _sim.car_count() > RaceSimulator.RIVAL_INDEX:
+		_bottom_half = RaceHalf.new(_bottom_viewport, _bottom, _rival, RaceSimulator.RIVAL_INDEX)
+		_halves.append(_bottom_half)
+	else:
+		_rival.visible = false
+		_bottom.camera.z_m = 30.0
+	var cars: Array[CarState] = []
+	var sheets: Array[CarSheet] = []
+	for i in _sim.car_count():
+		cars.append(_sim.get_car_state(i))
+		sheets.append(load("res://resources/cars/%s.tres" % cars[i].spec.id))
+	_top.setup(track, _top_viewport.size)
+	_bottom.setup(track, _bottom_viewport.size, 2)
+	for h in _halves:
+		h.car = cars[h.index]
+		h.view.camera.height_ref_ahead_m = h.view.settings.car_distance_m
+		h.car_view.sheet = sheets[h.index]
+		h.car_view.bind(h.car)
+		h.car_view.set_ground(h.view.road_theme.ground, h.view.road_theme.ground_debris)
+		h.view.set_cars(cars, sheets, h.index)
+	if _bottom_half == null:
+		_bottom.set_cars(cars, sheets, -1)
 	_weather_index = maxi(0, _index_of(_arg("weather")))
 	_apply_weather()
-	_follow_car()
+	for h in _halves:
+		_follow(h)
 
 
 func _process(delta: float) -> void:
 	_sim.step(delta, _pilot.drive(_car) if _pilot != null else _read_input())
-	var target := clampf(_car.lateral_speed * slide_px_per_lateral, -slide_max_px, slide_max_px)
-	_slide_px = lerpf(_slide_px, target, minf(1.0, slide_rate * delta))
-	_follow_car()
-	_bottom.camera.z_m += camera_speed_kmh * RaceSimulator.KMH_TO_MS * delta
+	for h in _halves:
+		var target := clampf(h.car.lateral_speed * slide_px_per_lateral, -slide_max_px, slide_max_px)
+		h.slide_px = lerpf(h.slide_px, target, minf(1.0, slide_rate * delta))
+		_follow(h)
+	if _bottom_half == null:
+		_bottom.camera.z_m += camera_speed_kmh * RaceSimulator.KMH_TO_MS * delta
 	_update_tunnels()
 	var box := "AUTO" if _car.gearbox == CarState.Gearbox.AUTO else "MANUAL"
 	var fuel_pct := ceili(100.0 * _car.fuel / tuning.fuel_tank_units)
-	_car_label.text = "%3d KM/H  %s:%d  RPM %3d%%  N×%d  COMB %3d%%" % [roundi(_car.speed_kmh), box, _car.gear, roundi(_car.rpm * 100.0), _car.nitros_left, fuel_pct]
+	var order := _sim.get_standings()
+	_car_label.text = "%3d KM/H  %s:%d  RPM %3d%%  N×%d  COMB %3d%%  %dº" % [roundi(_car.speed_kmh), box, _car.gear, roundi(_car.rpm * 100.0), _car.nitros_left, fuel_pct, order.find(RaceSimulator.PLAYER_INDEX) + 1]
+	if _bottom_half != null:
+		var rival := _bottom_half.car
+		_rival_label.text = "RIVAL %s  %3d KM/H  %dº" % [rival.driver_name, roundi(rival.speed_kmh), order.find(RaceSimulator.RIVAL_INDEX) + 1]
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -134,21 +163,30 @@ func simulator() -> RaceSimulator:
 	return _sim
 
 
+func _half_of(index: int) -> RaceHalf:
+	for h in _halves:
+		if h.index == index:
+			return h
+	return null
+
+
 func _on_pit_entered(index: int) -> void:
-	if index != RaceSimulator.PLAYER_INDEX:
+	var h := _half_of(index)
+	if h == null:
 		return
-	_pit_view = PIT_SCENE.instantiate()
-	_top_viewport.add_child(_pit_view)
-	_pit_view.bind(_car, tuning, _player.sheet, _lighting(_top_in_tunnel))
-	_top.visible = false
+	h.pit_view = PIT_SCENE.instantiate()
+	h.viewport.add_child(h.pit_view)
+	h.pit_view.bind(h.car, tuning, h.car_view.sheet, _lighting(h.in_tunnel))
+	h.view.visible = false
 
 
 func _on_pit_exited(index: int) -> void:
-	if index != RaceSimulator.PLAYER_INDEX or _pit_view == null:
+	var h := _half_of(index)
+	if h == null or h.pit_view == null:
 		return
-	_pit_view.queue_free()
-	_pit_view = null
-	_top.visible = true
+	h.pit_view.queue_free()
+	h.pit_view = null
+	h.view.visible = true
 
 
 func _read_input() -> CarInput:
@@ -161,21 +199,22 @@ func _read_input() -> CarInput:
 	return _input
 
 
-## A câmera de cima fica `car_distance_m` atrás do carro; o carro aparece deslocado
-## `_slide_px` para o lado em que anda (a câmera o acompanha com atraso), com o pé no
+## A câmera da metade fica `car_distance_m` atrás do carro dela; o carro aparece deslocado
+## `slide_px` para o lado em que anda (a câmera o acompanha com atraso), com o pé no
 ## chão (morros). O quadro do carro segue a inclinação do chão; os faróis nascem na
 ## frente do carro e a ponta do facho vira com ele.
-func _follow_car() -> void:
-	var distance := _top.settings.car_distance_m
-	_top.camera.z_m = _car.track_z_m - distance
-	_top.camera.x = _car.x - _slide_px / _top.px_per_half_width(distance)
-	_player.position = Vector2(roundf(_top_viewport.size.x / 2.0 + _slide_px), roundf(_top.ground_y_at(distance)))
-	var h0 := RoadProjection.ground_height_at(_track, _car.track_z_m - slope_span_m / 2.0)
-	var h1 := RoadProjection.ground_height_at(_track, _car.track_z_m + slope_span_m / 2.0)
-	_player.set_slope((h1 - h0) / slope_span_m)
-	var origin := _player.position + _player.front_offset()
-	var far := Vector2(origin.x, _top.ground_y_at(distance + headlight_reach_m))
-	_top.set_headlights(origin, far, _player.yaw())
+func _follow(h: RaceHalf) -> void:
+	var view := h.view
+	var distance := view.settings.car_distance_m
+	view.camera.z_m = h.car.track_z_m - distance
+	view.camera.x = h.car.x - h.slide_px / view.px_per_half_width(distance)
+	h.car_view.position = Vector2(roundf(h.viewport.size.x / 2.0 + h.slide_px), roundf(view.ground_y_at(distance)))
+	var h0 := RoadProjection.ground_height_at(_track, h.car.track_z_m - slope_span_m / 2.0)
+	var h1 := RoadProjection.ground_height_at(_track, h.car.track_z_m + slope_span_m / 2.0)
+	h.car_view.set_slope((h1 - h0) / slope_span_m)
+	var origin := h.car_view.position + h.car_view.front_offset()
+	var far := Vector2(origin.x, view.ground_y_at(distance + headlight_reach_m))
+	view.set_headlights(origin, far, h.car_view.yaw())
 
 
 func _car_index(id: StringName) -> int:
@@ -186,8 +225,9 @@ func _car_index(id: StringName) -> int:
 
 
 func _on_collision(car_index: int, _kind: StringName) -> void:
-	if car_index == RaceSimulator.PLAYER_INDEX:
-		_player.on_collision()
+	var h := _half_of(car_index)
+	if h != null:
+		h.car_view.on_collision()
 
 
 ## Clima nas duas metades e no simulador; a metade dentro de um túnel fica com a luz do
@@ -195,35 +235,29 @@ func _on_collision(car_index: int, _kind: StringName) -> void:
 func _apply_weather() -> void:
 	var w := weathers[_weather_index]
 	_sim.set_condition(w.condition)
-	_player.set_condition(w.condition)
-	_light_top()
-	_light_bottom()
+	for h in _halves:
+		h.car_view.set_condition(w.condition)
+		_light(h)
+	if _bottom_half == null:
+		_bottom.set_weather(w)
 	_weather_label.text = "CLIMA: %s  [F2]" % w.display_name.to_upper()
 
 
-## Entrou ou saiu de um túnel: troca a luz só da metade que mudou. A de baixo usa o ponto
-## da pista onde estaria o carro do rival (à frente da câmera).
+## Entrou ou saiu de um túnel: troca a luz só da metade que mudou.
 func _update_tunnels() -> void:
-	var top := _track.is_tunnel_at(_car.track_z_m)
-	if top != _top_in_tunnel:
-		_top_in_tunnel = top
-		_light_top()
-	var bottom := _track.is_tunnel_at(_bottom.camera.z_m + _bottom.settings.car_distance_m)
-	if bottom != _bottom_in_tunnel:
-		_bottom_in_tunnel = bottom
-		_light_bottom()
+	for h in _halves:
+		var inside := _track.is_tunnel_at(h.car.track_z_m)
+		if inside != h.in_tunnel:
+			h.in_tunnel = inside
+			_light(h)
 
 
-func _light_top() -> void:
-	var w := _lighting(_top_in_tunnel)
-	_top.set_weather(w)
-	_player.set_lights(w.car_lights)
-	if _pit_view != null:
-		_pit_view.set_weather(w)
-
-
-func _light_bottom() -> void:
-	_bottom.set_weather(_lighting(_bottom_in_tunnel))
+func _light(h: RaceHalf) -> void:
+	var w := _lighting(h.in_tunnel)
+	h.view.set_weather(w)
+	h.car_view.set_lights(w.car_lights)
+	if h.pit_view != null:
+		h.pit_view.set_weather(w)
 
 
 func _lighting(in_tunnel: bool) -> WeatherPreset:
