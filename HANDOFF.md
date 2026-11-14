@@ -7,7 +7,7 @@ Atualizado em 2026-11-14 (ticket 04 concluído). **Fonte única** para continuar
 - **Fatia vertical** (`.scratch/fatia-vertical/`): tickets **01 a 04 `done`**. Parte do **14** (arte) antecipada: deserto pronto e carro do jogador placeholder; faltam os 4 carros finais, a cena de pit e a fonte do HUD.
 - **Ticket 04 (2026-11-14):** carro dirigível na metade de cima: acelera, freia, esterça; centrífuga nas curvas; teto de ~66 km/h fora da pista (pit lane não conta); batida em cacto/placa/poste tira velocidade (×0,42) e empurra de lado por 0,7 s; câmbio AUTO e MANUAL (`gear_up` E/R1, `gear_down` Q/L1); aderência por clima (seco 1,0, molhado 0,8, gelo 0,55 no `TuningData`; `WeatherPreset.condition`). Faróis saem de cima do carro e viram com o volante. Partículas dos pneus: fumaça branca (pneu cantando: arrancada, curva com G forte, freada forte), areia/grama/neve fora da pista (grama suja o pneu), água no molhado, pó no gelo, faíscas na batida. `Autopilot` (base da IA do 08). Metade de baixo ainda é só câmera a 180 km/h (rival no 08). Velocidade e marcha num rótulo provisório (HUD no 10).
 - **Fase 2b "Mundo vivo"** (`.scratch/mundo-vivo/map.md`): 6 climas em Las Vegas, F2 troca; agora com aderência no simulador.
-- **Testes:** 99 GUT passando; `smell_check` 0; arte com determinismo, paleta (73 cores) e emenda verificados.
+- **Testes:** 101 GUT passando; `smell_check` 0; arte com determinismo, paleta (73 cores) e emenda verificados.
 - **Clipe de revisão:** `ticket04_carro.mp4` (dia, areia com batidas, chuva, gelo, noite), entregue no chat.
 
 ## Próximo passo (escolha do usuário)
@@ -65,7 +65,7 @@ Atualizado em 2026-11-14 (ticket 04 concluído). **Fonte única** para continuar
 ```
 Leia HANDOFF.md e CLAUDE.md do TOP_RACER e siga-os. Responda sempre em português do Brasil.
 Clone o repo, baixe o Godot 4.7.2 Linux (eu autorizo), rode os testes GUT headless e
-confirme que os 99 passam. Depois pergunte se faço ajustes no carro/efeitos/climas ou sigo
+confirme que os 101 passam. Depois pergunte se faço ajustes no carro/efeitos/climas ou sigo
 para o ticket 05 (/implement com TDD, code-review, ticket done, commit, push e atualizar
 minha pasta local pelo bundle como descrito no HANDOFF).
 ```
