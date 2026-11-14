@@ -66,6 +66,10 @@ A ficha mostra 4 eixos: velocidade máxima, 0–100 km/h, aderência, consumo. M
 - **Câmbio**: 5 marchas. Trocas automáticas em ≈ **40 / 77 / 96 / 130 km/h** (iguais nos 4 carros).
 - A maior velocidade observada sem nitro ficou em ~215–220 km/h; o rival chegou a ~265 km/h com nitro.
 
+### 5.1 Pneu em movimento (medido em 2026-11-14, emulador, carro vermelho, só comportamento)
+
+A banda de rodagem do carro do jogador alterna entre 2 estados (faixa clara visível ou não) num ritmo proporcional à velocidade: ~9 trocas/s a 37 km/h, ~17/s a 63 km/h, ~29/s a 104 km/h, ~38/s a 137 km/h, ~43/s a 152 km/h, ~45/s a 162 km/h — cerca de **0,28 troca por segundo a cada km/h**. Parado, não troca. No TOP_RACER: 3 fases com linhas que descem (dá direção ao giro), mesmo ritmo, teto de 50/s.
+
 ## 6. Física e regras de corrida (medidas)
 
 - **Velocidade interna**: valor de 16 bits ≈ **42 unidades por km/h** (correlação 0,9999 com o painel).

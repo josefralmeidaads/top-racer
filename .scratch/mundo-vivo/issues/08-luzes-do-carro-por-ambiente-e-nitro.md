@@ -46,3 +46,8 @@ roxo, azul), **todos os climas**, **com 1 e 2 (ou mais) escapes** e **dentro do 
 - **Túnel:** `SegmentData.tunnel` (flag) + `TrackData.mark_tunnel`/`is_tunnel_at` + `TrackBuilder.mark_tunnel`. `race.gd` troca a luz da metade cuja câmera está num túnel para `resources/weather/tunel.tres` (escuro, farol, lanternas, nitro iluminando o asfalto; sem chuva/neve lá dentro), em qualquer clima; o asfalto do simulador continua o do clima. Prévia: `-- --tunnel=110:150`. O desenho do túnel (teto, paredes, boca, luzes do teto) continua no ticket 05.
 - Clipes conferidos: 4 carros × (dia, noite, escuro, chuva, tempestade) + túnel (dia e chuva), freando e com nitro.
 - Observação: no vermelho (2 pares) e no roxo (4 no meio) a chama sai do escape mais à esquerda e do mais à direita; um reflexo por chama mostrada.
+
+### 2026-11-14 — ajustes pedidos depois da prévia (TDD)
+- `escuro` e `noite` continuam iguais (decisão do usuário: tudo ligado nas duas).
+- O **nitro não acende mais o halo** das lanternas: só a freada (de dia) e as luzes do ambiente (escuro, noite, chuva, tempestade, túnel), mais forte na freada. O quadro da luz de freio do carro continua aceso no nitro (ticket 06).
+- **4 escapes** (vermelho, roxo; `CarSheet.paired_exhausts`): uma chama maior no meio de cada par (`nitro_flame_wide`, 16×14: o fogo se mistura) e reflexo um pouco maior (`nitro_glow_wide`, 32×9), 2 reflexos. Branco (2) e azul (1) como estavam.

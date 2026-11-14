@@ -37,6 +37,8 @@ enum {
 	CAR_PURPLE_SHADOW, CAR_PURPLE_DARK, CAR_PURPLE, CAR_PURPLE_LIGHT, CAR_PURPLE_HI,
 	CAR_BLUE_SHADOW, CAR_BLUE_DARK, CAR_BLUE, CAR_BLUE_LIGHT, CAR_BLUE_HI,
 	GLASS_HI,
+	# linha clara da banda de rodagem (desce pelo pneu com o carro andando)
+	TREAD_LINE,
 }
 
 const NAMES: Array[String] = [
@@ -67,6 +69,7 @@ const NAMES: Array[String] = [
 	"car_purple_shadow", "car_purple_dark", "car_purple", "car_purple_light", "car_purple_hi",
 	"car_blue_shadow", "car_blue_dark", "car_blue", "car_blue_light", "car_blue_hi",
 	"glass_hi",
+	"tread_line",
 ]
 
 ## Canais de 5 bits (R, G, B).
@@ -122,6 +125,8 @@ const RGB5: Array[Vector3i] = [
 	Vector3i(2, 4, 12), Vector3i(4, 8, 20), Vector3i(7, 13, 28), Vector3i(13, 20, 31), Vector3i(23, 27, 31),
 	# reflexo no vidro do carro
 	Vector3i(20, 23, 30),
+	# linha da banda de rodagem
+	Vector3i(18, 18, 20),
 ]
 
 static var _colors := PackedColorArray()

@@ -1,7 +1,7 @@
 extends RefCounted
 @warning_ignore_start("integer_division")
 ## Os 4 carros vistos de trás, renderizado pelo modelo de car_model.gd em 5 viradas × 3 inclinações,
-## 2 fases do pneu e 4 variações de cor; a chama do nitro e a baforada das partículas.
+## 3 fases do pneu e 4 variações de cor; a chama do nitro e a baforada das partículas.
 ## Desenho nosso (ADR-0006); do original só o ritmo da troca de quadros (ADR-0002).
 
 const Pal := preload("res://scripts/art/top_racer_palette.gd")
@@ -13,23 +13,25 @@ const YAWS_DEG: Array[float] = [-13.0, -6.0, 0.0, 6.0, 13.0]
 const PITCHES_DEG: Array[float] = [-5.0, 0.0, 5.0]
 ## Variações de cor por quadro: normal, freando, pneu sujo, sujo e freando.
 const VARIANTS := 4
+## Fases da banda de rodagem: a linha clara desce 1 px por fase (o pneu rola).
+const PHASES := Model.TREAD_PHASES
 ## Os 4 carros (ids do TuningData): cunha, GT, muscle com aerofólio e targa aberto.
 const CAR_IDS: Array[StringName] = [&"vermelho", &"branco", &"roxo", &"azul"]
 
 
 ## Folha do carro renderizado pelo modelo (car_model.gd):
-##   coluna = virada × 2 + fase do pneu   (virada 0..4 = forte esq., leve esq., reto, leve dir., forte dir.)
+##   coluna = virada × PHASES + fase do pneu   (virada 0..4 = forte esq., leve esq., reto, leve dir., forte dir.)
 ##   linha  = inclinação × 4 + variação   (inclinação 0..2 = descida, plano, subida)
 static func model_sheet(id: StringName) -> PixelCanvas:
 	var f := Model.FRAME
-	var sheet := PixelCanvas.new(f.x * YAWS_DEG.size() * 2, f.y * PITCHES_DEG.size() * VARIANTS)
+	var sheet := PixelCanvas.new(f.x * YAWS_DEG.size() * PHASES, f.y * PITCHES_DEG.size() * VARIANTS)
 	for pi in PITCHES_DEG.size():
 		for yi in YAWS_DEG.size():
-			for phase in 2:
+			for phase in PHASES:
 				var r: Model.Render = Model.render(id, YAWS_DEG[yi], PITCHES_DEG[pi], phase)
 				for v in VARIANTS:
 					var frame := _canvas(Model.colors(r, id, v % 2 == 1, v >= 2))
-					sheet.blit(frame, (yi * 2 + phase) * f.x, (pi * VARIANTS + v) * f.y)
+					sheet.blit(frame, (yi * PHASES + phase) * f.x, (pi * VARIANTS + v) * f.y)
 	return sheet
 
 
@@ -64,19 +66,22 @@ static func puff() -> PixelCanvas:
 
 ## Chama do nitro, quadro `frame` (0..3) de 12×12: núcleo branco, amarelo, laranja e
 ## ponta vermelha, recortada e tremida (sementes fixas). Vista de trás, sai do escape em
-## direção à câmera: um jato que abre para baixo.
-static func flame(frame: int) -> PixelCanvas:
-	var c := PixelCanvas.new(12, 12)
-	var rng := PixelCanvas.seeded_rng(4401 + frame * 17)
+## direção à câmera: um jato que abre para baixo. `wide`: a chama de 2 escapes juntos
+## (16×14, mais larga e mais comprida: o fogo dos dois se mistura).
+static func flame(frame: int, wide: bool = false) -> PixelCanvas:
+	var w := 16 if wide else 12
+	var c := PixelCanvas.new(w, 14 if wide else 12)
+	var rng := PixelCanvas.seeded_rng((4501 if wide else 4401) + frame * 17)
+	var k := 1.45 if wide else 1.0
 	var layers: Array[Vector3i] = [Vector3i(Pal.RED, 6, 0), Vector3i(Pal.ORANGE, 4, 1), Vector3i(Pal.YELLOW, 3, 1), Vector3i(Pal.WHITE, 1, 2)]
-	var length := 9 + (frame % 2) * 2
+	var length := (11 if wide else 9) + (frame % 2) * 2
 	for layer in layers:
-		var r: float = layer.y
+		var r: float = layer.y * k
 		for y in length:
 			var t := float(y) / length
 			var half := r * (0.45 + 0.55 * sin(t * PI * 0.85)) + rng.randf_range(-0.6, 0.6)
-			var cx := 5.5 + rng.randf_range(-0.4, 0.4) * (1.0 - t)
-			for x in 12:
+			var cx := w / 2.0 - 0.5 + rng.randf_range(-0.4, 0.4) * (1.0 - t)
+			for x in w:
 				if absf(x + 0.5 - cx) < half and y >= layer.z:
 					c.set_px(x, y, layer.x)
 	return c
@@ -107,16 +112,18 @@ static func lamp_glow() -> PixelCanvas:
 
 
 ## Reflexo do fogo do nitro no asfalto (26×7, 4 quadros que tremulam): miolo amarelo,
-## anel laranja e borda pontilhada.
-static func nitro_glow() -> PixelCanvas:
-	var c := PixelCanvas.new(26 * 4, 7)
+## anel laranja e borda pontilhada. `wide`: o da chama de 2 escapes juntos (32×9).
+static func nitro_glow(wide: bool = false) -> PixelCanvas:
+	var w := 32 if wide else 26
+	var h := 9 if wide else 7
+	var c := PixelCanvas.new(w * 4, h)
 	for frame in 4:
-		var rng := PixelCanvas.seeded_rng(5501 + frame * 13)
-		var rx := 12.0 + rng.randf_range(-1.5, 1.0)
-		var ry := 3.0 + rng.randf_range(-0.4, 0.4)
-		for y in 7:
-			for x in 26:
-				var r := Vector2((x + 0.5 - 13.0) / rx, (y + 0.5 - 3.5) / ry).length()
+		var rng := PixelCanvas.seeded_rng((5601 if wide else 5501) + frame * 13)
+		var rx := (15.0 if wide else 12.0) + rng.randf_range(-1.5, 1.0)
+		var ry := (3.8 if wide else 3.0) + rng.randf_range(-0.4, 0.4)
+		for y in h:
+			for x in w:
+				var r := Vector2((x + 0.5 - w / 2.0) / rx, (y + 0.5 - h / 2.0) / ry).length()
 				var col := -1
 				if r < 0.35:
 					col = Pal.YELLOW
@@ -125,5 +132,5 @@ static func nitro_glow() -> PixelCanvas:
 				elif r < 1.0 and (x + y + frame) % 2 == 0:
 					col = Pal.ORANGE
 				if col >= 0:
-					c.set_px(frame * 26 + x, y, col)
+					c.set_px(frame * w + x, y, col)
 	return c

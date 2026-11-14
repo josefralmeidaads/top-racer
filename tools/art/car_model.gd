@@ -45,6 +45,10 @@ const RAMPS: Dictionary = {
 }
 
 const WHEEL_SIDES := 12
+## Fases da banda de rodagem e distância (px) entre as linhas claras: a cada fase as
+## linhas descem 1 px, como a borracha passando de cima para baixo com o carro andando.
+const TREAD_PHASES := 3
+const TREAD_PERIOD := 3
 const REAR_Z := -10.0
 
 
@@ -171,6 +175,8 @@ class Render:
 	## Normal de cada face já girada (para o tom por pixel).
 	var normals: Array[Vector3] = []
 	var exhausts: Array[Vector2] = []
+	## Fase da banda de rodagem deste quadro.
+	var phase := 0
 	var rear_tires: Array[Vector2] = []
 	var lamps: Array[Vector2] = []
 	var front := Vector2.ZERO
@@ -180,6 +186,7 @@ static func render(id: StringName, yaw_deg: float, pitch_deg: float, phase: int)
 	var s := shape_of(id)
 	var faces := _faces(s, phase, yaw_deg)
 	var r := Render.new()
+	r.phase = phase
 	var n := FRAME.x * FRAME.y
 	r.mat.resize(n)
 	r.mat.fill(-1)
@@ -205,8 +212,12 @@ static func render(id: StringName, yaw_deg: float, pitch_deg: float, phase: int)
 		r.normals[fi] = world_n
 		_raster(pts, f.points, f.bias, f.mat, _level(world_n.dot(light)), fi, r, zbuf)
 	_rims_and_bands(r, s)
-	# a chama sai do primeiro e do último escape (num escape só, as duas no mesmo lugar)
-	for x in [s.exhausts[0], s.exhausts[-1]]:
+	# a chama sai do primeiro e do último escape (num escape só, as duas no mesmo lugar);
+	# com 4 escapes (2 por lado), do meio de cada par: o fogo dos dois se mistura
+	var flames: Array[float] = [s.exhausts[0], s.exhausts[-1]]
+	if s.exhausts.size() == 4:
+		flames = [(s.exhausts[0] + s.exhausts[1]) / 2.0, (s.exhausts[2] + s.exhausts[3]) / 2.0]
+	for x in flames:
 		r.exhausts.append(_screen(_view(Vector3(x, 5.5, REAR_Z), yaw_deg, pitch_deg)))
 	for side in [-1.0, 1.0]:
 		var tx: float = side * (s.half_w + 0.4 - s.wheel_w / 2.0)
@@ -230,9 +241,13 @@ static func colors(r: Render, id: StringName, braking: bool, dirty: bool) -> Pac
 			continue
 		var ramp: Array = body if m == Mat.BODY else RAMPS[m]
 		var c: int = ramp[r.shade[i]]
+		var tire := m == Mat.TIRE_A or m == Mat.TIRE_B
+		if tire:
+			# borracha escura com linhas claras que descem 1 px por fase
+			c = Pal.TREAD_LINE if posmod(i / FRAME.x - r.phase, TREAD_PERIOD) == 0 else RAMPS[Mat.TIRE_A][r.shade[i]]
 		if m == Mat.LAMP and braking:
 			c = Pal.BRAKE_LIGHT
-		elif dirty and (m == Mat.TIRE_A or m == Mat.TIRE_B):
+		elif dirty and tire:
 			var h := _hash(i % FRAME.x, i / FRAME.x)
 			if h < 0.24:
 				c = Pal.GREEN if h < 0.11 else (Pal.GREEN_DARK if h < 0.18 else Pal.BROWN)
@@ -455,7 +470,7 @@ static func _wheel(center: Vector3, side: float, steer_deg: float, phase: int, s
 	var ring_out: Array[Vector3] = []
 	var hub: Array[Vector3] = []
 	for k in WHEEL_SIDES:
-		var a := TAU * (k + 0.5 * phase) / WHEEL_SIDES
+		var a := TAU * (k + 2.0 * phase / TREAD_PHASES) / WHEEL_SIDES
 		var dy := cos(a) * s.wheel_r
 		var dz := sin(a) * s.wheel_r
 		ring_in.append(_steer(center, Vector3(-side * hw, dy, dz), steer_deg))

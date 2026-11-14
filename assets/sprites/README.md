@@ -75,22 +75,24 @@ A poeira (`CPUParticles2D` na `RoadView`, cor `sand_light`) e o tremor de calor 
 Os 4 carros (`vermelho` cunha, `branco` GT, `roxo` muscle, `azul` targa aberto), desenhos nossos, sem marca nem modelo real. Cada um é um modelo 3D simples (`tools/art/car_model.gd`) renderizado em pixel art por script (`tools/art/car_art.gd`): z-buffer, 5 tons por cor em faixas sólidas (sem pontilhado), filete de brilho, vinco, borda iluminada. `tools/art/make_car_sheet.gd` grava a `CarSheet` de cada carro com os pontos de referência de cada quadro, calculados pelo mesmo modelo: escapes, pneus de trás, lanternas e frente (de onde sai o farol). Não edite os PNGs nem os `.tres`: rode `tools/art/generate.*`.
 
 - Quadro de 88×44, pé do carro (meio do eixo traseiro, no chão) em (44, 41), desenhado em 1:1 a `RoadViewSettings.car_distance_m` da câmera.
-- Coluna = virada × 2 + fase do pneu (5 viradas: forte à esquerda … reto … forte à direita; 2 fases da banda de rodagem). Linha = inclinação × 4 + variação (3 inclinações: descida, plano, subida; variações: normal, freando, pneu sujo, sujo e freando).
-- Escapes: o vermelho tem 2 pares, o branco um em cada ponta, o roxo 4 no meio e o azul 1. A chama do nitro sai do escape mais à esquerda e do mais à direita (no azul, uma só), e cada chama tem o seu reflexo no asfalto embaixo dela.
+- Coluna = virada × 3 + fase do pneu (5 viradas: forte à esquerda … reto … forte à direita; 3 fases da banda de rodagem: linhas claras `tread_line` a cada 3 px que descem 1 px por fase, a borracha rolando). O ritmo vem do original (medido no emulador, só comportamento): ~0,28 troca de fase por segundo a cada km/h (~42/s a 150 km/h), com teto de 50/s e nunca mais de uma fase por quadro (não parece girar para trás). Linha = inclinação × 4 + variação (3 inclinações: descida, plano, subida; variações: normal, freando, pneu sujo, sujo e freando).
+- Escapes: o vermelho tem 2 pares, o branco um em cada ponta, o roxo 4 no meio e o azul 1. Com 4 escapes (`CarSheet.paired_exhausts`), a chama sai do meio de cada par, maior (`nitro_flame_wide`: o fogo dos dois se mistura), com reflexo maior (`nitro_glow_wide`); com 2, de cada escape; com 1, uma só. Cada chama tem o seu reflexo no asfalto embaixo dela.
 - O carro fica na `CarLayer`, **depois** da troca de paleta do clima, com a sua própria (`shaders/palette_swap_sprite.gdshader`, `WeatherPreset.car_map`): à noite cada cor desce um tom dentro dela mesma (o vermelho continua vermelho), o facho do farol não pinta o carro e o que sai dos pneus fica com as cores do clima.
 - Cores próprias: `tail_light` (lanterna: apagada de dia; acesa em escuro, noite, chuva, tempestade e túnel), `brake_light` (sempre acesa) e as rampas `car_*`.
 
 | Partícula do carro | Tamanho | Uso |
 |---|---|---|
 | `particles/nitro_flame.png` | 12×12, 4 quadros | chama do nitro em cada escape mostrado |
+| `particles/nitro_flame_wide.png` | 16×14, 4 quadros | chama combinada de 2 escapes (vermelho, roxo) |
+| `particles/nitro_glow_wide.png` | 32×9, 4 quadros | reflexo da chama combinada |
 | `particles/nitro_glow.png` | 26×7, 4 quadros | reflexo do fogo no asfalto, um embaixo de cada chama (só com as luzes do ambiente: escuro, noite, chuva, tempestade, túnel) |
-| `particles/lamp_glow.png` | 21×11, 2 quadros | halo da lanterna: aceso com as luzes do ambiente, maior na freada |
+| `particles/lamp_glow.png` | 21×11, 2 quadros | halo da lanterna: aceso com as luzes do ambiente, maior na freada; de dia só na freada; o nitro não acende |
 
 Partículas dos pneus (`scenes/player_car.tscn`, cores só da paleta, sorteadas por gradiente constante): fumaça branca com pneu cantando (arrancada, curva com G forte, freada forte; nitro no ticket 06), areia/grama/neve fora da pista (`RoadTheme.ground` e `ground_debris`; no gelo é sempre neve), água no asfalto molhado, pó no asfalto congelado e faíscas na batida. A grama suja o pneu, que limpa depois de alguns segundos no asfalto.
 
 ## Climas (troca de paleta)
 
-A cena é sempre desenhada com as cores do dia; no fim de cada metade, `shaders/palette_swap.gdshader` troca cada cor da paleta pela do clima (`resources/weather/*.tres`, gerados por `tools/art/make_weathers.gd`). Nada de arte duplicada: um cacto é o mesmo PNG de dia, à noite, na chuva e na neve. A lâmpada do poste de luz usa a cor `lamp`, que o clima deixa apagada de dia e acesa à noite. A paleta tem 91 cores (23 existem para os climas e as últimas para os carros).
+A cena é sempre desenhada com as cores do dia; no fim de cada metade, `shaders/palette_swap.gdshader` troca cada cor da paleta pela do clima (`resources/weather/*.tres`, gerados por `tools/art/make_weathers.gd`). Nada de arte duplicada: um cacto é o mesmo PNG de dia, à noite, na chuva e na neve. A lâmpada do poste de luz usa a cor `lamp`, que o clima deixa apagada de dia e acesa à noite. A paleta tem 92 cores (23 existem para os climas e as últimas para os carros).
 
 Farol (`WeatherPreset.headlights`, cores de `lit_map`): aceso em pista escura, noite e tempestade; apagado de dia, na chuva e no gelo. O túnel (`resources/weather/tunel.tres`, segmentos com `SegmentData.tunnel`) não entra na troca de climas: `race.gd` põe essa luz na metade cuja câmera está dentro do túnel, com farol e lanternas acesos, seja qual for o clima lá fora.
 

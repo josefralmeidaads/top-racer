@@ -26,6 +26,8 @@ func _sheet(id: StringName) -> CarSheet:
 	sheet.yaw_count = Car.YAWS_DEG.size()
 	sheet.pitch_count = Car.PITCHES_DEG.size()
 	sheet.variant_count = Car.VARIANTS
+	sheet.phase_count = Car.PHASES
+	sheet.paired_exhausts = Model.shape_of(id).exhausts.size() == 4
 	for a: Dictionary in Car.model_anchors(id):
 		for p: Vector2 in a.exhausts:
 			sheet.exhausts.append(p - Model.ANCHOR)

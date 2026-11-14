@@ -29,20 +29,20 @@ func test_virar_passa_pela_curva_leve_ate_a_forte_e_frear_acende_a_luz() -> void
 	var body: Sprite2D = view.get_node("Body")
 	car.speed_kmh = 100.0
 	await wait_process_frames(1)
-	assert_eq(body.frame_coords.x / 2, 2, "reto: coluna do meio")
+	assert_eq(body.frame_coords.x / view.sheet.phase_count, 2, "reto: coluna do meio")
 	assert_eq(body.frame_coords.y % 4, 0, "sem freio")
 	car.steer = -1.0
 	car.braking = true
 	var viradas := {}
 	for i in 30:
 		await wait_seconds(0.02)
-		viradas[body.frame_coords.x / 2] = true
+		viradas[body.frame_coords.x / view.sheet.phase_count] = true
 	assert_true(viradas.has(1), "passou pela curva leve à esquerda")
-	assert_eq(body.frame_coords.x / 2, 0, "chegou à curva forte à esquerda")
+	assert_eq(body.frame_coords.x / view.sheet.phase_count, 0, "chegou à curva forte à esquerda")
 	assert_eq(body.frame_coords.y % 4, 1, "luz de freio")
 	car.steer = 1.0
 	await wait_seconds(0.7)
-	assert_eq(body.frame_coords.x / 2, 4, "curva forte à direita")
+	assert_eq(body.frame_coords.x / view.sheet.phase_count, 4, "curva forte à direita")
 
 
 func test_pneu_gira_em_movimento_e_para_parado() -> void:
@@ -51,14 +51,14 @@ func test_pneu_gira_em_movimento_e_para_parado() -> void:
 	car.speed_kmh = 120.0
 	for i in 30:
 		await wait_process_frames(1)
-		fases[body.frame_coords.x % 2] = true
-	assert_eq(fases.size(), 2, "as duas fases da banda de rodagem aparecem")
+		fases[body.frame_coords.x % view.sheet.phase_count] = true
+	assert_eq(fases.size(), view.sheet.phase_count, "todas as fases da banda de rodagem aparecem")
 	car.speed_kmh = 0.0
 	await wait_process_frames(1)
-	var fase := body.frame_coords.x % 2
+	var fase := body.frame_coords.x % view.sheet.phase_count
 	for i in 10:
 		await wait_process_frames(1)
-		assert_eq(body.frame_coords.x % 2, fase, "parado, o pneu não gira")
+		assert_eq(body.frame_coords.x % view.sheet.phase_count, fase, "parado, o pneu não gira")
 
 
 func test_areia_fora_da_pista_levanta_areia() -> void:
@@ -265,3 +265,48 @@ func test_nitro_um_reflexo_embaixo_de_cada_chama_nos_quatro_carros(
 	await wait_process_frames(1)
 	for lado in ["Left", "Right"]:
 		assert_false(view.get_node("NitroGlow" + lado).visible, "%s: de dia, sem reflexo" % p[0])
+
+
+## Pedido de 2026-11-14: o halo da lanterna vem da freada (e das luzes do ambiente), nunca
+## do nitro.
+func test_nitro_nao_acende_o_halo_da_lanterna() -> void:
+	var glow: Sprite2D = view.get_node("LampGlowLeft")
+	car.speed_kmh = 150.0
+	car.nitro_active = true
+	await wait_process_frames(2)
+	assert_false(glow.visible, "de dia, nitro sem freada: sem halo")
+	car.braking = true
+	await wait_process_frames(1)
+	assert_true(glow.visible, "de dia, a freada acende o halo")
+	assert_eq(glow.frame, 1, "forte na freada")
+	car.braking = false
+	view.set_lights(true)
+	await wait_process_frames(1)
+	assert_true(glow.visible, "com as luzes do ambiente, aceso")
+	assert_eq(glow.frame, 0, "nitro não deixa o halo mais forte")
+
+
+## Pedido de 2026-11-14: carros de 4 escapes (vermelho, roxo) soltam uma chama maior entre
+## os 2 escapes de cada lado (o fogo se mistura), com o reflexo um pouco maior; os de 1 e 2
+## escapes continuam como estão.
+func test_quatro_escapes_chama_combinada_maior_no_meio_de_cada_par(
+		p = use_parameters([[&"vermelho", true], [&"roxo", true], [&"branco", false], [&"azul", false]])) -> void:
+	view.sheet = load("res://resources/cars/%s.tres" % p[0])
+	assert_eq(view.sheet.paired_exhausts, p[1], "%s: 4 escapes em pares" % p[0])
+	view.set_lights(true)
+	car.speed_kmh = 150.0
+	car.nitro_active = true
+	await wait_process_frames(2)
+	var chama: Sprite2D = view.get_node("FlameLeft")
+	var reflexo: Sprite2D = view.get_node("NitroGlowLeft")
+	var largura_chama := chama.texture.get_width() / chama.hframes
+	var largura_reflexo := reflexo.texture.get_width() / reflexo.hframes
+	if p[1]:
+		assert_gt(largura_chama, 12, "%s: chama combinada maior" % p[0])
+		assert_gt(largura_reflexo, 26, "%s: reflexo um pouco maior" % p[0])
+		var par: float = {&"vermelho": 12.0, &"roxo": 5.0}[p[0]]
+		assert_almost_eq(absf(chama.position.x), par, 0.6, "%s: no meio dos 2 escapes do lado" % p[0])
+		assert_almost_eq(reflexo.position.x, chama.position.x, 0.01, "%s: reflexo embaixo da chama" % p[0])
+	else:
+		assert_eq(largura_chama, 12, "%s: chama de sempre" % p[0])
+		assert_eq(largura_reflexo, 26, "%s: reflexo de sempre" % p[0])

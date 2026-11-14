@@ -4,7 +4,7 @@ extends Resource
 ## de trás, frente do carro), relativos ao pé do carro. Gerado por
 ## tools/art/make_car_sheet.gd: não edite à mão.
 ##
-## Coluna da folha = virada × 2 + fase do pneu; linha = inclinação × variações + variação.
+## Coluna da folha = virada × fases do pneu + fase; linha = inclinação × variações + variação.
 ## Virada: 0 forte à esquerda … 2 reto … 4 forte à direita. Inclinação: 0 descida,
 ## 1 plano, 2 subida. Variação: 0 normal, 1 freando, 2 pneu sujo, 3 sujo e freando.
 
@@ -15,6 +15,10 @@ extends Resource
 @export var yaw_count: int = 5
 @export var pitch_count: int = 3
 @export var variant_count: int = 4
+## 4 escapes, 2 de cada lado: a chama sai do meio de cada par, maior (fogo misturado).
+@export var paired_exhausts: bool = false
+## Fases da banda de rodagem (a linha clara desce 1 px por fase).
+@export var phase_count: int = 2
 ## Por quadro (inclinação × yaw_count + virada): 2 escapes, 2 pneus de trás, 2 lanternas
 ## e 1 frente.
 @export var exhausts := PackedVector2Array()
@@ -33,7 +37,7 @@ func level_pitch() -> int:
 
 ## Coordenadas do quadro na folha (para Sprite2D.frame_coords).
 func coords(yaw: int, pitch: int, variant: int, phase: int) -> Vector2i:
-	return Vector2i(yaw * 2 + phase, pitch * variant_count + variant)
+	return Vector2i(yaw * phase_count + phase, pitch * variant_count + variant)
 
 
 func exhausts_of(yaw: int, pitch: int) -> PackedVector2Array:

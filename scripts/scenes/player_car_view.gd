@@ -25,12 +25,19 @@ extends Node2D
 @export var pitch_slope: float = 0.05
 ## Quadros por segundo da chama do nitro.
 @export var flame_fps: float = 20.0
+## Chama e reflexo dos carros de 2 escapes de cada lado (maiores: o fogo se mistura).
+const FLAME_WIDE := preload("res://assets/sprites/particles/nitro_flame_wide.png")
+const GLOW_WIDE := preload("res://assets/sprites/particles/nitro_glow_wide.png")
+const FLAME := preload("res://assets/sprites/particles/nitro_flame.png")
+const GLOW := preload("res://assets/sprites/particles/nitro_glow.png")
+
 ## Linha do reflexo do nitro no asfalto, relativa ao pé do carro (chão, embaixo do fogo).
 @export var nitro_glow_y: float = 1.0
 
-## Fases do pneu por segundo a cada km/h, e o máximo (acima disso piscaria demais).
-@export var tread_hz_per_kmh: float = 0.09
-@export var max_tread_hz: float = 18.0
+## Trocas de fase do pneu por segundo a cada km/h (no original, ~0,28: ~42/s a 150 km/h)
+## e o máximo, abaixo de uma por quadro (mais que isso parece girar para trás).
+@export var tread_hz_per_kmh: float = 0.28
+@export var max_tread_hz: float = 50.0
 ## Velocidades mínimas: chão levantado fora da pista, água no molhado, pó no gelo.
 @export var dirt_min_kmh: float = 8.0
 @export var spray_min_kmh: float = 30.0
@@ -81,10 +88,17 @@ func _ready() -> void:
 
 func _apply_sheet() -> void:
 	_body.texture = sheet.texture
-	_body.hframes = sheet.yaw_count * 2
+	_body.hframes = sheet.yaw_count * sheet.phase_count
 	_body.vframes = sheet.pitch_count * sheet.variant_count
 	# o pé do carro fica na origem deste nó
 	_body.offset = Vector2(sheet.frame_size) / 2.0 - sheet.origin
+	# chama e reflexo: maiores no carro de 2 escapes de cada lado
+	for flame in _flames:
+		flame.texture = FLAME_WIDE if sheet.paired_exhausts else FLAME
+		# a chama começa no escape e desce
+		flame.offset.y = flame.texture.get_height() / 2.0 - 1.0
+	for glow in _nitro_glows:
+		glow.texture = GLOW_WIDE if sheet.paired_exhausts else GLOW
 	_yaw_index = -1
 
 
@@ -96,6 +110,11 @@ func set_lights(on: bool) -> void:
 ## Inclinação do chão sob o carro (metros que sobe por metro andado).
 func set_slope(slope: float) -> void:
 	_slope = slope
+
+
+## Trocas de fase da banda de rodagem por segundo nesta velocidade.
+func tread_rate(speed_kmh: float) -> float:
+	return minf(maxf(speed_kmh, 0.0) * tread_hz_per_kmh, max_tread_hz)
 
 
 ## Virada atual do carro (-1 a 1).
@@ -142,7 +161,8 @@ func _process(delta: float) -> void:
 		return
 	var speed := _car.speed_kmh
 	var moving := speed > 0.5
-	_tread += minf(speed * tread_hz_per_kmh, max_tread_hz) * delta
+	# nunca mais de uma fase por quadro: o pneu sempre gira para o mesmo lado
+	_tread += minf(tread_rate(speed) * delta, 0.95)
 	var ground := _ground_now()
 	if _car.offroad and ground == RoadTheme.Ground.GRASS and speed > dirt_min_kmh:
 		_dirty_left_s = dirty_time_s
@@ -153,7 +173,7 @@ func _process(delta: float) -> void:
 	var pitch_i := _pitch_now()
 	var lit := _car.braking or _car.nitro_active
 	var variant := (1 if lit else 0) + (2 if _dirty_left_s > 0.0 else 0)
-	_body.frame_coords = sheet.coords(yaw_i, pitch_i, variant, int(_tread) % 2)
+	_body.frame_coords = sheet.coords(yaw_i, pitch_i, variant, int(_tread) % sheet.phase_count)
 	if yaw_i != _yaw_index or pitch_i != _pitch_index:
 		_yaw_index = yaw_i
 		_pitch_index = pitch_i
@@ -214,8 +234,9 @@ func _place_emitters() -> void:
 
 
 ## Chama do nitro (quadros alternando enquanto queima), fagulhas e, com as luzes do clima
-## (ou do túnel), o reflexo de cada fogo no asfalto, embaixo do seu escape; halo nas lanternas: aceso à noite/chuva/escuro e no
-## nitro, maior e mais forte na freada (de dia, só na freada).
+## (ou do túnel), o reflexo de cada fogo no asfalto, embaixo do seu escape; halo nas
+## lanternas: aceso com as luzes do ambiente (escuro, noite, chuva, tempestade, túnel),
+## maior e mais forte na freada; de dia, só na freada. O nitro não acende o halo.
 func _update_flames(delta: float) -> void:
 	var on := _car.nitro_active
 	_flame_t = _flame_t + delta * flame_fps if on else 0.0
@@ -224,7 +245,7 @@ func _update_flames(delta: float) -> void:
 		_nitro_glows[i].visible = on and _lights_on and not (i == 1 and _single_pipe)
 		_nitro_glows[i].frame = (int(_flame_t) + i * 2) % _nitro_glows[i].hframes
 	for glow in _lamp_glows:
-		glow.visible = _lights_on or _car.braking or on
+		glow.visible = _lights_on or _car.braking
 		glow.frame = 1 if _car.braking else 0
 	for i in _flames.size():
 		_flames[i].visible = on and not (i == 1 and _single_pipe)

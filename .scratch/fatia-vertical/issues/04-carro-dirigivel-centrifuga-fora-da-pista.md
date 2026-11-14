@@ -79,3 +79,7 @@ Ligar o simulador ao render: o carro do jogador (sprite placeholder visto de tr�
 
 ### 2026-11-14 — done (Claude)
 - Code-review em dois eixos (standards e spec) sobre `baefba8..` feito. Corrigido: `--car` desconhecido derrubava a cena (agora usa o carro de referência, com ficha e desenho do mesmo carro); o que sai dos pneus usava as cores do dia à noite (o `car_map` agora parte das cores do clima e só as rampas do carro e a placa ficam com tom próprio). README dos sprites atualizado.
+
+### 2026-11-14 — pneu em movimento (pedido do usuário, TDD)
+- Comparado com o original no emulador (a REA/Ghidra não leem o 65816): o original troca a banda de rodagem ~0,28 vez/s por km/h. O nosso trocava 0,09 (teto 18/s) e as 2 fases diferiam em 8 pixels: não se via o pneu girar.
+- Agora: 3 fases (`CarSheet.phase_count`) com linhas claras (`tread_line`, cor nova da paleta, 92) a cada 3 px que descem 1 px por fase; `PlayerCarView.tread_rate` = 0,28 × km/h, teto 50/s, no máximo uma fase por quadro (nunca gira para trás). Testes em `tests/unit/test_car_tread.gd`.
