@@ -221,6 +221,16 @@ func set_cars(cars: Array[CarState], sheets: Array[CarSheet], own: int) -> void:
 	_own_car = own
 
 
+## Troca o carro desta metade (-1 = nenhum: no sobrevoo o carro dela aparece com o
+## pelotão, chegando do tamanho de longe ao tamanho do carro grande).
+func set_own_car(own: int) -> void:
+	_own_car = own
+
+
+func own_car() -> int:
+	return _own_car
+
+
 ## Quantos carros do pelotão aparecem nesta metade agora.
 func cars_drawn() -> int:
 	return _opponents.item_count()

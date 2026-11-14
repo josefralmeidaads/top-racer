@@ -7,3 +7,4 @@
 script = ExtResource("1_main")
 
 [node name="Race" parent="." instance=ExtResource("2_race")]
+intro = true

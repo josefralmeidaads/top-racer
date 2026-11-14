@@ -103,6 +103,7 @@ A banda de rodagem do carro do jogador alterna entre 2 estados (faixa clara vis�
 - **Carros** vistos de trás, em vários tamanhos conforme a distância; fumaça de pneus nas batidas.
 
 - **Largada e pelotão** (emulador, 2026-11-14, só composição): grid denso em 2 colunas escalonadas, filas quase encostadas (~1,5 carro), o pelotão enche a pista até o horizonte; o jogador larga em 20º à esquerda e o rival em 19º ao lado, à direita. Os pilotos IA "falam" em balões ("OUTTA MY WAY!", "MOVE THE WRECK!") quando passam perto do jogador.
+- **Roteiro da largada à chegada** (emulador, 2026-11-14, só comportamento): tela LOCATION ~10 s → escurece → sobrevoo de ~2 s (a câmera vem pela pista e para atrás do carro; os carros aparecem no fim) → grid parado ~5 s com 3, 2, 1 no meio de cada metade → GO!. Avisos de volta no meio da tela ("2 LAPS LEFT", "FINAL LAP"). Depois da chegada a câmera segue ~4 s e entra a tela RESULTS.
 - **Ordem de desenho** (emulador, 2026-11-14): carros e objetos de beira se cobrem pela distância, numa camada só. Quadro 780: o carro mais perto cobre a placa de curva atrás dele; quadro 940: um cacto mais perto cobre a traseira de um carro; quadro 960: a placa mais perto cobre a lateral de um carro mais longe. No TOP_RACER: `RoadsideRenderer.cut_last` recorta o pelotão pelos objetos mais perto (vídeo `original_ordem_de_desenho.mp4`, local).
 
 ## 9. Áudio (descrição)

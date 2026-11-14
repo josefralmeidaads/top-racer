@@ -15,6 +15,13 @@ signal fuel_empty(car_index: int)
 ## Um carro entrou no pit lane (o simulador passa a dirigi-lo) / voltou à pista.
 signal pit_entered(car_index: int)
 signal pit_exited(car_index: int)
+## Um carro completou a volta `lap` (1, 2, 3...) em `lap_time_s`.
+signal lap_completed(car_index: int, lap: int, lap_time_s: float)
+## Um carro completou as voltas da corrida, chegando em `place` (1 = primeiro).
+signal car_finished(car_index: int, place: int, time_s: float)
+## A corrida acabou: o jogador completou as voltas (ou o rival chegou e o jogador parou
+## sem combustível; análise §6).
+signal race_finished()
 
 const PLAYER_INDEX := 0
 ## O rival (metade de baixo da tela), quando há mais de um carro.
@@ -54,6 +61,13 @@ var _ring := PackedInt32Array()
 var _ring_pos := PackedInt32Array()
 var _time_s: float = 0.0
 var _idle := CarInput.new()
+## Voltas da corrida (da pista), cronômetro (só corre depois do GO), carros esperando o GO,
+## quantos já chegaram e se a corrida acabou.
+var _laps: int = 0
+var _race_time_s: float = 0.0
+var _waiting: bool = false
+var _finishers: int = 0
+var _over: bool = false
 
 
 ## `track` nulo = reta sem fim e sem objetos. `field_size` > 1 põe o rival e os pilotos IA
@@ -62,6 +76,7 @@ func _init(tuning: TuningData, player_car_index: int, track: TrackData = null, f
 	_tuning = tuning
 	_track = track
 	_tick_s = 1.0 / float(tuning.tick_rate_hz)
+	_laps = track.laps if track != null else 0
 	_add_car(tuning.cars[player_car_index], tuning.player_name, 1.0, null)
 	if field_size <= 1:
 		return
@@ -126,16 +141,95 @@ func _place_on_grid(car: CarState, slot: int) -> void:
 
 ## Avança o tempo real `dt_s` em passos fixos; o resto fica para a próxima chamada.
 func step(dt_s: float, player_input: CarInput) -> void:
+	if _waiting:
+		return
 	_accumulator_s += dt_s
 	while _accumulator_s >= _tick_s - _STEP_EPSILON:
 		_accumulator_s -= _tick_s
 		_time_s += _tick_s
+		_race_time_s += _tick_s
 		_rubber_band()
 		_sort_ring()
 		for i in _cars.size():
 			_tick(i, _input_for(i, player_input))
 		if _cars.size() > 1:
 			_collide_cars()
+		_count_laps()
+
+
+## Segura todos os carros no grid (contagem antes da largada): nada anda, o cronômetro
+## não corre.
+func hold() -> void:
+	_waiting = true
+
+
+## Largada: os carros saem e o cronômetro começa.
+func go() -> void:
+	_waiting = false
+	_accumulator_s = 0.0
+
+
+func is_racing() -> bool:
+	return not _waiting
+
+
+## A corrida acabou (race_finished já foi emitido).
+func is_finished() -> bool:
+	return _over
+
+
+## Tempo de corrida desde o GO, em segundos.
+func race_time_s() -> float:
+	return _race_time_s
+
+
+func laps() -> int:
+	return _laps
+
+
+## Voltas que faltam para o carro `index` (0 depois de chegar).
+func laps_left(index: int) -> int:
+	return maxi(0, _laps - _cars[index].laps_done)
+
+
+## Lugar do carro agora (1 = primeiro).
+func place_of(index: int) -> int:
+	return get_standings().find(index) + 1
+
+
+## Voltas completas: cada passagem pela linha depois da largada (o grid fica atrás dela).
+## Quem completa as voltas chega, na ordem em que cruza a linha.
+func _count_laps() -> void:
+	if _laps <= 0:
+		return
+	var lap_m := _track.length_m()
+	for i in _cars.size():
+		var car := _cars[i]
+		if car.finished:
+			continue
+		var crossed := maxi(0, floori(car.track_z_m / lap_m))
+		while car.laps_done < crossed and not car.finished:
+			car.laps_done += 1
+			var lap_time := _race_time_s - car.lap_start_s
+			car.lap_start_s = _race_time_s
+			if car.best_lap_s <= 0.0 or lap_time < car.best_lap_s:
+				car.best_lap_s = lap_time
+			if car.laps_done >= _laps:
+				car.finished = true
+				_finishers += 1
+				car.place = _finishers
+				car.finish_time_s = _race_time_s
+			lap_completed.emit(i, car.laps_done, lap_time)
+			if car.finished:
+				car_finished.emit(i, car.place, car.finish_time_s)
+	if _over:
+		return
+	var player := _cars[PLAYER_INDEX]
+	var stranded := player.fuel <= 0.0 and player.speed_kmh <= 0.0
+	var rival_done := _cars.size() > RIVAL_INDEX and _cars[RIVAL_INDEX].finished
+	if player.finished or (stranded and rival_done):
+		_over = true
+		race_finished.emit()
 
 
 func get_car_state(index: int) -> CarState:
@@ -146,15 +240,20 @@ func car_count() -> int:
 	return _cars.size()
 
 
-## Índices dos carros do 1º ao último (quem andou mais na pista vai à frente).
+## Índices dos carros do 1º ao último: quem já chegou, na ordem de chegada; depois quem
+## andou mais na pista.
 func get_standings() -> PackedInt32Array:
 	var order: Array[int] = []
 	for i in _cars.size():
 		order.append(i)
 	order.sort_custom(func(a: int, b: int) -> bool:
-		var za := _cars[a].track_z_m
-		var zb := _cars[b].track_z_m
-		return za > zb or (za == zb and a < b))
+		var ca := _cars[a]
+		var cb := _cars[b]
+		if ca.finished != cb.finished:
+			return ca.finished
+		if ca.finished:
+			return ca.place < cb.place
+		return ca.track_z_m > cb.track_z_m or (ca.track_z_m == cb.track_z_m and a < b))
 	return PackedInt32Array(order)
 
 

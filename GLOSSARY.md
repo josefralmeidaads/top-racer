@@ -36,5 +36,7 @@ Termos do domínio. Use estes nomes no código, nos tickets e nos testes.
 | **Classificar** | Terminar na zona de corte (≤5º por padrão) e seguir na campanha. | passar de fase |
 | **Ranking** | Classificação geral por pontos dos 20 pilotos. | placar |
 | **Tela de local** | Tela pré-corrida com cidade, mapa, distância, recorde e voltas. | loading |
-| **Sobrevoo** | Câmera que percorre a pista antes da largada. | intro |
+| **Sobrevoo** | Câmera que percorre a pista antes da largada: vem de trás e para atrás do carro, no grid. | intro |
+| **Roteiro da corrida** | `RaceFlow`: tela de local → sobrevoo → grid → 3-2-1 → GO! → corrida → chegada → fim. | state machine |
+| **Cronômetro** | Tempo de corrida desde o GO (`RaceSimulator.race_time_s`, formato 1'03"45). | timer |
 | **Telemetria de referência** | Medições do jogo original usadas como alvo de tuning. | dados do jogo |

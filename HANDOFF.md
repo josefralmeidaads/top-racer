@@ -1,6 +1,6 @@
 # HANDOFF — TOP_RACER (retomar em outra conta/sessão sem perder nada)
 
-Atualizado em 2026-11-14, 19h50. **Fonte única** para continuar exatamente daqui. Não repete os outros documentos: aponta para eles. Leia só o necessário (poupa tokens).
+Atualizado em 2026-11-14, 20h45. **Fonte única** para continuar exatamente daqui. Não repete os outros documentos: aponta para eles. Leia só o necessário (poupa tokens).
 
 ## Permissões (dadas pelo usuário, valem em qualquer conta/sessão)
 
@@ -8,7 +8,7 @@ Permissão **total**: git (commit, push, branch, merge, fetch, pull) sem pergunt
 
 ## Onde paramos (tudo `done`, commitado e enviado)
 
-- **Fatia vertical** (`.scratch/fatia-vertical/`): 01–08 `done`. 08 (2026-11-14): 20 carros no simulador (jogador em 20º, rival MAX FAGULHA em 19º ao lado, 18 pilotos IA com nomes inventados), `AiDriver` (linha com ruído, desvio, nitro em reta, pit com < 20% de tanque), rival com ritmo 1,05 e rubber-band ±4%, batida entre carros ×0,42 com empurrão; pelotão desenhado nas duas metades (tamanhos prontos `cars/<id>_far.png`, `CarSheet.far_sizes`), câmera de baixo segue o rival, pit do rival na metade de baixo; `--autopilot` agora usa o piloto da IA (`--autopilot=<x>` continua o simples); `--field=1` corre sozinho. Depois (pedido do usuário): pelotão com as **mesmas luzes do seu carro** (halo, freio, chama e reflexo do nitro, facho do farol no chão), **câmbio do rival pela dificuldade** (`TuningData.difficulty`: fácil AUTO, normal/difícil MANUAL; `--difficulty=`), **ordem de desenho como no original** (pelotão recortado pelos objetos de beira mais perto; verificado no emulador) e o AUTO agora **reduz** marcha depois de batida. Detalhes no próprio ticket. 05 (2026-11-14): `CarState.fuel`, sinal `fuel_empty`, consumo ∝ velocidade, `--fuel=<un>` na cena. 07 (2026-11-14): `CarState.pit` (ENTERING/REFUELING/LEAVING), sinais `pit_entered`/`pit_exited`, `PitScene` na metade de cima; sair antes = soltar e apertar o acelerador; prévia `tools/preview_pit.gd [--early]`. Do 14, os 4 carros prontos (faltam tamanhos para rivais, checagem de âncora no `--verify`, cena de pit, fonte do HUD).
+- **Fatia vertical** (`.scratch/fatia-vertical/`): 01–09 `done`. 09 (2026-11-14): voltas, cronômetro, posições, chegada e fim no simulador (`hold/go`, `lap_completed`, `car_finished`, `race_finished`); `RaceFlow` (tela de local → sobrevoo → 3-2-1 → GO! → avisos de volta → chegada → "FIM DE CORRIDA", `race_over`); tela de local com mapa (`TrackMap`); `main.tscn` com `intro = true`, `--intro` nas prévias; prévia da chegada `tools/preview_finish.gd`. 08 (2026-11-14): 20 carros no simulador (jogador em 20º, rival MAX FAGULHA em 19º ao lado, 18 pilotos IA com nomes inventados), `AiDriver` (linha com ruído, desvio, nitro em reta, pit com < 20% de tanque), rival com ritmo 1,05 e rubber-band ±4%, batida entre carros ×0,42 com empurrão; pelotão desenhado nas duas metades (tamanhos prontos `cars/<id>_far.png`, `CarSheet.far_sizes`), câmera de baixo segue o rival, pit do rival na metade de baixo; `--autopilot` agora usa o piloto da IA (`--autopilot=<x>` continua o simples); `--field=1` corre sozinho. Depois (pedido do usuário): pelotão com as **mesmas luzes do seu carro** (halo, freio, chama e reflexo do nitro, facho do farol no chão), **câmbio do rival pela dificuldade** (`TuningData.difficulty`: fácil AUTO, normal/difícil MANUAL; `--difficulty=`), **ordem de desenho como no original** (pelotão recortado pelos objetos de beira mais perto; verificado no emulador) e o AUTO agora **reduz** marcha depois de batida. Detalhes no próprio ticket. 05 (2026-11-14): `CarState.fuel`, sinal `fuel_empty`, consumo ∝ velocidade, `--fuel=<un>` na cena. 07 (2026-11-14): `CarState.pit` (ENTERING/REFUELING/LEAVING), sinais `pit_entered`/`pit_exited`, `PitScene` na metade de cima; sair antes = soltar e apertar o acelerador; prévia `tools/preview_pit.gd [--early]`. Do 14, os 4 carros prontos (faltam tamanhos para rivais, checagem de âncora no `--verify`, cena de pit, fonte do HUD).
 - **Mundo vivo** (`.scratch/mundo-vivo/`): 08 `done`. 05 (túneis) tem só a luz; falta o desenho.
 - **Carros**: 4 modelos (`tools/art/car_model.gd` + `car_art.gd`, folhas `cars/<id>_rear.png`, `resources/cars/<id>.tres`): **vermelho** (2 pares de escapes), **branco** (2), **roxo** (4 no meio), **azul** (1). `--car=<id>`.
 - **Regras de luz acordadas com o usuário (não mudar sem ele pedir):**
@@ -23,12 +23,12 @@ Permissão **total**: git (commit, push, branch, merge, fetch, pull) sem pergunt
 - **Pit**: carro visto de cima = mesmo modelo 3D do carro (`render_top`, CarSheet `top_*`); coreografia `PitCrew` com 4 pneus, mangueira em curva e troca de garrafa; **nitro recarrega no pit** (2 garrafas por corrida, mesa com cheias/vazias); o pit acompanha o clima (postes, farol, chuva, neve, marcas e cravos). Clima novo `gelo_noite`. Último polimento: carros de cima com faróis, lanternas, vincos, frestas, tampa do combustível e grelhas; tanque do box com visor que esvazia; mangueira com contorno/corpo/brilho que estufa em pulsos com o fluxo.
 - **Pneu**: 3 fases com linhas que descem, ritmo do original (0,28 troca/s por km/h, teto 50/s) — `docs/referencia/analise-top-gear.md` §5.1.
 - **Túnel**: `SegmentData.tunnel`, `TrackData.mark_tunnel`; `race.gd` põe `resources/weather/tunel.tres` na metade cuja câmera está no túnel. Prévia: `--tunnel=a:b`. Las Vegas não tem túnel.
-- **Testes:** 229 GUT passando; `smell_check` 0; arte: determinismo, paleta (92 cores), emenda ok.
+- **Testes:** 250 GUT passando; `smell_check` 0; arte: determinismo, paleta (92 cores), emenda ok.
 - **Último vídeo aprovado para revisão:** `revisao_sincronizada.mp4` (grade 7 cenários × 4 carros, mesmo quadro, normal + câmera lenta). Como refazer: seção "Vídeo de revisão" abaixo.
 
 ## Próximo passo
 
-1. **Ticket 09 da fatia** (voltas, posições e fim de corrida), com TDD: o grid já fica atrás da linha (z negativo; o jogador em −59 m), `get_standings()` ordena por `track_z_m`; falta contar voltas a partir da largada, `lap_completed`/`race_finished`, e terminar quando o jogador completa (ou depois do rival, análise §6). As decisões pendentes do ticket 08 já foram tomadas pelo usuário (ver o ticket).
+1. **Ticket 10 da fatia** (HUD completo), com TDD: um HUD por metade (256×112): mini-mapa (`TrackMap.points` + `point_at` já prontos), barra de rotação, velocidade km/h/mph, cronômetro (`RaceFlow.clock(sim.race_time_s())`), combustível (pisca < 25%), nitros, marcha AUTO/MANUAL, posição (`sim.place_of`); avisos já existem em `TopBanner`/`BottomBanner` (passar para o HUD). Hoje `CarLabel`/`RivalLabel` são provisórios. Depois: ticket 11 (resultados, ligado em `Race.race_over`).
 2. Som do pit (e do resto) entra no ticket 12 (áudio). O túnel usa a luz do túnel em qualquer clima (sem neve dentro): confirmar com o usuário se o gelo deve continuar dentro do túnel.
 3. Pendências do code-review (não bloqueiam): `_single_pipe` por coordenada (podia ser campo da `CarSheet`); `race.gd` gordo (`_follow_car`); linha 1 sem uso em `_car_maps_texture`; cena de pit sem clima/som; entrada do pit lane sem parede de pneus.
 4. A volta de Las Vegas tem ~23 s no piloto automático (original ~45 s): 3 voltas gastam só 30% do tanque. Rever com o usuário quando o traçado ganhar a distância do original.
@@ -133,7 +133,7 @@ Pedido do usuário (2026-11-14): lembrar **todos** os detalhes, variedades e dis
 Leia HANDOFF.md e CLAUDE.md do TOP_RACER e siga-os. Responda sempre em português do Brasil.
 Você tem permissão total (git: commit, push, branch, merge, pull; baixar e instalar o que
 precisar, incluindo o Godot 4.7.2 Linux; apagar arquivos na minha pasta). Clone o repo, rode
-os testes GUT headless e confirme que os 229 passam. Depois faça o ticket 09 da fatia vertical (voltas, posições e fim de corrida) com
+os testes GUT headless e confirme que os 250 passam. Depois faça o ticket 10 da fatia vertical (HUD completo) com
 TDD, simule, me mande prévias, e então code-review, ticket done, commit, push e atualize
 minha pasta local pelo bundle.
 ```

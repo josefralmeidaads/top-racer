@@ -13,8 +13,17 @@ extends Node2D
 ## Prévia de clima: a ação `weather_next` (F2) troca o clima nas duas metades.
 ## Pit (ticket 07): enquanto o jogador (ou o rival) está no pit, a metade dele mostra a cena
 ## de pit vista de cima no lugar da pista.
+## Roteiro (ticket 09, RaceFlow): com `intro`, tela de local → sobrevoo → 3-2-1 → GO!; avisos
+## de voltas restantes e chegada em cada metade; alguns segundos depois da chegada do
+## jogador, `race_over`. `--intro` liga o roteiro pela linha de comando.
+
+## A corrida acabou de vez (depois da chegada): hora do resultado (ticket 11).
+signal race_over()
 
 const PIT_SCENE := preload("res://scenes/pit_scene.tscn")
+const LOCATION_SCENE := preload("res://scenes/location_screen.tscn")
+## Quanto tempo fica um aviso de volta na tela.
+const LAP_BANNER_S := 2.0
 
 @export var tuning: TuningData
 ## Carro do jogador (id do TuningData); a folha dele é resources/cars/<id>.tres.
@@ -24,6 +33,12 @@ const PIT_SCENE := preload("res://scenes/pit_scene.tscn")
 @export var autopilot: bool = false
 ## Carros na corrida (0 = o do TuningData; 1 = o jogador sozinho, sem rival).
 @export var field_size: int = 0
+## Começa pela tela de local, sobrevoo e contagem (o jogo); sem isso, já correndo
+## (testes e prévias). `intro_speed` acelera o roteiro.
+@export var intro: bool = false
+@export var intro_speed: float = 1.0
+## O sobrevoo começa esta distância atrás de cada carro e vem até ele.
+@export var flyover_back_m: float = 260.0
 ## Alcance dos faróis, em metros à frente do carro.
 @export var headlight_reach_m: float = 20.0
 ## O carro desliza na tela para o lado em que anda (px por meia largura/s), como no
@@ -57,6 +72,11 @@ var _track: TrackData
 var _top_half: RaceHalf
 var _bottom_half: RaceHalf
 var _halves: Array[RaceHalf] = []
+var _flow: RaceFlow
+var _location: LocationScreen
+## Aviso de volta de cada metade (cima, baixo) e quanto tempo falta para ele sumir.
+var _lap_text: Array[String] = ["", ""]
+var _lap_left_s := PackedFloat32Array([0.0, 0.0])
 
 @onready var _top_viewport: SubViewport = $TopView/SubViewport
 @onready var _bottom_viewport: SubViewport = $BottomView/SubViewport
@@ -67,6 +87,7 @@ var _halves: Array[RaceHalf] = []
 @onready var _weather_label: Label = %WeatherLabel
 @onready var _car_label: Label = %CarLabel
 @onready var _rival_label: Label = %RivalLabel
+@onready var _banners: Array[Label] = [%TopBanner, %BottomBanner]
 @onready var _thunder: Thunder = %Thunder
 
 
@@ -94,6 +115,8 @@ func _ready() -> void:
 		gearbox = CarState.Gearbox.MANUAL
 	_sim.set_gearbox(RaceSimulator.PLAYER_INDEX, gearbox)
 	_sim.collision.connect(_on_collision)
+	_sim.lap_completed.connect(_on_lap_completed)
+	_sim.race_finished.connect(_on_race_finished)
 	_sim.pit_entered.connect(_on_pit_entered)
 	_sim.pit_exited.connect(_on_pit_exited)
 	_car = _sim.get_car_state(RaceSimulator.PLAYER_INDEX)
@@ -135,23 +158,43 @@ func _ready() -> void:
 		_bottom.set_cars(cars, sheets, -1)
 	_weather_index = maxi(0, _index_of(_arg("weather")))
 	_apply_weather()
+	if OS.get_cmdline_user_args().has("--intro"):
+		intro = true
+	_flow = RaceFlow.new(intro, intro_speed)
+	_flow.started.connect(_sim.go)
+	_flow.over.connect(_on_flow_over)
+	if intro:
+		_sim.hold()
+		_location = LOCATION_SCENE.instantiate()
+		add_child(_location)
+		_location.show_track(track)
 	for h in _halves:
 		_follow(h)
+	_stage_cameras()
 
 
 func _process(delta: float) -> void:
+	if _flow.phase == RaceFlow.Phase.LOCATION and Input.is_action_just_pressed("accelerate"):
+		_flow.skip()
+	_flow.advance(delta)
+	if _location != null and _flow.phase != RaceFlow.Phase.LOCATION:
+		_location.queue_free()
+		_location = null
 	_sim.step(delta, _pilot.drive(_car) if _pilot != null else _read_input())
 	for h in _halves:
 		var target := clampf(h.car.lateral_speed * slide_px_per_lateral, -slide_max_px, slide_max_px)
 		h.slide_px = lerpf(h.slide_px, target, minf(1.0, slide_rate * delta))
 		_follow(h)
+	_stage_cameras()
 	if _bottom_half == null:
 		_bottom.camera.z_m += camera_speed_kmh * RaceSimulator.KMH_TO_MS * delta
 	_update_tunnels()
+	_update_banners(delta)
 	var box := "AUTO" if _car.gearbox == CarState.Gearbox.AUTO else "MANUAL"
 	var fuel_pct := ceili(100.0 * _car.fuel / tuning.fuel_tank_units)
 	var order := _sim.get_standings()
-	_car_label.text = "%3d KM/H  %s:%d  RPM %3d%%  N×%d  COMB %3d%%  %dº" % [roundi(_car.speed_kmh), box, _car.gear, roundi(_car.rpm * 100.0), _car.nitros_left, fuel_pct, order.find(RaceSimulator.PLAYER_INDEX) + 1]
+	var lap := mini(_car.laps_done + 1, _sim.laps())
+	_car_label.text = "%3d KM/H  %s:%d  N×%d  COMB %3d%%  %dº  V%d/%d  %s" % [roundi(_car.speed_kmh), box, _car.gear, _car.nitros_left, fuel_pct, order.find(RaceSimulator.PLAYER_INDEX) + 1, lap, _sim.laps(), RaceFlow.clock(_sim.race_time_s())]
 	if _bottom_half != null:
 		var rival := _bottom_half.car
 		var rival_box := "AUTO" if rival.gearbox == CarState.Gearbox.AUTO else "MANUAL"
@@ -166,6 +209,56 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func simulator() -> RaceSimulator:
 	return _sim
+
+
+func flow() -> RaceFlow:
+	return _flow
+
+
+## Antes da largada: no sobrevoo a câmera de cada metade vem de `flyover_back_m` atrás até
+## o carro, que aparece com o pelotão; no grid ele vira o carro grande (mesmo tamanho).
+func _stage_cameras() -> void:
+	var before_grid := _flow.phase == RaceFlow.Phase.LOCATION or _flow.phase == RaceFlow.Phase.FLYOVER
+	for h in _halves:
+		h.car_view.visible = not before_grid
+		h.view.set_own_car(-1 if before_grid else h.index)
+		if before_grid:
+			h.view.camera.z_m -= (1.0 - _flow.flyover_progress()) * flyover_back_m
+
+
+## Volta completa: aviso na metade do carro (voltas restantes, última volta, chegada).
+func _on_lap_completed(index: int, _lap: int, _lap_time_s: float) -> void:
+	var h := _half_of(index)
+	if h == null:
+		return
+	var left := _sim.laps_left(index)
+	var text := "CHEGADA %dº" % h.car.place if left == 0 else ("ÚLTIMA VOLTA" if left == 1 else "%d VOLTAS RESTANTES" % left)
+	var k := _halves.find(h)
+	_lap_text[k] = text
+	_lap_left_s[k] = LAP_BANNER_S if left > 0 else INF
+
+
+## O jogador chegou (ou a corrida acabou sem ele): o carro dele segue sozinho e, depois de
+## alguns segundos, fim.
+func _on_race_finished() -> void:
+	if _car.finished:
+		_pilot = null
+		_sim.drive_with_ai(RaceSimulator.PLAYER_INDEX, _car.x)
+	_flow.finish()
+
+
+func _on_flow_over() -> void:
+	_lap_text[0] = "FIM DE CORRIDA"
+	_lap_left_s[0] = INF
+	race_over.emit()
+
+
+## Aviso de cada metade: o de volta, enquanto dura; senão o do roteiro (3, 2, 1, GO!).
+func _update_banners(delta: float) -> void:
+	var flow_text := _flow.banner()
+	for k in _banners.size():
+		_lap_left_s[k] -= delta
+		_banners[k].text = _lap_text[k] if _lap_left_s[k] > 0.0 else flow_text
 
 
 func _half_of(index: int) -> RaceHalf:

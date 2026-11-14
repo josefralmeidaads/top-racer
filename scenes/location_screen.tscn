@@ -1,0 +1,188 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/scenes/location_screen.gd" id="1_screen"]
+[ext_resource type="Script" path="res://scripts/scenes/track_map_view.gd" id="2_map"]
+[ext_resource type="Texture2D" path="res://assets/sprites/background/desert_far.png" id="3_far"]
+[ext_resource type="Texture2D" path="res://assets/sprites/background/desert_near.png" id="4_near"]
+
+[node name="LocationScreen" type="CanvasLayer"]
+layer = 10
+script = ExtResource("1_screen")
+
+[node name="Sky" type="ColorRect" parent="."]
+offset_right = 256.0
+offset_bottom = 224.0
+mouse_filter = 2
+color = Color(0.09, 0.12, 0.26, 1)
+
+[node name="Far" type="TextureRect" parent="."]
+offset_top = 160.0
+offset_right = 512.0
+offset_bottom = 192.0
+mouse_filter = 2
+texture = ExtResource("3_far")
+
+[node name="Near" type="TextureRect" parent="."]
+offset_top = 192.0
+offset_right = 512.0
+offset_bottom = 214.0
+mouse_filter = 2
+texture = ExtResource("4_near")
+
+[node name="Ground" type="ColorRect" parent="."]
+offset_top = 214.0
+offset_right = 256.0
+offset_bottom = 224.0
+mouse_filter = 2
+color = Color(0.79, 0.58, 0.36, 1)
+
+[node name="MapFrame" type="ColorRect" parent="."]
+offset_left = 14.0
+offset_top = 50.0
+offset_right = 118.0
+offset_bottom = 150.0
+mouse_filter = 2
+color = Color(0.05, 0.07, 0.16, 0.85)
+
+[node name="Map" type="Control" parent="MapFrame"]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 100.0
+offset_bottom = 96.0
+mouse_filter = 2
+script = ExtResource("2_map")
+
+[node name="Blink" type="Timer" parent="."]
+wait_time = 0.5
+autostart = true
+
+[node name="Title" type="Label" parent="."]
+offset_left = 0.0
+offset_top = 8.0
+offset_right = 256.0
+offset_bottom = 18.0
+theme_override_colors/font_color = Color(0.85, 0.88, 0.95, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 8
+text = "LOCAL"
+horizontal_alignment = 1
+
+[node name="City" type="Label" parent="."]
+unique_name_in_owner = true
+offset_left = 0.0
+offset_top = 18.0
+offset_right = 256.0
+offset_bottom = 38.0
+theme_override_colors/font_color = Color(0.97, 0.78, 0.26, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 16
+text = "CIDADE"
+horizontal_alignment = 1
+
+[node name="Country" type="Label" parent="."]
+unique_name_in_owner = true
+offset_left = 0.0
+offset_top = 36.0
+offset_right = 256.0
+offset_bottom = 46.0
+theme_override_colors/font_color = Color(0.85, 0.88, 0.95, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 8
+text = "PAÍS"
+horizontal_alignment = 1
+
+[node name="DistanceTitle" type="Label" parent="."]
+offset_left = 132.0
+offset_top = 54.0
+offset_right = 242.0
+offset_bottom = 64.0
+theme_override_colors/font_color = Color(0.85, 0.88, 0.95, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 8
+text = "DISTÂNCIA POR VOLTA"
+horizontal_alignment = 0
+
+[node name="Distance" type="Label" parent="."]
+unique_name_in_owner = true
+offset_left = 132.0
+offset_top = 64.0
+offset_right = 242.0
+offset_bottom = 78.0
+theme_override_colors/font_color = Color(0.97, 0.78, 0.26, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 12
+text = "0,00 KM"
+horizontal_alignment = 0
+
+[node name="RecordTitle" type="Label" parent="."]
+offset_left = 132.0
+offset_top = 86.0
+offset_right = 242.0
+offset_bottom = 96.0
+theme_override_colors/font_color = Color(0.85, 0.88, 0.95, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 8
+text = "RECORDE"
+horizontal_alignment = 0
+
+[node name="Record" type="Label" parent="."]
+unique_name_in_owner = true
+offset_left = 132.0
+offset_top = 96.0
+offset_right = 242.0
+offset_bottom = 110.0
+theme_override_colors/font_color = Color(0.97, 0.78, 0.26, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 12
+text = "-'--\"--"
+horizontal_alignment = 0
+
+[node name="LapsTitle" type="Label" parent="."]
+offset_left = 132.0
+offset_top = 118.0
+offset_right = 242.0
+offset_bottom = 128.0
+theme_override_colors/font_color = Color(0.85, 0.88, 0.95, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 8
+text = "VOLTAS"
+horizontal_alignment = 0
+
+[node name="Laps" type="Label" parent="."]
+unique_name_in_owner = true
+offset_left = 132.0
+offset_top = 128.0
+offset_right = 242.0
+offset_bottom = 142.0
+theme_override_colors/font_color = Color(0.97, 0.78, 0.26, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 12
+text = "0"
+horizontal_alignment = 0
+
+[node name="Hint" type="Label" parent="."]
+unique_name_in_owner = true
+offset_left = 0.0
+offset_top = 150.0
+offset_right = 256.0
+offset_bottom = 160.0
+theme_override_colors/font_color = Color(0.85, 0.88, 0.95, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 8
+text = "ACELERE PARA CONTINUAR"
+horizontal_alignment = 1
+
+[connection signal="timeout" from="Blink" to="." method="_on_blink_timeout"]

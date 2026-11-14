@@ -37,6 +37,7 @@ Jogo de corrida 2D em pixel art, feito em **Godot 4.7.2** (GDScript, renderer Co
 ## Fluxo de trabalho
 
 1. `grill-me` para decidir → 2. `to-spec` → 3. `to-tickets` → 4. `implement` de cada ticket desbloqueado, com `tdd` (vermelho → verde → refatorar) → 5. `code-review` → commit por ticket, com status do ticket `done`.
+6. **Ao terminar cada ticket, sempre** (pedido do usuário, 2026-11-14): commit, **push**, `HANDOFF.md` atualizado (estado, próximo passo, prompt de retomada) para continuar de outra conta, e a pasta local do usuário atualizada pelo bundle. Depois, seguir para o próximo ticket.
 
 ## Notas sobre as skills
 

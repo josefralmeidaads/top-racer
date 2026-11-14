@@ -77,6 +77,28 @@ offset_bottom = 136.0
 theme_override_font_sizes/font_size = 8
 text = "RIVAL"
 
+[node name="TopBanner" type="Label" parent="."]
+unique_name_in_owner = true
+offset_top = 34.0
+offset_right = 256.0
+offset_bottom = 54.0
+theme_override_colors/font_color = Color(0.97, 0.78, 0.26, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+
+[node name="BottomBanner" type="Label" parent="."]
+unique_name_in_owner = true
+offset_top = 146.0
+offset_right = 256.0
+offset_bottom = 166.0
+theme_override_colors/font_color = Color(0.97, 0.78, 0.26, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+
 [node name="Thunder" type="AudioStreamPlayer" parent="."]
 unique_name_in_owner = true
 script = ExtResource("3_thunder")

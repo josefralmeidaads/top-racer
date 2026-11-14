@@ -45,3 +45,13 @@ var fuel: float = 0.0
 var pit: Pit = Pit.NONE
 ## Empurrão lateral de uma batida, em meias larguras por segundo (0 = nenhum).
 var push: float = 0.0
+
+## Voltas completas (a passagem pela linha na largada não conta), quando começou a volta
+## atual (s de corrida) e a melhor volta (0 = nenhuma ainda).
+var laps_done: int = 0
+var lap_start_s: float = 0.0
+var best_lap_s: float = 0.0
+## Completou as voltas: em que lugar chegou (1 = primeiro) e com que tempo de corrida.
+var finished: bool = false
+var place: int = 0
+var finish_time_s: float = 0.0
