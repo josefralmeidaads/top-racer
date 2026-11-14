@@ -33,11 +33,43 @@ Permissão **total**: git (commit, push, branch, merge, fetch, pull) sem pergunt
 3. Pendências do code-review (não bloqueiam): `_single_pipe` por coordenada (podia ser campo da `CarSheet`); `race.gd` gordo (`_follow_car`); linha 1 sem uso em `_car_maps_texture`; cena de pit sem clima/som; entrada do pit lane sem parede de pneus.
 4. A volta de Las Vegas tem ~23 s no piloto automático (original ~45 s): 3 voltas gastam só 30% do tanque. Rever com o usuário quando o traçado ganhar a distância do original.
 
+## Catálogo do que existe (preservar e só acrescentar detalhes)
+
+Pedido do usuário (2026-11-14): lembrar **todos** os detalhes, variedades e distinções de modelos, veículos e climas, e seguir acrescentando detalhes sem perder nenhum. Antes de mexer em qualquer item abaixo, gere o vídeo de revisão e compare com o anterior.
+
+### Carros (modelo 3D próprio em `tools/art/car_model.gd`, `shape_of`; ficha em `resources/tuning_padrao.tres`)
+| Carro | Formato (nosso) | Traseira | Escapes / nitro | Vista de cima | Ficha (máx · aceleração · aderência · freio · nitro · consumo) |
+|---|---|---|---|---|---|
+| **Vermelho** | cunha de motor central, entrada de ar lateral | lanternas em bloco com frisos | 4 escapes em 2 pares (chama maior no meio de cada par + reflexo maior) | grelhas na tampa do motor, faróis, vinco, tampa do combustível | 220 · 1,0 · 0,9 · 1,0 · 1,0 · 210 un/s |
+| **Branco** | GT de motor dianteiro, bolha de vidro à frente, traseira cheia e alta | lanternas redondas aos pares, para-choque cromado, defletor no teto | 2 escapes (um de cada lado) | cabine mais à frente, defletor | 210 · 1,468 · 1,12 · 1,12 · 0,95 · 144 |
+| **Roxo** | muscle de cauda longa, mais largo, para-lamas alargados | aerofólio alto sobre suportes | 4 escapes no meio, pneus gordos | aerofólio com sombra, para-lamas | 215 · 1,096 · 0,9 · 0,88 · 1,15 · 187 |
+| **Azul** | targa aberto e baixo, dois encostos e arco de segurança | lanternas em bloco | 1 escape | cabine aberta (bancos marrons, arco prateado), grelhas | 215 · 1,373 · 1,0 · 1,0 · 1,0 · 164 |
+- Vista de trás: 5 viradas × 3 inclinações × 4 variações (normal, freando, sujo, sujo e freando) × 3 fases do pneu (linhas que descem). Pneu à mostra ≈ 20% da altura (`sill_y` 5,5; teste `test_car_art`). Pneu sujo de grama/areia; fumaça de pneu cantando (arrancada, curva com G, freada forte, início do nitro); terra/neve/água dos pneus conforme o chão e o clima.
+- Vista de cima (pit): o **mesmo modelo** (`render_top`), 16 quadros (cada roda com/sem pneu, cubo à mostra), sombra pela silhueta, detalhes só dela (`_details_top`).
+
+### Climas (`resources/weather/*.tres`, gerados por `tools/art/make_weathers.gd`; F2 troca)
+| Clima | Paleta | Farol | Lanternas | Postes | Efeitos |
+|---|---|---|---|---|---|
+| Árido | dia | — | apagadas | apagados | poeira, calor (heat haze), bola de feno |
+| Noite | noite | aceso | acesas | acesos (luz no chão) | — |
+| Escuro | noite (igual à noite, decisão do usuário) | aceso | acesas | acesos | — |
+| Chuva | molhado | — | acesas | apagados | gotas, respingos, reflexos no asfalto, rajadas; aderência de molhado |
+| Tempestade | molhado, céu fechado | aceso | acesas | acesos | chuva forte, raios com clarão e trovão; aderência de molhado |
+| Gelo (dia) | neve | — | **apagadas** | apagados | neve, neve soprada, bola de neve; aderência de gelo |
+| **Gelo à noite** | neve escura azulada | aceso | **acesas** | acesos | neve; aderência de gelo |
+| Túnel | noite sem céu | aceso | acesas | acesos | sem chuva/neve dentro; nitro ilumina o asfalto |
+- Freada: lente vermelho forte + halo forte, sempre. Nitro **não** acende as lanternas. Postes não apagam com o carro andando.
+
+### Pit stop (cena vista de cima na metade de cima; a de baixo continua)
+- Regras (simulador): entra pela faixa do pit lane, freia sozinho (~120 km/h/s), reabastece 3.840 un/s (cheio em ~11 s), sai sozinho com o tanque cheio ou ao soltar e apertar o acelerador; acelera até ~151 km/h e volta no fim do pit lane, na faixa da direita; não gasta combustível lá dentro. **Nitro recarrega** (2 garrafas por corrida, uma por parada, só se faltar nitro e se ficar parado ~2,1 s).
+- Equipe (`PitCrew`, uma vez por parada): 4 mecânicos de pneu (dois de cada lado; esperam ao lado do box, fora da faixa), frentista (bico em pistola, mangueira que estufa em pulsos com o fluxo), mecânico do nitro (mesa com garrafas cheias azul-escuras "N2O" e vazias cinza; a vazia volta para a mesa). Tanque do box com visor que esvazia. Sombra do carro.
+- Clima no pit: postes do box (no muro do lado da pista) e farol nos climas escuros; gotas, respingos, reflexos e raios na chuva/tempestade; flocos, marcas de pneu e pneus com cravos na neve.
+
 ## Vídeo de revisão (sincronizado, como o usuário gosta)
 
-1. 28 clipes: para cada clima (`arido noite escuro chuva tempestade gelo`) × carro, e `arido --ground=grass` × carro:
+1. 32 clipes: para cada clima (`arido noite escuro chuva tempestade gelo gelo_noite`) × carro, e `arido --ground=grass` × carro:
    `xvfb-run -a -s "-screen 0 1280x1024x24" godot --path . --rendering-driver opengl3 --write-movie /tmp/rv/<carro>_<tag>/f.png --fixed-fps 60 --quit-after 1260 -s res://tools/preview_review.gd -- --car=<carro> --weather=<clima> --tunnel=70:125 [--ground=grass]` (~30 s cada; 2 em paralelo com `xargs -P 2 -L 1`; não passar argumento vazio `''` no xargs).
-2. Montar com Python/PIL + ffmpeg (stdin rawvideo): grade de 7 linhas (dia, grama, noite, escuro, chuva, tempestade, gelo) × 4 colunas (vermelho, branco, roxo, azul), metade de cima de cada quadro (256×112) a 2×, rótulos à esquerda e no topo, legenda da fase no alto (linha do tempo no cabeçalho de `tools/preview_review.gd`); passar em velocidade normal e depois em câmera lenta 1/2; `libx264 -crf 33`.
+2. Montar com Python/PIL + ffmpeg (stdin rawvideo): grade de 8 linhas (dia, grama, noite, escuro, chuva, tempestade, gelo, gelo à noite) × 4 colunas (vermelho, branco, roxo, azul), metade de cima de cada quadro (256×112) a 2×, rótulos à esquerda e no topo, legenda da fase no alto (linha do tempo no cabeçalho de `tools/preview_review.gd`); passar em velocidade normal e depois em câmera lenta 1/2; `libx264 -crf 33`.
 
 ## Leia nesta ordem (só o necessário)
 
@@ -71,6 +103,7 @@ Permissão **total**: git (commit, push, branch, merge, fetch, pull) sem pergunt
 - **Clipe para revisar**: `xvfb-run -a -s "-screen 0 1280x1024x24" godot --path . --rendering-driver opengl3 --write-movie /tmp/mv/f.png --fixed-fps 60 --quit-after 480 -- --weather=noite`, depois abrir os quadros. Conferir de perto, não só "rodou".
 - **Verificação Godot**: `python3 .agents/skills/godot/scripts/smell_check.py scripts scenes` (0 achados).
 - **Commit** no clone com `user.name "José Almeida"` / `josefralmeidaads@users.noreply.github.com`, push com `-c push.negotiate=true`.
+- **Prévia do pit**: `tools/preview_pit.gd -- --car=<id> --weather=<clima> [--early]` (`--fixed-fps 60 --quit-after 1080`; começa antes da reta dos boxes com pouco combustível e 2 nitros gastos). Revisar os 7 climas: `arido noite chuva gelo tempestade gelo_noite escuro`.
 - **Prévia com freada e nitro**: `xvfb-run -a -s "-screen 0 1280x1024x24" godot --path . --rendering-driver opengl3 --write-movie /tmp/p/f.png --fixed-fps 60 --quit-after 1160 -s res://tools/preview_drive.gd -- --car=azul --weather=escuro` (nitros nos quadros 520 e 900; com `--tunnel=110:150` o segundo nitro e a última freada caem dentro do túnel). ~30 s por clipe; a máquina da nuvem tem 2 núcleos (rodar 2 em paralelo). Num `xargs`, não passe argumento vazio (`''`): ele some e embaralha os outros.
 - **Vídeo de revisão completo**: `tools/preview_review.gd` (`--fixed-fps 60 --quit-after 1260`, `--tunnel=70:125`, `--ground=grass` para simular grama). Linha do tempo no cabeçalho do script.
 - **Rever o original no emulador** (só comportamento e proporção; a REA **não** aceita 65816, só 6502). Se o PyPI estiver bloqueado (como em 2026-11-14): `git clone --depth 1 https://github.com/Farama-Foundation/stable-retro /tmp/stable-retro`, comentar no `CMakeLists.txt` todos os `add_core(...)` menos o `snes`, `cmake -S . -B build -DBUILD_TESTS=OFF -DBUILD_FBNEO=OFF -DBUILD_N64=OFF && make -C build -j2 stable_retro`, copiar `build/stable_retro/_retro.so` e `build/stable_retro/cores/*` para `stable_retro/`, envolver o `import RetroEnv` do `__init__.py` num try (sem gymnasium) e rodar com `PYTHONPATH=/tmp/stable-retro`. Senão: `pip install stable-retro numpy pillow`, copiar `tools/analise-original/{emu,vis,vis2,race}.py` para uma pasta à parte e rodar com `TG_ROM=<rom anexada>` (`new_race`, depois `campaign.wait_go(E)` para esperar a largada, depois `E.step(['X',...])` acelera e `E.screen()`; velocidade em `0x1E5A` ≈ km/h × 38). Rodar com `PYTHONPATH=<pasta dos scripts>`.
