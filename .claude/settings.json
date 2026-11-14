@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git:*)",
+      "Bash(git *)",
+      "Bash(godot:*)",
+      "Bash(tools/art/generate.sh:*)",
+      "Bash(python3 .agents/skills/godot/scripts/smell_check.py:*)",
+      "Bash(xvfb-run:*)",
+      "Bash(ffmpeg:*)"
+    ]
+  }
+}

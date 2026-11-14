@@ -18,6 +18,8 @@ Princípio (ADR-0002/0006): fiel ao clima nostálgico do original, com mais recu
 - **2026-11-13 — prévia visual de clima pronta** (pedido do usuário): troca de paleta da tela inteira, como nos cartuchos (`shaders/palette_swap.gdshader`, `WeatherPreset` gerado por `tools/art/make_weathers.gd`), com 6 climas em Las Vegas: árido (palha, poeira, calor), noite com faróis e postes de luz, pista escura, chuva (pingos, respingos, asfalto e areia molhados), tempestade (raios com clarão em dois pulsos e trovão sintetizado) e gelo (neve caindo, asfalto congelado). F2 troca; `-- --weather=chuva` começa num clima.
 - **2026-11-13 — climas v2** (retorno do usuário): palha e tufo de neve nascem calculados para cruzar o asfalto à frente da câmera; janelas da cidade acendem à noite (cores próprias na paleta); luz dos postes só de postes visíveis, saindo da luminária em facho até um círculo no chão, com tons próprios (`lamp_map`); chuva com rajadas, impacto em coroa (4 quadros, perto e longe) e reflexos cintilando no asfalto molhado; raios a cada 2–5 s; neve com impacto e neve soprada rente ao chão. Troca de paleta por tabela de consulta (2 leituras de textura por pixel) e material por metade de tela. **Só visual**: aderência, visibilidade e física por clima ficam para os tickets do carro (01 e 03 deste mapa continuam abertos para isso).
 
+- **2026-11-14 — luzes do carro** (retorno do usuário): farol nasce no carro e vira com ele; lanternas com halo aceso à noite/chuva/escuro e mais forte na freada (aprovado); nitro ilumina o asfalto. Pendente: reflexo por chama, farol em escuro/tempestade/túnel (`issues/08`). Túnel liga farol e lanterna sozinho (`issues/05`).
+
 ## Fog
 
 - Hora do dia: 4 horas fixas por pista ou ciclo durante a corrida?

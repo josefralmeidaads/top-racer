@@ -1,4 +1,4 @@
-Status: done
+Status: in-progress
 Type: feature
 Blocked by: 01, 03
 Spec: ../spec.md
@@ -71,4 +71,9 @@ Ligar o simulador ao render: o carro do jogador (sprite placeholder visto de tr�
 - **Testes**: 101 GUT (eram 70): critérios de aceite (centrífuga |x| > 1 acima de 150 km/h, 66 ± 5 km/h fora da pista, empurrão que zera em ~0,7 s), MANUAL, gelo/molhado, pneu cantando, volta completa de Las Vegas em piloto automático sem sair da pista, carro nos morros (seam 2), cena com 600 quadros em piloto automático e as partículas por estado (seam 3).
 - **"Jogável: completa uma volta com teclado"**: coberto pelo teste de volta em piloto automático e pelos clipes; falta o usuário confirmar no teclado (setas/WASD, E/Q para marchas, F2 clima).
 - Clipes conferidos quadro a quadro: dia, areia com batidas, chuva, gelo, noite (morro e faróis).
+
+### 2026-11-14 09h — refeito a pedido do usuário (falta code-review desta rodada)
+- Quadros reais de curva (leve/forte, lateral do lado da curva, roda dianteira esterçada) e de subida/descida, renderizados por `tools/art/car_model.gd`; ritmo de troca observado no original (emulador). Carro desliza na tela para o lado em que anda.
+- Farol nasce na frente do carro, abre com ponta arredondada e vira com ele. O carro tem cores próprias por clima (não fica cinza) e halo nas lanternas.
+- 4 modelos (ticket 14 antecipado) e ficha por carro. Pendências do usuário: `mundo-vivo/issues/08`.
 
