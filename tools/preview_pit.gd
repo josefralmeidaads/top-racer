@@ -33,6 +33,8 @@ func _process(_delta: float) -> bool:
 		car.track_z_m = START_SEGMENT * TrackData.SEGMENT_LENGTH_M
 		car.speed_kmh = START_KMH
 		car.fuel = START_FUEL
+		# dois nitros já gastos: a equipe troca a garrafa (recarga)
+		car.nitros_left = race.tuning.nitro_count - 2
 	var lap_m := 240 * TrackData.SEGMENT_LENGTH_M
 	var seg := int(fposmod(car.track_z_m, lap_m) / TrackData.SEGMENT_LENGTH_M)
 	var lap := int(car.track_z_m / lap_m)

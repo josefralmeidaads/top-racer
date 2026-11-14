@@ -17,6 +17,8 @@ Termos do domínio. Use estes nomes no código, nos tickets e nos testes.
 | **Combustível** | Recurso gasto ao acelerar; acabou, o carro para. | gasolina (em código) |
 | **Pit lane** | Faixa lateral que leva ao pit stop. | box |
 | **Pit stop** | Parada para reabastecer, mostrada numa cena vista de cima. | — |
+| **Garrafa de nitro** | Recarga dos nitros no pit; cada corrida tem poucas (`TuningData.nitro_refills`), mostradas na mesa do box (cheias e vazias). | recarga |
+| **Equipe de boxes** | Mecânicos do pit: 4 nos pneus, o frentista e o do nitro (coreografia `PitCrew`). | crew |
 | **Fora da pista** | Superfície fora do asfalto; impõe teto de velocidade. | off-road |
 | **Empurrão** | Deslocamento lateral temporário após batida. | knockback |
 | **Centrífuga** | Deslocamento para fora da curva, crescente com a velocidade; esterçar compensa. | derrapagem |

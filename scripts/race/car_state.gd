@@ -31,6 +31,9 @@ var tire_squeal: bool = false
 ## Nitros que sobram nesta corrida e se um está queimando agora.
 var nitros_left: int = 0
 var nitro_active: bool = false
+## Garrafas de nitro cheias que sobram na mesa do box e se a desta parada já foi trocada.
+var nitro_refills_left: int = 0
+var pit_nitro_swapped: bool = false
 ## Combustível no tanque, em unidades (cheio = TuningData.fuel_tank_units; 0 = pane seca).
 var fuel: float = 0.0
 ## Fase do pit stop (enquanto não é NONE, o simulador dirige o carro).

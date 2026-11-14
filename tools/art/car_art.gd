@@ -46,11 +46,11 @@ static func model_anchors(id: StringName) -> Array[Dictionary]:
 	return out
 
 
-static func _canvas(colors: PackedInt32Array) -> PixelCanvas:
-	var c := PixelCanvas.new(Model.FRAME.x, Model.FRAME.y)
+static func _canvas(colors: PackedInt32Array, size: Vector2i = Model.FRAME) -> PixelCanvas:
+	var c := PixelCanvas.new(size.x, size.y)
 	for i in colors.size():
 		if colors[i] >= 0:
-			c.set_px(i % Model.FRAME.x, i / Model.FRAME.x, colors[i])
+			c.set_px(i % size.x, i / size.x, colors[i])
 	c.outline(Pal.INK)
 	return c
 
@@ -134,3 +134,36 @@ static func nitro_glow(wide: bool = false) -> PixelCanvas:
 				if col >= 0:
 					c.set_px(frame * w + x, y, col)
 	return c
+
+
+## Carro visto de cima (cena de pit), do mesmo modelo: 16 quadros lado a lado, um para
+## cada combinação de rodas sem pneu (bits de Model._faces: 1 trás-esq., 2 trás-dir.,
+## 4 frente-esq., 8 frente-dir.).
+static func top_sheet(id: StringName) -> PixelCanvas:
+	var f := Model.TOP_FRAME
+	var sheet := PixelCanvas.new(f.x * 16, f.y)
+	for mask in 16:
+		var r: Model.Render = Model.render_top(id, mask)
+		sheet.blit(_canvas(Model.colors(r, id, false, false), f), mask * f.x, 0)
+	return sheet
+
+
+## Sombra do carro de cima: a silhueta dele em asfalto escuro.
+static func top_shadow(id: StringName) -> PixelCanvas:
+	var f := Model.TOP_FRAME
+	var r: Model.Render = Model.render_top(id, 0)
+	var c := PixelCanvas.new(f.x, f.y)
+	for i in r.mat.size():
+		if r.mat[i] >= 0:
+			c.set_px(i % f.x, i / f.x, Pal.ASPHALT_DARK)
+	return c
+
+
+## Centro de cada roda e a frente na vista de cima, relativos ao meio do quadro.
+static func top_anchors(id: StringName) -> Dictionary:
+	var r: Model.Render = Model.render_top(id, 0)
+	var mid := Vector2(Model.TOP_FRAME) / 2.0
+	var wheels := PackedVector2Array()
+	for p in r.rear_tires:
+		wheels.append(p - mid)
+	return {wheels = wheels, front = r.front - mid}

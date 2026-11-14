@@ -37,6 +37,8 @@ var _nitro_on_s := PackedFloat32Array()
 var _pit_accel_was: Array[bool] = []
 ## Onde o carro volta à pista (fim do pit lane, na volta em que entrou), por carro.
 var _pit_exit_z_m := PackedFloat32Array()
+## Tempo parado no pit nesta parada, por carro.
+var _pit_stopped_s := PackedFloat32Array()
 
 
 ## `track` nulo = reta sem fim e sem objetos.
@@ -48,6 +50,7 @@ func _init(tuning: TuningData, player_car_index: int, track: TrackData = null) -
 	player.spec = tuning.cars[player_car_index]
 	player.nitros_left = tuning.nitro_count
 	player.fuel = tuning.fuel_tank_units
+	player.nitro_refills_left = tuning.nitro_refills
 	_cars.append(player)
 	_push_left_s.append(0.0)
 	_gear_up_was.append(false)
@@ -57,6 +60,7 @@ func _init(tuning: TuningData, player_car_index: int, track: TrackData = null) -
 	_nitro_on_s.append(0.0)
 	_pit_accel_was.append(false)
 	_pit_exit_z_m.append(0.0)
+	_pit_stopped_s.append(0.0)
 
 
 ## Avança o tempo real `dt_s` em passos fixos; o resto fica para a próxima chamada.
@@ -192,6 +196,8 @@ func _enter_pit(index: int, car: CarState, input: CarInput) -> void:
 	if _segment_at(car.track_z_m).surface != SegmentData.Surface.PIT:
 		return
 	car.pit = CarState.Pit.ENTERING
+	car.pit_nitro_swapped = false
+	_pit_stopped_s[index] = 0.0
 	car.nitro_active = false
 	_nitro_left_s[index] = 0.0
 	_pit_accel_was[index] = input.accelerate
@@ -214,6 +220,8 @@ func _pit_stop(index: int, car: CarState, input: CarInput) -> void:
 			if car.speed_kmh == 0.0:
 				car.pit = CarState.Pit.REFUELING
 		CarState.Pit.REFUELING:
+			_pit_stopped_s[index] += _tick_s
+			_swap_nitro(index, car)
 			car.fuel = minf(_tuning.fuel_tank_units, car.fuel + _tuning.pit_refuel_per_s * _tick_s)
 			if car.fuel >= _tuning.fuel_tank_units or pressed:
 				car.pit = CarState.Pit.LEAVING
@@ -234,6 +242,17 @@ func _pit_stop(index: int, car: CarState, input: CarInput) -> void:
 	car.braking = false
 	car.accelerating = car.pit == CarState.Pit.LEAVING
 	car.tire_squeal = car.pit == CarState.Pit.ENTERING
+
+
+## A equipe troca a garrafa de nitro (uma por parada) se faltar nitro e sobrar garrafa na
+## mesa; vale quando a troca termina, com o carro ainda parado.
+func _swap_nitro(index: int, car: CarState) -> void:
+	if car.pit_nitro_swapped or car.nitro_refills_left <= 0 or car.nitros_left >= _tuning.nitro_count:
+		return
+	if _pit_stopped_s[index] >= _tuning.pit_nitro_swap_s:
+		car.nitros_left = _tuning.nitro_count
+		car.nitro_refills_left -= 1
+		car.pit_nitro_swapped = true
 
 
 ## Velocidade em que a rotação chega ao máximo na marcha atual.

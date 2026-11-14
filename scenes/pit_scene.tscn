@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=28 format=3]
 
 [ext_resource type="Script" path="res://scripts/scenes/pit_scene.gd" id="1_pit"]
 [ext_resource type="Texture2D" path="res://assets/sprites/pit/pit_ground.png" id="2_ground"]
@@ -6,17 +6,46 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/pit/fuel_gauge.png" id="4_gauge"]
 [ext_resource type="Texture2D" path="res://assets/sprites/pit/fuel_gauge_fill.png" id="5_fill"]
 [ext_resource type="Texture2D" path="res://assets/sprites/pit/fuel_gauge_reserve.png" id="6_reserve"]
-[ext_resource type="Texture2D" path="res://assets/sprites/pit/car_shadow.png" id="7_shadow"]
+[ext_resource type="Texture2D" path="res://assets/sprites/pit/car_shadow_vermelho.png" id="7_shadow"]
 [ext_resource type="Texture2D" path="res://assets/sprites/pit/crew.png" id="8_crew"]
 [ext_resource type="Texture2D" path="res://assets/sprites/pit/loose_tire.png" id="9_tire"]
 [ext_resource type="Texture2D" path="res://assets/sprites/pit/nitro_bottle.png" id="10_bottle"]
 [ext_resource type="Texture2D" path="res://assets/sprites/pit/fuel_pulse.png" id="11_pulse"]
 [ext_resource type="Texture2D" path="res://assets/sprites/pit/nozzle.png" id="12_nozzle"]
+[ext_resource type="Texture2D" path="res://assets/sprites/pit/nitro_bottle_empty.png" id="13_empty"]
+[ext_resource type="Texture2D" path="res://assets/sprites/pit/loose_tire_studs.png" id="14_studs"]
+[ext_resource type="Texture2D" path="res://assets/sprites/pit/nitro_table.png" id="15_table"]
+[ext_resource type="Texture2D" path="res://assets/sprites/pit/pit_lamp.png" id="16_lamp"]
+[ext_resource type="Script" path="res://scripts/scenes/pit_tracks.gd" id="17_tracks"]
+[ext_resource type="Script" path="res://scripts/scenes/pit_precipitation.gd" id="18_rain"]
+[ext_resource type="Shader" path="res://shaders/pit_weather.gdshader" id="19_weather"]
+[ext_resource type="Shader" path="res://shaders/palette_swap_sprite.gdshader" id="20_sprite"]
+[ext_resource type="Texture2D" path="res://assets/sprites/particles/raindrop.png" id="21_drop"]
+[ext_resource type="Texture2D" path="res://assets/sprites/particles/splash_sheet.png" id="22_splash"]
+[ext_resource type="Texture2D" path="res://assets/sprites/particles/snowflake.png" id="23_flake"]
+
+[sub_resource type="CanvasItemMaterial" id="impact_mat"]
+particles_animation = true
+particles_anim_h_frames = 4
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="ShaderMaterial" id="weather_mat"]
+resource_local_to_scene = true
+shader = ExtResource("19_weather")
+
+[sub_resource type="ShaderMaterial" id="layer_mat"]
+resource_local_to_scene = true
+shader = ExtResource("20_sprite")
 
 [node name="PitScene" type="Node2D"]
 script = ExtResource("1_pit")
 fuel_fill = ExtResource("5_fill")
 reserve_fill = ExtResource("6_reserve")
+bottle_full = ExtResource("10_bottle")
+bottle_empty = ExtResource("13_empty")
+tire_plain = ExtResource("9_tire")
+tire_studs = ExtResource("14_studs")
 
 [node name="World" type="Node2D" parent="."]
 
@@ -24,67 +53,198 @@ reserve_fill = ExtResource("6_reserve")
 texture = ExtResource("2_ground")
 centered = false
 
-[node name="UnderCar" type="Node2D" parent="World"]
-
-[node name="BottleNew" type="Sprite2D" parent="World/UnderCar"]
-texture = ExtResource("10_bottle")
-
-[node name="BottleOld" type="Sprite2D" parent="World/UnderCar"]
+[node name="Tracks" type="Node2D" parent="World"]
 visible = false
-texture = ExtResource("10_bottle")
+script = ExtResource("17_tracks")
+
+[node name="Table" type="Sprite2D" parent="World"]
+position = Vector2(63, 100)
+texture = ExtResource("15_table")
+
+[node name="LampA" type="Sprite2D" parent="World"]
+position = Vector2(110, 84)
+texture = ExtResource("16_lamp")
+
+[node name="LampB" type="Sprite2D" parent="World"]
+position = Vector2(196, 84)
+texture = ExtResource("16_lamp")
 
 [node name="Shadow" type="Sprite2D" parent="World"]
 position = Vector2(153, 51)
 texture = ExtResource("7_shadow")
 
-[node name="Car" type="Sprite2D" parent="World"]
+[node name="WeatherCopy" type="BackBufferCopy" parent="."]
+copy_mode = 2
+
+[node name="WeatherRect" type="ColorRect" parent="."]
+material = SubResource("weather_mat")
+offset_right = 256.0
+offset_bottom = 112.0
+mouse_filter = 2
+
+[node name="CarLayer" type="Node2D" parent="."]
+material = SubResource("layer_mat")
+
+[node name="TableBottles" type="Node2D" parent="CarLayer"]
+use_parent_material = true
+
+[node name="UnderCar" type="Node2D" parent="CarLayer"]
+use_parent_material = true
+
+[node name="BottleNew" type="Sprite2D" parent="CarLayer/UnderCar"]
+use_parent_material = true
+texture = ExtResource("10_bottle")
+
+[node name="BottleOld" type="Sprite2D" parent="CarLayer/UnderCar"]
+visible = false
+use_parent_material = true
+texture = ExtResource("13_empty")
+
+[node name="Car" type="Sprite2D" parent="CarLayer"]
+use_parent_material = true
 position = Vector2(150, 48)
 texture = ExtResource("3_car")
-hframes = 4
+hframes = 16
 
-[node name="Crew" type="Node2D" parent="World"]
-
-[node name="Hose" type="Line2D" parent="World/Crew"]
-points = PackedVector2Array(126, 94, 140, 98)
-width = 1.0
+[node name="Hose" type="Line2D" parent="CarLayer"]
+use_parent_material = true
+width = 3.0
 default_color = Color(0.0941, 0.0627, 0.1608, 1)
 
-[node name="FuelPulse" type="Sprite2D" parent="World/Crew"]
+[node name="HoseCore" type="Line2D" parent="CarLayer"]
+use_parent_material = true
+width = 1.0
+default_color = Color(0.2235, 0.2235, 0.2902, 1)
+
+[node name="FuelPulse" type="Sprite2D" parent="CarLayer"]
 visible = false
+use_parent_material = true
 texture = ExtResource("11_pulse")
 
-[node name="RearCrew" type="Sprite2D" parent="World/Crew"]
+[node name="Crew" type="Node2D" parent="CarLayer"]
+use_parent_material = true
+
+[node name="RearLeft" type="Sprite2D" parent="CarLayer/Crew"]
+use_parent_material = true
 texture = ExtResource("8_crew")
 hframes = 9
 
-[node name="FrontCrew" type="Sprite2D" parent="World/Crew"]
+[node name="RearRight" type="Sprite2D" parent="CarLayer/Crew"]
+use_parent_material = true
 texture = ExtResource("8_crew")
 hframes = 9
 
-[node name="Fueler" type="Sprite2D" parent="World/Crew"]
+[node name="FrontLeft" type="Sprite2D" parent="CarLayer/Crew"]
+use_parent_material = true
 texture = ExtResource("8_crew")
 hframes = 9
 
-[node name="NitroCrew" type="Sprite2D" parent="World/Crew"]
+[node name="FrontRight" type="Sprite2D" parent="CarLayer/Crew"]
+use_parent_material = true
 texture = ExtResource("8_crew")
 hframes = 9
 
-[node name="Nozzle" type="Sprite2D" parent="World/Crew"]
+[node name="Fueler" type="Sprite2D" parent="CarLayer/Crew"]
+use_parent_material = true
+texture = ExtResource("8_crew")
+hframes = 9
+
+[node name="NitroCrew" type="Sprite2D" parent="CarLayer/Crew"]
+use_parent_material = true
+texture = ExtResource("8_crew")
+hframes = 9
+
+[node name="Items" type="Node2D" parent="CarLayer"]
+use_parent_material = true
+
+[node name="Nozzle" type="Sprite2D" parent="CarLayer/Items"]
+use_parent_material = true
 texture = ExtResource("12_nozzle")
 
-[node name="TireNewRear" type="Sprite2D" parent="World/Crew"]
+[node name="TireNewRL" type="Sprite2D" parent="CarLayer/Items"]
+use_parent_material = true
 texture = ExtResource("9_tire")
 
-[node name="TireOldRear" type="Sprite2D" parent="World/Crew"]
+[node name="TireOldRL" type="Sprite2D" parent="CarLayer/Items"]
+use_parent_material = true
+texture = ExtResource("9_tire")
+
+[node name="TireNewRR" type="Sprite2D" parent="CarLayer/Items"]
+use_parent_material = true
+texture = ExtResource("9_tire")
+
+[node name="TireOldRR" type="Sprite2D" parent="CarLayer/Items"]
+use_parent_material = true
+texture = ExtResource("9_tire")
+
+[node name="TireNewFL" type="Sprite2D" parent="CarLayer/Items"]
+use_parent_material = true
+texture = ExtResource("9_tire")
+
+[node name="TireOldFL" type="Sprite2D" parent="CarLayer/Items"]
+use_parent_material = true
+texture = ExtResource("9_tire")
+
+[node name="TireNewFR" type="Sprite2D" parent="CarLayer/Items"]
+use_parent_material = true
+texture = ExtResource("9_tire")
+
+[node name="TireOldFR" type="Sprite2D" parent="CarLayer/Items"]
+use_parent_material = true
+texture = ExtResource("9_tire")
+
+[node name="Precipitation" type="Node2D" parent="."]
+script = ExtResource("18_rain")
+
+[node name="Rain" type="CPUParticles2D" parent="Precipitation"]
 visible = false
-texture = ExtResource("9_tire")
+position = Vector2(140, -6)
+emitting = false
+amount = 70
+lifetime = 0.55
+preprocess = 1.0
+texture = ExtResource("21_drop")
+emission_shape = 3
+emission_rect_extents = Vector2(150, 2)
+direction = Vector2(-0.3, 1)
+spread = 3.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 230.0
+initial_velocity_max = 300.0
 
-[node name="TireNewFront" type="Sprite2D" parent="World/Crew"]
-texture = ExtResource("9_tire")
-
-[node name="TireOldFront" type="Sprite2D" parent="World/Crew"]
+[node name="Splash" type="CPUParticles2D" parent="Precipitation"]
 visible = false
-texture = ExtResource("9_tire")
+material = SubResource("impact_mat")
+position = Vector2(128, 56)
+emitting = false
+amount = 24
+lifetime = 0.24
+texture = ExtResource("22_splash")
+emission_shape = 3
+emission_rect_extents = Vector2(128, 54)
+direction = Vector2(0, -1)
+spread = 0.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 0.0
+initial_velocity_max = 0.0
+anim_speed_min = 1.0
+anim_speed_max = 1.0
+
+[node name="Snow" type="CPUParticles2D" parent="Precipitation"]
+visible = false
+position = Vector2(118, -4)
+emitting = false
+amount = 90
+lifetime = 7.0
+preprocess = 7.0
+texture = ExtResource("23_flake")
+emission_shape = 3
+emission_rect_extents = Vector2(160, 2)
+direction = Vector2(0.3, 1)
+spread = 25.0
+gravity = Vector2(0, 2)
+initial_velocity_min = 14.0
+initial_velocity_max = 26.0
 
 [node name="FuelGauge" type="TextureProgressBar" parent="."]
 offset_left = 242.0

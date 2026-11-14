@@ -97,6 +97,9 @@ enum Condition { DRY, WET, ICE }
 @export var nitro_top_kmh: float = 265.0
 ## O pneu canta no começo do nitro.
 @export var nitro_squeal_s: float = 0.6
+## Garrafas extras da corrida (decisão do usuário, 2026-11-14): cada uma recarrega os nitros
+## numa parada no pit; ficam na mesa do box (cheias) até serem usadas.
+@export var nitro_refills: int = 2
 
 @export_group("Combustível")
 ## Tanque cheio, igual nos 4 carros (análise §5).
@@ -127,6 +130,9 @@ enum Condition { DRY, WET, ICE }
 @export var pit_refuel_per_s: float = 3840.0
 @export var pit_exit_kmh: float = 151.0
 @export var pit_exit_accel_kmh_s: float = 60.0
+## Tempo parado até a equipe terminar de trocar a garrafa de nitro (a recarga só vale se o
+## carro ficar até aqui; o mesmo tempo da coreografia, PitCrew).
+@export var pit_nitro_swap_s: float = 2.1
 
 
 @export_group("Piloto automático")

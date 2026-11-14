@@ -20,16 +20,20 @@ Entrada pelo trecho de pit da `TrackData`; troca para a **cena de pit vista de c
     ├── TopView/SubViewport
     │   ├── RoadView (road_view.tscn)                      ← escondida enquanto o jogador está no pit
     │   └── PitScene (Node2D, pit_scene.tscn, pit_scene.gd) ← criada no `pit_entered`, liberada no `pit_exited`
-    │       ├── World (Node2D)                             ← rola para seguir o carro na saída
-    │       │   ├── Ground (Sprite2D, pit/pit_ground.png: asfalto, STOP, zebra, galão, prateleira de nitro)
-    │       │   ├── UnderCar/BottleNew, BottleOld (Sprite2D)   ← garrafas passam por baixo do carro
-    │       │   ├── Shadow (Sprite2D)                          ← segue o carro
-    │       │   ├── Car (Sprite2D, pit/car_top_<id>.png, 4 quadros: com/sem pneus de baixo)
-    │       │   └── Crew (Node2D)
-    │       │       ├── Hose (Line2D, galão → bico) e FuelPulse (Sprite2D, combustível correndo)
-    │       │       ├── RearCrew, FrontCrew, Fueler, NitroCrew (Sprite2D, pit/crew.png, 9 poses)
-    │       │       └── Nozzle, TireNew/OldRear, TireNew/OldFront (Sprite2D)
-    │       └── FuelGauge (TextureProgressBar, de baixo para cima)
+    │       ├── World (Node2D, rola)                       ← chão: passa pela troca de paleta do clima
+    │       │   ├── Ground, Table (mesa do nitro), LampA/LampB (postes do box)
+    │       │   ├── Tracks (PitTracks)                     ← marcas de pneu na neve
+    │       │   └── Shadow (silhueta do carro, da CarSheet)
+    │       ├── WeatherCopy (BackBufferCopy) + WeatherRect (pit_weather.gdshader: clima, postes, farol, reflexos, raio)
+    │       ├── CarLayer (Node2D, rola; palette_swap_sprite: cores do carro no clima)
+    │       │   ├── TableBottles (garrafas cheias/vazias da mesa, uma por `nitro_refills`)
+    │       │   ├── UnderCar/BottleNew, BottleOld          ← passam por baixo do carro
+    │       │   ├── Car (CarSheet.top_texture, 16 quadros: rodas com/sem pneu)
+    │       │   ├── Hose + HoseCore (Line2D em curva) e FuelPulse
+    │       │   ├── Crew: RearLeft, RearRight, FrontLeft, FrontRight, Fueler, NitroCrew (9 poses)
+    │       │   └── Items: Nozzle, TireNew/Old × 4 rodas
+    │       ├── Precipitation (PitPrecipitation: Rain, Splash, Snow em CPUParticles2D)
+    │       └── FuelGauge (TextureProgressBar)
     └── BottomView/SubViewport/RoadView                    ← continua normal
 
 ### Primitives
@@ -76,3 +80,12 @@ Entrada pelo trecho de pit da `TrackData`; troca para a **cena de pit vista de c
   - combustível: o frentista sai do galão com o bico, encaixa no bocal, o combustível corre pela mangueira enquanto enche; na saída tira o bico;
   - nitro: sai da prateleira com a garrafa cheia, deixa no chão, puxa a vazia de baixo da traseira, encaixa a cheia e leva a vazia de volta para a prateleira (só visual: o nitro não recarrega, Q10).
 - Itens nunca aparecem/somem fora do carro e não saltam (testes). Se o jogador sair antes do fim do trabalho, a equipe parte do estado "pronto" (corte).
+
+### 2026-11-14 — carro do jogador, 4 pneus, nitro e clima no pit (pedido do usuário)
+- **Carro visto de cima = o mesmo modelo 3D** de cada carro (`car_model.gd` `render_top`, câmera de cima): o azul aberto (targa) com bancos e arco, o roxo largo com aerofólio e para-lamas, etc. Folha de 16 quadros (cada roda com/sem pneu, com o cubo à mostra), sombra pela silhueta, pontos das rodas na `CarSheet` (`top_*`). As folhas de trás saíram idênticas byte a byte depois do refatoramento do renderizador.
+- **4 pneus**: um mecânico por roda, dos dois lados do carro (esperam ao lado do box, fora da faixa).
+- **Mangueira** em curva (bezier) com contorno e núcleo, combustível correndo.
+- **Nitro recarrega** (ticket 06): mesa com uma garrafa por recarga da corrida; cheia = azul-escuro com rótulo "N2O", vazia = cinza com rótulo apagado e lacre vermelho. O mecânico leva a última cheia, troca pela traseira e devolve a vazia no mesmo lugar; sem recarga (nitro cheio ou sem garrafas) ele fica na mesa. A troca visual termina antes da recarga do simulador (teste).
+- **Clima no pit**: o chão usa a troca de paleta do clima da pista (`pit_weather.gdshader`): postes do box acesos e farol do carro em noite/escuro/tempestade/túnel/gelo à noite; chuva e tempestade com gotas, respingos e reflexos; raio na tempestade; neve com flocos, marcas de pneu e pneus com cravos. Carro e equipe com as cores do carro no clima.
+- **Lanternas no gelo** (pedido): gelo de dia apagadas; clima novo **gelo à noite** (`gelo_noite.tres`, também no F2) com farol, lanternas e postes acesos; tempestade continua acesa.
+- Testes: 187. Prévias: `pit_stop.mp4` (7 situações), `gelo_noite.mp4`.

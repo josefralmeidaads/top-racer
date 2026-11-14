@@ -8,7 +8,7 @@ TOP_RACER é uma corrida arcade 2D pseudo-3D em pixel art, feita em **Godot 4.7.
 
 Pilares:
 1. **Velocidade legível**: 256×224 com escala inteira e uma pista que exige esterçar nas curvas.
-2. **Gestão de corrida**: combustível que acaba, pit stop que custa ~11 s e 3 nitros por prova.
+2. **Gestão de corrida**: combustível que acaba, pit stop que custa ~11 s e 3 nitros por prova, com recarga no pit limitada às garrafas da corrida (decisão do usuário, 2026-11-14).
 3. **Rival pessoal**: tela sempre dividida, com o rival na metade de baixo.
 4. **Campeonato curto e tenso**: pontos 20 → 1, corte no 5º lugar e regiões de 4 pistas.
 
@@ -21,7 +21,7 @@ Pilares:
 | Combustível | tanque 43.007 un; 144–210 un/s acima de 150 km/h; parado não gasta | igual |
 | Pane seca | 226 → 0 km/h em ~4 s | 4 ±0,5 s |
 | Pit stop | faixa "PITS" + cena vista de cima; cheio em ~11 s | 11 ±1 s |
-| Nitro | 3 por corrida; 68 → 215 km/h em ~2,3 s | ≥200 em ≤2,5 s |
+| Nitro | 3 por corrida; 68 → 215 km/h em ~2,3 s; nosso: recarga no pit, 2 garrafas por corrida | ≥200 em ≤2,5 s |
 | Fora da pista | teto ~66 km/h | 66 ±5 |
 | Colisão | 157 → 66 km/h + empurrão lateral de ~0,7 s | igual |
 | Corrida | 20 carros, 3 a 8 voltas, voltas de 1,07 a 2,69 km | igual |

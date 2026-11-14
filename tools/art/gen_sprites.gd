@@ -84,17 +84,21 @@ static func sprites() -> Dictionary[String, PixelCanvas]:
 	}
 	for id: StringName in Car.CAR_IDS:
 		sized["cars/%s_rear.png" % id] = Car.model_sheet(id)
-		sized["pit/car_top_%s.png" % id] = Pit.car_top_sheet(id)
+		sized["pit/car_top_%s.png" % id] = Car.top_sheet(id)
+		sized["pit/car_shadow_%s.png" % id] = Car.top_shadow(id)
 	sized["pit/pit_ground.png"] = Pit.ground()
 	sized["pit/fuel_gauge.png"] = Pit.gauge_under()
 	sized["pit/fuel_gauge_fill.png"] = Pit.gauge_fill(false)
 	sized["pit/fuel_gauge_reserve.png"] = Pit.gauge_fill(true)
 	sized["pit/crew.png"] = Pit.crew_sheet()
 	sized["pit/loose_tire.png"] = Pit.loose_tire()
+	sized["pit/loose_tire_studs.png"] = Pit.loose_tire(true)
+	sized["pit/nitro_bottle_empty.png"] = Pit.nitro_bottle(false)
+	sized["pit/nitro_table.png"] = Pit.nitro_table()
+	sized["pit/pit_lamp.png"] = Pit.pit_lamp()
 	sized["pit/nitro_bottle.png"] = Pit.nitro_bottle()
 	sized["pit/fuel_pulse.png"] = Pit.fuel_pulse()
 	sized["pit/nozzle.png"] = Pit.nozzle()
-	sized["pit/car_shadow.png"] = Pit.car_shadow()
 	for path: String in out:
 		if path.begins_with("background"):
 			sized[path] = out[path]

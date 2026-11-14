@@ -23,3 +23,6 @@ Spec: ../spec.md
 
 ### 2026-11-14 — lanternas fora do nitro (pedido do usuário)
 - O nitro **não acende as lanternas** (nem a lente vermelho forte do quadro de freio, nem o halo). Só a freada acende a luz de freio e o halo forte. Teste `test_so_a_freada_acende_a_luz_de_freio_nunca_o_nitro`.
+
+### 2026-11-14 — recarga no pit (decisão do usuário, muda a Q10 do grill-me)
+- O nitro **recarrega no pit**, com limite: `TuningData.nitro_refills` (2) garrafas por corrida, uma por parada, só se faltar nitro e se o carro ficar parado até a troca terminar (`pit_nitro_swap_s`, 2,1 s). `CarState.nitro_refills_left`, `pit_nitro_swapped`. Testes no simulador.

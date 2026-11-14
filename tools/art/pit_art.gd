@@ -15,7 +15,6 @@ const LANE_BOTTOM := 84
 const CREW_TOP := 88
 ## x do meio do carro parado na marca (o mesmo de `PitScene.stop_x`).
 const STOP_X := 150
-const CAR_SIZE := Vector2i(72, 34)
 const SEED := 7007
 
 
@@ -71,7 +70,14 @@ static func _crew_area(c: PixelCanvas, rng: RandomNumberGenerator) -> void:
 	c.frame_rect(can, Pal.INK)
 	# bico do galão (a mangueira é desenhada pela cena, até a mão do frentista)
 	c.fill_rect(Rect2i(can.end.x - 2, can.position.y - 1, 3, 2), Pal.GREY_DARK)
-	_bottle_rack(c)
+	# poeira de areia junto à calçada e à linha do pit lane (no gelo vira neve, na chuva
+	# areia molhada: a troca de paleta do clima cuida disso)
+	for i in 160:
+		var x := rng.randi_range(0, GROUND_SIZE.x - 1)
+		var y := CREW_TOP - 2 + rng.randi_range(0, 3) if rng.randf() < 0.6 else GROUND_SIZE.y - 1 - rng.randi_range(0, 3)
+		c.set_px(x, y, Pal.SAND_LIGHT if rng.randf() < 0.5 else Pal.SAND)
+	for i in 70:
+		c.set_px(rng.randi_range(0, GROUND_SIZE.x - 1), LANE_BOTTOM - 1 - rng.randi_range(0, 1), Pal.SAND)
 	var box := Rect2i(STOP_X + 14, CREW_TOP + 9, 18, 10)
 	c.fill_rect(box, Pal.CAR_BLUE)
 	c.hline(box.position.x + 1, box.end.x - 2, box.position.y + 1, Pal.CAR_BLUE_LIGHT)
@@ -82,20 +88,6 @@ static func _crew_area(c: PixelCanvas, rng: RandomNumberGenerator) -> void:
 	c.fill_rect(Rect2i(STOP_X + 6, CREW_TOP + 16, 2, 3), Pal.GREY_LIGHT)
 	for i in 6:
 		c.set_px(rng.randi_range(STOP_X - 60, STOP_X + 60), rng.randi_range(CREW_TOP + 4, GROUND_SIZE.y - 3), Pal.GREY_LIGHT)
-
-
-## Prateleira das garrafas de nitro na calçada (duas cheias e uma vaga no meio, onde a
-## vazia volta: PitCrew.RACK_SLOT).
-const RACK := Rect2i(STOP_X - 94, CREW_TOP + 3, 28, 20)
-
-
-static func _bottle_rack(c: PixelCanvas) -> void:
-	c.fill_rect(RACK, Pal.GREY_DARK)
-	c.frame_rect(RACK, Pal.INK)
-	c.hline(RACK.position.x + 1, RACK.end.x - 2, RACK.position.y + 1, Pal.GREY)
-	var bottle := nitro_bottle()
-	c.blit(bottle, RACK.position.x + 8, RACK.position.y + 2)
-	c.blit(bottle, RACK.position.x + 8, RACK.position.y + 13)
 
 
 ## Pneu deitado visto de cima (dois, um sobre o outro, levemente deslocados).
@@ -114,59 +106,6 @@ static func _chevron(c: PixelCanvas, x: int, mid: int, colour: int) -> void:
 	for i in 10:
 		c.fill_rect(Rect2i(x + i, mid - 10 + i, 4, 1), colour)
 		c.fill_rect(Rect2i(x + i, mid + 10 - i, 4, 1), colour)
-
-
-## Folha do carro visto de cima com 4 quadros: completo, sem o pneu de baixo de trás, sem o
-## da frente e sem os dois (a equipe tira esses pneus no pit).
-static func car_top_sheet(id: StringName) -> PixelCanvas:
-	var c := PixelCanvas.new(CAR_SIZE.x * 4, CAR_SIZE.y)
-	for f in 4:
-		c.blit(car_top(id, f & 1 != 0, f & 2 != 0), f * CAR_SIZE.x, 0)
-	return c
-
-
-## Carro visto de cima, frente para a direita, nas cores da lataria de `id`.
-static func car_top(id: StringName, no_rear_tire: bool = false, no_front_tire: bool = false) -> PixelCanvas:
-	var ramp: Array = Model.BODY_RAMPS[id]
-	var c := PixelCanvas.new(CAR_SIZE.x, CAR_SIZE.y)
-	var w := CAR_SIZE.x
-	var h := CAR_SIZE.y
-	# pneus aparecendo nos cantos
-	for x in [10, w - 22]:
-		c.fill_rect(Rect2i(x, 0, 12, 4), Pal.INK)
-		c.hline(x + 1, x + 10, 1, Pal.GREY_DARK)
-		if (x == 10 and no_rear_tire) or (x != 10 and no_front_tire):
-			# cubo da roda à mostra, sem o pneu
-			c.fill_rect(Rect2i(x + 4, h - 3, 4, 3), Pal.GREY)
-			c.set_px(x + 5, h - 2, Pal.GREY_LIGHT)
-			continue
-		c.fill_rect(Rect2i(x, h - 4, 12, 4), Pal.INK)
-		c.hline(x + 1, x + 10, h - 2, Pal.GREY_DARK)
-	# lataria: sombra nas laterais, tom médio, faixa clara no meio e brilho
-	var body := Rect2i(2, 3, w - 4, h - 6)
-	c.fill_rect(body, ramp[1])
-	c.fill_rect(Rect2i(body.position.x + 1, body.position.y + 3, body.size.x - 2, body.size.y - 6), ramp[2])
-	c.fill_rect(Rect2i(body.position.x + 2, h / 2 - 4, body.size.x - 6, 8), ramp[3])
-	c.hline(body.position.x + 6, body.end.x - 10, h / 2 - 2, ramp[4])
-	# frente arredondada, entradas de ar no capô
-	c.fill_rect(Rect2i(w - 4, 5, 2, h - 10), ramp[2])
-	c.fill_rect(Rect2i(w - 18, h / 2 - 7, 8, 2), ramp[0])
-	c.fill_rect(Rect2i(w - 18, h / 2 + 5, 8, 2), ramp[0])
-	# cabine: para-brisa (à frente), teto e vidro de trás
-	var cabin_x := 22
-	c.fill_rect(Rect2i(cabin_x, 7, 28, h - 14), Pal.INK)
-	c.fill_rect(Rect2i(cabin_x + 20, 8, 7, h - 16), Pal.HAZE_DARK)
-	c.vline(cabin_x + 25, 10, h - 11, Pal.GLASS_HI)
-	c.fill_rect(Rect2i(cabin_x + 6, 9, 14, h - 18), ramp[2])
-	c.hline(cabin_x + 7, cabin_x + 18, 11, ramp[3])
-	c.fill_rect(Rect2i(cabin_x + 1, 8, 5, h - 16), Pal.HAZE_DARK)
-	# faróis na frente, lanternas atrás
-	c.fill_rect(Rect2i(w - 3, 6, 2, 5), Pal.WHITE)
-	c.fill_rect(Rect2i(w - 3, h - 11, 2, 5), Pal.WHITE)
-	c.fill_rect(Rect2i(1, 6, 2, 5), Pal.TAIL_LIGHT)
-	c.fill_rect(Rect2i(1, h - 11, 2, 5), Pal.TAIL_LIGHT)
-	c.outline(Pal.INK)
-	return c
 
 
 ## Medidor vertical de combustível: moldura com "F" em cima e "E" embaixo (fundo) e o
@@ -266,29 +205,69 @@ static func fuel_pulse() -> PixelCanvas:
 	return c
 
 
-## Pneu solto visto de cima (o que sai do carro e o novo que entra).
-static func loose_tire() -> PixelCanvas:
+## Pneu solto visto de cima (o que sai do carro e o novo que entra). Com `studs`, pneu de
+## neve com cravos (pontos claros na banda), usado no gelo.
+static func loose_tire(studs: bool = false) -> PixelCanvas:
 	var c := PixelCanvas.new(12, 6)
 	c.fill_rect(Rect2i(0, 0, 12, 6), Pal.INK)
 	c.hline(1, 10, 1, Pal.GREY_DARK)
 	c.hline(1, 10, 4, Pal.GREY_DARK)
 	c.fill_rect(Rect2i(4, 2, 4, 2), Pal.GREY)
+	c.set_px(5, 2, Pal.GREY_LIGHT)
+	if studs:
+		for x in range(1, 11, 3):
+			c.set_px(x, 1, Pal.WHITE)
+			c.set_px(x + 1, 4, Pal.WHITE)
 	return c
 
 
-## Garrafa de nitro (cilindro azul-claro com válvula), deitada.
-static func nitro_bottle() -> PixelCanvas:
-	var c := PixelCanvas.new(12, 6)
-	c.fill_rect(Rect2i(1, 1, 9, 4), Pal.CYAN)
-	c.hline(2, 8, 1, Pal.WHITE)
-	c.fill_rect(Rect2i(10, 2, 2, 2), Pal.GREY_LIGHT)
+## Garrafa de nitro deitada (vista de cima): cilindro, válvula à direita e rótulo "N2O".
+## Cheia: azul-escuro com rótulo branco. Vazia: cinza, rótulo apagado e lacre vermelho
+## aberto, para a equipe (e o jogador) distinguirem de longe.
+const BOTTLE_SIZE := Vector2i(22, 8)
+
+
+static func nitro_bottle(full: bool = true) -> PixelCanvas:
+	var c := PixelCanvas.new(BOTTLE_SIZE.x, BOTTLE_SIZE.y)
+	var base := Pal.CAR_BLUE_SHADOW if full else Pal.GREY_DARK
+	var mid := Pal.CAR_BLUE_DARK if full else Pal.GREY
+	c.fill_rect(Rect2i(1, 1, 17, 6), base)
+	c.hline(2, 16, 2, mid)
+	c.hline(2, 15, 1, Pal.CAR_BLUE if full else Pal.GREY_LIGHT)
+	c.fill_rect(Rect2i(17, 2, 2, 4), mid)
+	c.fill_rect(Rect2i(19, 3, 2, 2), Pal.GREY_LIGHT if full else Pal.GREY)
+	c.set_px(20, 2, Pal.GREY_LIGHT if full else Pal.RED)
+	c.fill_rect(Rect2i(4, 1, 13, 6), Pal.WHITE if full else Pal.GREY_LIGHT)
+	PixelFont.draw_text(c, Vector2i(5, 1), "N2O", Pal.INK if full else Pal.GREY, PixelFont.SMALL, 1, 1)
 	c.outline(Pal.INK)
 	return c
 
 
-## Sombra do carro no chão (um pouco maior que ele, deslocada para baixo e à direita).
-static func car_shadow() -> PixelCanvas:
-	var c := PixelCanvas.new(CAR_SIZE.x, CAR_SIZE.y)
-	c.fill_rect(Rect2i(2, 2, CAR_SIZE.x - 4, CAR_SIZE.y - 4), Pal.ASPHALT_DARK)
-	c.fill_rect(Rect2i(4, 1, CAR_SIZE.x - 8, CAR_SIZE.y - 2), Pal.ASPHALT_DARK)
+## Mesa da equipe na calçada (vista de cima), com lugar para as garrafas de nitro em 2
+## fileiras de NITRO_TABLE_COLS colunas.
+const NITRO_TABLE_COLS := 2
+const NITRO_TABLE_SIZE := Vector2i(54, 24)
+
+
+static func nitro_table() -> PixelCanvas:
+	var c := PixelCanvas.new(NITRO_TABLE_SIZE.x, NITRO_TABLE_SIZE.y)
+	c.fill_rect(Rect2i(1, 1, NITRO_TABLE_SIZE.x - 2, NITRO_TABLE_SIZE.y - 2), Pal.GREY)
+	c.hline(2, NITRO_TABLE_SIZE.x - 3, 2, Pal.GREY_LIGHT)
+	c.vline(2, 2, NITRO_TABLE_SIZE.y - 3, Pal.GREY_LIGHT)
+	c.hline(2, NITRO_TABLE_SIZE.x - 3, NITRO_TABLE_SIZE.y - 3, Pal.GREY_DARK)
+	c.vline(NITRO_TABLE_SIZE.x / 2, 3, NITRO_TABLE_SIZE.y - 4, Pal.GREY_DARK)
+	c.outline(Pal.INK)
+	return c
+
+
+## Poste de luz do box visto de cima: base na calçada, braço sobre o pit lane e a luminária
+## (a lâmpada só acende nos climas que mantêm a cor LAMP: noite, escuro, tempestade...).
+static func pit_lamp() -> PixelCanvas:
+	var c := PixelCanvas.new(10, 30)
+	c.fill_rect(Rect2i(3, 23, 4, 4), Pal.GREY_DARK)
+	c.fill_rect(Rect2i(4, 4, 2, 20), Pal.GREY)
+	c.vline(4, 4, 22, Pal.GREY_LIGHT)
+	c.fill_rect(Rect2i(1, 0, 8, 5), Pal.GREY_DARK)
+	c.fill_rect(Rect2i(2, 1, 6, 3), Pal.LAMP)
+	c.outline(Pal.INK)
 	return c

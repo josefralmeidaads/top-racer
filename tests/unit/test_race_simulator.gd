@@ -836,3 +836,67 @@ func test_pit_com_o_tanque_na_reserva_custa_10_a_16_s_na_volta() -> void:
 	# análise §6: uma volta com pit custou +10 a +16 s ao rival
 	var custo := _trecho_dos_boxes(true, 2000.0) - _trecho_dos_boxes(false, 40000.0)
 	assert_between(custo, 10.0, 16.0)
+
+
+# --- pit: recarga de nitro (decisão do usuário em 2026-11-14) -----------------------------
+# A equipe troca a garrafa de nitro no pit: recarrega os nitros, até o limite de garrafas da
+# corrida (TuningData.nitro_refills). Só troca se faltar nitro e se o carro ficar parado até
+# a troca terminar (TuningData.pit_nitro_swap_s); sair antes não recarrega.
+
+func _usar_nitros(sim: RaceSimulator, n: int) -> void:
+	var carro := sim.get_car_state(RaceSimulator.PLAYER_INDEX)
+	carro.nitros_left -= n
+
+
+func test_pit_recarrega_o_nitro_e_gasta_uma_garrafa() -> void:
+	var sim := _no_pit_lane(185.0, 20000.0)
+	var carro := sim.get_car_state(RaceSimulator.PLAYER_INDEX)
+	assert_eq(carro.nitro_refills_left, tuning.nitro_refills, "garrafas da corrida na mesa")
+	_usar_nitros(sim, 2)
+	_ate_a_fase(sim, _acelerando(), CarState.Pit.REFUELING, 5.0)
+	sim.step(tuning.pit_nitro_swap_s + 0.1, _acelerando())
+	assert_eq(carro.nitros_left, tuning.nitro_count, "nitros cheios de novo")
+	assert_eq(carro.nitro_refills_left, tuning.nitro_refills - 1, "uma garrafa a menos")
+	assert_true(carro.pit_nitro_swapped)
+
+
+func test_sem_garrafas_nao_recarrega() -> void:
+	var sim := _no_pit_lane(185.0, 20000.0)
+	var carro := sim.get_car_state(RaceSimulator.PLAYER_INDEX)
+	carro.nitro_refills_left = 0
+	_usar_nitros(sim, 3)
+	_ate_a_fase(sim, _acelerando(), CarState.Pit.REFUELING, 5.0)
+	sim.step(tuning.pit_nitro_swap_s + 0.5, _acelerando())
+	assert_eq(carro.nitros_left, 0)
+	assert_false(carro.pit_nitro_swapped)
+
+
+func test_com_nitro_cheio_nao_gasta_garrafa() -> void:
+	var sim := _no_pit_lane(185.0, 20000.0)
+	var carro := sim.get_car_state(RaceSimulator.PLAYER_INDEX)
+	_ate_a_fase(sim, _acelerando(), CarState.Pit.REFUELING, 5.0)
+	sim.step(tuning.pit_nitro_swap_s + 0.5, _acelerando())
+	assert_eq(carro.nitro_refills_left, tuning.nitro_refills, "não troca a garrafa à toa")
+	assert_false(carro.pit_nitro_swapped)
+
+
+func test_saindo_antes_da_troca_nao_recarrega() -> void:
+	var sim := _no_pit_lane(185.0, 20000.0)
+	var carro := sim.get_car_state(RaceSimulator.PLAYER_INDEX)
+	_usar_nitros(sim, 1)
+	_ate_a_fase(sim, _acelerando(), CarState.Pit.REFUELING, 5.0)
+	sim.step(0.5, _acelerando())
+	sim.step(DT, CarInput.new())
+	sim.step(DT, _acelerando())
+	assert_eq(carro.pit, CarState.Pit.LEAVING, "saiu antes")
+	_ate_a_fase(sim, _acelerando(), CarState.Pit.NONE, 10.0)
+	assert_eq(carro.nitros_left, tuning.nitro_count - 1, "sem recarga")
+	assert_eq(carro.nitro_refills_left, tuning.nitro_refills)
+
+
+func test_cada_parada_troca_no_maximo_uma_garrafa() -> void:
+	var sim := _no_pit_lane(185.0, 0.0)
+	var carro := sim.get_car_state(RaceSimulator.PLAYER_INDEX)
+	_usar_nitros(sim, 3)
+	_ate_a_fase(sim, _acelerando(), CarState.Pit.LEAVING, 20.0)
+	assert_eq(carro.nitro_refills_left, tuning.nitro_refills - 1, "uma por parada, mesmo parado 11 s")

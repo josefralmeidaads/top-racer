@@ -345,6 +345,15 @@ static func palette_lookup() -> ImageTexture:
 	return _lookup
 
 
+## Cores do clima e do carro no clima, para outras cenas com a mesma troca de paleta (o pit).
+static func weather_maps(weather: WeatherPreset) -> ImageTexture:
+	return _maps_texture(weather)
+
+
+static func car_weather_maps(weather: WeatherPreset) -> ImageTexture:
+	return _car_maps_texture(weather)
+
+
 ## Cores de destino do clima numa textura: x = índice; linhas: 0 = clima, 1 = faróis,
 ## 2 = clarão, 3 = luz de poste.
 static func _maps_texture(weather: WeatherPreset) -> ImageTexture:

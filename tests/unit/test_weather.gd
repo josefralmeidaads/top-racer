@@ -195,3 +195,18 @@ func test_postes_acesos_onde_o_farol_acende() -> void:
 		assert_eq(w.lit_map[P.LAMP], P.LAMP, "%s: acesa também dentro do facho do farol" % w.display_name)
 		for i in [P.ASPHALT_LIGHT, P.SAND]:
 			assert_gt(_lum(w.lamp_map[i]), _lum(w.palette_map[i]), "%s: a luz do poste clareia %s" % [w.display_name, P.NAMES[i]])
+
+
+func test_lanternas_no_gelo_de_dia_apagadas_e_a_noite_acesas() -> void:
+	# pedido do usuário (2026-11-14): gelo de dia apagadas; gelo à noite e tempestade acesas
+	assert_false(_clima(&"gelo").car_lights, "gelo de dia: lanternas apagadas")
+	assert_false(_clima(&"gelo").headlights, "gelo de dia: farol apagado")
+	var noite: WeatherPreset = load("res://resources/weather/gelo_noite.tres")
+	assert_not_null(noite, "existe o gelo à noite")
+	assert_true(noite.car_lights, "gelo à noite: lanternas acesas")
+	assert_true(noite.headlights, "gelo à noite: farol aceso")
+	assert_true(noite.snow and noite.lamp_pools)
+	assert_eq(noite.condition, TuningData.Condition.ICE, "continua escorregando")
+	assert_true(_clima(&"tempestade").car_lights, "tempestade: lanternas acesas")
+	assert_ne(noite.palette_map, _clima(&"gelo").palette_map, "mais escuro que o gelo de dia")
+	assert_ne(noite.lit_map, noite.palette_map, "o farol aparece")

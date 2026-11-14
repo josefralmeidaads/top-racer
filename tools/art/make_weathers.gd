@@ -30,6 +30,10 @@ func _init() -> void:
 	var tumble := WeatherPreset.Roller.TUMBLEWEED
 	var snowball := WeatherPreset.Roller.SNOW
 	var ice := _map(ICE)
+	# gelo à noite (pedido do usuário, 2026-11-14): neve escura e azulada, farol, lanternas e
+	# postes acesos; sob o farol e sob os postes a neve volta à cor do dia
+	var ice_night := _map(NIGHT.merged(ICE_NIGHT, true))
+	var ice_night_lit := _map(ICE.merged(NIGHT_SKY_ONLY, true).merged(LAMP_ON, true))
 	_save("arido", "Árido", day, day, day, day, {roller = tumble, dust = true, heat_haze = true})
 	_save("noite", "Noite com iluminação", night, lit, night, lamp, {headlights = true, lamp_pools = true})
 	_save("escuro", "Pista escura", night, lit, night, lamp, {headlights = true, lamp_pools = true})
@@ -37,6 +41,8 @@ func _init() -> void:
 	_save("tempestade", "Tempestade", storm, storm_lit, flash, storm_lamp,
 			{headlights = true, lamp_pools = true, rain = true, lightning = true, wet_glints = true, wind_gusts = true, condition = COND_WET})
 	_save("gelo", "Gelo", ice, ice, ice, ice, {snow = true, roller = snowball, snow_drift = true, condition = COND_ICE})
+	_save("gelo_noite", "Gelo à noite", ice_night, ice_night_lit, ice_night, ice_night_lit,
+			{headlights = true, lamp_pools = true, snow = true, roller = snowball, snow_drift = true, condition = COND_ICE})
 	# túnel (ticket mundo-vivo/08): não entra na troca de climas; a corrida põe esta luz na
 	# metade cuja câmera está dentro de um túnel, seja qual for o clima lá fora
 	_save("tunel", "Túnel", tunnel, tunnel_lit, tunnel, tunnel_lamp, {headlights = true, lamp_pools = true})
@@ -75,8 +81,8 @@ func _save(file: String, name: String, palette: PackedInt32Array, lit_map: Packe
 
 ## Carro: quantos tons ele desce em cada clima (dentro da própria cor) e em quais climas
 ## as lanternas ficam acesas (o farol é o efeito `headlights` de cada clima).
-const CAR_SHADE := {"noite": 1, "escuro": 1, "tempestade": 1, "tunel": 1}
-const CAR_LIGHTS_ON := ["noite", "escuro", "chuva", "tempestade", "tunel"]
+const CAR_SHADE := {"noite": 1, "escuro": 1, "tempestade": 1, "tunel": 1, "gelo_noite": 1}
+const CAR_LIGHTS_ON := ["noite", "escuro", "chuva", "tempestade", "tunel", "gelo_noite"]
 ## Rampas do carro, do mais escuro ao mais claro: cada cor desce dentro da sua.
 const CAR_RAMPS: Array[Array] = [
 	[P.CAR_RED_SHADOW, P.RED_DARK, P.RED, P.CAR_RED_LIGHT, P.CAR_RED_HI],
@@ -215,4 +221,22 @@ const ICE := {
 	P.ASPHALT_LIGHT: P.ICE_ROAD_LIGHT, P.ASPHALT: P.ICE_ROAD, P.ASPHALT_DARK: P.ICE_ROAD,
 	P.GREEN_HI: P.SNOW, P.GREEN_LIGHT: P.FROST_GREEN, P.GREEN: P.FROST_GREEN, P.OLIVE: P.FROST_GREEN,
 	P.OLIVE_LIGHT: P.SNOW_SHADE, P.BONE: P.WHITE,
+}
+
+## Gelo à noite: neve e gelo escuros (azulados), por cima da noite.
+const ICE_NIGHT := {
+	P.MESA_LIGHT: P.SNOW_SHADE, P.MESA: P.HAZE, P.MESA_DARK: P.NIGHT_SILHOUETTE, P.MESA_SHADOW: P.NIGHT_SKY_TOP,
+	P.SAND_LIGHT: P.SNOW_SHADE, P.SAND: P.HAZE, P.SAND_DARK: P.HAZE_DARK, P.SAND_SHADOW: P.NIGHT_ROAD_DARK,
+	P.ASPHALT_LIGHT: P.ICE_ROAD, P.ASPHALT: P.NIGHT_ROAD, P.ASPHALT_DARK: P.NIGHT_ROAD_DARK,
+	P.GREEN_HI: P.SNOW_SHADE, P.GREEN_LIGHT: P.NIGHT_GREEN, P.GREEN: P.NIGHT_GREEN, P.OLIVE: P.NIGHT_GREEN,
+	P.OLIVE_LIGHT: P.HAZE, P.BONE: P.GREY_LIGHT,
+}
+
+## Só o céu da noite (para a luz do farol/poste sobre a neve, que volta à cor do dia).
+const NIGHT_SKY_ONLY := {
+	P.SKY_ZENITH: P.NIGHT_SKY_TOP, P.SKY_HIGH: P.NIGHT_SKY_TOP, P.SKY_MID: P.NIGHT_SKY,
+	P.SKY_LOW: P.NIGHT_SKY, P.SKY_HAZE: P.NIGHT_HAZE,
+	P.CLOUD_SHADE: P.NIGHT_SKY, P.CLOUD: P.NIGHT_HAZE, P.SUN: P.CLOUD_SHADE,
+	P.HAZE_DARK: P.NIGHT_SKY_TOP, P.HAZE: P.NIGHT_SILHOUETTE, P.HAZE_LIGHT: P.NIGHT_HAZE,
+	P.WINDOW_WARM: P.LAMP, P.WINDOW_ORANGE: P.ORANGE, P.TAIL_LIGHT: P.TAIL_LIGHT,
 }

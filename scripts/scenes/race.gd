@@ -139,7 +139,7 @@ func _on_pit_entered(index: int) -> void:
 		return
 	_pit_view = PIT_SCENE.instantiate()
 	_top_viewport.add_child(_pit_view)
-	_pit_view.bind(_car, tuning, car_id)
+	_pit_view.bind(_car, tuning, _player.sheet, _lighting(_top_in_tunnel))
 	_top.visible = false
 
 
@@ -218,6 +218,8 @@ func _light_top() -> void:
 	var w := _lighting(_top_in_tunnel)
 	_top.set_weather(w)
 	_player.set_lights(w.car_lights)
+	if _pit_view != null:
+		_pit_view.set_weather(w)
 
 
 func _light_bottom() -> void:

@@ -36,4 +36,10 @@ func _sheet(id: StringName) -> CarSheet:
 		for p: Vector2 in a.lamps:
 			sheet.lamps.append(p - Model.ANCHOR)
 		sheet.fronts.append(a.front - Model.ANCHOR)
+	sheet.top_texture = load("res://assets/sprites/pit/car_top_%s.png" % id)
+	sheet.top_shadow = load("res://assets/sprites/pit/car_shadow_%s.png" % id)
+	sheet.top_frame_size = Model.TOP_FRAME
+	var top: Dictionary = Car.top_anchors(id)
+	sheet.top_wheels = top.wheels
+	sheet.top_front = top.front
 	return sheet

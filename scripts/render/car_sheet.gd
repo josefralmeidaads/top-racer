@@ -26,6 +26,18 @@ extends Resource
 @export var lamps := PackedVector2Array()
 @export var fronts := PackedVector2Array()
 
+@export_group("Vista de cima (cena de pit)")
+## O mesmo modelo visto de cima, frente para a direita: 16 quadros lado a lado, um por
+## combinação de rodas sem pneu (bits: 1 trás-esq., 2 trás-dir., 4 frente-esq., 8 frente-dir.;
+## o lado esquerdo do carro fica para o alto da tela).
+@export var top_texture: Texture2D
+@export var top_shadow: Texture2D
+@export var top_frame_size := Vector2i(60, 40)
+## Centro de cada roda (trás-esq., trás-dir., frente-esq., frente-dir.) e o meio da frente,
+## relativos ao meio do quadro de cima.
+@export var top_wheels := PackedVector2Array()
+@export var top_front := Vector2.ZERO
+
 
 func straight_yaw() -> int:
 	return yaw_count / 2

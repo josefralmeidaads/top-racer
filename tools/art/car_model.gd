@@ -86,6 +86,8 @@ class Shape:
 	var exhausts: Array[float] = [-14.0, -10.0, 10.0, 14.0]
 	var wheel_r := 7.0
 	var wheel_w := 12.0
+	## Quanto o pneu passa da lateral da carroceria (a vista de cima mostra um pouco mais).
+	var wheel_out := 0.4
 	var side_intake := true
 	## Detalhes que tiram o carro do genérico: retrovisores, frisos nas lanternas,
 	## para-choque cromado, defletor no teto e paralamas traseiros alargados.
@@ -156,6 +158,103 @@ static func shape_of(id: StringName) -> Shape:
 	return s
 
 
+## Vista de cima (cena de pit): o mesmo modelo, câmera olhando para baixo, frente para a
+## direita e o lado esquerdo do carro para o alto. TOP_SCALE px por unidade do modelo.
+const TOP_SCALE := 0.66
+const TOP_FRAME := Vector2i(60, 40)
+## Na vista de cima o pneu passa um pouco mais da lateral (para a troca aparecer).
+const TOP_WHEEL_OUT := 3.0
+
+
+## Render do carro `id` visto de cima. `skip_wheels`: rodas sem pneu (bits de `_faces`).
+## `wheels` volta com o centro de cada roda na tela (trás-esq., trás-dir., frente-esq.,
+## frente-dir.), e `front` com o meio do para-choque da frente.
+static func render_top(id: StringName, skip_wheels: int = 0) -> Render:
+	var s := shape_of(id)
+	s.wheel_out = TOP_WHEEL_OUT
+	var faces := _faces(s, 0, 0.0, skip_wheels)
+	var r := Render.new()
+	r.size = TOP_FRAME
+	var mid_z := (REAR_Z + s.front_z) / 2.0
+	r.anchor = Vector2(TOP_FRAME.x / 2.0 - mid_z * TOP_SCALE, TOP_FRAME.y / 2.0)
+	var n := r.size.x * r.size.y
+	r.mat.resize(n)
+	r.mat.fill(-1)
+	r.shade.resize(n)
+	r.face.resize(n)
+	r.face.fill(-1)
+	r.height.resize(n)
+	var zbuf := PackedFloat32Array()
+	zbuf.resize(n)
+	zbuf.fill(INF)
+	var light := LIGHT.normalized()
+	for fi in faces.size():
+		var f := faces[fi]
+		var pts: Array[Vector3] = []
+		for p in f.points:
+			pts.append(_view_top(p))
+		var normal := (pts[1] - pts[0]).cross(pts[2] - pts[0]).normalized()
+		if normal.z >= 0.0:
+			continue
+		var world_n := (f.points[1] - f.points[0]).cross(f.points[2] - f.points[0]).normalized()
+		while r.normals.size() <= fi:
+			r.normals.append(Vector3.ZERO)
+		r.normals[fi] = world_n
+		_raster(pts, f.points, f.bias, f.mat, _level(world_n.dot(light)), fi, r, zbuf)
+	_shade_top(r, s)
+	var cx: float = s.half_w + s.wheel_out - s.wheel_w / 2.0
+	for z in [0.0, s.front_axle_z]:
+		for side in [-1.0, 1.0]:
+			var v := _view_top(Vector3(side * cx, s.wheel_r, z))
+			r.rear_tires.append(Vector2(r.anchor.x + v.x, r.anchor.y - v.y))
+	var fv := _view_top(Vector3(0.0, s.nose_top, s.front_z))
+	r.front = Vector2(r.anchor.x + fv.x, r.anchor.y - fv.y)
+	return r
+
+
+## Câmera de cima: x da tela = frente do carro, y da tela = lado esquerdo para o alto,
+## profundidade = altura (o mais alto fica na frente). Rotação própria (sem espelhar).
+static func _view_top(p: Vector3) -> Vector3:
+	return Vector3(p.z, -p.x, -p.y) * TOP_SCALE
+
+
+## Tons da vista de cima: quanto mais alto, mais claro (teto e capô claros, laterais e
+## para-lamas mais escuros); vidro com reflexo em faixa; bordas com luz vinda do alto à
+## esquerda.
+static func _shade_top(r: Render, s: Shape) -> void:
+	var shade := r.shade.duplicate()
+	var w := r.size.x
+	for y in r.size.y:
+		for x in w:
+			var i := y * w + x
+			var m := r.mat[i]
+			if m != Mat.BODY and m != Mat.GLASS:
+				continue
+			var nrm := r.normals[r.face[i]]
+			var t := clampf((r.height[i] - s.sill_y) / maxf(s.roof_y - s.sill_y, 1.0), 0.0, 1.0)
+			var v: float
+			if m == Mat.GLASS:
+				v = 1.2 + 0.8 * t
+				if posmod(x + 2 * y, 11) < 2:
+					v += 1.6
+			else:
+				v = 1.0 + 1.5 * t + 0.6 * clampf(nrm.y, 0.0, 1.0)
+			var up := y == 0 or r.face[i - w] != r.face[i]
+			var left := x == 0 or r.face[i - 1] != r.face[i]
+			var down := y == r.size.y - 1 or r.face[i + w] != r.face[i]
+			# sombra de 1 px do que está mais alto logo atrás ou acima (aerofólio, cabine)
+			var occluded := (x > 0 and r.mat[i - 1] >= 0 and r.height[i - 1] - r.height[i] > 2.0) \
+					or (y > 0 and r.mat[i - w] >= 0 and r.height[i - w] - r.height[i] > 2.0)
+			if occluded:
+				v = 0.2
+			elif up or left:
+				v += 0.9
+			elif down:
+				v -= 0.7
+			shade[i] = clampi(_quantize(v, x, y), 0, 4)
+	r.shade = shade
+
+
 ## Uma face plana convexa (normal para fora).
 class Face:
 	var points: Array[Vector3]
@@ -180,6 +279,10 @@ class Render:
 	var exhausts: Array[Vector2] = []
 	## Fase da banda de rodagem deste quadro.
 	var phase := 0
+	## Tamanho do quadro e onde fica a origem do modelo na tela (vista de trás: FRAME/ANCHOR;
+	## vista de cima: o tamanho do carro de cima).
+	var size := FRAME
+	var anchor := ANCHOR
 	var rear_tires: Array[Vector2] = []
 	var lamps: Array[Vector2] = []
 	var front := Vector2.ZERO
@@ -190,7 +293,7 @@ static func render(id: StringName, yaw_deg: float, pitch_deg: float, phase: int)
 	var faces := _faces(s, phase, yaw_deg)
 	var r := Render.new()
 	r.phase = phase
-	var n := FRAME.x * FRAME.y
+	var n := r.size.x * r.size.y
 	r.mat.resize(n)
 	r.mat.fill(-1)
 	r.shade.resize(n)
@@ -223,7 +326,7 @@ static func render(id: StringName, yaw_deg: float, pitch_deg: float, phase: int)
 	for x in flames:
 		r.exhausts.append(_screen(_view(Vector3(x, s.sill_y - 1.5, REAR_Z), yaw_deg, pitch_deg)))
 	for side in [-1.0, 1.0]:
-		var tx: float = side * (s.half_w + 0.4 - s.wheel_w / 2.0)
+		var tx: float = side * (s.half_w + s.wheel_out - s.wheel_w / 2.0)
 		r.rear_tires.append(_screen(_view(Vector3(tx, 1.0, -2.0), yaw_deg, pitch_deg)))
 	r.front = _screen(_view(Vector3(0.0, 2.0, s.front_z), yaw_deg, pitch_deg))
 	for side in [-1.0, 1.0]:
@@ -247,11 +350,11 @@ static func colors(r: Render, id: StringName, braking: bool, dirty: bool) -> Pac
 		var tire := m == Mat.TIRE_A or m == Mat.TIRE_B
 		if tire:
 			# borracha escura com linhas claras que descem 1 px por fase
-			c = Pal.TREAD_LINE if posmod(i / FRAME.x - r.phase, TREAD_PERIOD) == 0 else RAMPS[Mat.TIRE_A][r.shade[i]]
+			c = Pal.TREAD_LINE if posmod(i / r.size.x - r.phase, TREAD_PERIOD) == 0 else RAMPS[Mat.TIRE_A][r.shade[i]]
 		if m == Mat.LAMP and braking:
 			c = Pal.BRAKE_LIGHT
 		elif dirty and tire:
-			var h := _hash(i % FRAME.x, i / FRAME.x)
+			var h := _hash(i % r.size.x, i / r.size.x)
 			if h < 0.24:
 				c = Pal.GREEN if h < 0.11 else (Pal.GREEN_DARK if h < 0.18 else Pal.BROWN)
 		out[i] = c
@@ -268,9 +371,9 @@ static func colors(r: Render, id: StringName, braking: bool, dirty: bool) -> Pac
 static func _rims_and_bands(r: Render, s: Shape) -> void:
 	var shade := r.shade.duplicate()
 	var span := maxf(s.rear_top - s.sill_y, 1.0)
-	for y in FRAME.y:
-		for x in FRAME.x:
-			var i := y * FRAME.x + x
+	for y in r.size.y:
+		for x in r.size.x:
+			var i := y * r.size.x + x
 			var m := r.mat[i]
 			if m != Mat.BODY and m != Mat.GLASS:
 				continue
@@ -290,7 +393,7 @@ static func _rims_and_bands(r: Render, s: Shape) -> void:
 			else:
 				v = minf(v, 2.0)
 			v += _edge_light(r, x, y, m)
-			var rim := y == 0 or r.face[i - FRAME.x] != r.face[i]
+			var rim := y == 0 or r.face[i - r.size.x] != r.face[i]
 			if rim and v >= 1.0:
 				v = maxf(v + 1.2, 3.4)
 			shade[i] = clampi(_quantize(v, x, y), 0, 4)
@@ -304,18 +407,20 @@ static func _quantize(v: float, _x: int, _y: int) -> int:
 
 ## Volume arredondado: perto da borda esquerda da peça (luz) clareia, da direita escurece.
 static func _edge_light(r: Render, x: int, y: int, m: int) -> float:
-	var row := y * FRAME.x
+	var row := y * r.size.x
 	for d in [1, 2]:
 		if x - d < 0 or r.mat[row + x - d] != m:
 			return 1.0 if d == 1 else 0.5
-		if x + d >= FRAME.x or r.mat[row + x + d] != m:
+		if x + d >= r.size.x or r.mat[row + x + d] != m:
 			return -1.1 if d == 1 else -0.6
 	return 0.0
 
 
 # --- modelo ----------------------------------------------------------------------------
 
-static func _faces(s: Shape, phase: int, yaw_deg: float) -> Array[Face]:
+## `skip_wheels`: rodas sem pneu (bits: 1 trás-esquerda, 2 trás-direita, 4 frente-esquerda,
+## 8 frente-direita), só com o cubo (a equipe tirou o pneu no pit).
+static func _faces(s: Shape, phase: int, yaw_deg: float, skip_wheels: int = 0) -> Array[Face]:
 	var f: Array[Face] = []
 	var hw := s.half_w
 	var nose_hw := hw - s.nose_inset
@@ -349,9 +454,16 @@ static func _faces(s: Shape, phase: int, yaw_deg: float) -> Array[Face]:
 			f.append(Face.new(_ccw([Vector3(x, sill - 1.0, wz - 9.0), Vector3(x, sill - 1.0, wz + 9.0), Vector3(x, sill + 5.0, wz + 6.0), Vector3(x, sill + 5.0, wz - 6.0)], Vector3(side, 0, 0)), Mat.WELL, 0.3))
 	var steer := clampf(yaw_deg * 1.6, -22.0, 22.0)
 	for side in [-1.0, 1.0]:
-		var cx: float = side * (hw + 0.4 - s.wheel_w / 2.0)
-		f.append_array(_wheel(Vector3(cx, s.wheel_r, 0.0), side, 0.0, phase, s))
-		f.append_array(_wheel(Vector3(cx, s.wheel_r, s.front_axle_z), side, steer, phase, s))
+		var cx: float = side * (hw + s.wheel_out - s.wheel_w / 2.0)
+		var bit := 1 if side < 0.0 else 2
+		for axle in 2:
+			var z: float = 0.0 if axle == 0 else s.front_axle_z
+			if skip_wheels & (bit << (2 * axle)) != 0:
+				# cubo da roda à mostra, no lado de fora da carroceria
+				var hx: float = side * (hw + s.wheel_out - 2.0)
+				f.append(Face.new(_ccw([Vector3(hx - 1.5, s.wheel_r + 1.0, z - 3.0), Vector3(hx + 1.5, s.wheel_r + 1.0, z - 3.0), Vector3(hx + 1.5, s.wheel_r + 1.0, z + 3.0), Vector3(hx - 1.5, s.wheel_r + 1.0, z + 3.0)], Vector3.UP), Mat.RIM, 0.2))
+				continue
+			f.append_array(_wheel(Vector3(cx, s.wheel_r, z), side, 0.0 if axle == 0 else steer, phase, s))
 	return f
 
 
@@ -555,7 +667,7 @@ static func _level(d: float) -> int:
 static func _raster(pts: Array[Vector3], model_pts: Array[Vector3], bias: float, mat: int, level: int, face_id: int, r: Render, zbuf: PackedFloat32Array) -> void:
 	var scr: Array[Vector3] = []
 	for v in pts:
-		var sp := _screen(v)
+		var sp := Vector2(r.anchor.x + v.x, r.anchor.y - v.y)
 		scr.append(Vector3(sp.x, sp.y, v.z - bias))
 	for t in range(1, scr.size() - 1):
 		_tri(scr[0], scr[t], scr[t + 1], Vector3(model_pts[0].y, model_pts[t].y, model_pts[t + 1].y), mat, level, face_id, r, zbuf)
@@ -566,9 +678,9 @@ static func _tri(a: Vector3, b: Vector3, c: Vector3, heights: Vector3, mat: int,
 	if absf(area) < 1e-6:
 		return
 	var x0 := maxi(0, floori(minf(a.x, minf(b.x, c.x))))
-	var x1 := mini(FRAME.x - 1, ceili(maxf(a.x, maxf(b.x, c.x))))
+	var x1 := mini(r.size.x - 1, ceili(maxf(a.x, maxf(b.x, c.x))))
 	var y0 := maxi(0, floori(minf(a.y, minf(b.y, c.y))))
-	var y1 := mini(FRAME.y - 1, ceili(maxf(a.y, maxf(b.y, c.y))))
+	var y1 := mini(r.size.y - 1, ceili(maxf(a.y, maxf(b.y, c.y))))
 	for y in range(y0, y1 + 1):
 		for x in range(x0, x1 + 1):
 			var px := x + 0.5
@@ -579,7 +691,7 @@ static func _tri(a: Vector3, b: Vector3, c: Vector3, heights: Vector3, mat: int,
 			if w0 < -1e-4 or w1 < -1e-4 or w2 < -1e-4:
 				continue
 			var depth := w0 * a.z + w1 * b.z + w2 * c.z
-			var i := y * FRAME.x + x
+			var i := y * r.size.x + x
 			if depth < zbuf[i]:
 				zbuf[i] = depth
 				r.mat[i] = mat
