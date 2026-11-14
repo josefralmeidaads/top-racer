@@ -1,6 +1,6 @@
 # HANDOFF — TOP_RACER (retomar em outra conta/sessão sem perder nada)
 
-Atualizado em 2026-11-14, 13h. **Fonte única** para continuar exatamente daqui. Não repete os outros documentos: aponta para eles. Leia só o necessário (poupa tokens).
+Atualizado em 2026-11-14, 13h30. **Fonte única** para continuar exatamente daqui. Não repete os outros documentos: aponta para eles. Leia só o necessário (poupa tokens).
 
 ## Permissões (dadas pelo usuário, valem em qualquer conta/sessão)
 
@@ -8,7 +8,7 @@ Permissão **total**: git (commit, push, branch, merge, fetch, pull) sem pergunt
 
 ## Onde paramos (tudo `done`, commitado e enviado)
 
-- **Fatia vertical** (`.scratch/fatia-vertical/`): 01–04 e 06 `done`. Do 14, os 4 carros prontos (faltam tamanhos para rivais, checagem de âncora no `--verify`, cena de pit, fonte do HUD).
+- **Fatia vertical** (`.scratch/fatia-vertical/`): 01–06 `done` (05 combustível e pane seca em 2026-11-14: `CarState.fuel`, sinal `fuel_empty`, consumo ∝ velocidade, `--fuel=<un>` na cena). Do 14, os 4 carros prontos (faltam tamanhos para rivais, checagem de âncora no `--verify`, cena de pit, fonte do HUD).
 - **Mundo vivo** (`.scratch/mundo-vivo/`): 08 `done`. 05 (túneis) tem só a luz; falta o desenho.
 - **Carros**: 4 modelos (`tools/art/car_model.gd` + `car_art.gd`, folhas `cars/<id>_rear.png`, `resources/cars/<id>.tres`): **vermelho** (2 pares de escapes), **branco** (2), **roxo** (4 no meio), **azul** (1). `--car=<id>`.
 - **Regras de luz acordadas com o usuário (não mudar sem ele pedir):**
@@ -21,14 +21,15 @@ Permissão **total**: git (commit, push, branch, merge, fetch, pull) sem pergunt
   - Nitro: um reflexo embaixo de cada chama; 4 escapes = chama maior no meio de cada par + reflexo maior (`CarSheet.paired_exhausts`, `nitro_flame_wide`, `nitro_glow_wide`); 2 e 1 escape como estão.
 - **Pneu**: 3 fases com linhas que descem, ritmo do original (0,28 troca/s por km/h, teto 50/s) — `docs/referencia/analise-top-gear.md` §5.1.
 - **Túnel**: `SegmentData.tunnel`, `TrackData.mark_tunnel`; `race.gd` põe `resources/weather/tunel.tres` na metade cuja câmera está no túnel. Prévia: `--tunnel=a:b`. Las Vegas não tem túnel.
-- **Testes:** 139 GUT passando; `smell_check` 0; arte: determinismo, paleta (92 cores), emenda ok.
+- **Testes:** 149 GUT passando; `smell_check` 0; arte: determinismo, paleta (92 cores), emenda ok.
 - **Último vídeo aprovado para revisão:** `revisao_sincronizada.mp4` (grade 7 cenários × 4 carros, mesmo quadro, normal + câmera lenta). Como refazer: seção "Vídeo de revisão" abaixo.
 
 ## Próximo passo
 
-1. **Ticket 05 da fatia** (combustível e pane seca), com TDD: `CarSpec.fuel_per_s_fast` existe mas o valor (180) e a unidade parecem errados — revisar.
+1. **Ticket 07 da fatia** (pit lane e cena de pit), com TDD: reabastece ~3.840 un/s (cheio em ~11 s), pode sair antes; o simulador já tem `CarState.fuel` e `fuel_tank_units`. (08 IA/rival também está desbloqueado.)
 2. Em aberto com o usuário: lanternas no **gelo** (hoje apagadas; ele citou gelo junto dos climas com lanterna acesa em 2026-11-14, mas pediu para não mudar nada além do nitro — perguntar).
 3. Pendências do code-review (não bloqueiam): `_single_pipe` por coordenada (podia ser campo da `CarSheet`); `race.gd` gordo (`_follow_car`); linha 1 sem uso em `_car_maps_texture`.
+4. A volta de Las Vegas tem ~23 s no piloto automático (original ~45 s): 3 voltas gastam só 30% do tanque. Rever com o usuário quando o traçado ganhar a distância do original.
 
 ## Vídeo de revisão (sincronizado, como o usuário gosta)
 
@@ -94,7 +95,7 @@ Permissão **total**: git (commit, push, branch, merge, fetch, pull) sem pergunt
 Leia HANDOFF.md e CLAUDE.md do TOP_RACER e siga-os. Responda sempre em português do Brasil.
 Você tem permissão total (git: commit, push, branch, merge, pull; baixar e instalar o que
 precisar, incluindo o Godot 4.7.2 Linux; apagar arquivos na minha pasta). Clone o repo, rode
-os testes GUT headless e confirme que os 139 passam. Depois faça o ticket 05 da fatia vertical (combustível e pane seca) com
+os testes GUT headless e confirme que os 149 passam. Depois faça o ticket 07 da fatia vertical (pit lane e cena de pit) com
 TDD, simule, me mande prévias, e então code-review, ticket done, commit, push e atualize
 minha pasta local pelo bundle.
 ```

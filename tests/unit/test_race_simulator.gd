@@ -535,3 +535,132 @@ func test_freio_e_de_cada_carro() -> void:
 			t += DT
 		parada[id] = t
 	assert_lt(parada["branco"], parada["roxo"], "o branco freia melhor que o pesado roxo")
+
+
+# --- ticket 05: combustível e pane seca --------------------------------------------------
+
+## Análise §5–§6: tanque cheio em todos os carros; acima de 150 km/h o carro de referência
+## (vermelho) esvazia em ~205 s; sem combustível, da velocidade de cruzeiro a 0 em ~4 s.
+const TANQUE_UN := 43007.0
+const ALVO_TANQUE_ACIMA_DE_150_S := 205.0
+const ALVO_PANE_SECA_S := 4.0
+
+
+func test_tanque_comeca_cheio() -> void:
+	var carro := _simulador_de_referencia().get_car_state(RaceSimulator.PLAYER_INDEX)
+	assert_eq(tuning.fuel_tank_units, TANQUE_UN)
+	assert_eq(carro.fuel, TANQUE_UN)
+
+
+func test_consumo_cresce_com_a_velocidade_e_parado_e_zero() -> void:
+	var ficha: CarSpec = tuning.cars[tuning.reference_car_index]
+	assert_eq(tuning.fuel_per_s(ficha, 0.0), 0.0, "parado não gasta")
+	assert_gt(tuning.fuel_per_s(ficha, 200.0), tuning.fuel_per_s(ficha, 100.0))
+	assert_gt(tuning.fuel_per_s(ficha, 100.0), 0.0)
+
+
+func test_parado_nao_gasta_nem_acelerando_e_freando() -> void:
+	var sim := _simulador_de_referencia()
+	var carro := sim.get_car_state(RaceSimulator.PLAYER_INDEX)
+	sim.step(5.0, CarInput.new())
+	var preso := CarInput.new()
+	preso.accelerate = true
+	preso.brake = true
+	sim.step(5.0, preso)
+	assert_eq(carro.fuel, TANQUE_UN)
+
+
+func test_so_gasta_acelerando() -> void:
+	var sim := _simulador_de_referencia()
+	var carro := sim.get_car_state(RaceSimulator.PLAYER_INDEX)
+	sim.step(8.0, _acelerando())
+	var antes := carro.fuel
+	assert_lt(antes, TANQUE_UN, "acelerando gasta")
+	sim.step(2.0, CarInput.new())
+	assert_eq(carro.fuel, antes, "soltando o acelerador não gasta (análise §6)")
+
+
+func test_carro_de_referencia_acima_de_150_esvazia_em_205_s() -> void:
+	# Como foi medido no original: piloto automático em Las Vegas; gasto e tempo só nos
+	# trechos acima de 150 km/h, extrapolados para o tanque inteiro.
+	var track := LasVegasTrack.build()
+	var sim := RaceSimulator.new(tuning, tuning.reference_car_index, track)
+	var carro := sim.get_car_state(RaceSimulator.PLAYER_INDEX)
+	var piloto := Autopilot.new(track, tuning)
+	var tempo_rapido := 0.0
+	var gasto_rapido := 0.0
+	for i in 60 * 90:
+		var rapido := carro.speed_kmh > 150.0
+		var antes := carro.fuel
+		sim.step(DT, piloto.drive(carro))
+		if rapido:
+			tempo_rapido += DT
+			gasto_rapido += antes - carro.fuel
+	assert_gt(tempo_rapido, 30.0, "andou bastante acima de 150 km/h")
+	var esvazia_s := TANQUE_UN / (gasto_rapido / tempo_rapido)
+	assert_almost_eq(esvazia_s, ALVO_TANQUE_ACIMA_DE_150_S, ALVO_TANQUE_ACIMA_DE_150_S * 0.1)
+
+
+func test_tanque_vazio_para_o_carro_em_4_s_e_avisa_uma_vez() -> void:
+	var sim := _simulador_de_referencia()
+	var carro := sim.get_car_state(RaceSimulator.PLAYER_INDEX)
+	watch_signals(sim)
+	sim.step(30.0, _acelerando())
+	var cruzeiro := carro.speed_kmh
+	assert_gt(cruzeiro, 200.0, "em velocidade de cruzeiro")
+	carro.fuel = 1.0
+	var t := 0.0
+	var vazio := false
+	while carro.speed_kmh > 0.0 and t < 10.0:
+		sim.step(DT, _acelerando())
+		if carro.fuel <= 0.0:
+			vazio = true
+			t += DT
+	assert_true(vazio, "o tanque zerou")
+	assert_almost_eq(t, ALVO_PANE_SECA_S, 0.5, "de %d km/h a 0 com o pé no acelerador" % roundi(cruzeiro))
+	assert_signal_emit_count(sim, "fuel_empty", 1)
+	assert_signal_emitted_with_parameters(sim, "fuel_empty", [RaceSimulator.PLAYER_INDEX])
+	sim.step(5.0, _acelerando())
+	assert_eq(carro.speed_kmh, 0.0, "para de vez: acelerar não tira do lugar")
+	assert_eq(carro.fuel, 0.0, "o tanque não fica negativo")
+	assert_signal_emit_count(sim, "fuel_empty", 1, "avisa só uma vez")
+
+
+func test_sem_combustivel_o_nitro_nao_acende() -> void:
+	var sim := _simulador_de_referencia()
+	var carro := sim.get_car_state(RaceSimulator.PLAYER_INDEX)
+	sim.step(10.0, _acelerando())
+	carro.fuel = 0.0
+	var input := _acelerando()
+	input.nitro = true
+	sim.step(DT, input)
+	assert_false(carro.nitro_active, "motor morto: sem nitro")
+	assert_eq(carro.nitros_left, tuning.nitro_count, "o nitro não é gasto")
+
+
+func test_nitro_apaga_quando_o_tanque_zera() -> void:
+	var sim := _simulador_de_referencia()
+	var carro := sim.get_car_state(RaceSimulator.PLAYER_INDEX)
+	sim.step(10.0, _acelerando())
+	var input := _acelerando()
+	input.nitro = true
+	sim.step(DT, input)
+	assert_true(carro.nitro_active)
+	carro.fuel = 0.5
+	sim.step(0.2, input)
+	assert_eq(carro.fuel, 0.0)
+	assert_false(carro.nitro_active, "o nitro morre com o motor")
+
+
+func test_freio_continua_funcionando_na_pane_seca() -> void:
+	var sim := _simulador_de_referencia()
+	var carro := sim.get_car_state(RaceSimulator.PLAYER_INDEX)
+	sim.step(30.0, _acelerando())
+	carro.fuel = 0.0
+	var freio := CarInput.new()
+	freio.brake = true
+	var t := 0.0
+	while carro.speed_kmh > 0.0 and t < 10.0:
+		sim.step(DT, freio)
+		t += DT
+	assert_lt(t, ALVO_PANE_SECA_S - 0.5, "frear para antes de só deixar morrer")

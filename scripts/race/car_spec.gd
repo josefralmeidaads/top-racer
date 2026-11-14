@@ -20,6 +20,7 @@ extends Resource
 @export var nitro_scale: float = 1.0
 ## MANUAL: velocidade máxima da 1ª à 4ª deste carro (vazio = a do TuningData).
 @export var manual_gear_top_kmh := PackedFloat32Array()
-## Consumo acima de 150 km/h, em unidades de tanque por segundo (análise §5; o tanque e
-## o gasto entram no ticket 05).
-@export var fuel_per_s_fast: float = 180.0
+## Consumo acelerando a `TuningData.fuel_ref_kmh`, em unidades de tanque por segundo: é
+## o "consumo medido acima de 150 km/h" da análise §5 (o vermelho, 210, esvazia o tanque
+## em ~205 s). Em outra velocidade, o gasto escala com ela (gasto por metro constante).
+@export var fuel_per_s_fast: float = 210.0

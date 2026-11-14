@@ -7,6 +7,8 @@ extends RefCounted
 
 ## Um carro bateu num objeto de beira (`kind` = RoadsideObject.kind).
 signal collision(car_index: int, kind: StringName)
+## O tanque de um carro zerou (pane seca): ele morre até parar.
+signal fuel_empty(car_index: int)
 
 const PLAYER_INDEX := 0
 const KMH_TO_MS := 1.0 / 3.6
@@ -38,6 +40,7 @@ func _init(tuning: TuningData, player_car_index: int, track: TrackData = null) -
 	var player := CarState.new()
 	player.spec = tuning.cars[player_car_index]
 	player.nitros_left = tuning.nitro_count
+	player.fuel = tuning.fuel_tank_units
 	_cars.append(player)
 	_push_left_s.append(0.0)
 	_gear_up_was.append(false)
@@ -79,6 +82,7 @@ func _tick(index: int, input: CarInput) -> void:
 	_shift(index, car, input)
 	_nitro(index, car, input)
 	_longitudinal(car, input)
+	_burn_fuel(index, car, input)
 	var drift := _centrifugal(car, curve)
 	var steer_rate := _tuning.steer_rate * minf(1.0, car.speed_kmh / _tuning.steer_full_kmh) * _half_grip(car)
 	car.lateral_speed = input.steer * steer_rate + drift + car.push
@@ -91,7 +95,7 @@ func _tick(index: int, input: CarInput) -> void:
 	car.rpm = clampf(car.speed_kmh / _gear_top(car), 0.0, 1.0)
 	car.steer = input.steer
 	car.braking = input.brake
-	car.accelerating = input.accelerate
+	car.accelerating = input.accelerate and _has_fuel(car)
 	car.tire_squeal = _squeals(car, input, drift) or (car.nitro_active and _nitro_on_s[index] < _tuning.nitro_squeal_s and not car.offroad)
 
 
@@ -106,15 +110,17 @@ func _longitudinal(car: CarState, input: CarInput) -> void:
 		top = minf(top, _tuning.offroad_top_kmh)
 	if input.brake:
 		car.speed_kmh -= _tuning.brake_kmh_s * car.spec.brake_scale * _grip * _tick_s
-	elif input.accelerate:
+	elif input.accelerate and _has_fuel(car):
 		if car.speed_kmh < top:
 			var accel := _tuning.gear_accel(car.gear) * car.spec.accel_scale
 			if car.nitro_active:
 				accel = maxf(accel, _tuning.nitro_accel_kmh_s * car.spec.nitro_scale)
 			accel *= _half_grip(car)
 			car.speed_kmh = minf(car.speed_kmh + accel * _tick_s, top)
-	else:
+	elif _has_fuel(car):
 		car.speed_kmh -= _tuning.coast_kmh_s * _tick_s
+	else:
+		car.speed_kmh -= _tuning.fuel_empty_decel_kmh_s * _tick_s
 	if car.speed_kmh > top:
 		var decel := _tuning.offroad_decel_kmh_s if car.offroad else _tuning.engine_brake_kmh_s
 		car.speed_kmh = maxf(top, car.speed_kmh - decel * _tick_s)
@@ -137,7 +143,7 @@ func _shift(index: int, car: CarState, input: CarInput) -> void:
 ## Aciona um nitro na borda do botão (se sobrar e nenhum estiver queimando) e o apaga
 ## quando o tempo acaba.
 func _nitro(index: int, car: CarState, input: CarInput) -> void:
-	if input.nitro and not _nitro_was[index] and car.nitros_left > 0 and not car.nitro_active:
+	if input.nitro and not _nitro_was[index] and car.nitros_left > 0 and not car.nitro_active and _has_fuel(car):
 		car.nitros_left -= 1
 		car.nitro_active = true
 		_nitro_left_s[index] = _tuning.nitro_duration_s
@@ -147,6 +153,22 @@ func _nitro(index: int, car: CarState, input: CarInput) -> void:
 		_nitro_left_s[index] -= _tick_s
 		_nitro_on_s[index] += _tick_s
 		car.nitro_active = _nitro_left_s[index] > 0.0
+
+
+## Gasta combustível acelerando (proporcional à velocidade); ao zerar, avisa uma vez e
+## apaga o nitro: o motor morreu.
+func _burn_fuel(index: int, car: CarState, input: CarInput) -> void:
+	if not _has_fuel(car) or not input.accelerate or input.brake:
+		return
+	car.fuel = maxf(0.0, car.fuel - _tuning.fuel_per_s(car.spec, car.speed_kmh) * _tick_s)
+	if not _has_fuel(car):
+		car.nitro_active = false
+		_nitro_left_s[index] = 0.0
+		fuel_empty.emit(index)
+
+
+func _has_fuel(car: CarState) -> bool:
+	return car.fuel > 0.0
 
 
 ## Velocidade em que a rotação chega ao máximo na marcha atual.

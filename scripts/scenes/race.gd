@@ -7,7 +7,8 @@ extends Node2D
 ## carro (vermelho, branco, roxo, azul), `--gearbox=manual` usa o
 ## câmbio MANUAL e `--autopilot` dirige sozinho (clipes de revisão); `--autopilot=-1.6`
 ## dirige sozinho nessa linha lateral (fora da pista, para rever areia e batidas);
-## `--tunnel=40:80` cobre esses segmentos com um túnel (prévia das luzes no túnel).
+## `--tunnel=40:80` cobre esses segmentos com um túnel (prévia das luzes no túnel);
+## `--fuel=500` começa com esse combustível (prévia da pane seca).
 ## Prévia de clima: a ação `weather_next` (F2) troca o clima nas duas metades.
 
 @export var tuning: TuningData
@@ -36,6 +37,8 @@ extends Node2D
 ## iluminando o asfalto, seja qual for o clima lá fora. Só as cores e efeitos: o asfalto
 ## do simulador continua o do clima.
 @export var tunnel_lighting: WeatherPreset
+## Combustível na largada, em unidades (negativo = tanque cheio). Para prévias e testes.
+@export var start_fuel: float = -1.0
 ## Segmentos cobertos por um túnel (primeiro, último), para prévias e testes; (-1, -1) =
 ## só os túneis da própria pista.
 @export var tunnel_segments := Vector2i(-1, -1)
@@ -85,6 +88,10 @@ func _ready() -> void:
 	_sim.set_gearbox(RaceSimulator.PLAYER_INDEX, gearbox)
 	_sim.collision.connect(_on_collision)
 	_car = _sim.get_car_state(RaceSimulator.PLAYER_INDEX)
+	if _arg("fuel").is_valid_float():
+		start_fuel = _arg("fuel").to_float()
+	if start_fuel >= 0.0:
+		_car.fuel = minf(start_fuel, tuning.fuel_tank_units)
 	var line := _arg("autopilot")
 	if autopilot or OS.get_cmdline_user_args().has("--autopilot") or line.is_valid_float():
 		_pilot = Autopilot.new(track, tuning)
@@ -105,7 +112,8 @@ func _process(delta: float) -> void:
 	_bottom.camera.z_m += camera_speed_kmh * RaceSimulator.KMH_TO_MS * delta
 	_update_tunnels()
 	var box := "AUTO" if _car.gearbox == CarState.Gearbox.AUTO else "MANUAL"
-	_car_label.text = "%3d KM/H  %s:%d  RPM %3d%%  N×%d" % [roundi(_car.speed_kmh), box, _car.gear, roundi(_car.rpm * 100.0), _car.nitros_left]
+	var fuel_pct := ceili(100.0 * _car.fuel / tuning.fuel_tank_units)
+	_car_label.text = "%3d KM/H  %s:%d  RPM %3d%%  N×%d  COMB %3d%%" % [roundi(_car.speed_kmh), box, _car.gear, roundi(_car.rpm * 100.0), _car.nitros_left, fuel_pct]
 
 
 func _unhandled_input(event: InputEvent) -> void:

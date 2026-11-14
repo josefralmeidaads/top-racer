@@ -255,3 +255,21 @@ func test_tunel_na_chuva_liga_o_farol_e_a_saida_volta_a_chuva() -> void:
 	car.track_z_m = 100 * TrackData.SEGMENT_LENGTH_M
 	await wait_process_frames(2)
 	assert_eq(top.weather().resource_path.get_file(), "chuva.tres", "saiu: chuva de novo")
+
+
+func test_pane_seca_para_o_carro_na_cena() -> void:
+	# ticket 05: a cena pode começar com pouco combustível (prévias); o carro morre e para
+	var race: Node = RACE_SCENE.instantiate()
+	race.start_fuel = 30.0
+	add_child_autofree(race)
+	await wait_process_frames(1)
+	var car: CarState = race.simulator().get_car_state(RaceSimulator.PLAYER_INDEX)
+	assert_eq(car.fuel, 30.0, "começa com o combustível pedido")
+	watch_signals(race.simulator())
+	Input.action_press("accelerate")
+	await wait_seconds(1.5)
+	var label: Label = race.get_node("%CarLabel")
+	assert_string_contains(label.text, "COMB")
+	Input.action_release("accelerate")
+	assert_signal_emitted(race.simulator(), "fuel_empty")
+	assert_eq(car.fuel, 0.0)

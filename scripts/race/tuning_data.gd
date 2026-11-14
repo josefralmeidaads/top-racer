@@ -98,6 +98,19 @@ enum Condition { DRY, WET, ICE }
 ## O pneu canta no começo do nitro.
 @export var nitro_squeal_s: float = 0.6
 
+@export_group("Combustível")
+## Tanque cheio, igual nos 4 carros (análise §5).
+@export var fuel_tank_units: float = 43007.0
+## Velocidade em que vale o consumo da ficha (`CarSpec.fuel_per_s_fast`): a de cruzeiro
+## do carro de referência, que passa quase todo o tempo acima de 150 km/h nela. No original
+## o gasto cresce quase em linha reta com a velocidade (telemetria: ~205 un/s a 170 km/h,
+## ~260 a 210), então aqui ele é proporcional a ela (gasto por metro constante; parado não
+## gasta). Alvo: o vermelho, a fundo, esvazia o tanque em ~205 s.
+@export var fuel_ref_kmh: float = 220.0
+## Pane seca: o carro perde isto por segundo até parar (análise §6: de ~226 a 0 em ~4 s).
+@export var fuel_empty_decel_kmh_s: float = 56.0
+
+
 @export_group("Piloto automático")
 ## Quanto o volante corrige por meia largura de distância da linha alvo.
 @export var pilot_gain: float = 4.0
@@ -140,3 +153,8 @@ func manual_gear_top(gear: int, spec: CarSpec) -> float:
 
 func grip_of(condition: Condition) -> float:
 	return grip[condition]
+
+
+## Gasto do carro `spec` acelerando a `speed_kmh`, em unidades de tanque por segundo.
+func fuel_per_s(spec: CarSpec, speed_kmh: float) -> float:
+	return spec.fuel_per_s_fast * maxf(speed_kmh, 0.0) / fuel_ref_kmh
