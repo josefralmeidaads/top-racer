@@ -1,6 +1,6 @@
 # HANDOFF — TOP_RACER (retomar em outra conta/sessão sem perder nada)
 
-Atualizado em 2026-11-14, 23h25. **Fonte única** para continuar exatamente daqui. Não repete os outros documentos: aponta para eles. Leia só o necessário (poupa tokens).
+Atualizado em 2026-11-15 (experimento HD na branch própria; main inalterada desde 2026-11-14, 23h25). **Fonte única** para continuar exatamente daqui. Não repete os outros documentos: aponta para eles. Leia só o necessário (poupa tokens).
 
 ## Permissões (dadas pelo usuário, valem em qualquer conta/sessão)
 
@@ -12,6 +12,20 @@ Permissão **total**, sem perguntar: git (commit, push, branch, merge, fetch, **
 3. Pasta do usuário (antes de qualquer git lá): `device_request_delete_permission` **uma vez** em `C:\Users\Jose\Documents\TOP_RACER` (sem isso o git deixa `.lock` e quebra). Conferir com `device_bash`: `cd $HOME/mnt/TOP_RACER && git status --short && ls .git/*.lock` (nada = ok).
 4. Ao fim de cada ticket: commit (`user.name "José Almeida"`, `josefralmeidaads@users.noreply.github.com`) → `git -c push.negotiate=true push origin HEAD:main` → `git bundle create /mnt/user-data/outputs/x.bundle <commit_antigo>..main` → `device_commit_files` para a raiz da pasta → `device_bash`: `git fetch ./x.bundle main:refs/remotes/origin/main && git merge --ff-only origin/main && rm x.bundle`. (A pasta local não tem credenciais do GitHub: `git pull` lá só no PowerShell do usuário; pelo Claude, use o bundle.) Se houver `.lock` sobrando: `rm $HOME/mnt/TOP_RACER/.git/*.lock` (com a permissão de apagar).
 5. Se a pasta tiver mudanças locais do usuário, **não** sobrescrever: avisar e só fazer `--ff-only`.
+
+## Experimento em andamento (2026-11-15): nova identidade visual HD
+
+Branch **`experiment/high-fidelity-pixel-art`** (não está na `main`). Pedido do usuário: carros,
+pit e efeitos no nível dos painéis de referência. Fatia vertical (F40 + pit) **pronta e
+aguardando aprovação visual do usuário**; não produzir os outros carros antes disso. Ticket 10
+**pausado** (nada dele nesta branch). Tudo em `docs/experimento-identidade-hd.md` (chave
+`--art=hd`, decisões, cobertura, lacunas, inventário dos pacotes, vídeos). Gerar: `GODOT=godot
+tools/art/generate_hd.sh --verify`. Testes: 260 (10 do experimento). Na `main` (e com a chave em
+`classic`) nada muda.
+
+Retomar o experimento: `git switch experiment/high-fidelity-pixel-art`, ler o doc acima, ver os
+vídeos `previas/experiment_visual_identity/` e seguir as lacunas na ordem (depois da aprovação:
+branco, roxo, azul; climas restantes; bomba/garrafas/mangueira HD; poses novas da equipe).
 
 ## Onde paramos (tudo `done`, commitado e enviado)
 

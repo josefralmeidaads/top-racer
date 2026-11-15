@@ -520,8 +520,15 @@ static func _rect_rear(x0: float, x1: float, y0: float, y1: float, z: float, mat
 
 # --- vista de cima (cena de pit) --------------------------------------------------------
 
-const TOP_SCALE := Model.TOP_SCALE
-const TOP_FRAME := Model.TOP_FRAME
+## Vista de cima HD: maior que a original (0,9 px por unidade) e com o comprimento esticado
+## 1,2× (o modelo é encurtado para a vista de trás; de cima a F40 é longa e baixa).
+const TOP_SCALE := 0.9
+const TOP_STRETCH := 1.2
+const TOP_FRAME := Vector2i(100, 54)
+
+
+static func _view_top(p: Vector3) -> Vector3:
+	return Vector3(p.z * TOP_STRETCH, -p.x, -p.y) * TOP_SCALE
 
 
 ## O mesmo modelo HD visto de cima (frente para a direita, lado esquerdo para o alto).
@@ -532,18 +539,50 @@ static func render_top(id: StringName, skip_wheels: int = 0) -> Model.Render:
 	var r := Model.Render.new()
 	r.size = TOP_FRAME
 	var mid_z := (REAR_Z + s.front_z) / 2.0
-	r.anchor = Vector2(TOP_FRAME.x / 2.0 - mid_z * TOP_SCALE, TOP_FRAME.y / 2.0)
-	_raster_all(r, faces, func(p: Vector3) -> Vector3: return Model._view_top(p), func(n: Vector3) -> Vector3: return n)
+	r.anchor = Vector2(TOP_FRAME.x / 2.0 - mid_z * TOP_SCALE * TOP_STRETCH, TOP_FRAME.y / 2.0)
+	_raster_all(r, faces, func(p: Vector3) -> Vector3: return _view_top(p), func(n: Vector3) -> Vector3: return n)
+	_plan_mask(r)
 	_shade_top(r, s)
 	_details_top(r, s)
 	var cx: float = s.half_w + Model.TOP_WHEEL_OUT - s.wheel_w / 2.0
 	for z in [0.0, s.front_axle_z]:
 		for side in [-1.0, 1.0]:
-			var v := Model._view_top(Vector3(side * cx, s.wheel_r, z))
+			var v := _view_top(Vector3(side * cx, s.wheel_r, z))
 			r.rear_tires.append(Vector2(r.anchor.x + v.x, r.anchor.y - v.y))
-	var fv := Model._view_top(Vector3(0.0, s.nose_top, s.front_z))
+	var fv := _view_top(Vector3(0.0, s.nose_top, s.front_z))
 	r.front = Vector2(r.anchor.x + fv.x, r.anchor.y - fv.y)
 	return r
+
+
+## Planta da F40 vista de cima (meia largura por z): para-lamas traseiros largos, cintura
+## estreita nas portas, para-lamas dianteiros e o nariz afinando.
+static func plan_half_width(z: float) -> float:
+	if z < 14.0:
+		return 24.0
+	if z < 38.0:
+		return lerpf(24.0, 21.2, (z - 14.0) / 24.0)
+	if z < 46.0:
+		return 21.2
+	if z < 52.0:
+		return lerpf(21.2, 23.0, (z - 46.0) / 6.0)
+	if z < 62.0:
+		return 23.0
+	return lerpf(23.0, 17.0, clampf((z - 62.0) / 14.0, 0.0, 1.0))
+
+
+## Recorta a lataria pela planta (rodas e cubos ficam).
+static func _plan_mask(r: Model.Render) -> void:
+	var w := r.size.x
+	for y in r.size.y:
+		for x in w:
+			var i := y * w + x
+			var m := r.mat[i]
+			if m < 0 or m == M.TIRE_A or m == M.TIRE_B or m == M.RIM:
+				continue
+			var mx := (y + 0.5 - r.anchor.y) / TOP_SCALE
+			var mz := (x + 0.5 - r.anchor.x) / (TOP_SCALE * TOP_STRETCH)
+			if absf(mx) > plan_half_width(mz) + 0.3:
+				r.mat[i] = -1
 
 
 ## Tons de cima: quanto mais alto, mais claro; arestas de cima/esquerda com brilho, de
@@ -571,28 +610,65 @@ static func _shade_top(r: Model.Render, s: Shape) -> void:
 					or (y > 0 and r.mat[i - w] >= 0 and r.height[i - w] - r.height[i] > 1.5)
 			var v: float
 			if m == M.GLASS:
-				v = 0.8 + 1.0 * t
+				v = 0.4 + 1.2 * t
 				if posmod(x + 2 * y, 13) < 2:
-					v += 2.4
+					v += 2.6
 				if occluded:
 					v = 0.0
 				shade[i] = clampi(roundi(v), 0, 5)
 				continue
-			v = 2.4 + 2.0 * t + 0.6 * clampf(nrm.y, 0.0, 1.0)
+			v = 2.2 + 1.8 * t + 0.5 * clampf(nrm.y, 0.0, 1.0)
+			# volume da carroceria inteira (corpo arredondado): luz do alto (lado esquerdo do
+			# carro), sombra embaixo; frestas entre painéis com filete claro em cima
+			var du := _run_body(r, x, y, 0, -1, 4)
+			var dd := _run_body(r, x, y, 0, 1, 4)
+			var dl := _run_body(r, x, y, -1, 0, 3)
+			var drr := _run_body(r, x, y, 1, 0, 3)
+			v += 1.6 * (1.0 - float(du - 1) / 4.0) - 2.0 * (1.0 - float(dd - 1) / 4.0)
+			v += 0.5 * (1.0 - float(dl - 1) / 3.0) - 0.8 * (1.0 - float(drr - 1) / 3.0)
 			if occluded:
-				v = 1.0
+				v = minf(v, 1.0)
 			elif up or left:
-				v = maxf(v + 1.6, 5.5)
+				v += 1.0
 			elif down or right:
-				v -= 1.4
+				v -= 0.8
 			shade[i] = clampi(roundi(v), 0, 7)
 	r.shade = shade
+	_round_corners(r)
+
+
+## Distância até sair do carro (qualquer material) na direção (dx, dy), até `cap`.
+static func _run_body(r: Model.Render, x: int, y: int, dx: int, dy: int, cap: int) -> int:
+	for d in range(1, cap + 1):
+		var nx := x + dx * d
+		var ny := y + dy * d
+		if nx < 0 or ny < 0 or nx >= r.size.x or ny >= r.size.y or r.mat[ny * r.size.x + nx] < 0:
+			return d
+	return cap + 1
+
+
+## Cantos de lataria arredondados: tira o pixel de canto convexo (vazio em dois lados
+## vizinhos), duas passadas.
+static func _round_corners(r: Model.Render) -> void:
+	var w := r.size.x
+	for _pass in 2:
+		var cut: Array[int] = []
+		for y in range(1, r.size.y - 1):
+			for x in range(1, w - 1):
+				var i := y * w + x
+				if r.mat[i] != M.BODY:
+					continue
+				var e := [r.mat[i - 1] < 0, r.mat[i + 1] < 0, r.mat[i - w] < 0, r.mat[i + w] < 0]
+				if (e[0] or e[1]) and (e[2] or e[3]):
+					cut.append(i)
+		for i in cut:
+			r.mat[i] = -1
 
 
 ## Pinta um retângulo (x de xs.x a xs.y, z de zs.x a zs.y) visto de cima, só sobre a lataria.
 static func _paint_top(r: Model.Render, xs: Vector2, zs: Vector2, mat: int, shade: int) -> void:
-	var a := Model._view_top(Vector3(minf(xs.x, xs.y), 0.0, minf(zs.x, zs.y)))
-	var b := Model._view_top(Vector3(maxf(xs.x, xs.y), 0.0, maxf(zs.x, zs.y)))
+	var a := _view_top(Vector3(minf(xs.x, xs.y), 0.0, minf(zs.x, zs.y)))
+	var b := _view_top(Vector3(maxf(xs.x, xs.y), 0.0, maxf(zs.x, zs.y)))
 	var p0 := Vector2(r.anchor.x + minf(a.x, b.x), r.anchor.y - maxf(a.y, b.y))
 	var p1 := Vector2(r.anchor.x + maxf(a.x, b.x), r.anchor.y - minf(a.y, b.y))
 	for y in range(floori(p0.y), maxi(ceili(p1.y), floori(p0.y) + 1)):

@@ -39,3 +39,19 @@ static func car_sheet_path(id: StringName, mode: StringName = &"") -> String:
 		if ResourceLoader.exists(p):
 			return p
 	return CLASSIC_DIR + "%s.tres" % id
+
+
+## Versão HD de uma textura da arte original (mesmo nome em assets/sprites/hd/<pasta>/),
+## ou a própria textura se não houver.
+static func hd_texture(tex: Texture2D) -> Texture2D:
+	if tex == null or not tex.resource_path.begins_with("res://assets/sprites/"):
+		return tex
+	var p := tex.resource_path.replace("res://assets/sprites/", "res://assets/sprites/hd/")
+	return load(p) if ResourceLoader.exists(p) else tex
+
+
+## Troca, na árvore de `root`, as texturas dos Sprite2D pelas versões HD que existirem.
+static func apply_hd_textures(root: Node) -> void:
+	for n in root.find_children("*", "Sprite2D", true, false):
+		var s := n as Sprite2D
+		s.texture = hd_texture(s.texture)

@@ -15,6 +15,10 @@ extends Node2D
 ## pneus com cravos.
 
 ## x (px) do meio do carro parado na marca (o mesmo STOP_X de tools/art/pit_art.gd).
+## Deslocamento do quadro do mecânico HD (20×24, corpo em 10,15) para o corpo ficar na
+## posição dele.
+const HD_CREW_OFFSET := Vector2(0, -3)
+
 @export var stop_x: float = 150.0
 ## Linha do meio do pit lane, em px.
 @export var lane_y: float = 48.0
@@ -107,6 +111,8 @@ func bind(car: CarState, tuning: TuningData, sheet: CarSheet, weather: WeatherPr
 	_tuning = tuning
 	_sheet = sheet
 	_fuel_at_entry = car.fuel
+	if ArtIdentity.is_hd():
+		_use_hd_art()
 	_car_sprite.texture = sheet.top_texture
 	_car_sprite.hframes = 16
 	_shadow.texture = sheet.top_shadow
@@ -118,6 +124,20 @@ func bind(car: CarState, tuning: TuningData, sheet: CarSheet, weather: WeatherPr
 	_crew = PitCrew.new(Vector2(sheet.top_frame_size) / 2.0, sheet.top_wheels, swap, slot)
 	set_weather(weather)
 	_update()
+
+
+## Identidade HD (experimento): troca as texturas do pit pelas versões HD que existirem
+## (mesmos nomes em assets/sprites/hd/pit/) e centra o mecânico HD, cujo quadro tem espaço
+## em cima para a ferramenta. A coreografia e as posições não mudam.
+func _use_hd_art() -> void:
+	ArtIdentity.apply_hd_textures(self)
+	tire_plain = ArtIdentity.hd_texture(tire_plain)
+	tire_studs = ArtIdentity.hd_texture(tire_studs)
+	bottle_full = ArtIdentity.hd_texture(bottle_full)
+	bottle_empty = ArtIdentity.hd_texture(bottle_empty)
+	for actor: Sprite2D in _actors.values():
+		if actor.texture.resource_path.contains("/hd/"):
+			actor.offset = HD_CREW_OFFSET
 
 
 ## Clima da metade de cima (também quando o jogador troca de clima ou entra num túnel).

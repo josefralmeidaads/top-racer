@@ -6,6 +6,7 @@ extends SceneTree
 
 const HD := preload("res://tools/art/car_hd.gd")
 const Car := preload("res://tools/art/car_art.gd")
+const PitHD := preload("res://tools/art/pit_art_hd.gd")
 const OUT := "res://assets/sprites/hd/"
 
 
@@ -27,4 +28,11 @@ func _init() -> void:
 	flames.save_png(OUT + "particles/nitro_flame.png")
 	HD.nitro_glow(ps).save_png(OUT + "particles/nitro_glow.png")
 	print("efeitos HD ok")
+	# pit: mesmos nomes da arte original (a cena troca o arquivo quando a identidade é HD)
+	PitHD.ground().save_png(OUT + "pit/pit_ground.png")
+	PitHD.crew().save_png(OUT + "pit/crew.png")
+	PitHD.tire(false).save_png(OUT + "pit/loose_tire.png")
+	PitHD.tire(true).save_png(OUT + "pit/loose_tire_studs.png")
+	PitHD.lamp().save_png(OUT + "pit/pit_lamp.png")
+	print("pit HD ok")
 	quit()
