@@ -23,36 +23,56 @@ e se a mudança pedida aconteceu **dentro** da área (medida, não só no olho).
 
 ## Lacuna 1 — carros na corrida (folha A)
 
-### ETAPAS 1 a 8 — pneus girando (fase 2 e fase 3; a fase 1 é o pneu do painel)
+### ETAPAS 1 a 8 — pneus girando (3 fases com sulcos horizontais)
 
-Arquivos (`lacuna1_carros/pneus_4x/`): `lacuna1_pneus_<carro>_grade.png` — cada pneu da folha
-recortado e ampliado 5× numa grade (um ladrilho por pneu, 47–48 por carro).
+Refeito às 17h (decisão do usuário): a 1ª versão pedia para "descer" os sulcos do painel, que,
+vistos de trás, são riscos **verticais** — risco vertical descendo fica igual, então o GPT não
+mudou nada (48 pneus com deslocamento 0–1 px). Agora cada pneu vem em **trio** (FASE 1 | FASE 2 |
+FASE 3) e o GPT desenha **sulcos horizontais** nas 3 fases de uma vez. A fase 1 também passa a
+ser gerada. Rodas vistas de lado (ângulos 0 e 4) têm guia à parte (raios girando).
 
-| Etapa | Enviar | Fase | Me mande como |
+Arquivos (`lacuna1_carros/pneus_3fases/`):
+
+| Etapa | Enviar | Prompt | Me mande como |
 |---|---|---|---|
-| 1 | `lacuna1_pneus_vermelho_grade.png` | 2 (1/3) | `etapa01_pneus_vermelho_fase2.png` |
-| 2 | `lacuna1_pneus_vermelho_grade.png` | 3 (2/3) | `etapa02_pneus_vermelho_fase3.png` |
-| 3 | `lacuna1_pneus_branco_grade.png` | 2 | `etapa03_pneus_branco_fase2.png` |
-| 4 | `lacuna1_pneus_branco_grade.png` | 3 | `etapa04_pneus_branco_fase3.png` |
-| 5 | `lacuna1_pneus_roxo_grade.png` | 2 | `etapa05_pneus_roxo_fase2.png` |
-| 6 | `lacuna1_pneus_roxo_grade.png` | 3 | `etapa06_pneus_roxo_fase3.png` |
-| 7 | `lacuna1_pneus_azul_grade.png` | 2 | `etapa07_pneus_azul_fase2.png` |
-| 8 | `lacuna1_pneus_azul_grade.png` | 3 | `etapa08_pneus_azul_fase3.png` |
+| 1 | `lacuna1_pneus3_vermelho_traseiros.png` | T | `etapa01_vermelho_traseiros.png` |
+| 2 | `lacuna1_pneus3_vermelho_laterais.png` | L | `etapa02_vermelho_laterais.png` |
+| 3 | `lacuna1_pneus3_branco_traseiros.png` | T | `etapa03_branco_traseiros.png` |
+| 4 | `lacuna1_pneus3_branco_laterais.png` | L | `etapa04_branco_laterais.png` |
+| 5 | `lacuna1_pneus3_roxo_traseiros.png` | T | `etapa05_roxo_traseiros.png` |
+| 6 | `lacuna1_pneus3_roxo_laterais.png` | L | `etapa06_roxo_laterais.png` |
+| 7 | `lacuna1_pneus3_azul_traseiros.png` | T | `etapa07_azul_traseiros.png` |
+| 8 | `lacuna1_pneus3_azul_laterais.png` | L | `etapa08_azul_laterais.png` |
 
-Seleção: imagem inteira. Prompt (troque N e a fração: fase 2 = "UM TERÇO", fase 3 = "DOIS TERÇOS"):
+Seleção: imagem inteira (sem pincel).
+
+**Prompt T — pneus vistos de trás:**
 ```
-ETAPA N. Esta imagem é uma grade de recortes AMPLIADOS dos pneus de um carro em pixel art
-16-bit (vista de trás e, em alguns, a roda vista de lado). Edite TODOS os ladrilhos. Em cada
-ladrilho mantenha tudo exatamente igual — mesma posição, mesmo tamanho, mesma forma do pneu,
-mesmas cores, mesmo contorno preto, mesma lataria e mesmo fundo branco — e mude SÓ a borracha:
-as ranhuras/sulcos da banda de rodagem ficam deslocados PARA BAIXO em UM TERÇO do espaço entre
-dois sulcos, como se o pneu tivesse girado para a frente. Nas rodas vistas de lado, gire também
-os raios do aro em UM TERÇO do espaço entre dois raios, no sentido de o carro andar para a
-frente. Não mova, não junte, não apague e não redimensione os ladrilhos; mantenha as faixas
-brancas entre eles e a imagem em 1536×1024. Não acrescente texto.
+ETAPA N. Esta imagem mostra os pneus de um carro em pixel art 16-bit, vistos de trás e
+ampliados. Cada pneu aparece 3 vezes lado a lado, nas colunas FASE 1, FASE 2 e FASE 3. Em TODOS
+os ladrilhos, desenhe na borracha preta do pneu (a parte escura de baixo) sulcos HORIZONTAIS:
+3 linhas finas, escuras e retas que atravessam a borracha de um lado ao outro, igualmente
+espaçadas, com o mesmo espaçamento nas 3 fases. FASE 1: a primeira linha logo no alto da
+borracha. FASE 2: todas as linhas um terço do espaçamento MAIS PARA BAIXO que na FASE 1.
+FASE 3: dois terços do espaçamento mais para baixo que na FASE 1. Assim, passando FASE 1, 2, 3
+e de novo 1, as linhas descem como num pneu girando. Fora isso, mantenha cada ladrilho
+exatamente igual ao original: mesma forma e contorno do pneu, mesma lataria, mesmo fundo
+branco, mesmas posições e tamanhos dos ladrilhos e as mesmas faixas brancas entre eles, imagem
+em 1536×1024. Não mude os rótulos FASE e não acrescente outro texto.
 ```
-Eu confiro: em cada ladrilho, o desenho da borracha andou para baixo (correlação vertical) e o
-contorno do pneu ficou no mesmo lugar. Ladrilho que não mudou entra na lista de "refazer".
+**Prompt L — rodas vistas de lado:**
+```
+ETAPA N. Esta imagem mostra as rodas de um carro em pixel art 16-bit vistas de lado, ampliadas.
+Cada roda aparece 3 vezes lado a lado, nas colunas FASE 1, FASE 2 e FASE 3. FASE 1: deixe a roda
+igual ao original. FASE 2: gire os raios do aro (e os desenhos da borracha, se houver) um terço
+do espaço entre dois raios, no sentido em que a roda gira com o carro andando para a frente.
+FASE 3: dois terços do espaço entre dois raios, no mesmo sentido. Mantenha o pneu, o contorno,
+a lataria, o fundo branco, as posições, os tamanhos e as faixas brancas entre os ladrilhos
+exatamente iguais, imagem em 1536×1024. Não mude os rótulos FASE e não acrescente outro texto.
+```
+Eu confiro: nos traseiros, 3 linhas horizontais em cada ladrilho e a posição delas descendo
+~1/3 do espaçamento de uma fase para a outra (medido); o contorno do pneu no mesmo lugar. Nos
+laterais, o aro girado na FASE 2 e na FASE 3 e a FASE 1 igual ao original.
 
 ### ETAPAS 9 a 18 — sujo, faróis e inclinação (guias de 2 carros, 1:1)
 

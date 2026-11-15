@@ -1,0 +1,4831 @@
+{
+ "canvas": [
+  1536,
+  1024
+ ],
+ "carros": {
+  "vermelho": {
+   "traseiros": {
+    "escala": 4,
+    "ladrilhos": [
+     {
+      "estado": "normal",
+      "angulo": 0,
+      "lateral": false,
+      "folha_xywh": [
+       207,
+       75,
+       28,
+       20
+      ],
+      "quadro_xy": [
+       [
+        6,
+        34
+       ],
+       [
+        124,
+        34
+       ],
+       [
+        242,
+        34
+       ]
+      ]
+     },
+     {
+      "estado": "normal",
+      "angulo": 1,
+      "lateral": false,
+      "folha_xywh": [
+       293,
+       75,
+       29,
+       20
+      ],
+      "quadro_xy": [
+       [
+        378,
+        34
+       ],
+       [
+        500,
+        34
+       ],
+       [
+        622,
+        34
+       ]
+      ]
+     },
+     {
+      "estado": "normal",
+      "angulo": 1,
+      "lateral": false,
+      "folha_xywh": [
+       427,
+       75,
+       30,
+       20
+      ],
+      "quadro_xy": [
+       [
+        762,
+        34
+       ],
+       [
+        888,
+        34
+       ],
+       [
+        1014,
+        34
+       ]
+      ]
+     },
+     {
+      "estado": "normal",
+      "angulo": 2,
+      "lateral": false,
+      "folha_xywh": [
+       520,
+       75,
+       29,
+       20
+      ],
+      "quadro_xy": [
+       [
+        1158,
+        34
+       ],
+       [
+        1280,
+        34
+       ],
+       [
+        1402,
+        34
+       ]
+      ]
+     },
+     {
+      "estado": "normal",
+      "angulo": 2,
+      "lateral": false,
+      "folha_xywh": [
+       654,
+       75,
+       30,
+       20
+      ],
+      "quadro_xy": [
+       [
+        6,
+        120
+       ],
+       [
+        132,
+        120
+       ],
+       [
+        258,
+        120
+       ]
+      ]
+     },
+     {
+      "estado": "normal",
+      "angulo": 3,
+      "lateral": false,
+      "folha_xywh": [
+       749,
+       75,
+       28,
+       20
+      ],
+      "quadro_xy": [
+       [
+        402,
+        120
+       ],
+       [
+        520,
+        120
+       ],
+       [
+        638,
+        120
+       ]
+      ]
+     },
+     {
+      "estado": "normal",
+      "angulo": 3,
+      "lateral": false,
+      "folha_xywh": [
+       883,
+       75,
+       29,
+       20
+      ],
+      "quadro_xy": [
+       [
+        774,
+        120
+       ],
+       [
+        896,
+        120
+       ],
+       [
+        1018,
+        120
+       ]
+      ]
+     },
+     {
+      "estado": "normal",
+      "angulo": 4,
+      "lateral": false,
+      "folha_xywh": [
+       971,
+       75,
+       27,
+       20
+      ],
+      "quadro_xy": [
+       [
+        1158,
+        120
+       ],
+       [
+        1272,
+        120
+       ],
+       [
+        1386,
+        120
+       ]
+      ]
+     },
+     {
+      "estado": "freando",
+      "angulo": 0,
+      "lateral": false,
+      "folha_xywh": [
+       207,
+       152,
+       30,
+       20
+      ],
+      "quadro_xy": [
+       [
+        6,
+        206
+       ],
+       [
+        132,
+        206
+       ],
+       [
+        258,
+        206
+       ]
+      ]
+     },
+     {
+      "estado": "freando",
+      "angulo": 1,
+      "lateral": false,
+      "folha_xywh": [
+       293,
+       152,
+       30,
+       20
+      ],
+      "quadro_xy": [
+       [
+        402,
+        206
+       ],
+       [
+        528,
+        206
+       ],
+       [
+        654,
+        206
+       ]
+      ]
+     },
+     {
+      "estado": "freando",
+      "angulo": 1,
+      "lateral": false,
+      "folha_xywh": [
+       427,
+       152,
+       30,
+       20
+      ],
+      "quadro_xy": [
+       [
+        798,
+        206
+       ],
+       [
+        924,
+        206
+       ],
+       [
+        1050,
+        206
+       ]
+      ]
+     },
+     {
+      "estado": "freando",
+      "angulo": 2,
+      "lateral": false,
+      "folha_xywh": [
+       519,
+       152,
+       30,
+       20
+      ],
+      "quadro_xy": [
+       [
+        6,
+        292
+       ],
+       [
+        132,
+        292
+       ],
+       [
+        258,
+        292
+       ]
+      ]
+     },
+     {
+      "estado": "freando",
+      "angulo": 2,
+      "lateral": false,
+      "folha_xywh": [
+       654,
+       152,
+       30,
+       20
+      ],
+      "quadro_xy": [
+       [
+        402,
+        292
+       ],
+       [
+        528,
+        292
+       ],
+       [
+        654,
+        292
+       ]
+      ]
+     },
+     {
+      "estado": "freando",
+      "angulo": 3,
+      "lateral": false,
+      "folha_xywh": [
+       747,
+       152,
+       30,
+       20
+      ],
+      "quadro_xy": [
+       [
+        798,
+        292
+       ],
+       [
+        924,
+        292
+       ],
+       [
+        1050,
+        292
+       ]
+      ]
+     },
+     {
+      "estado": "freando",
+      "angulo": 3,
+      "lateral": false,
+      "folha_xywh": [
+       884,
+       152,
+       30,
+       20
+      ],
+      "quadro_xy": [
+       [
+        6,
+        378
+       ],
+       [
+        132,
+        378
+       ],
+       [
+        258,
+        378
+       ]
+      ]
+     },
+     {
+      "estado": "freando",
+      "angulo": 4,
+      "lateral": false,
+      "folha_xywh": [
+       969,
+       152,
+       29,
+       20
+      ],
+      "quadro_xy": [
+       [
+        402,
+        378
+       ],
+       [
+        524,
+        378
+       ],
+       [
+        646,
+        378
+       ]
+      ]
+     },
+     {
+      "estado": "farois",
+      "angulo": 0,
+      "lateral": false,
+      "folha_xywh": [
+       208,
+       227,
+       29,
+       20
+      ],
+      "quadro_xy": [
+       [
+        786,
+        378
+       ],
+       [
+        908,
+        378
+       ],
+       [
+        1030,
+        378
+       ]
+      ]
+     },
+     {
+      "estado": "farois",
+      "angulo": 1,
+      "lateral": false,
+      "folha_xywh": [
+       292,
+       227,
+       31,
+       20
+      ],
+      "quadro_xy": [
+       [
+        6,
+        464
+       ],
+       [
+        136,
+        464
+       ],
+       [
+        266,
+        464
+       ]
+      ]
+     },
+     {
+      "estado": "farois",
+      "angulo": 1,
+      "lateral": false,
+      "folha_xywh": [
+       428,
+       227,
+       30,
+       20
+      ],
+      "quadro_xy": [
+       [
+        414,
+        464
+       ],
+       [
+        540,
+        464
+       ],
+       [
+        666,
+        464
+       ]
+      ]
+     },
+     {
+      "estado": "farois",
+      "angulo": 2,
+      "lateral": false,
+      "folha_xywh": [
+       519,
+       227,
+       30,
+       20
+      ],
+      "quadro_xy": [
+       [
+        810,
+        464
+       ],
+       [
+        936,
+        464
+       ],
+       [
+        1062,
+        464
+       ]
+      ]
+     },
+     {
+      "estado": "farois",
+      "angulo": 2,
+      "lateral": false,
+      "folha_xywh": [
+       655,
+       227,
+       30,
+       20
+      ],
+      "quadro_xy": [
+       [
+        6,
+        550
+       ],
+       [
+        132,
+        550
+       ],
+       [
+        258,
+        550
+       ]
+      ]
+     },
+     {
+      "estado": "farois",
+      "angulo": 3,
+      "lateral": false,
+      "folha_xywh": [
+       748,
+       227,
+       30,
+       20
+      ],
+      "quadro_xy": [
+       [
+        402,
+        550
+       ],
+       [
+        528,
+        550
+       ],
+       [
+        654,
+        550
+       ]
+      ]
+     },
+     {
+      "estado": "farois",
+      "angulo": 3,
+      "lateral": false,
+      "folha_xywh": [
+       885,
+       227,
+       30,
+       20
+      ],
+      "quadro_xy": [
+       [
+        798,
+        550
+       ],
+       [
+        924,
+        550
+       ],
+       [
+        1050,
+        550
+       ]
+      ]
+     },
+     {
+      "estado": "farois",
+      "angulo": 4,
+      "lateral": false,
+      "folha_xywh": [
+       969,
+       227,
+       29,
+       20
+      ],
+      "quadro_xy": [
+       [
+        6,
+        636
+       ],
+       [
+        128,
+        636
+       ],
+       [
+        250,
+        636
+       ]
+      ]
+     },
+     {
+      "estado": "nitro",
+      "angulo": 2,
+      "lateral": false,
+      "folha_xywh": [
+       520,
+       306,
+       29,
+       17
+      ],
+      "quadro_xy": [
+       [
+        390,
+        636
+       ],
+       [
+        512,
+        636
+       ],
+       [
+        634,
+        636
+       ]
+      ]
+     },
+     {
+      "estado": "nitro",
+      "angulo": 2,
+      "lateral": false,
+      "folha_xywh": [
+       654,
+       306,
+       30,
+       17
+      ],
+      "quadro_xy": [
+       [
+        774,
+        636
+       ],
+       [
+        900,
+        636
+       ],
+       [
+        1026,
+        636
+       ]
+      ]
+     },
+     {
+      "estado": "nitro",
+      "angulo": 3,
+      "lateral": false,
+      "folha_xywh": [
+       749,
+       307,
+       28,
+       16
+      ],
+      "quadro_xy": [
+       [
+        1170,
+        636
+       ],
+       [
+        1288,
+        636
+       ],
+       [
+        1406,
+        636
+       ]
+      ]
+     },
+     {
+      "estado": "nitro",
+      "angulo": 3,
+      "lateral": false,
+      "folha_xywh": [
+       885,
+       307,
+       30,
+       16
+      ],
+      "quadro_xy": [
+       [
+        6,
+        722
+       ],
+       [
+        132,
+        722
+       ],
+       [
+        258,
+        722
+       ]
+      ]
+     },
+     {
+      "estado": "nitro",
+      "angulo": 0,
+      "lateral": false,
+      "folha_xywh": [
+       206,
+       306,
+       30,
+       15
+      ],
+      "quadro_xy": [
+       [
+        402,
+        722
+       ],
+       [
+        528,
+        722
+       ],
+       [
+        654,
+        722
+       ]
+      ]
+     },
+     {
+      "estado": "nitro",
+      "angulo": 1,
+      "lateral": false,
+      "folha_xywh": [
+       294,
+       308,
+       29,
+       15
+      ],
+      "quadro_xy": [
+       [
+        798,
+        722
+       ],
+       [
+        920,
+        722
+       ],
+       [
+        1042,
+        722
+       ]
+      ]
+     },
+     {
+      "estado": "nitro",
+      "angulo": 1,
+      "lateral": false,
+      "folha_xywh": [
+       428,
+       308,
+       29,
+       15
+      ],
+      "quadro_xy": [
+       [
+        6,
+        792
+       ],
+       [
+        128,
+        792
+       ],
+       [
+        250,
+        792
+       ]
+      ]
+     },
+     {
+      "estado": "nitro",
+      "angulo": 4,
+      "lateral": false,
+      "folha_xywh": [
+       966,
+       306,
+       32,
+       15
+      ],
+      "quadro_xy": [
+       [
+        390,
+        792
+       ],
+       [
+        524,
+        792
+       ],
+       [
+        658,
+        792
+       ]
+      ]
+     }
+    ]
+   },
+   "laterais": {
+    "escala": 3,
+    "ladrilhos": [
+     {
+      "estado": "nitro",
+      "angulo": 0,
+      "lateral": true,
+      "folha_xywh": [
+       90,
+       276,
+       32,
+       51
+      ],
+      "quadro_xy": [
+       [
+        6,
+        34
+       ],
+       [
+        108,
+        34
+       ],
+       [
+        210,
+        34
+       ]
+      ]
+     },
+     {
+      "estado": "nitro",
+      "angulo": 4,
+      "lateral": true,
+      "folha_xywh": [
+       1083,
+       276,
+       32,
+       51
+      ],
+      "quadro_xy": [
+       [
+        330,
+        34
+       ],
+       [
+        432,
+        34
+       ],
+       [
+        534,
+        34
+       ]
+      ]
+     },
+     {
+      "estado": "normal",
+      "angulo": 0,
+      "lateral": true,
+      "folha_xywh": [
+       94,
+       45,
+       32,
+       50
+      ],
+      "quadro_xy": [
+       [
+        654,
+        34
+       ],
+       [
+        756,
+        34
+       ],
+       [
+        858,
+        34
+       ]
+      ]
+     },
+     {
+      "estado": "normal",
+      "angulo": 4,
+      "lateral": true,
+      "folha_xywh": [
+       1078,
+       45,
+       32,
+       50
+      ],
+      "quadro_xy": [
+       [
+        978,
+        34
+       ],
+       [
+        1080,
+        34
+       ],
+       [
+        1182,
+        34
+       ]
+      ]
+     },
+     {
+      "estado": "freando",
+      "angulo": 0,
+      "lateral": true,
+      "folha_xywh": [
+       95,
+       122,
+       32,
+       50
+      ],
+      "quadro_xy": [
+       [
+        6,
+        193
+       ],
+       [
+        108,
+        193
+       ],
+       [
+        210,
+        193
+       ]
+      ]
+     },
+     {
+      "estado": "freando",
+      "angulo": 4,
+      "lateral": true,
+      "folha_xywh": [
+       1077,
+       122,
+       32,
+       50
+      ],
+      "quadro_xy": [
+       [
+        330,
+        193
+       ],
+       [
+        432,
+        193
+       ],
+       [
+        534,
+        193
+       ]
+      ]
+     },
+     {
+      "estado": "farois",
+      "angulo": 0,
+      "lateral": true,
+      "folha_xywh": [
+       93,
+       197,
+       32,
+       50
+      ],
+      "quadro_xy": [
+       [
+        654,
+        193
+       ],
+       [
+        756,
+        193
+       ],
+       [
+        858,
+        193
+       ]
+      ]
+     },
+     {
+      "estado": "farois",
+      "angulo": 4,
+      "lateral": true,
+      "folha_xywh": [
+       1079,
+       197,
+       32,
+       50
+      ],
+      "quadro_xy": [
+       [
+        978,
+        193
+       ],
+       [
+        1080,
+        193
+       ],
+       [
+        1182,
+        193
+       ]
+      ]
+     },
+     {
+      "estado": "freando",
+      "angulo": 0,
+      "lateral": true,
+      "folha_xywh": [
+       63,
+       120,
+       22,
+       45
+      ],
+      "quadro_xy": [
+       [
+        1302,
+        193
+       ],
+       [
+        1374,
+        193
+       ],
+       [
+        1446,
+        193
+       ]
+      ]
+     },
+     {
+      "estado": "freando",
+      "angulo": 4,
+      "lateral": true,
+      "folha_xywh": [
+       1119,
+       120,
+       22,
+       45
+      ],
+      "quadro_xy": [
+       [
+        6,
+        349
+       ],
+       [
+        78,
+        349
+       ],
+       [
+        150,
+        349
+       ]
+      ]
+     },
+     {
+      "estado": "farois",
+      "angulo": 0,
+      "lateral": true,
+      "folha_xywh": [
+       61,
+       195,
+       22,
+       45
+      ],
+      "quadro_xy": [
+       [
+        240,
+        349
+       ],
+       [
+        312,
+        349
+       ],
+       [
+        384,
+        349
+       ]
+      ]
+     },
+     {
+      "estado": "farois",
+      "angulo": 4,
+      "lateral": true,
+      "folha_xywh": [
+       1121,
+       195,
+       22,
+       45
+      ],
+      "quadro_xy": [
+       [
+        474,
+        349
+       ],
+       [
+        546,
+        349
+       ],
+       [
+        618,
+        349
+       ]
+      ]
+     },
+     {
+      "estado": "nitro",
+      "angulo": 0,
+      "lateral": true,
+      "folha_xywh": [
+       58,
+       274,
+       22,
+       42
+      ],
+      "quadro_xy": [
+       [
+        708,
+        349
+       ],
+       [
+        780,
+        349
+       ],
+       [
+        852,
+        349
+       ]
+      ]
+     },
+     {
+      "estado": "nitro",
+      "angulo": 4,
+      "lateral": true,
+      "folha_xywh": [
+       1125,
+       274,
+       22,
+       42
+      ],
+      "quadro_xy": [
+       [
+        942,
+        349
+       ],
+       [
+        1014,
+        349
+       ],
+       [
+        1086,
+        349
+       ]
+      ]
+     },
+     {
+      "estado": "normal",
+      "angulo": 0,
+      "lateral": true,
+      "folha_xywh": [
+       62,
+       43,
+       22,
+       41
+      ],
+      "quadro_xy": [
+       [
+        1176,
+        349
+       ],
+       [
+        1248,
+        349
+       ],
+       [
+        1320,
+        349
+       ]
+      ]
+     },
+     {
+      "estado": "normal",
+      "angulo": 4,
+      "lateral": true,
+      "folha_xywh": [
+       1120,
+       43,
+       22,
+       41
+      ],
+      "quadro_xy": [
+       [
+        6,
+        490
+       ],
+       [
+        78,
+        490
+       ],
+       [
+        150,
+        490
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "branco": {
+   "traseiros": {
+    "escala": 4,
+    "ladrilhos": [
+     {
+      "estado": "normal",
+      "angulo": 0,
+      "lateral": false,
+      "folha_xywh": [
+       210,
+       406,
+       26,
+       20
+      ],
+      "quadro_xy": [
+       [
+        6,
+        34
+       ],
+       [
+        116,
+        34
+       ],
+       [
+        226,
+        34
+       ]
+      ]
+     },
+     {
+      "estado": "normal",
+      "angulo": 1,
+      "lateral": false,
+      "folha_xywh": [
+       296,
+       406,
+       28,
+       20
+      ],
+      "quadro_xy": [
+       [
+        354,
+        34
+       ],
+       [
+        472,
+        34
+       ],
+       [
+        590,
+        34
+       ]
+      ]
+     },
+     {
+      "estado": "normal",
+      "angulo": 1,
+      "lateral": false,
+      "folha_xywh": [
+       428,
+       406,
+       27,
+       20
+      ],
+      "quadro_xy": [
+       [
+        726,
+        34
+       ],
+       [
+        840,
+        34
+       ],
+       [
+        954,
+        34
+       ]
+      ]
+     },
+     {
+      "estado": "normal",
+      "angulo": 2,
+      "lateral": false,
+      "folha_xywh": [
+       522,
+       406,
+       28,
+       20
+      ],
+      "quadro_xy": [
+       [
+        1086,
+        34
+       ],
+       [
+        1204,
+        34
+       ],
+       [
+        1322,
+        34
+       ]
+      ]
+     },
+     {
+      "estado": "normal",
+      "angulo": 2,
+      "lateral": false,
+      "folha_xywh": [
+       653,
+       406,
+       27,
+       20
+      ],
+      "quadro_xy": [
+       [
+        6,
+        120
+       ],
+       [
+        120,
+        120
+       ],
+       [
+        234,
+        120
+       ]
+      ]
+     },
+     {
+      "estado": "normal",
+      "angulo": 3,
+      "lateral": false,
+      "folha_xywh": [
+       750,
+       406,
+       26,
+       20
+      ],
+      "quadro_xy": [
+       [
+        366,
+        120
+       ],
+       [
+        476,
+        120
+       ],
+       [
+        586,
+        120
+       ]
+      ]
+     },
+     {
+      "estado": "normal",
+      "angulo": 3,
+      "lateral": false,
+      "folha_xywh": [
+       883,
+       406,
+       27,
+       20
+      ],
+      "quadro_xy": [
+       [
+        714,
+        120
+       ],
+       [
+        828,
+        120
+       ],
+       [
+        942,
+        120
+       ]
+      ]
+     },
+     {
+      "estado": "normal",
+      "angulo": 4,
+      "lateral": false,
+      "folha_xywh": [
+       969,
+       406,
+       26,
+       20
+      ],
+      "quadro_xy": [
+       [
+        1074,
+        120
+       ],
+       [
+        1184,
+        120
+       ],
+       [
+        1294,
+        120
+       ]
+      ]
+     },
+     {
+      "estado": "freando",
+      "angulo": 0,
+      "lateral": false,
+      "folha_xywh": [
+       209,
+       481,
+       30,
+       20
+      ],
+      "quadro_xy": [
+       [
+        6,
+        206
+       ],
+       [
+        132,
+        206
+       ],
+       [
+        258,
+        206
+       ]
+      ]
+     },
+     {
+      "estado": "freando",
+      "angulo": 1,
+      "lateral": false,
+      "folha_xywh": [
+       294,
+       481,
+       29,
+       20
+      ],
+      "quadro_xy": [
+       [
+        402,
+        206
+       ],
+       [
+        524,
+        206
+       ],
+       [
+        646,
+        206
+       ]
+      ]
+     },
+     {
+      "estado": "freando",
+      "angulo": 1,
+      "lateral": false,
+      "folha_xywh": [
+       428,
+       481,
+       29,
+       20
+      ],
+      "quadro_xy": [
+       [
+        786,
+        206
+       ],
+       [
+        908,
+        206
+       ],
+       [
+        1030,
+        206
+       ]
+      ]
+     },
+     {
+      "estado": "freando",
+      "angulo": 2,
+      "lateral": false,
+      "folha_xywh": [
+       519,
+       481,
+       30,
+       20
+      ],
+      "quadro_xy": [
+       [
+        6,
+        292
+       ],
+       [
+        132,
+        292
+       ],
+       [
+        258,
+        292
+       ]
+      ]
+     },
+     {
+      "estado": "freando",
+      "angulo": 2,
+      "lateral": false,
+      "folha_xywh": [
+       653,
+       481,
+       30,
+       20
+      ],
+      "quadro_xy": [
+       [
+        402,
+        292
+       ],
+       [
+        528,
+        292
+       ],
+       [
+        654,
+        292
+       ]
+      ]
+     },
+     {
+      "estado": "freando",
+      "angulo": 3,
+      "lateral": false,
+      "folha_xywh": [
+       747,
+       481,
+       30,
+       20
+      ],
+      "quadro_xy": [
+       [
+        798,
+        292
+       ],
+       [
+        924,
+        292
+       ],
+       [
+        1050,
+        292
+       ]
+      ]
+     },
+     {
+      "estado": "freando",
+      "angulo": 3,
+      "lateral": false,
+      "folha_xywh": [
+       884,
+       481,
+       30,
+       20
+      ],
+      "quadro_xy": [
+       [
+        6,
+        378
+       ],
+       [
+        132,
+        378
+       ],
+       [
+        258,
+        378
+       ]
+      ]
+     },
+     {
+      "estado": "freando",
+      "angulo": 4,
+      "lateral": false,
+      "folha_xywh": [
+       967,
+       481,
+       29,
+       20
+      ],
+      "quadro_xy": [
+       [
+        402,
+        378
+       ],
+       [
+        524,
+        378
+       ],
+       [
+        646,
+        378
+       ]
+      ]
+     },
+     {
+      "estado": "farois",
+      "angulo": 0,
+      "lateral": false,
+      "folha_xywh": [
+       208,
+       556,
+       29,
+       20
+      ],
+      "quadro_xy": [
+       [
+        786,
+        378
+       ],
+       [
+        908,
+        378
+       ],
+       [
+        1030,
+        378
+       ]
+      ]
+     },
+     {
+      "estado": "farois",
+      "angulo": 1,
+      "lateral": false,
+      "folha_xywh": [
+       294,
+       556,
+       29,
+       20
+      ],
+      "quadro_xy": [
+       [
+        1170,
+        378
+       ],
+       [
+        1292,
+        378
+       ],
+       [
+        1414,
+        378
+       ]
+      ]
+     },
+     {
+      "estado": "farois",
+      "angulo": 1,
+      "lateral": false,
+      "folha_xywh": [
+       428,
+       556,
+       29,
+       20
+      ],
+      "quadro_xy": [
+       [
+        6,
+        464
+       ],
+       [
+        128,
+        464
+       ],
+       [
+        250,
+        464
+       ]
+      ]
+     },
+     {
+      "estado": "farois",
+      "angulo": 2,
+      "lateral": false,
+      "folha_xywh": [
+       520,
+       556,
+       29,
+       20
+      ],
+      "quadro_xy": [
+       [
+        390,
+        464
+       ],
+       [
+        512,
+        464
+       ],
+       [
+        634,
+        464
+       ]
+      ]
+     },
+     {
+      "estado": "farois",
+      "angulo": 2,
+      "lateral": false,
+      "folha_xywh": [
+       654,
+       556,
+       29,
+       20
+      ],
+      "quadro_xy": [
+       [
+        774,
+        464
+       ],
+       [
+        896,
+        464
+       ],
+       [
+        1018,
+        464
+       ]
+      ]
+     },
+     {
+      "estado": "farois",
+      "angulo": 3,
+      "lateral": false,
+      "folha_xywh": [
+       749,
+       556,
+       28,
+       20
+      ],
+      "quadro_xy": [
+       [
+        1158,
+        464
+       ],
+       [
+        1276,
+        464
+       ],
+       [
+        1394,
+        464
+       ]
+      ]
+     },
+     {
+      "estado": "farois",
+      "angulo": 3,
+      "lateral": false,
+      "folha_xywh": [
+       885,
+       556,
+       29,
+       20
+      ],
+      "quadro_xy": [
+       [
+        6,
+        550
+       ],
+       [
+        128,
+        550
+       ],
+       [
+        250,
+        550
+       ]
+      ]
+     },
+     {
+      "estado": "farois",
+      "angulo": 4,
+      "lateral": false,
+      "folha_xywh": [
+       969,
+       556,
+       28,
+       20
+      ],
+      "quadro_xy": [
+       [
+        390,
+        550
+       ],
+       [
+        508,
+        550
+       ],
+       [
+        626,
+        550
+       ]
+      ]
+     },
+     {
+      "estado": "nitro",
+      "angulo": 2,
+      "lateral": false,
+      "folha_xywh": [
+       520,
+       635,
+       29,
+       17
+      ],
+      "quadro_xy": [
+       [
+        762,
+        550
+       ],
+       [
+        884,
+        550
+       ],
+       [
+        1006,
+        550
+       ]
+      ]
+     },
+     {
+      "estado": "nitro",
+      "angulo": 2,
+      "lateral": false,
+      "folha_xywh": [
+       654,
+       635,
+       29,
+       17
+      ],
+      "quadro_xy": [
+       [
+        1146,
+        550
+       ],
+       [
+        1268,
+        550
+       ],
+       [
+        1390,
+        550
+       ]
+      ]
+     },
+     {
+      "estado": "nitro",
+      "angulo": 3,
+      "lateral": false,
+      "folha_xywh": [
+       748,
+       635,
+       29,
+       17
+      ],
+      "quadro_xy": [
+       [
+        6,
+        636
+       ],
+       [
+        128,
+        636
+       ],
+       [
+        250,
+        636
+       ]
+      ]
+     },
+     {
+      "estado": "nitro",
+      "angulo": 3,
+      "lateral": false,
+      "folha_xywh": [
+       884,
+       635,
+       30,
+       17
+      ],
+      "quadro_xy": [
+       [
+        390,
+        636
+       ],
+       [
+        516,
+        636
+       ],
+       [
+        642,
+        636
+       ]
+      ]
+     },
+     {
+      "estado": "nitro",
+      "angulo": 1,
+      "lateral": false,
+      "folha_xywh": [
+       294,
+       636,
+       29,
+       16
+      ],
+      "quadro_xy": [
+       [
+        786,
+        636
+       ],
+       [
+        908,
+        636
+       ],
+       [
+        1030,
+        636
+       ]
+      ]
+     },
+     {
+      "estado": "nitro",
+      "angulo": 1,
+      "lateral": false,
+      "folha_xywh": [
+       428,
+       636,
+       29,
+       16
+      ],
+      "quadro_xy": [
+       [
+        1170,
+        636
+       ],
+       [
+        1292,
+        636
+       ],
+       [
+        1414,
+        636
+       ]
+      ]
+     },
+     {
+      "estado": "nitro",
+      "angulo": 0,
+      "lateral": false,
+      "folha_xywh": [
+       208,
+       634,
+       22,
+       14
+      ],
+      "quadro_xy": [
+       [
+        6,
+        710
+       ],
+       [
+        100,
+        710
+       ],
+       [
+        194,
+        710
+       ]
+      ]
+     },
+     {
+      "estado": "nitro",
+      "angulo": 4,
+      "lateral": false,
+      "folha_xywh": [
+       965,
+       635,
+       32,
+       13
+      ],
+      "quadro_xy": [
+       [
+        306,
+        710
+       ],
+       [
+        440,
+        710
+       ],
+       [
+        574,
+        710
+       ]
+      ]
+     }
+    ]
+   },
+   "laterais": {
+    "escala": 3,
+    "ladrilhos": [
+     {
+      "estado": "nitro",
+      "angulo": 0,
+      "lateral": true,
+      "folha_xywh": [
+       89,
+       604,
+       32,
+       51
+      ],
+      "quadro_xy": [
+       [
+        6,
+        34
+       ],
+       [
+        108,
+        34
+       ],
+       [
+        210,
+        34
+       ]
+      ]
+     },
+     {
+      "estado": "normal",
+      "angulo": 0,
+      "lateral": true,
+      "folha_xywh": [
+       94,
+       376,
+       32,
+       50
+      ],
+      "quadro_xy": [
+       [
+        330,
+        34
+       ],
+       [
+        432,
+        34
+       ],
+       [
+        534,
+        34
+       ]
+      ]
+     },
+     {
+      "estado": "normal",
+      "angulo": 4,
+      "lateral": true,
+      "folha_xywh": [
+       1077,
+       376,
+       32,
+       50
+      ],
+      "quadro_xy": [
+       [
+        654,
+        34
+       ],
+       [
+        756,
+        34
+       ],
+       [
+        858,
+        34
+       ]
+      ]
+     },
+     {
+      "estado": "freando",
+      "angulo": 0,
+      "lateral": true,
+      "folha_xywh": [
+       95,
+       451,
+       32,
+       50
+      ],
+      "quadro_xy": [
+       [
+        978,
+        34
+       ],
+       [
+        1080,
+        34
+       ],
+       [
+        1182,
+        34
+       ]
+      ]
+     },
+     {
+      "estado": "freando",
+      "angulo": 4,
+      "lateral": true,
+      "folha_xywh": [
+       1077,
+       451,
+       32,
+       50
+      ],
+      "quadro_xy": [
+       [
+        6,
+        193
+       ],
+       [
+        108,
+        193
+       ],
+       [
+        210,
+        193
+       ]
+      ]
+     },
+     {
+      "estado": "farois",
+      "angulo": 0,
+      "lateral": true,
+      "folha_xywh": [
+       93,
+       526,
+       32,
+       50
+      ],
+      "quadro_xy": [
+       [
+        330,
+        193
+       ],
+       [
+        432,
+        193
+       ],
+       [
+        534,
+        193
+       ]
+      ]
+     },
+     {
+      "estado": "farois",
+      "angulo": 4,
+      "lateral": true,
+      "folha_xywh": [
+       1078,
+       526,
+       32,
+       50
+      ],
+      "quadro_xy": [
+       [
+        654,
+        193
+       ],
+       [
+        756,
+        193
+       ],
+       [
+        858,
+        193
+       ]
+      ]
+     },
+     {
+      "estado": "nitro",
+      "angulo": 4,
+      "lateral": true,
+      "folha_xywh": [
+       1082,
+       605,
+       32,
+       50
+      ],
+      "quadro_xy": [
+       [
+        978,
+        193
+       ],
+       [
+        1080,
+        193
+       ],
+       [
+        1182,
+        193
+       ]
+      ]
+     },
+     {
+      "estado": "freando",
+      "angulo": 0,
+      "lateral": true,
+      "folha_xywh": [
+       63,
+       449,
+       22,
+       45
+      ],
+      "quadro_xy": [
+       [
+        1302,
+        193
+       ],
+       [
+        1374,
+        193
+       ],
+       [
+        1446,
+        193
+       ]
+      ]
+     },
+     {
+      "estado": "freando",
+      "angulo": 4,
+      "lateral": true,
+      "folha_xywh": [
+       1119,
+       449,
+       22,
+       45
+      ],
+      "quadro_xy": [
+       [
+        6,
+        349
+       ],
+       [
+        78,
+        349
+       ],
+       [
+        150,
+        349
+       ]
+      ]
+     },
+     {
+      "estado": "nitro",
+      "angulo": 0,
+      "lateral": true,
+      "folha_xywh": [
+       57,
+       602,
+       22,
+       42
+      ],
+      "quadro_xy": [
+       [
+        240,
+        349
+       ],
+       [
+        312,
+        349
+       ],
+       [
+        384,
+        349
+       ]
+      ]
+     },
+     {
+      "estado": "farois",
+      "angulo": 0,
+      "lateral": true,
+      "folha_xywh": [
+       61,
+       528,
+       22,
+       41
+      ],
+      "quadro_xy": [
+       [
+        474,
+        349
+       ],
+       [
+        546,
+        349
+       ],
+       [
+        618,
+        349
+       ]
+      ]
+     },
+     {
+      "estado": "farois",
+      "angulo": 4,
+      "lateral": true,
+      "folha_xywh": [
+       1120,
+       528,
+       22,
+       41
+      ],
+      "quadro_xy": [
+       [
+        708,
+        349
+       ],
+       [
+        780,
+        349
+       ],
+       [
+        852,
+        349
+       ]
+      ]
+     },
+     {
+      "estado": "nitro",
+      "angulo": 4,
+      "lateral": true,
+      "folha_xywh": [
+       1124,
+       603,
+       22,
+       41
+      ],
+      "quadro_xy": [
+       [
+        942,
+        349
+       ],
+       [
+        1014,
+        349
+       ],
+       [
+        1086,
+        349
+       ]
+      ]
+     },
+     {
+      "estado": "normal",
+      "angulo": 0,
+      "lateral": true,
+      "folha_xywh": [
+       62,
+       374,
+       22,
+       40
+      ],
+      "quadro_xy": [
+       [
+        1176,
+        349
+       ],
+       [
+        1248,
+        349
+       ],
+       [
+        1320,
+        349
+       ]
+      ]
+     },
+     {
+      "estado": "normal",
+      "angulo": 4,
+      "lateral": true,
+      "folha_xywh": [
+       1119,
+       374,
+       22,
+       40
+      ],
+      "quadro_xy": [
+       [
+        6,
+        490
+       ],
+       [
+        78,
+        490
+       ],
+       [
+        150,
+        490
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "roxo": {
+   "traseiros": {
+    "escala": 4,
+    "ladrilhos": [
+     {
+      "estado": "normal",
+      "angulo": 0,
+      "lateral": false,
+      "folha_xywh": [
+       208,
+       732,
+       27,
+       20
+      ],
+      "quadro_xy": [
+       [
+        6,
+        34
+       ],
+       [
+        120,
+        34
+       ],
+       [
+        234,
+        34
+       ]
+      ]
+     },
+     {
+      "estado": "normal",
+      "angulo": 1,
+      "lateral": false,
+      "folha_xywh": [
+       293,
+       732,
+       28,
+       20
+      ],
+      "quadro_xy": [
+       [
+        366,
+        34
+       ],
+       [
+        484,
+        34
+       ],
+       [
+        602,
+        34
+       ]
+      ]
+     },
+     {
+      "estado": "normal",
+      "angulo": 1,
+      "lateral": false,
+      "folha_xywh": [
+       428,
+       732,
+       28,
+       20
+      ],
+      "quadro_xy": [
+       [
+        738,
+        34
+       ],
+       [
+        856,
+        34
+       ],
+       [
+        974,
+        34
+       ]
+      ]
+     },
+     {
+      "estado": "normal",
+      "angulo": 2,
+      "lateral": false,
+      "folha_xywh": [
+       520,
+       732,
+       28,
+       20
+      ],
+      "quadro_xy": [
+       [
+        1110,
+        34
+       ],
+       [
+        1228,
+        34
+       ],
+       [
+        1346,
+        34
+       ]
+      ]
+     },
+     {
+      "estado": "normal",
+      "angulo": 2,
+      "lateral": false,
+      "folha_xywh": [
+       655,
+       732,
+       27,
+       20
+      ],
+      "quadro_xy": [
+       [
+        6,
+        120
+       ],
+       [
+        120,
+        120
+       ],
+       [
+        234,
+        120
+       ]
+      ]
+     },
+     {
+      "estado": "normal",
+      "angulo": 3,
+      "lateral": false,
+      "folha_xywh": [
+       748,
+       732,
+       28,
+       20
+      ],
+      "quadro_xy": [
+       [
+        366,
+        120
+       ],
+       [
+        484,
+        120
+       ],
+       [
+        602,
+        120
+       ]
+      ]
+     },
+     {
+      "estado": "normal",
+      "angulo": 3,
+      "lateral": false,
+      "folha_xywh": [
+       884,
+       732,
+       28,
+       20
+      ],
+      "quadro_xy": [
+       [
+        738,
+        120
+       ],
+       [
+        856,
+        120
+       ],
+       [
+        974,
+        120
+       ]
+      ]
+     },
+     {
+      "estado": "normal",
+      "angulo": 4,
+      "lateral": false,
+      "folha_xywh": [
+       970,
+       732,
+       26,
+       20
+      ],
+      "quadro_xy": [
+       [
+        1110,
+        120
+       ],
+       [
+        1220,
+        120
+       ],
+       [
+        1330,
+        120
+       ]
+      ]
+     },
+     {
+      "estado": "freando",
+      "angulo": 0,
+      "lateral": false,
+      "folha_xywh": [
+       207,
+       806,
+       29,
+       20
+      ],
+      "quadro_xy": [
+       [
+        6,
+        206
+       ],
+       [
+        128,
+        206
+       ],
+       [
+        250,
+        206
+       ]
+      ]
+     },
+     {
+      "estado": "freando",
+      "angulo": 1,
+      "lateral": false,
+      "folha_xywh": [
+       292,
+       806,
+       30,
+       20
+      ],
+      "quadro_xy": [
+       [
+        390,
+        206
+       ],
+       [
+        516,
+        206
+       ],
+       [
+        642,
+        206
+       ]
+      ]
+     },
+     {
+      "estado": "freando",
+      "angulo": 1,
+      "lateral": false,
+      "folha_xywh": [
+       428,
+       806,
+       30,
+       20
+      ],
+      "quadro_xy": [
+       [
+        786,
+        206
+       ],
+       [
+        912,
+        206
+       ],
+       [
+        1038,
+        206
+       ]
+      ]
+     },
+     {
+      "estado": "freando",
+      "angulo": 2,
+      "lateral": false,
+      "folha_xywh": [
+       519,
+       806,
+       30,
+       20
+      ],
+      "quadro_xy": [
+       [
+        6,
+        292
+       ],
+       [
+        132,
+        292
+       ],
+       [
+        258,
+        292
+       ]
+      ]
+     },
+     {
+      "estado": "freando",
+      "angulo": 2,
+      "lateral": false,
+      "folha_xywh": [
+       654,
+       806,
+       30,
+       20
+      ],
+      "quadro_xy": [
+       [
+        402,
+        292
+       ],
+       [
+        528,
+        292
+       ],
+       [
+        654,
+        292
+       ]
+      ]
+     },
+     {
+      "estado": "freando",
+      "angulo": 3,
+      "lateral": false,
+      "folha_xywh": [
+       747,
+       806,
+       29,
+       20
+      ],
+      "quadro_xy": [
+       [
+        798,
+        292
+       ],
+       [
+        920,
+        292
+       ],
+       [
+        1042,
+        292
+       ]
+      ]
+     },
+     {
+      "estado": "freando",
+      "angulo": 3,
+      "lateral": false,
+      "folha_xywh": [
+       883,
+       806,
+       30,
+       20
+      ],
+      "quadro_xy": [
+       [
+        6,
+        378
+       ],
+       [
+        132,
+        378
+       ],
+       [
+        258,
+        378
+       ]
+      ]
+     },
+     {
+      "estado": "freando",
+      "angulo": 4,
+      "lateral": false,
+      "folha_xywh": [
+       968,
+       806,
+       29,
+       20
+      ],
+      "quadro_xy": [
+       [
+        402,
+        378
+       ],
+       [
+        524,
+        378
+       ],
+       [
+        646,
+        378
+       ]
+      ]
+     },
+     {
+      "estado": "farois",
+      "angulo": 0,
+      "lateral": false,
+      "folha_xywh": [
+       206,
+       880,
+       29,
+       20
+      ],
+      "quadro_xy": [
+       [
+        786,
+        378
+       ],
+       [
+        908,
+        378
+       ],
+       [
+        1030,
+        378
+       ]
+      ]
+     },
+     {
+      "estado": "farois",
+      "angulo": 1,
+      "lateral": false,
+      "folha_xywh": [
+       293,
+       880,
+       29,
+       20
+      ],
+      "quadro_xy": [
+       [
+        1170,
+        378
+       ],
+       [
+        1292,
+        378
+       ],
+       [
+        1414,
+        378
+       ]
+      ]
+     },
+     {
+      "estado": "farois",
+      "angulo": 1,
+      "lateral": false,
+      "folha_xywh": [
+       428,
+       880,
+       30,
+       20
+      ],
+      "quadro_xy": [
+       [
+        6,
+        464
+       ],
+       [
+        132,
+        464
+       ],
+       [
+        258,
+        464
+       ]
+      ]
+     },
+     {
+      "estado": "farois",
+      "angulo": 2,
+      "lateral": false,
+      "folha_xywh": [
+       519,
+       880,
+       30,
+       20
+      ],
+      "quadro_xy": [
+       [
+        402,
+        464
+       ],
+       [
+        528,
+        464
+       ],
+       [
+        654,
+        464
+       ]
+      ]
+     },
+     {
+      "estado": "farois",
+      "angulo": 2,
+      "lateral": false,
+      "folha_xywh": [
+       654,
+       880,
+       30,
+       20
+      ],
+      "quadro_xy": [
+       [
+        798,
+        464
+       ],
+       [
+        924,
+        464
+       ],
+       [
+        1050,
+        464
+       ]
+      ]
+     },
+     {
+      "estado": "farois",
+      "angulo": 3,
+      "lateral": false,
+      "folha_xywh": [
+       748,
+       880,
+       28,
+       20
+      ],
+      "quadro_xy": [
+       [
+        6,
+        550
+       ],
+       [
+        124,
+        550
+       ],
+       [
+        242,
+        550
+       ]
+      ]
+     },
+     {
+      "estado": "farois",
+      "angulo": 3,
+      "lateral": false,
+      "folha_xywh": [
+       885,
+       880,
+       29,
+       20
+      ],
+      "quadro_xy": [
+       [
+        378,
+        550
+       ],
+       [
+        500,
+        550
+       ],
+       [
+        622,
+        550
+       ]
+      ]
+     },
+     {
+      "estado": "farois",
+      "angulo": 4,
+      "lateral": false,
+      "folha_xywh": [
+       969,
+       880,
+       28,
+       20
+      ],
+      "quadro_xy": [
+       [
+        762,
+        550
+       ],
+       [
+        880,
+        550
+       ],
+       [
+        998,
+        550
+       ]
+      ]
+     },
+     {
+      "estado": "nitro",
+      "angulo": 1,
+      "lateral": false,
+      "folha_xywh": [
+       293,
+       959,
+       29,
+       16
+      ],
+      "quadro_xy": [
+       [
+        1134,
+        550
+       ],
+       [
+        1256,
+        550
+       ],
+       [
+        1378,
+        550
+       ]
+      ]
+     },
+     {
+      "estado": "nitro",
+      "angulo": 1,
+      "lateral": false,
+      "folha_xywh": [
+       428,
+       959,
+       29,
+       16
+      ],
+      "quadro_xy": [
+       [
+        6,
+        636
+       ],
+       [
+        128,
+        636
+       ],
+       [
+        250,
+        636
+       ]
+      ]
+     },
+     {
+      "estado": "nitro",
+      "angulo": 2,
+      "lateral": false,
+      "folha_xywh": [
+       520,
+       959,
+       29,
+       16
+      ],
+      "quadro_xy": [
+       [
+        390,
+        636
+       ],
+       [
+        512,
+        636
+       ],
+       [
+        634,
+        636
+       ]
+      ]
+     },
+     {
+      "estado": "nitro",
+      "angulo": 2,
+      "lateral": false,
+      "folha_xywh": [
+       654,
+       959,
+       30,
+       16
+      ],
+      "quadro_xy": [
+       [
+        774,
+        636
+       ],
+       [
+        900,
+        636
+       ],
+       [
+        1026,
+        636
+       ]
+      ]
+     },
+     {
+      "estado": "nitro",
+      "angulo": 3,
+      "lateral": false,
+      "folha_xywh": [
+       748,
+       959,
+       29,
+       16
+      ],
+      "quadro_xy": [
+       [
+        1170,
+        636
+       ],
+       [
+        1292,
+        636
+       ],
+       [
+        1414,
+        636
+       ]
+      ]
+     },
+     {
+      "estado": "nitro",
+      "angulo": 3,
+      "lateral": false,
+      "folha_xywh": [
+       884,
+       959,
+       30,
+       16
+      ],
+      "quadro_xy": [
+       [
+        6,
+        706
+       ],
+       [
+        132,
+        706
+       ],
+       [
+        258,
+        706
+       ]
+      ]
+     },
+     {
+      "estado": "nitro",
+      "angulo": 4,
+      "lateral": false,
+      "folha_xywh": [
+       976,
+       958,
+       21,
+       14
+      ],
+      "quadro_xy": [
+       [
+        402,
+        706
+       ],
+       [
+        492,
+        706
+       ],
+       [
+        582,
+        706
+       ]
+      ]
+     }
+    ]
+   },
+   "laterais": {
+    "escala": 3,
+    "ladrilhos": [
+     {
+      "estado": "nitro",
+      "angulo": 0,
+      "lateral": true,
+      "folha_xywh": [
+       85,
+       928,
+       32,
+       51
+      ],
+      "quadro_xy": [
+       [
+        6,
+        34
+       ],
+       [
+        108,
+        34
+       ],
+       [
+        210,
+        34
+       ]
+      ]
+     },
+     {
+      "estado": "nitro",
+      "angulo": 4,
+      "lateral": true,
+      "folha_xywh": [
+       1086,
+       928,
+       32,
+       51
+      ],
+      "quadro_xy": [
+       [
+        330,
+        34
+       ],
+       [
+        432,
+        34
+       ],
+       [
+        534,
+        34
+       ]
+      ]
+     },
+     {
+      "estado": "normal",
+      "angulo": 0,
+      "lateral": true,
+      "folha_xywh": [
+       88,
+       702,
+       32,
+       50
+      ],
+      "quadro_xy": [
+       [
+        654,
+        34
+       ],
+       [
+        756,
+        34
+       ],
+       [
+        858,
+        34
+       ]
+      ]
+     },
+     {
+      "estado": "normal",
+      "angulo": 4,
+      "lateral": true,
+      "folha_xywh": [
+       1082,
+       702,
+       32,
+       50
+      ],
+      "quadro_xy": [
+       [
+        978,
+        34
+       ],
+       [
+        1080,
+        34
+       ],
+       [
+        1182,
+        34
+       ]
+      ]
+     },
+     {
+      "estado": "freando",
+      "angulo": 0,
+      "lateral": true,
+      "folha_xywh": [
+       88,
+       776,
+       32,
+       50
+      ],
+      "quadro_xy": [
+       [
+        6,
+        193
+       ],
+       [
+        108,
+        193
+       ],
+       [
+        210,
+        193
+       ]
+      ]
+     },
+     {
+      "estado": "freando",
+      "angulo": 4,
+      "lateral": true,
+      "folha_xywh": [
+       1082,
+       776,
+       32,
+       50
+      ],
+      "quadro_xy": [
+       [
+        330,
+        193
+       ],
+       [
+        432,
+        193
+       ],
+       [
+        534,
+        193
+       ]
+      ]
+     },
+     {
+      "estado": "farois",
+      "angulo": 0,
+      "lateral": true,
+      "folha_xywh": [
+       89,
+       850,
+       32,
+       50
+      ],
+      "quadro_xy": [
+       [
+        654,
+        193
+       ],
+       [
+        756,
+        193
+       ],
+       [
+        858,
+        193
+       ]
+      ]
+     },
+     {
+      "estado": "farois",
+      "angulo": 4,
+      "lateral": true,
+      "folha_xywh": [
+       1081,
+       850,
+       32,
+       50
+      ],
+      "quadro_xy": [
+       [
+        978,
+        193
+       ],
+       [
+        1080,
+        193
+       ],
+       [
+        1182,
+        193
+       ]
+      ]
+     },
+     {
+      "estado": "freando",
+      "angulo": 0,
+      "lateral": true,
+      "folha_xywh": [
+       56,
+       774,
+       22,
+       45
+      ],
+      "quadro_xy": [
+       [
+        1302,
+        193
+       ],
+       [
+        1374,
+        193
+       ],
+       [
+        1446,
+        193
+       ]
+      ]
+     },
+     {
+      "estado": "freando",
+      "angulo": 4,
+      "lateral": true,
+      "folha_xywh": [
+       1124,
+       774,
+       22,
+       45
+      ],
+      "quadro_xy": [
+       [
+        6,
+        349
+       ],
+       [
+        78,
+        349
+       ],
+       [
+        150,
+        349
+       ]
+      ]
+     },
+     {
+      "estado": "farois",
+      "angulo": 4,
+      "lateral": true,
+      "folha_xywh": [
+       1123,
+       848,
+       22,
+       45
+      ],
+      "quadro_xy": [
+       [
+        240,
+        349
+       ],
+       [
+        312,
+        349
+       ],
+       [
+        384,
+        349
+       ]
+      ]
+     },
+     {
+      "estado": "farois",
+      "angulo": 0,
+      "lateral": true,
+      "folha_xywh": [
+       57,
+       849,
+       22,
+       44
+      ],
+      "quadro_xy": [
+       [
+        474,
+        349
+       ],
+       [
+        546,
+        349
+       ],
+       [
+        618,
+        349
+       ]
+      ]
+     },
+     {
+      "estado": "nitro",
+      "angulo": 0,
+      "lateral": true,
+      "folha_xywh": [
+       53,
+       926,
+       22,
+       42
+      ],
+      "quadro_xy": [
+       [
+        708,
+        349
+       ],
+       [
+        780,
+        349
+       ],
+       [
+        852,
+        349
+       ]
+      ]
+     },
+     {
+      "estado": "normal",
+      "angulo": 0,
+      "lateral": true,
+      "folha_xywh": [
+       56,
+       700,
+       22,
+       41
+      ],
+      "quadro_xy": [
+       [
+        942,
+        349
+       ],
+       [
+        1014,
+        349
+       ],
+       [
+        1086,
+        349
+       ]
+      ]
+     },
+     {
+      "estado": "normal",
+      "angulo": 4,
+      "lateral": true,
+      "folha_xywh": [
+       1124,
+       700,
+       22,
+       41
+      ],
+      "quadro_xy": [
+       [
+        1176,
+        349
+       ],
+       [
+        1248,
+        349
+       ],
+       [
+        1320,
+        349
+       ]
+      ]
+     },
+     {
+      "estado": "nitro",
+      "angulo": 4,
+      "lateral": true,
+      "folha_xywh": [
+       1128,
+       926,
+       22,
+       41
+      ],
+      "quadro_xy": [
+       [
+        6,
+        490
+       ],
+       [
+        78,
+        490
+       ],
+       [
+        150,
+        490
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "azul": {
+   "traseiros": {
+    "escala": 4,
+    "ladrilhos": [
+     {
+      "estado": "normal",
+      "angulo": 0,
+      "lateral": false,
+      "folha_xywh": [
+       200,
+       1054,
+       30,
+       20
+      ],
+      "quadro_xy": [
+       [
+        6,
+        34
+       ],
+       [
+        132,
+        34
+       ],
+       [
+        258,
+        34
+       ]
+      ]
+     },
+     {
+      "estado": "normal",
+      "angulo": 1,
+      "lateral": false,
+      "folha_xywh": [
+       296,
+       1054,
+       28,
+       20
+      ],
+      "quadro_xy": [
+       [
+        402,
+        34
+       ],
+       [
+        520,
+        34
+       ],
+       [
+        638,
+        34
+       ]
+      ]
+     },
+     {
+      "estado": "normal",
+      "angulo": 1,
+      "lateral": false,
+      "folha_xywh": [
+       423,
+       1054,
+       28,
+       20
+      ],
+      "quadro_xy": [
+       [
+        774,
+        34
+       ],
+       [
+        892,
+        34
+       ],
+       [
+        1010,
+        34
+       ]
+      ]
+     },
+     {
+      "estado": "normal",
+      "angulo": 2,
+      "lateral": false,
+      "folha_xywh": [
+       524,
+       1054,
+       28,
+       20
+      ],
+      "quadro_xy": [
+       [
+        1146,
+        34
+       ],
+       [
+        1264,
+        34
+       ],
+       [
+        1382,
+        34
+       ]
+      ]
+     },
+     {
+      "estado": "normal",
+      "angulo": 2,
+      "lateral": false,
+      "folha_xywh": [
+       650,
+       1054,
+       27,
+       20
+      ],
+      "quadro_xy": [
+       [
+        6,
+        120
+       ],
+       [
+        120,
+        120
+       ],
+       [
+        234,
+        120
+       ]
+      ]
+     },
+     {
+      "estado": "normal",
+      "angulo": 3,
+      "lateral": false,
+      "folha_xywh": [
+       753,
+       1054,
+       28,
+       20
+      ],
+      "quadro_xy": [
+       [
+        366,
+        120
+       ],
+       [
+        484,
+        120
+       ],
+       [
+        602,
+        120
+       ]
+      ]
+     },
+     {
+      "estado": "normal",
+      "angulo": 3,
+      "lateral": false,
+      "folha_xywh": [
+       880,
+       1054,
+       28,
+       20
+      ],
+      "quadro_xy": [
+       [
+        738,
+        120
+       ],
+       [
+        856,
+        120
+       ],
+       [
+        974,
+        120
+       ]
+      ]
+     },
+     {
+      "estado": "normal",
+      "angulo": 4,
+      "lateral": false,
+      "folha_xywh": [
+       976,
+       1054,
+       28,
+       20
+      ],
+      "quadro_xy": [
+       [
+        1110,
+        120
+       ],
+       [
+        1228,
+        120
+       ],
+       [
+        1346,
+        120
+       ]
+      ]
+     },
+     {
+      "estado": "freando",
+      "angulo": 0,
+      "lateral": false,
+      "folha_xywh": [
+       200,
+       1129,
+       29,
+       20
+      ],
+      "quadro_xy": [
+       [
+        6,
+        206
+       ],
+       [
+        128,
+        206
+       ],
+       [
+        250,
+        206
+       ]
+      ]
+     },
+     {
+      "estado": "freando",
+      "angulo": 1,
+      "lateral": false,
+      "folha_xywh": [
+       295,
+       1129,
+       28,
+       20
+      ],
+      "quadro_xy": [
+       [
+        390,
+        206
+       ],
+       [
+        508,
+        206
+       ],
+       [
+        626,
+        206
+       ]
+      ]
+     },
+     {
+      "estado": "freando",
+      "angulo": 1,
+      "lateral": false,
+      "folha_xywh": [
+       423,
+       1129,
+       29,
+       20
+      ],
+      "quadro_xy": [
+       [
+        762,
+        206
+       ],
+       [
+        884,
+        206
+       ],
+       [
+        1006,
+        206
+       ]
+      ]
+     },
+     {
+      "estado": "freando",
+      "angulo": 2,
+      "lateral": false,
+      "folha_xywh": [
+       522,
+       1129,
+       30,
+       20
+      ],
+      "quadro_xy": [
+       [
+        1146,
+        206
+       ],
+       [
+        1272,
+        206
+       ],
+       [
+        1398,
+        206
+       ]
+      ]
+     },
+     {
+      "estado": "freando",
+      "angulo": 2,
+      "lateral": false,
+      "folha_xywh": [
+       650,
+       1129,
+       29,
+       20
+      ],
+      "quadro_xy": [
+       [
+        6,
+        292
+       ],
+       [
+        128,
+        292
+       ],
+       [
+        250,
+        292
+       ]
+      ]
+     },
+     {
+      "estado": "freando",
+      "angulo": 3,
+      "lateral": false,
+      "folha_xywh": [
+       753,
+       1129,
+       28,
+       20
+      ],
+      "quadro_xy": [
+       [
+        390,
+        292
+       ],
+       [
+        508,
+        292
+       ],
+       [
+        626,
+        292
+       ]
+      ]
+     },
+     {
+      "estado": "freando",
+      "angulo": 3,
+      "lateral": false,
+      "folha_xywh": [
+       882,
+       1129,
+       28,
+       20
+      ],
+      "quadro_xy": [
+       [
+        762,
+        292
+       ],
+       [
+        880,
+        292
+       ],
+       [
+        998,
+        292
+       ]
+      ]
+     },
+     {
+      "estado": "freando",
+      "angulo": 4,
+      "lateral": false,
+      "folha_xywh": [
+       976,
+       1129,
+       28,
+       20
+      ],
+      "quadro_xy": [
+       [
+        1134,
+        292
+       ],
+       [
+        1252,
+        292
+       ],
+       [
+        1370,
+        292
+       ]
+      ]
+     },
+     {
+      "estado": "farois",
+      "angulo": 0,
+      "lateral": false,
+      "folha_xywh": [
+       202,
+       1204,
+       30,
+       20
+      ],
+      "quadro_xy": [
+       [
+        6,
+        378
+       ],
+       [
+        132,
+        378
+       ],
+       [
+        258,
+        378
+       ]
+      ]
+     },
+     {
+      "estado": "farois",
+      "angulo": 1,
+      "lateral": false,
+      "folha_xywh": [
+       292,
+       1204,
+       29,
+       20
+      ],
+      "quadro_xy": [
+       [
+        402,
+        378
+       ],
+       [
+        524,
+        378
+       ],
+       [
+        646,
+        378
+       ]
+      ]
+     },
+     {
+      "estado": "farois",
+      "angulo": 1,
+      "lateral": false,
+      "folha_xywh": [
+       426,
+       1204,
+       29,
+       20
+      ],
+      "quadro_xy": [
+       [
+        786,
+        378
+       ],
+       [
+        908,
+        378
+       ],
+       [
+        1030,
+        378
+       ]
+      ]
+     },
+     {
+      "estado": "farois",
+      "angulo": 2,
+      "lateral": false,
+      "folha_xywh": [
+       520,
+       1204,
+       29,
+       20
+      ],
+      "quadro_xy": [
+       [
+        1170,
+        378
+       ],
+       [
+        1292,
+        378
+       ],
+       [
+        1414,
+        378
+       ]
+      ]
+     },
+     {
+      "estado": "farois",
+      "angulo": 2,
+      "lateral": false,
+      "folha_xywh": [
+       654,
+       1204,
+       29,
+       20
+      ],
+      "quadro_xy": [
+       [
+        6,
+        464
+       ],
+       [
+        128,
+        464
+       ],
+       [
+        250,
+        464
+       ]
+      ]
+     },
+     {
+      "estado": "farois",
+      "angulo": 3,
+      "lateral": false,
+      "folha_xywh": [
+       750,
+       1204,
+       29,
+       20
+      ],
+      "quadro_xy": [
+       [
+        390,
+        464
+       ],
+       [
+        512,
+        464
+       ],
+       [
+        634,
+        464
+       ]
+      ]
+     },
+     {
+      "estado": "farois",
+      "angulo": 3,
+      "lateral": false,
+      "folha_xywh": [
+       886,
+       1204,
+       29,
+       20
+      ],
+      "quadro_xy": [
+       [
+        774,
+        464
+       ],
+       [
+        896,
+        464
+       ],
+       [
+        1018,
+        464
+       ]
+      ]
+     },
+     {
+      "estado": "farois",
+      "angulo": 4,
+      "lateral": false,
+      "folha_xywh": [
+       973,
+       1204,
+       30,
+       20
+      ],
+      "quadro_xy": [
+       [
+        1158,
+        464
+       ],
+       [
+        1284,
+        464
+       ],
+       [
+        1410,
+        464
+       ]
+      ]
+     },
+     {
+      "estado": "nitro",
+      "angulo": 1,
+      "lateral": false,
+      "folha_xywh": [
+       293,
+       1285,
+       29,
+       16
+      ],
+      "quadro_xy": [
+       [
+        6,
+        550
+       ],
+       [
+        128,
+        550
+       ],
+       [
+        250,
+        550
+       ]
+      ]
+     },
+     {
+      "estado": "nitro",
+      "angulo": 1,
+      "lateral": false,
+      "folha_xywh": [
+       426,
+       1285,
+       29,
+       16
+      ],
+      "quadro_xy": [
+       [
+        390,
+        550
+       ],
+       [
+        512,
+        550
+       ],
+       [
+        634,
+        550
+       ]
+      ]
+     },
+     {
+      "estado": "nitro",
+      "angulo": 2,
+      "lateral": false,
+      "folha_xywh": [
+       520,
+       1285,
+       30,
+       16
+      ],
+      "quadro_xy": [
+       [
+        774,
+        550
+       ],
+       [
+        900,
+        550
+       ],
+       [
+        1026,
+        550
+       ]
+      ]
+     },
+     {
+      "estado": "nitro",
+      "angulo": 2,
+      "lateral": false,
+      "folha_xywh": [
+       654,
+       1285,
+       28,
+       16
+      ],
+      "quadro_xy": [
+       [
+        1170,
+        550
+       ],
+       [
+        1288,
+        550
+       ],
+       [
+        1406,
+        550
+       ]
+      ]
+     },
+     {
+      "estado": "nitro",
+      "angulo": 3,
+      "lateral": false,
+      "folha_xywh": [
+       750,
+       1285,
+       30,
+       16
+      ],
+      "quadro_xy": [
+       [
+        6,
+        620
+       ],
+       [
+        132,
+        620
+       ],
+       [
+        258,
+        620
+       ]
+      ]
+     },
+     {
+      "estado": "nitro",
+      "angulo": 3,
+      "lateral": false,
+      "folha_xywh": [
+       885,
+       1285,
+       29,
+       16
+      ],
+      "quadro_xy": [
+       [
+        402,
+        620
+       ],
+       [
+        524,
+        620
+       ],
+       [
+        646,
+        620
+       ]
+      ]
+     },
+     {
+      "estado": "nitro",
+      "angulo": 0,
+      "lateral": false,
+      "folha_xywh": [
+       202,
+       1283,
+       22,
+       14
+      ],
+      "quadro_xy": [
+       [
+        786,
+        620
+       ],
+       [
+        880,
+        620
+       ],
+       [
+        974,
+        620
+       ]
+      ]
+     },
+     {
+      "estado": "nitro",
+      "angulo": 4,
+      "lateral": false,
+      "folha_xywh": [
+       980,
+       1284,
+       21,
+       13
+      ],
+      "quadro_xy": [
+       [
+        1086,
+        620
+       ],
+       [
+        1176,
+        620
+       ],
+       [
+        1266,
+        620
+       ]
+      ]
+     }
+    ]
+   },
+   "laterais": {
+    "escala": 3,
+    "ladrilhos": [
+     {
+      "estado": "nitro",
+      "angulo": 0,
+      "lateral": true,
+      "folha_xywh": [
+       83,
+       1253,
+       32,
+       52
+      ],
+      "quadro_xy": [
+       [
+        6,
+        34
+       ],
+       [
+        108,
+        34
+       ],
+       [
+        210,
+        34
+       ]
+      ]
+     },
+     {
+      "estado": "nitro",
+      "angulo": 4,
+      "lateral": true,
+      "folha_xywh": [
+       1090,
+       1254,
+       32,
+       51
+      ],
+      "quadro_xy": [
+       [
+        330,
+        34
+       ],
+       [
+        432,
+        34
+       ],
+       [
+        534,
+        34
+       ]
+      ]
+     },
+     {
+      "estado": "normal",
+      "angulo": 0,
+      "lateral": true,
+      "folha_xywh": [
+       87,
+       1024,
+       32,
+       50
+      ],
+      "quadro_xy": [
+       [
+        654,
+        34
+       ],
+       [
+        756,
+        34
+       ],
+       [
+        858,
+        34
+       ]
+      ]
+     },
+     {
+      "estado": "normal",
+      "angulo": 4,
+      "lateral": true,
+      "folha_xywh": [
+       1085,
+       1024,
+       32,
+       50
+      ],
+      "quadro_xy": [
+       [
+        978,
+        34
+       ],
+       [
+        1080,
+        34
+       ],
+       [
+        1182,
+        34
+       ]
+      ]
+     },
+     {
+      "estado": "freando",
+      "angulo": 0,
+      "lateral": true,
+      "folha_xywh": [
+       88,
+       1099,
+       32,
+       50
+      ],
+      "quadro_xy": [
+       [
+        6,
+        196
+       ],
+       [
+        108,
+        196
+       ],
+       [
+        210,
+        196
+       ]
+      ]
+     },
+     {
+      "estado": "freando",
+      "angulo": 4,
+      "lateral": true,
+      "folha_xywh": [
+       1085,
+       1099,
+       32,
+       50
+      ],
+      "quadro_xy": [
+       [
+        330,
+        196
+       ],
+       [
+        432,
+        196
+       ],
+       [
+        534,
+        196
+       ]
+      ]
+     },
+     {
+      "estado": "farois",
+      "angulo": 0,
+      "lateral": true,
+      "folha_xywh": [
+       87,
+       1174,
+       32,
+       50
+      ],
+      "quadro_xy": [
+       [
+        654,
+        196
+       ],
+       [
+        756,
+        196
+       ],
+       [
+        858,
+        196
+       ]
+      ]
+     },
+     {
+      "estado": "farois",
+      "angulo": 4,
+      "lateral": true,
+      "folha_xywh": [
+       1085,
+       1174,
+       32,
+       50
+      ],
+      "quadro_xy": [
+       [
+        978,
+        196
+       ],
+       [
+        1080,
+        196
+       ],
+       [
+        1182,
+        196
+       ]
+      ]
+     },
+     {
+      "estado": "freando",
+      "angulo": 0,
+      "lateral": true,
+      "folha_xywh": [
+       56,
+       1097,
+       22,
+       45
+      ],
+      "quadro_xy": [
+       [
+        1302,
+        196
+       ],
+       [
+        1374,
+        196
+       ],
+       [
+        1446,
+        196
+       ]
+      ]
+     },
+     {
+      "estado": "freando",
+      "angulo": 4,
+      "lateral": true,
+      "folha_xywh": [
+       1127,
+       1097,
+       22,
+       45
+      ],
+      "quadro_xy": [
+       [
+        6,
+        352
+       ],
+       [
+        78,
+        352
+       ],
+       [
+        150,
+        352
+       ]
+      ]
+     },
+     {
+      "estado": "farois",
+      "angulo": 4,
+      "lateral": true,
+      "folha_xywh": [
+       1127,
+       1172,
+       22,
+       45
+      ],
+      "quadro_xy": [
+       [
+        240,
+        352
+       ],
+       [
+        312,
+        352
+       ],
+       [
+        384,
+        352
+       ]
+      ]
+     },
+     {
+      "estado": "normal",
+      "angulo": 0,
+      "lateral": true,
+      "folha_xywh": [
+       55,
+       1022,
+       22,
+       43
+      ],
+      "quadro_xy": [
+       [
+        474,
+        352
+       ],
+       [
+        546,
+        352
+       ],
+       [
+        618,
+        352
+       ]
+      ]
+     },
+     {
+      "estado": "normal",
+      "angulo": 4,
+      "lateral": true,
+      "folha_xywh": [
+       1127,
+       1022,
+       22,
+       43
+      ],
+      "quadro_xy": [
+       [
+        708,
+        352
+       ],
+       [
+        780,
+        352
+       ],
+       [
+        852,
+        352
+       ]
+      ]
+     },
+     {
+      "estado": "farois",
+      "angulo": 0,
+      "lateral": true,
+      "folha_xywh": [
+       55,
+       1174,
+       22,
+       43
+      ],
+      "quadro_xy": [
+       [
+        942,
+        352
+       ],
+       [
+        1014,
+        352
+       ],
+       [
+        1086,
+        352
+       ]
+      ]
+     },
+     {
+      "estado": "nitro",
+      "angulo": 0,
+      "lateral": true,
+      "folha_xywh": [
+       51,
+       1251,
+       22,
+       43
+      ],
+      "quadro_xy": [
+       [
+        1176,
+        352
+       ],
+       [
+        1248,
+        352
+       ],
+       [
+        1320,
+        352
+       ]
+      ]
+     },
+     {
+      "estado": "nitro",
+      "angulo": 4,
+      "lateral": true,
+      "folha_xywh": [
+       1132,
+       1252,
+       22,
+       41
+      ],
+      "quadro_xy": [
+       [
+        6,
+        493
+       ],
+       [
+        78,
+        493
+       ],
+       [
+        150,
+        493
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ }
+}
