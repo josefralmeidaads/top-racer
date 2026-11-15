@@ -1,0 +1,100 @@
+{
+ "fonte": "climas_pit_stop_referencia.png",
+ "metodo": [
+  "(climas_pit_stop_referencia.png): em cada cena, os mesmos objetos (bomba, garrafas, armário,",
+  "monitor, caixote) aparecem pintados sob a luz daquele clima. Fator por canal = média da cena /",
+  "média da cena de dia (árido), nos pixels desses objetos, depois de alinhar a cena com a de dia",
+  "(deslocamento de até ±4 px que melhor casa as bordas). Os arquivos das peças ficam intactos:",
+  "o jogo só multiplica a cor ao desenhar (modulate)."
+ ],
+ "climas": {
+  "arido": {
+   "fator_rgb": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "alinhamento_dy_dx": [
+    0,
+    0
+   ]
+  },
+  "tarde": {
+   "fator_rgb": [
+    0.92,
+    0.813,
+    0.841
+   ],
+   "alinhamento_dy_dx": [
+    0,
+    1
+   ]
+  },
+  "noite": {
+   "fator_rgb": [
+    0.697,
+    0.774,
+    0.946
+   ],
+   "alinhamento_dy_dx": [
+    0,
+    1
+   ]
+  },
+  "escuro": {
+   "fator_rgb": [
+    0.655,
+    0.723,
+    0.954
+   ],
+   "alinhamento_dy_dx": [
+    0,
+    0
+   ]
+  },
+  "chuva": {
+   "fator_rgb": [
+    0.72,
+    0.868,
+    1.022
+   ],
+   "alinhamento_dy_dx": [
+    0,
+    0
+   ]
+  },
+  "tempestade": {
+   "fator_rgb": [
+    0.762,
+    0.802,
+    0.989
+   ],
+   "alinhamento_dy_dx": [
+    0,
+    0
+   ]
+  },
+  "gelo": {
+   "fator_rgb": [
+    0.902,
+    1.124,
+    1.31
+   ],
+   "alinhamento_dy_dx": [
+    0,
+    0
+   ]
+  },
+  "gelo_noite": {
+   "fator_rgb": [
+    0.744,
+    0.944,
+    1.249
+   ],
+   "alinhamento_dy_dx": [
+    0,
+    0
+   ]
+  }
+ }
+}

@@ -130,3 +130,19 @@ func test_sem_recarga_o_mecanico_do_nitro_fica_na_mesa() -> void:
 	assert_eq(e.actors[&"nitro"].pos, PitCrew.NITRO_WAIT)
 	assert_false(e.items.bottle_new.visible)
 	assert_false(e.items.bottle_old.visible)
+
+
+func test_pontos_de_espera_configuraveis_movem_o_frentista_e_o_do_nitro() -> void:
+	# pit HD (experimento): bomba e mesa ficam onde o painel as pinta; só os pontos de espera
+	# mudam, os tempos da coreografia continuam os mesmos
+	var outro := PitCrew.new(crew.half, crew.wheels, true, Vector2(60, 50))
+	outro.fueler_wait = Vector2(2, 51)
+	outro.nitro_wait = Vector2(58, 51)
+	var e := outro.state(-1.0, -1.0)
+	assert_eq(e.actors[&"fueler"].pos, Vector2(2, 51))
+	assert_eq(e.actors[&"nitro"].pos, Vector2(58, 51))
+	var fim := outro.state(10.0, 5.0)
+	assert_eq(fim.actors[&"fueler"].pos, Vector2(2, 51), "o frentista volta para o ponto dele")
+	assert_eq(fim.actors[&"nitro"].pos, Vector2(58, 51), "o do nitro volta para o ponto dele")
+	assert_eq(crew.fueler_wait, PitCrew.FUELER_WAIT, "padrão = o pit atual")
+	assert_eq(crew.nitro_wait, PitCrew.NITRO_WAIT)

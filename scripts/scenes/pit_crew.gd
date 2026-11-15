@@ -54,6 +54,10 @@ var wheels := PackedVector2Array([Vector2(-20, -13), Vector2(-20, 13), Vector2(1
 ## O carro vai recarregar o nitro nesta parada, e de qual lugar da mesa sai a garrafa.
 var swap_nitro := true
 var slot := Vector2(-74, 47)
+## Onde o frentista e o mecânico do nitro esperam (padrão: o pit atual; o pit HD do experimento
+## os põe junto da bomba e da mesa pintadas no painel). Os tempos não mudam.
+var fueler_wait := FUELER_WAIT
+var nitro_wait := NITRO_WAIT
 
 
 func _init(car_half: Vector2 = Vector2(30, 20), wheel_centers: PackedVector2Array = PackedVector2Array(),
@@ -172,26 +176,26 @@ func _tracks(swapped: bool) -> Dictionary:
 	var fk := Vector2(filler().x, half.y + ROW_GAP)
 	out[&"fueler"] = {
 		work = [
-			_key(0.0, FUELER_WAIT, Pose.HOSE, UP),
+			_key(0.0, fueler_wait, Pose.HOSE, UP),
 			_key(0.40, fk, CARRY_WALK),
 			_key(0.70, fk, Pose.HOSE, UP),
 		],
 		leave = [
 			_key(0.0, fk, Pose.HOSE, UP),
 			_key(0.15, fk, Pose.HOSE, UP),
-			_key(0.50, FUELER_WAIT, CARRY_WALK),
-			_key(0.60, FUELER_WAIT, Pose.HOSE, UP),
+			_key(0.50, fueler_wait, CARRY_WALK),
+			_key(0.60, fueler_wait, Pose.HOSE, UP),
 		],
 	}
 	var nk := Vector2(-half.x - 12.0, 0.0)
 	var nv := Vector2(-half.x - 28.0, 20.0)
 	if not swap_nitro:
-		out[&"nitro"] = {work = [_key(0.0, NITRO_WAIT, Pose.IDLE, UP)], leave = [_key(0.0, NITRO_WAIT, Pose.IDLE, UP)]}
+		out[&"nitro"] = {work = [_key(0.0, nitro_wait, Pose.IDLE, UP)], leave = [_key(0.0, nitro_wait, Pose.IDLE, UP)]}
 		return out
 	out[&"nitro"] = {
 		work = [
-			_key(0.0, NITRO_WAIT, Pose.IDLE, LEFT),
-			_key(0.15, NITRO_WAIT, Pose.CARRY, LEFT),
+			_key(0.0, nitro_wait, Pose.IDLE, LEFT),
+			_key(0.15, nitro_wait, Pose.CARRY, LEFT),
 			_key(0.45, nv, CARRY_WALK),
 			_key(0.70, nk, CARRY_WALK),
 			_key(0.85, nk, Pose.CARRY, UP),
@@ -205,9 +209,9 @@ func _tracks(swapped: bool) -> Dictionary:
 		leave = [
 			_key(0.0, nk, Pose.CARRY, RIGHT),
 			_key(0.25, nv, CARRY_WALK),
-			_key(0.55, NITRO_WAIT, CARRY_WALK),
-			_key(0.70, NITRO_WAIT, Pose.CARRY, LEFT),
-			_key(0.80, NITRO_WAIT, Pose.IDLE, UP),
+			_key(0.55, nitro_wait, CARRY_WALK),
+			_key(0.70, nitro_wait, Pose.CARRY, LEFT),
+			_key(0.80, nitro_wait, Pose.IDLE, UP),
 		],
 	}
 	return out

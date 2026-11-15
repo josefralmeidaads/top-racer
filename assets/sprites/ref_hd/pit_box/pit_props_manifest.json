@@ -1,0 +1,180 @@
+{
+ "fonte": "pit_stop_conceito_referencia.png",
+ "escala_jogo": 1.5,
+ "pecas": [
+  {
+   "arquivo": "box_bomba.png",
+   "origem_no_painel": [
+    406,
+    471,
+    65,
+    117
+   ],
+   "escala": 1.5,
+   "tamanho_no_jogo": [
+    98,
+    176
+   ],
+   "pixels_opacos_1x": 6215,
+   "pixels_completados": 0
+  },
+  {
+   "arquivo": "box_mesa_vazia.png",
+   "origem_no_painel": [
+    570,
+    555,
+    98,
+    37
+   ],
+   "escala": 1.5,
+   "tamanho_no_jogo": [
+    147,
+    56
+   ],
+   "pixels_opacos_1x": 3065,
+   "pixels_completados": 1256
+  },
+  {
+   "arquivo": "box_garrafa_esq.png",
+   "origem_no_painel": [
+    583,
+    499,
+    37,
+    74
+   ],
+   "escala": 1.5,
+   "tamanho_no_jogo": [
+    56,
+    111
+   ],
+   "pixels_opacos_1x": 2450
+  },
+  {
+   "arquivo": "box_garrafa_dir.png",
+   "origem_no_painel": [
+    620,
+    499,
+    37,
+    74
+   ],
+   "escala": 1.5,
+   "tamanho_no_jogo": [
+    56,
+    111
+   ],
+   "pixels_opacos_1x": 2372
+  },
+  {
+   "arquivo": "box_pilha_esq_5.png",
+   "origem_no_painel": [
+    12,
+    500,
+    112,
+    92
+   ],
+   "escala": 1.5,
+   "tamanho_no_jogo": [
+    168,
+    138
+   ],
+   "pixels_opacos_1x": 6972,
+   "degrau_px": 24,
+   "pneus": 5,
+   "pixels_vindos_de_outra_linha": 0
+  },
+  {
+   "arquivo": "box_pilha_esq_4.png",
+   "origem_no_painel": [
+    12,
+    524,
+    112,
+    68
+   ],
+   "escala": 1.5,
+   "tamanho_no_jogo": [
+    168,
+    102
+   ],
+   "pixels_opacos_1x": 5954,
+   "degrau_px": 24,
+   "pneus": 4,
+   "pixels_vindos_de_outra_linha": 1442
+  },
+  {
+   "arquivo": "box_pilha_esq_3.png",
+   "origem_no_painel": [
+    12,
+    525,
+    112,
+    67
+   ],
+   "escala": 1.5,
+   "tamanho_no_jogo": [
+    168,
+    100
+   ],
+   "pixels_opacos_1x": 4551,
+   "degrau_px": 24,
+   "pneus": 3,
+   "pixels_vindos_de_outra_linha": 1604
+  },
+  {
+   "arquivo": "box_pilha_dir_5.png",
+   "origem_no_painel": [
+    751,
+    501,
+    101,
+    91
+   ],
+   "escala": 1.5,
+   "tamanho_no_jogo": [
+    152,
+    136
+   ],
+   "pixels_opacos_1x": 7281,
+   "degrau_px": 23,
+   "pneus": 5,
+   "pixels_vindos_de_outra_linha": 0
+  },
+  {
+   "arquivo": "box_pilha_dir_4.png",
+   "origem_no_painel": [
+    751,
+    515,
+    101,
+    77
+   ],
+   "escala": 1.5,
+   "tamanho_no_jogo": [
+    152,
+    116
+   ],
+   "pixels_opacos_1x": 6225,
+   "degrau_px": 23,
+   "pneus": 4,
+   "pixels_vindos_de_outra_linha": 1382
+  },
+  {
+   "arquivo": "box_pilha_dir_3.png",
+   "origem_no_painel": [
+    751,
+    515,
+    101,
+    77
+   ],
+   "escala": 1.5,
+   "tamanho_no_jogo": [
+    152,
+    116
+   ],
+   "pixels_opacos_1x": 5009,
+   "degrau_px": 23,
+   "pneus": 3,
+   "pixels_vindos_de_outra_linha": 1500
+  }
+ ],
+ "prova_mesa": {
+  "pixels_da_peca": 6691,
+  "fora_de_mesa_e_garrafas": 60
+ }
+}
