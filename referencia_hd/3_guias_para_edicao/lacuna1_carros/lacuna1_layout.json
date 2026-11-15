@@ -1,0 +1,76 @@
+{
+ "canvas": [
+  1536,
+  1024
+ ],
+ "guias": {
+  "lacuna1_vermelho_branco": {
+   "carros": [
+    "vermelho",
+    "branco"
+   ],
+   "blocos": [
+    {
+     "folha_y": [
+      2,
+      335
+     ],
+     "quadro_xy": [
+      168,
+      161
+     ]
+    },
+    {
+     "folha_y": [
+      334,
+      663
+     ],
+     "quadro_xy": [
+      168,
+      534
+     ]
+    }
+   ],
+   "px_mascara": {
+    "pneus": 45458,
+    "sujo": 126499,
+    "farois": 48543,
+    "inclinacao": 530039
+   }
+  },
+  "lacuna1_roxo_azul": {
+   "carros": [
+    "roxo",
+    "azul"
+   ],
+   "blocos": [
+    {
+     "folha_y": [
+      667,
+      987
+     ],
+     "quadro_xy": [
+      168,
+      167
+     ]
+    },
+    {
+     "folha_y": [
+      982,
+      1311
+     ],
+     "quadro_xy": [
+      168,
+      527
+     ]
+    }
+   ],
+   "px_mascara": {
+    "pneus": 44922,
+    "sujo": 118369,
+    "farois": 52500,
+    "inclinacao": 523385
+   }
+  }
+ }
+}
