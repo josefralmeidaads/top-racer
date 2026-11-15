@@ -106,6 +106,14 @@ func _car_map(weather: PackedInt32Array, shade: int, lights_on: bool) -> PackedI
 		for k in ramp.size():
 			m[ramp[k]] = ramp[maxi(0, k - shade)]
 	m[P.TAIL_LIGHT] = P.TAIL_LIGHT if lights_on else P.CAR_RED_LIGHT
+	# identidade HD (experimento): os tons novos do vermelho descem como os vizinhos
+	# (sem mudar o destino de nenhuma cor original); o núcleo branco da freada não muda;
+	# o miolo da lanterna acende junto com as lanternas
+	m[P.HD_RED_DEEP] = P.HD_RED_DEEP
+	m[P.HD_RED_MID] = P.RED_DARK if shade > 0 else P.HD_RED_MID
+	m[P.HD_RED_SPEC] = P.CAR_RED_HI if shade > 0 else P.HD_RED_SPEC
+	m[P.HD_LAMP_CORE] = P.HD_LAMP_CORE
+	m[P.HD_TAIL_CORE] = P.BRAKE_LIGHT if lights_on else P.CAR_RED_LIGHT
 	return m
 
 

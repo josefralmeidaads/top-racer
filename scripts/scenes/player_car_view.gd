@@ -69,6 +69,8 @@ var _ramps_stale: bool = true
 @onready var _body: Sprite2D = %Body
 @onready var _flames: Array[Sprite2D] = [%FlameLeft, %FlameRight]
 @onready var _lamp_glows: Array[Sprite2D] = [%LampGlowLeft, %LampGlowRight]
+## Halo da arte original (da cena), para voltar a ele numa folha sem halo próprio.
+var _classic_lamp_glow: Texture2D
 ## Um reflexo do fogo no asfalto por chama, embaixo do escape dela.
 @onready var _nitro_glows: Array[Sprite2D] = [%NitroGlowLeft, %NitroGlowRight]
 @onready var _nitro_sparks: CPUParticles2D = %NitroSparks
@@ -87,6 +89,8 @@ func _ready() -> void:
 
 
 func _apply_sheet() -> void:
+	if _classic_lamp_glow == null and not _lamp_glows.is_empty():
+		_classic_lamp_glow = _lamp_glows[0].texture
 	_body.texture = sheet.texture
 	_body.hframes = sheet.yaw_count * sheet.phase_count
 	_body.vframes = sheet.pitch_count * sheet.variant_count
@@ -95,10 +99,19 @@ func _apply_sheet() -> void:
 	# chama e reflexo: maiores no carro de 2 escapes de cada lado
 	for flame in _flames:
 		flame.texture = FLAME_WIDE if sheet.paired_exhausts else FLAME
+		if sheet.flame_texture != null:
+			flame.texture = sheet.flame_texture
 		# a chama começa no escape e desce
 		flame.offset.y = flame.texture.get_height() / 2.0 - 1.0
 	for glow in _nitro_glows:
 		glow.texture = GLOW_WIDE if sheet.paired_exhausts else GLOW
+		if sheet.nitro_glow_texture != null:
+			glow.texture = sheet.nitro_glow_texture
+	for glow in _lamp_glows:
+		if sheet.lamp_glow_texture != null:
+			glow.texture = sheet.lamp_glow_texture
+		elif _classic_lamp_glow != null:
+			glow.texture = _classic_lamp_glow
 	_yaw_index = -1
 
 

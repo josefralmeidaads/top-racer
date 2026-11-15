@@ -144,7 +144,7 @@ func _ready() -> void:
 	var sheets: Array[CarSheet] = []
 	for i in _sim.car_count():
 		cars.append(_sim.get_car_state(i))
-		sheets.append(load("res://resources/cars/%s.tres" % cars[i].spec.id))
+		sheets.append(load(ArtIdentity.car_sheet_path(cars[i].spec.id)))
 	_top.setup(track, _top_viewport.size)
 	_bottom.setup(track, _bottom_viewport.size, 2)
 	for h in _halves:

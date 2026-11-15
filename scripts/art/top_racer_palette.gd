@@ -39,6 +39,12 @@ enum {
 	GLASS_HI,
 	# linha clara da banda de rodagem (desce pelo pneu com o carro andando)
 	TREAD_LINE,
+	# identidade visual HD (experimento, 2026-11-15): só os carros/pit HD usam; a arte
+	# original não muda. Vermelho de 8 tons (fundo, meio-tom e especular) e o núcleo
+	# quente das lanternas acesas/freando.
+	HD_RED_DEEP, HD_RED_MID, HD_RED_SPEC, HD_LAMP_CORE,
+	# miolo da lanterna: apagado de dia; o clima o acende (car_map) junto com as lanternas
+	HD_TAIL_CORE,
 }
 
 const NAMES: Array[String] = [
@@ -70,6 +76,7 @@ const NAMES: Array[String] = [
 	"car_blue_shadow", "car_blue_dark", "car_blue", "car_blue_light", "car_blue_hi",
 	"glass_hi",
 	"tread_line",
+	"hd_red_deep", "hd_red_mid", "hd_red_spec", "hd_lamp_core", "hd_tail_core",
 ]
 
 ## Canais de 5 bits (R, G, B).
@@ -127,6 +134,9 @@ const RGB5: Array[Vector3i] = [
 	Vector3i(20, 23, 30),
 	# linha da banda de rodagem
 	Vector3i(18, 18, 20),
+	# HD: vermelho fundo, meio-tom, especular; núcleo da lanterna
+	Vector3i(6, 0, 2), Vector3i(22, 3, 4), Vector3i(31, 25, 22), Vector3i(31, 28, 24),
+	Vector3i(30, 9, 8),
 ]
 
 static var _colors := PackedColorArray()

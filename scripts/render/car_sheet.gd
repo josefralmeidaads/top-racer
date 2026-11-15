@@ -26,6 +26,13 @@ extends Resource
 @export var lamps := PackedVector2Array()
 @export var fronts := PackedVector2Array()
 
+@export_group("Efeitos próprios (identidade HD)")
+## Opcionais: halo das lanternas (2 quadros), chama do nitro (4) e reflexo dela (4) feitos
+## para esta folha. Vazios = os efeitos da arte original.
+@export var lamp_glow_texture: Texture2D
+@export var flame_texture: Texture2D
+@export var nitro_glow_texture: Texture2D
+
 @export_group("Vista de cima (cena de pit)")
 ## O mesmo modelo visto de cima, frente para a direita: 16 quadros lado a lado, um por
 ## combinação de rodas sem pneu (bits: 1 trás-esq., 2 trás-dir., 4 frente-esq., 8 frente-dir.;
