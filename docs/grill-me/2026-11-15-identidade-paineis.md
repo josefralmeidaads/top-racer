@@ -36,6 +36,7 @@ script (ADR-0006) **não valem** nesta branch.
 | Q24 | Carros de cima: os pixels de contorno escondidos pelo logotipo da marca e pela moldura da célula são **completados copiando o contorno vizinho do próprio carro** (contagem exata relatada). Logotipos e nomes de marca nunca entram. |
 | Q25 | **Luz do clima** nas peças vivas aplicada só na hora de desenhar, com fator **medido no próprio painel de climas**; arquivos intactos. |
 | Q26 | Pilhas de pneus e mesa das garrafas (painel do box): recortadas 1:1 e **só as áreas escondidas completadas com pixels da própria peça** (topo do pneu de baixo, tampo da mesa), para pilhas 4→0 e mesa vazia + garrafas pelo estoque. |
+| Q28 | Pneus das pilhas: **enquanto o carro entra no pit**, cada um dos 4 mecânicos tira um pneu da pilha (ele some da pilha nessa hora) e o deixa ao lado do box; a troca segue a coreografia atual, com o mesmo tempo de pit do simulador. |
 | Q27 | Bomba **sem as mangueiras pintadas** (lateral coberta completada com a própria lateral); a mangueira dinâmica sai do bocal, nas cores do painel. |
 
 ## Fontes

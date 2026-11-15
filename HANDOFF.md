@@ -98,8 +98,8 @@ e mesa com o escondido completado pela própria peça; bomba sem as mangueiras p
   y ~470–590 (mangueira laranja atrás à esquerda e saindo da lateral direita para baixo), mesa
   vermelha com 2 garrafas x ~575–660 y ~500–585. Recorte pelo contorno (flood pela calçada, que
   não é escura). Na coreografia atual (`PitCrew`) o pneu novo já espera no chão ao lado do carro;
-  para a Q4b (sumir da pilha) é preciso decidir quando o pneu sai da pilha — perguntar ao usuário
-  com recomendação.
+  decidido na **Q28**: enquanto o carro entra (`Pit.ENTERING`), cada mecânico tira um pneu da
+  pilha (some dela nessa hora) e o põe no lugar do pneu novo; a troca segue a `PitCrew` atual.
 - Medidas: no fundo recortado o centro do colchete fica em ~(527, 177), a calçada começa em
   y ~265; carros de cima ~336–351 × ~137 (cabem no colchete de 360). Painel do box (bomba,
   mesa, pilhas) em `pit_stop_conceito_referencia.png` x 10–870, y 470–600, sobre a calçada
