@@ -70,8 +70,12 @@ FASE 3: dois terços do espaço entre dois raios, no mesmo sentido. Mantenha o p
 a lataria, o fundo branco, as posições, os tamanhos e as faixas brancas entre os ladrilhos
 exatamente iguais, imagem em 1536×1024. Não mude os rótulos FASE e não acrescente outro texto.
 ```
-Eu confiro: nos traseiros, 3 linhas horizontais em cada ladrilho e a posição delas descendo
-~1/3 do espaçamento de uma fase para a outra (medido); o contorno do pneu no mesmo lugar. Nos
+**Atualização (17h06, decisão do usuário):** do GPT só vale a coluna **FASE 1** dos traseiros
+(ele desenha os sulcos horizontais bem, mas repete a mesma altura nas 3 fases). As fases 2 e 3
+são a fase 1 dele com as linhas descidas 1/3 e 2/3 do espaçamento, só na borracha
+(`tools/ref_hd/build_tire_phases.py`). Etapa 1 aprovada assim.
+
+Eu confiro: nos traseiros, 3 linhas horizontais em cada ladrilho da FASE 1; o contorno do pneu no mesmo lugar. Nos
 laterais, o aro girado na FASE 2 e na FASE 3 e a FASE 1 igual ao original.
 
 ### ETAPAS 9 a 18 — sujo, faróis e inclinação (guias de 2 carros, 1:1)
