@@ -1,6 +1,6 @@
 # HANDOFF — TOP_RACER (retomar em outra conta/sessão sem perder nada)
 
-Atualizado em 2026-11-15, 16h45 (**pit HD PAUSADO a pedido do usuário; foco nas lacunas** pelo passo a passo guiado `referencia_hd/3_guias_para_edicao/PASSO_A_PASSO.md`, etapas 1–20; antes: lacunas 1–4 agendadas depois do pit; pit HD: equipe, itens e carros de cima prontos, Q22–Q27; dos painéis na branch própria; main inalterada desde 2026-11-14, 23h25). **Fonte única** para continuar exatamente daqui. Não repete os outros documentos: aponta para eles. Leia só o necessário (poupa tokens).
+Atualizado em 2026-11-15, 17h15 (**experimento HD: lacunas pelo passo a passo guiado, PARADO a pedido do usuário na ETAPA 2** — `referencia_hd/3_guias_para_edicao/PASSO_A_PASSO.md`, etapas 1–32; etapa 1 aprovada; pit HD pausado; `main` inalterada desde 2026-11-14, 23h25, commit `87183df`, ticket 09 feito, próximo ticket 10). **Fonte única** para continuar exatamente daqui. Não repete os outros documentos: aponta para eles. Leia só o necessário (poupa tokens).
 
 ## Permissões (dadas pelo usuário, valem em qualquer conta/sessão)
 
@@ -10,7 +10,7 @@ Permissão **total**, sem perguntar: git (commit, push, branch, merge, fetch, **
 1. Nuvem: `add_repo` (owner `josefralmeidaads`, repo `top-racer`, acesso **push**) → `git clone --depth 1 https://github.com/josefralmeidaads/top-racer /home/claude/top-racer` (timeout longo) → `register_repo_root`. **Não** ler o repo inteiro: só este arquivo, `CLAUDE.md` e o ticket da vez.
 2. Godot: `curl -sSL -o g.zip https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip && unzip g.zip && ln -sf $PWD/Godot_v4.7.2-stable_linux.x86_64 /usr/local/bin/godot`; depois `godot --headless --path . --import` e `godot --headless --path . -s addons/gut/gut_cmdln.gd -gexit` (260 testes na branch experimental, 250 na main).
 3. Pasta do usuário (antes de qualquer git lá): `device_request_delete_permission` **uma vez** em `C:\Users\Jose\Documents\TOP_RACER` (sem isso o git deixa `.lock` e quebra). Conferir com `device_bash`: `cd $HOME/mnt/TOP_RACER && git status --short && ls .git/*.lock` (nada = ok).
-4. Ao fim de cada ticket: commit (`user.name "José Almeida"`, `josefralmeidaads@users.noreply.github.com`) → `git -c push.negotiate=true push origin HEAD:main` → `git bundle create /mnt/user-data/outputs/x.bundle <commit_antigo>..main` → `device_commit_files` para a raiz da pasta → `device_bash`: `git fetch ./x.bundle main:refs/remotes/origin/main && git merge --ff-only origin/main && rm x.bundle`. (A pasta local não tem credenciais do GitHub: `git pull` lá só no PowerShell do usuário; pelo Claude, use o bundle.) Se houver `.lock` sobrando: `rm $HOME/mnt/TOP_RACER/.git/*.lock` (com a permissão de apagar).
+4. Ao fim de cada ticket (na **branch experimental**: troque `main` por `experiment/high-fidelity-pixel-art` no push e use `git fetch ./<b>.bundle HEAD:refs/remotes/origin/experiment/high-fidelity-pixel-art`; **dê um nome NOVO ao bundle a cada vez**, ex. `top_racer_<hash>.bundle`: com o mesmo nome o `device_commit_files` entregou a versão anterior do arquivo, 2026-11-15): commit (`user.name "José Almeida"`, `josefralmeidaads@users.noreply.github.com`) → `git -c push.negotiate=true push origin HEAD:main` → `git bundle create /mnt/user-data/outputs/x.bundle <commit_antigo>..main` → `device_commit_files` para a raiz da pasta → `device_bash`: `git fetch ./x.bundle main:refs/remotes/origin/main && git merge --ff-only origin/main && rm x.bundle`. (A pasta local não tem credenciais do GitHub: `git pull` lá só no PowerShell do usuário; pelo Claude, use o bundle.) Se houver `.lock` sobrando: `rm $HOME/mnt/TOP_RACER/.git/*.lock` (com a permissão de apagar).
 5. Se a pasta tiver mudanças locais do usuário, **não** sobrescrever: avisar e só fazer `--ff-only`.
 
 ## Experimento em andamento (2026-11-15, 15h): identidade dos painéis em alta fidelidade
@@ -113,17 +113,44 @@ mangueira **pulsando** — pulsos que correm do galão ao bico e estufam o tubo 
 antiga, carro 30×20) mapeadas para o HD por escala por eixo (~5,7× em x, ~3,5× em y, centro
 no colchete); 5) vídeo por clima (8) para o usuário auditar; 6) commit, push, HANDOFF, bundle.
 
-**AGORA (16h45): lacunas pelo passo a passo** — o usuário gera no GPT (mesma conversa que fez os
-painéis) uma etapa por vez e manda; o Claude confere (tamanho 1536×1024, alinhamento ≤ 6 px,
-mudança medida dentro da área) e diz "OK, próxima" ou "refazer" com prompt corrigido. Do
-resultado entra só a área da máscara (resto bit a bit). Guias: `lacuna1_carros/` (sujo, faróis,
-inclinação: guias de 2 carros 1:1 + máscaras disjuntas; `pneus_4x/` grades de pneus 5× por carro,
-fases 2 e 3), `lacuna3_cubos/` (cantos dos 4 carros de cima 2×), `lacuna2_equipe/` (9 poses a
-1,5× + 4 faixas para os ciclos). Gerador: `tools/ref_hd/make_guides_cars.py`,
-`make_guides_tires.py`, `make_guides_crew_hubs.py`. 1ª tentativa (pneus na folha inteira, 16h36)
-reprovada: sulcos não andaram (92 áreas: 49 iguais, 34 com 1 px de reamostragem). Lacuna 4
-(estrada/céu/objetos) precisa de decisão antes (perguntar em seleção). Depois de todas
-conferidas: juntar no jogo, vídeo, e retomar o pit.
+**AGORA (17h15): lacunas pelo passo a passo — PARADO na ETAPA 2 (o usuário pediu para parar
+e passar para outra conta).** Fluxo: o usuário gera no GPT (a **mesma conversa** que fez os
+painéis), **uma etapa por vez**, e manda o resultado; o Claude confere (tamanho 1536×1024,
+alinhamento ≤ 6 px, a mudança **medida** dentro da área) e responde "OK, próxima" (já com o
+arquivo e o prompt da próxima) ou "refazer" (com o motivo e o prompt corrigido). Explique o
+ciclo ao usuário com o arquivo, a seleção, o prompt colado na mensagem e o nome de volta (ele
+pediu isso às 16h47). Do resultado entra **só** a área da máscara (resto bit a bit), com prova
+"0 px fora". O usuário quer que **o GPT faça tudo**; código só recorta, alinha, volta a 1× e
+cola na máscara (às 17h09 ele reprovou as fases 2/3 dos pneus feitas por deslocamento no código:
+"gerou ruído").
+- **Etapas (ver `PASSO_A_PASSO.md`):** 1–20 pneus girando (por carro: A traseiros fase 1 em
+  trios, prompt T, vale só a coluna FASE 1; B/C traseiros fase 2/3 com **marquinhas rosa** na
+  altura de cada sulco, prompt M, guia gerada por `tools/ref_hd/make_guides_tire_marks.py` a
+  partir da fase 1 aprovada do carro; D/E rodas de lado fase 2/3, prompts L2/L3); 21–30 sujo
+  grama/areia, faróis na freada/nitro, subida, descida (guias de 2 carros 1:1, seleção rosa);
+  31 cubos de cima (lacuna 3); 32 ciclos da equipe (lacuna 2); lacuna 4 (estrada/céu/objetos)
+  precisa de decisão do usuário antes (perguntar em seleção).
+- **Feito:** ETAPA 1 (vermelho, traseiros fase 1) aprovada: GPT em
+  `referencia_hd/4_gpt_lacunas/etapa01_vermelho_traseiros.png`; sobreposições da fase 1 em
+  `assets/sprites/ref_hd/cars_lacunas/pneus/vermelho_<estado>_<ângulo>_fase1.png` (tamanho da
+  célula, transparente fora da máscara de pneus; 0 px fora). Usuário decidiu (17h13) **manter
+  essa fase 1**. Fases 2/3 por código: apagadas.
+- **Próximo: ETAPA 2** = vermelho traseiros fase 2: anexar
+  `referencia_hd/3_guias_para_edicao/lacuna1_carros/pneus_fases_gpt/lacuna1_pneus_vermelho_fase2_guia.png`,
+  seleção nenhuma, prompt M com N=2, voltar como `etapa02_vermelho_traseiros_fase2.png`.
+  Conferir: cada sulco na altura das marcas (alvos em `lacuna1_pneus_vermelho_marcas.json`,
+  tolerância ~1 px a 1×). Depois ETAPA 3 (fase 3, guia `..._fase3_guia.png`), 4 (rodas de lado
+  fase 2, `lacuna1_rodas_lado_vermelho_guia.png`, prompt L2), 5 (L3, sem anexo).
+- **Falta escrever:** a montagem das fases 2/3 do GPT (como `tools/ref_hd/build_tire_phases.py`
+  faz a fase 1: recorte do ladrilho, média 4×4 → 1×, só na máscara de pneus; adaptar para ler a
+  guia de marcas e não deslocar nada) e a das rodas de lado e das etapas 21–32.
+- **Tentativas reprovadas (não repetir):** (16h36) pneus na folha inteira — ~20 px, nada mudou;
+  (16h54) "descer os sulcos" do painel — de trás eles são verticais, nada muda; (17h04) trios —
+  o GPT repete a mesma altura nas 3 fases; (17h06) fases 2/3 deslocadas por código — ruído.
+- Guias: `tools/ref_hd/make_guides_cars.py` (sujo/faróis/inclinação, máscaras disjuntas),
+  `make_guides_tires3.py` (trios), `make_guides_tire_marks.py`, `make_guides_side.py`,
+  `make_guides_crew_hubs.py`. Todas em `referencia_hd/3_guias_para_edicao/` (SHA256SUMS ok).
+
 **Pit HD (pausado, commit `0f9e3b5`):** `assets/sprites/ref_hd/pit_box/` = bomba sem mangueiras
 (0 px completados: as mangueiras ficam fora das colunas do corpo), mesa vazia (1256 px do tampo
 completados com o vermelho da mesma linha + contorno de cima) + 2 garrafas (refazem o painel),
@@ -294,30 +321,31 @@ Comando base: `xvfb-run -a -s "-screen 0 1280x1024x24" godot --path . --renderin
 
 ## Prompt de retomada (cole na nova sessão)
 
-Retomar o **experimento** (não o ticket 10):
+Retomar o **experimento** (branch `experiment/high-fidelity-pixel-art`, não o ticket 10):
 ```
 Leia HANDOFF.md e CLAUDE.md do TOP_RACER (pasta C:\Users\Jose\Documents\TOP_RACER) e siga o
 "Começo rápido", lendo só o necessário. Responda sempre em português do Brasil.
-Continue o EXPERIMENTO na branch experiment/high-fidelity-pixel-art (clone nela; a pasta local
-já está nela). Leia a seção "Experimento em andamento" do HANDOFF,
-docs/grill-me/2026-11-15-identidade-paineis.md (Q1–Q28) e referencia_hd/README.md.
+Continue o EXPERIMENTO na branch experiment/high-fidelity-pixel-art (clone nela com
+git clone --depth 1 -b experiment/high-fidelity-pixel-art; minha pasta local já está nela).
+Leia a seção "Experimento em andamento" do HANDOFF (o bloco "AGORA (17h15)"),
+referencia_hd/3_guias_para_edicao/PASSO_A_PASSO.md e referencia_hd/README.md.
 Permissão total nesta máquina e no git (commit, push, branch, fetch, pull; instalar Godot 4.7.2
 Linux, pip, ffmpeg; apagar na minha pasta: peça a permissão de apagar uma vez, antes de qualquer
-git nela). Rode os testes GUT headless (260 devem passar). Nunca faça merge na main sem minha
+git nela). Rode os testes GUT headless (261 devem passar). Nunca faça merge na main sem minha
 aprovação. Regra inegociável: os painéis em referencia_hd/1_originais são a arte, idêntica —
-sem redesenhar, reduzir, recolorir ou distorcer; confira os SHA256SUMS antes de usar. Antes de
-qualquer alteração ou conflito, pergunte em seleção COM a opção recomendada marcada.
-Carro da corrida = só A (folha de sprites). Próximo: o pit HD seguindo o "Próximo passo (pit)"
-do HANDOFF (carros de cima Q24, bomba/mesa/pilhas Q26/Q27, luz por clima Q25, cena reaproveitando
-PitScene/PitCrew com a mangueira pulsando nas cores do painel), vídeo dos 8 climas para eu
-auditar. Depois, as "Lacunas a completar depois do pit" do HANDOFF (1 carros: pneu girando,
-inclinação, sujo, freio/nitro com faróis; 2 ciclos da equipe; 3 cubo da roda de cima; 4 estrada,
-céu e objetos HD), cada uma por edição com máscara sobre o painel original que eu gero e anexo.
-Ao fim de cada etapa: commit, push da branch, HANDOFF atualizado e minha pasta pelo bundle.
-Relate lacunas e diferenças de pixel; nunca diga "100% pronto" sem prova.
+sem redesenhar, reduzir, recolorir, mesclar ou distorcer; confira os SHA256SUMS antes de usar.
+Antes de qualquer alteração ou conflito, pergunte em seleção COM a opção recomendada marcada.
+Estamos nas LACUNAS, pelo passo a passo guiado: o GPT faz tudo, uma etapa por vez. Me passe a
+ETAPA 2 pronta (arquivo para anexar, seleção, prompt colado na mensagem, nome do arquivo de
+volta); quando eu mandar o resultado, confira com medida (tamanho, alinhamento, mudança dentro
+da área, 0 px fora) e diga "OK, próxima" com a etapa seguinte ou "refazer" com o prompt
+corrigido. Não desloque nem desenhe pixels por código no lugar do GPT. O pit HD continua
+pausado até as lacunas acabarem. Ao fim de cada etapa aprovada: commit, push da branch, HANDOFF
+atualizado e minha pasta pelo bundle (nome novo a cada vez). Relate lacunas e diferenças de
+pixel; nunca diga "100% pronto" sem prova.
 ```
 
-Retomar o fluxo normal (só depois do experimento aprovado):
+Retomar o fluxo normal na `main` (ticket 10; o HANDOFF da `main` está intacto, commit `87183df`):
 ```
 Leia HANDOFF.md e CLAUDE.md do TOP_RACER (pasta C:\Users\Jose\Documents\TOP_RACER) e siga-os,
 lendo só o necessário para poupar tokens. Responda sempre em português do Brasil.
