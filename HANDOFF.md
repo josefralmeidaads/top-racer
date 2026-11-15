@@ -1,17 +1,17 @@
 # HANDOFF — TOP_RACER (retomar em outra conta/sessão sem perder nada)
 
-Atualizado em 2026-11-15, 19h30 (polimento rodada 1 aprovado; rodada 2 feita, aguardando o OK do usuário; pronto para continuar de outra conta). **Fonte única** para continuar exatamente daqui. Não repete os outros documentos: aponta para eles. Leia só o necessário (poupa tokens).
+Atualizado em 2026-11-15, 20h15 (**sessão encerrada**). Polimento rodada 1 aprovado; rodada 2 feita e enviada, **aguardando as avaliações do usuário** (ele avalia os vídeos no dia seguinte: ver "Vídeos para avaliar primeiro"). Último commit da main nesta sessão: o deste HANDOFF. **Fonte única** para continuar exatamente daqui. Não repete os outros documentos: aponta para eles. Leia só o necessário (poupa tokens).
 
 ## Permissões (dadas pelo usuário, valem em qualquer conta/sessão)
 
-Permissão **total**, sem perguntar: git (commit, push, branch, merge, fetch, **pull**); baixar e instalar o que precisar (Godot 4.7.2 Linux, pip, ffmpeg, JDK, Ghidra etc.); usar REA, Ghidra e o emulador; apagar arquivos na pasta `C:\Users\Jose\Documents\TOP_RACER`. Responder sempre em **português do Brasil**.
+Permissão **total**, sem perguntar (reconfirmada em 2026-11-15): git (commit, push, branch, merge, fetch, **pull**); baixar e instalar o que precisar (Godot 4.7.2 Linux, pip, ffmpeg, JDK, Ghidra etc.); usar REA, Ghidra e o emulador; apagar arquivos na pasta `C:\Users\Jose\Documents\TOP_RACER`; usar as skills do projeto (`.claude/skills/`, inclusive as novas: pixel-art-studio, game-feel, godot-ui-control, godot-shaders, e o agente pixel-art-reviewer). Responder sempre em **português do Brasil**. Poupar tokens: ler só o necessário (este arquivo, `CLAUDE.md`, o ticket da vez).
 
 **Começo rápido (sem bugs de git, poupando tokens):**
 0. Branch: trabalhar **só na `main`**. A `experiment/high-fidelity-pixel-art` fica intacta (não alterar nem fazer merge). A pasta local pode estar nela: `git checkout main` antes de atualizar (sem apagar não versionados).
 1. Nuvem: `add_repo` (owner `josefralmeidaads`, repo `top-racer`, acesso **push**) → `git clone --depth 1 https://github.com/josefralmeidaads/top-racer /home/claude/top-racer` (timeout longo) → `register_repo_root`. **Não** ler o repo inteiro: só este arquivo, `CLAUDE.md` e o ticket da vez.
 2. Godot: `curl -sSL -o g.zip https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip && unzip g.zip && ln -sf $PWD/Godot_v4.7.2-stable_linux.x86_64 /usr/local/bin/godot`; depois `godot --headless --path . --import` e `godot --headless --path . -s addons/gut/gut_cmdln.gd -gexit` (279 testes).
 3. Pasta do usuário (antes de qualquer git lá): `device_request_delete_permission` **uma vez** em `C:\Users\Jose\Documents\TOP_RACER` (sem isso o git deixa `.lock` e quebra). Conferir com `device_bash`: `cd $HOME/mnt/TOP_RACER && git status --short && ls .git/*.lock` (nada = ok).
-4. Ao fim de cada ticket: commit (`user.name "José Almeida"`, `josefralmeidaads@users.noreply.github.com`) → `git -c push.negotiate=true push origin HEAD:main` → `git bundle create /mnt/user-data/outputs/x.bundle <commit_antigo>..main` → `device_commit_files` para a raiz da pasta → `device_bash`: `git fetch ./x.bundle main:refs/remotes/origin/main && git merge --ff-only origin/main && rm x.bundle`. (A pasta local não tem credenciais do GitHub: `git pull` lá só no PowerShell do usuário; pelo Claude, use o bundle.) Se houver `.lock` sobrando: `rm $HOME/mnt/TOP_RACER/.git/*.lock` (com a permissão de apagar).
+4. Ao fim de cada ticket: commit (`user.name "José Almeida"`, `josefralmeidaads@users.noreply.github.com`) → `git -c push.negotiate=true push origin HEAD:main` → `git bundle create /mnt/user-data/outputs/x.bundle <commit_antigo>..main` → `device_commit_files` para a raiz da pasta → `device_bash`: `git fetch ./x.bundle main:refs/remotes/origin/main && git merge --ff-only origin/main && rm x.bundle`. (A pasta local não tem credenciais do GitHub: `git pull` lá só no PowerShell do usuário; pelo Claude, use o bundle.) Depois de todo merge, conferir e limpar `.lock` sobrando (o git às vezes deixa `.git/gc.log.lock` ao rodar a limpeza automática): `rm -f $HOME/mnt/TOP_RACER/.git/*.lock && git status -sb` (com a permissão de apagar).
 5. Se a pasta tiver mudanças locais do usuário, **não** sobrescrever: avisar e só fazer `--ff-only`.
 
 ## Onde paramos (tudo `done`, commitado e enviado)
@@ -83,11 +83,23 @@ Pedido do usuário (2026-11-14): lembrar **todos** os detalhes, variedades e dis
 - Equipe (`PitCrew`, uma vez por parada): 4 mecânicos de pneu (dois de cada lado; esperam ao lado do box, fora da faixa), frentista (bico em pistola, mangueira que estufa em pulsos com o fluxo), mecânico do nitro (mesa com garrafas cheias azul-escuras "N2O" e vazias cinza; a vazia volta para a mesa). Tanque do box com visor que esvazia. Sombra do carro.
 - Clima no pit: postes do box (no muro do lado da pista) e farol nos climas escuros; gotas, respingos, reflexos e raios na chuva/tempestade; flocos, marcas de pneu e pneus com cravos na neve.
 
+## Vídeos para avaliar primeiro (o usuário retoma por aqui)
+
+Na pasta do usuário, `C:\Users\Jose\Documents\TOP_RACER\previas\polimento\` (fora do git; cópias só lá):
+1. `polimento2_chao_antes_depois.mp4` — rodada 2: chão avermelhado com pedrinhas e capim seco × chão claro antigo (dia, lado a lado).
+2. `polimento2_pecas_antes_depois.png` — rodada 2: palha rolando, mesa e garrafa de nitro do pit, pedrinhas e capim, ampliados.
+3. `polimento2_pit.mp4` — rodada 2: o pit com a mesa nova.
+4. (já aprovados, para comparar) `polimento_sprites_antes_depois.png`, `polimento_antes_depois.mp4`, `polimento_batidas_tremida.mp4` — rodada 1.
+Com as avaliações: ajustar o que ele pedir (rodada 3 em "Próximo passo") e mandar o antes/depois de cada ajuste.
+
 ## Vídeos para rever (na pasta do usuário, fora do git)
 
 | Arquivo (`C:\Users\Jose\Documents\TOP_RACER\...`) | O que mostra | Como refazer |
 |---|---|---|
-| `previas\polimento\polimento_antes_depois.mp4` | corrida antes × depois do polimento, lado a lado (dia e noite, mesmo roteiro) | `/tmp/ab.py`: clipes `preview_drive.gd -- --weather=arido|noite` (`--quit-after 1160`) antes e depois, lado a lado a 2× |
+| `previas\polimento\polimento2_chao_antes_depois.mp4` | rodada 2: chão novo × antigo, lado a lado | `python3 tools/video_antes_depois.py <antes> <depois> saida.mp4 "DEPOIS"`, clipes `-s res://tools/preview_drive.gd -- --weather=arido` (`--fixed-fps 60 --quit-after 1160`) |
+| `previas\polimento\polimento2_pecas_antes_depois.png` | rodada 2: peças ampliadas | PIL sobre `assets/sprites` antes e depois |
+| `previas\polimento\polimento2_pit.mp4` | rodada 2: pit com a mesa nova | `-s res://tools/preview_pit.gd -- --weather=arido` (`--quit-after 1080`) |
+| `previas\polimento\polimento_antes_depois.mp4` | rodada 1: corrida antes × depois, lado a lado (dia e noite, mesmo roteiro) | `tools/video_antes_depois.py`, clipes `preview_drive.gd -- --weather=arido|noite` (`--quit-after 1160`) |
 | `previas\polimento\polimento_batidas_tremida.mp4` | batidas fora da pista com a tremida de câmera | `--quit-after 900 -- --autopilot=-1.4 --field=1` (do quadro 560) |
 | `previas\polimento\polimento_sprites_antes_depois.png` | sprites antes × depois, ampliados | cópia de `assets/sprites` antes de gerar de novo |
 | `previas\ticket10\ticket10_hud_largada_go.mp4` | HUD: 3-2-1, GO! entrando, HUD nas duas metades | `--quit-after 1020 -- --intro --autopilot` |
@@ -179,15 +191,16 @@ Minha pasta local pode estar na branch experimental: antes de atualizá-la, troq
 git checkout main (sem apagar arquivos não versionados nem a branch experimental) e confira com
 git status.
 Você tem permissão total nesta máquina e no git, sem perguntar: commit, push, branch, merge,
-fetch e pull; baixar e instalar o que precisar (Godot 4.7.2 Linux, JDK, Ghidra, pip); usar
-REA, Ghidra e o emulador; apagar arquivos na minha pasta (peça a permissão de apagar uma vez,
-antes de qualquer git nela, para não sobrar .lock). Siga o "Começo rápido" do HANDOFF: clone o
-repo, instale o Godot, rode os testes GUT headless e confirme que os 279 passam. Depois siga o
-polimento em alta fidelidade com as skills pixel-art-studio e game-feel (seção
-"Próximo passo": rodada 2), um item por vez, com vídeo antes/depois para eu aprovar; depois o ticket 11
-com TDD, simule, me mande prévias em vídeo, faça code-review, marque como done, faça commit e
-push, atualize o HANDOFF e minha pasta local pelo bundle (nome novo a cada vez), e siga para o
-próximo ticket.
+fetch e pull; baixar e instalar o que precisar (Godot 4.7.2 Linux, JDK, Ghidra, pip, ffmpeg); usar
+REA, Ghidra, o emulador e as skills do projeto (pixel-art-studio, game-feel, godot-ui-control,
+godot-shaders); apagar arquivos na minha pasta (peça a permissão de apagar uma vez, antes de
+qualquer git nela, para não sobrar .lock). Siga o "Começo rápido" do HANDOFF: clone o repo,
+instale o Godot, rode os testes GUT headless e confirme que os 279 passam. Depois receba minhas
+avaliações dos vídeos da seção "Vídeos para avaliar primeiro" (previas\polimento\) e siga o
+polimento em alta fidelidade (seção "Próximo passo", rodada 3), um item por vez, com vídeo
+antes/depois para eu aprovar; depois o ticket 11 com TDD, simule, me mande prévias em vídeo,
+faça code-review, marque como done, faça commit e push, atualize o HANDOFF e minha pasta local
+pelo bundle (nome novo a cada vez), e siga para o próximo ticket.
 ```
 
 ## Na máquina do usuário (Windows), se for trabalhar localmente
