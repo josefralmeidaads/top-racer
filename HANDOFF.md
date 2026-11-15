@@ -77,7 +77,11 @@ fundos atuais 4× por enquanto; partículas = nuvens dos painéis.
   painel; tamanhos A e B diferem um pouco (1:1 dos dois, sem escala). Os
   `*_ALTERADA_nao_usar.png` são duplicatas idênticas dos originais (registro perdido).
 
-**Próximo passo:** o usuário escolhe A ou B (ou misto) depois de auditar o vídeo; então o pit
+**Decisões depois da demo (Q18–Q21 no grill-me):** carro = **só A**; B guardado como referência;
+pasta local do usuário já na branch experimental. Perguntas ao usuário: sempre em seleção e
+**com a opção recomendada marcada** (pedido dele).
+
+**Próximo passo:** o pit
 com os 8 fundos prontos (`assets/sprites/ref_hd/pit`) e as peças vivas recortadas 1:1 dos
 painéis (carro de cima, 9 poses, bomba, bico, garrafas, pneus, medidor), com todas as funções
 atuais: coreografia `PitCrew`, estoque real de nitro, mangueira com fluxo, cravos e marcas no
@@ -228,9 +232,8 @@ Leia HANDOFF.md e CLAUDE.md do TOP_RACER (pasta C:\Users\Jose\Documents\TOP_RACE
 "Experimento em andamento", e docs/grill-me/2026-11-15-identidade-paineis.md. Responda em
 português do Brasil. Trabalhe na branch experiment/high-fidelity-pixel-art. Permissão total
 (git, instalar, apagar na minha pasta). Regra: os painéis em referencia_hd/1_originais são a
-arte, idêntica, sem redesenhar/reduzir/recolorir; pergunte em forma de seleção antes de qualquer
-alteração. A demo A × B dos carros está feita (tools/demo_ref_hd.gd); siga com a escolha do
-usuário (A, B ou misto) e faça o pit com os 8 fundos prontos e as peças vivas 1:1, com todas as
+arte, idêntica, sem redesenhar/reduzir/recolorir; pergunte em forma de seleção, com a opção recomendada marcada, antes de qualquer
+alteração. A demo A × B está feita e o usuário escolheu só A (folha de sprites); faça o pit com os 8 fundos prontos e as peças vivas 1:1, com todas as
 funções atuais. Ao fim de cada etapa: commit, push da branch, HANDOFF e minha pasta pelo bundle.
 ```
 

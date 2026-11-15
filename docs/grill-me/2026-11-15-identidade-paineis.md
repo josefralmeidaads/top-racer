@@ -27,6 +27,10 @@ script (ADR-0006) **não valem** nesta branch.
 | Q14 | Ficam no fundo: armário, monitor, caixote, poste, marcações. Peças vivas: carro, equipe, garrafas N2O, bomba com visor, bico, pneus (e as pilhas de pneus, pela Q4b). |
 | Q15 | Chuva/neve pintadas ficam no fundo + camada animada por cima (gotas, flocos, impactos, rastros, marcas dos cravos). |
 | Q16 | Resumo confirmado; começar pela extração 1:1 e pela demo. |
+| Q18 | (15h40, depois da demo A × B) Carro na corrida = **só A** (folha de sprites, 5 ângulos × normal/freando/faróis/nitro). O misto daria um pulo de traço e de largura a cada curva/nitro. |
+| Q19 | Recortes **B** (traseiras grandes, luz aditiva) **guardados como referência** em `assets/sprites/ref_hd/cars_b/`; nada no jogo usa. |
+| Q20 | Pasta local do usuário trocada para a branch experimental. |
+| Q21 | Próxima etapa: **pit com os painéis** (estrada nítida em 1024 fica para depois). Perguntas sempre em seleção **com a opção recomendada marcada**. |
 
 ## Fontes
 
