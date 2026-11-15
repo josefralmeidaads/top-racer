@@ -18,7 +18,8 @@
     96
    ],
    "pixels_opacos_1x": 2077,
-   "encosta_na_caixa": []
+   "encosta_na_caixa": [],
+   "pixels_completados_Q24": 0
   },
   {
    "arquivo": "equipe_andar.png",
@@ -36,7 +37,8 @@
     100
    ],
    "pixels_opacos_1x": 1852,
-   "encosta_na_caixa": []
+   "encosta_na_caixa": [],
+   "pixels_completados_Q24": 0
   },
   {
    "arquivo": "equipe_correr.png",
@@ -54,7 +56,8 @@
     104
    ],
    "pixels_opacos_1x": 2200,
-   "encosta_na_caixa": []
+   "encosta_na_caixa": [],
+   "pixels_completados_Q24": 0
   },
   {
    "arquivo": "equipe_agachar.png",
@@ -72,7 +75,8 @@
     76
    ],
    "pixels_opacos_1x": 1859,
-   "encosta_na_caixa": []
+   "encosta_na_caixa": [],
+   "pixels_completados_Q24": 0
   },
   {
    "arquivo": "equipe_pegar_pneu.png",
@@ -92,7 +96,8 @@
    "pixels_opacos_1x": 2347,
    "encosta_na_caixa": [
     "baixo"
-   ]
+   ],
+   "pixels_completados_Q24": 0
   },
   {
    "arquivo": "equipe_trocar_pneu.png",
@@ -112,7 +117,8 @@
    "pixels_opacos_1x": 2553,
    "encosta_na_caixa": [
     "baixo"
-   ]
+   ],
+   "pixels_completados_Q24": 0
   },
   {
    "arquivo": "equipe_abastecer.png",
@@ -130,7 +136,8 @@
     96
    ],
    "pixels_opacos_1x": 2417,
-   "encosta_na_caixa": []
+   "encosta_na_caixa": [],
+   "pixels_completados_Q24": 0
   },
   {
    "arquivo": "equipe_nitro.png",
@@ -150,7 +157,8 @@
    "pixels_opacos_1x": 2176,
    "encosta_na_caixa": [
     "baixo"
-   ]
+   ],
+   "pixels_completados_Q24": 0
   },
   {
    "arquivo": "equipe_sinalizar.png",
@@ -171,7 +179,8 @@
    "encosta_na_caixa": [
     "cima",
     "baixo"
-   ]
+   ],
+   "pixels_completados_Q24": 0
   },
   {
    "arquivo": "item_pneu.png",
@@ -189,7 +198,8 @@
     81
    ],
    "pixels_opacos_1x": 2258,
-   "encosta_na_caixa": []
+   "encosta_na_caixa": [],
+   "pixels_completados_Q24": 0
   },
   {
    "arquivo": "item_pneu_pino.png",
@@ -209,7 +219,8 @@
    "pixels_opacos_1x": 2607,
    "encosta_na_caixa": [
     "baixo"
-   ]
+   ],
+   "pixels_completados_Q24": 0
   },
   {
    "arquivo": "item_n2o_cheio.png",
@@ -230,7 +241,8 @@
    "encosta_na_caixa": [
     "cima",
     "baixo"
-   ]
+   ],
+   "pixels_completados_Q24": 0
   },
   {
    "arquivo": "item_n2o_vazio.png",
@@ -251,7 +263,8 @@
    "encosta_na_caixa": [
     "cima",
     "baixo"
-   ]
+   ],
+   "pixels_completados_Q24": 0
   },
   {
    "arquivo": "item_bico.png",
@@ -269,7 +282,8 @@
     84
    ],
    "pixels_opacos_1x": 1945,
-   "encosta_na_caixa": []
+   "encosta_na_caixa": [],
+   "pixels_completados_Q24": 0
   },
   {
    "arquivo": "item_medidor.png",
@@ -289,8 +303,86 @@
    "pixels_opacos_1x": 4367,
    "encosta_na_caixa": [
     "baixo"
-   ]
+   ],
+   "pixels_completados_Q24": 0
+  },
+  {
+   "arquivo": "carro_cima_vermelho.png",
+   "grupo": "carro_cima",
+   "nome": "vermelho",
+   "origem_no_painel": [
+    52,
+    100,
+    336,
+    145
+   ],
+   "escala": 1.0,
+   "tamanho_no_jogo": [
+    336,
+    145
+   ],
+   "pixels_opacos_1x": 42874,
+   "encosta_na_caixa": [
+    "cima"
+   ],
+   "pixels_completados_Q24": 66
+  },
+  {
+   "arquivo": "carro_cima_branco.png",
+   "grupo": "carro_cima",
+   "nome": "branco",
+   "origem_no_painel": [
+    456,
+    107,
+    342,
+    136
+   ],
+   "escala": 1.0,
+   "tamanho_no_jogo": [
+    342,
+    136
+   ],
+   "pixels_opacos_1x": 41451,
+   "encosta_na_caixa": [],
+   "pixels_completados_Q24": 38
+  },
+  {
+   "arquivo": "carro_cima_roxo.png",
+   "grupo": "carro_cima",
+   "nome": "roxo",
+   "origem_no_painel": [
+    866,
+    104,
+    346,
+    138
+   ],
+   "escala": 1.0,
+   "tamanho_no_jogo": [
+    346,
+    138
+   ],
+   "pixels_opacos_1x": 43201,
+   "encosta_na_caixa": [],
+   "pixels_completados_Q24": 38
+  },
+  {
+   "arquivo": "carro_cima_azul.png",
+   "grupo": "carro_cima",
+   "nome": "azul",
+   "origem_no_painel": [
+    1283,
+    103,
+    351,
+    142
+   ],
+   "escala": 1.0,
+   "tamanho_no_jogo": [
+    351,
+    142
+   ],
+   "pixels_opacos_1x": 42777,
+   "encosta_na_caixa": [],
+   "pixels_completados_Q24": 140
   }
- ],
- "pendente": "carros de cima: o logotipo da marca encosta na borda de baixo (vermelho, roxo, azul) e o espelho encosta na moldura da célula; aguardando decisão do usuário sobre esses pixels"
+ ]
 }

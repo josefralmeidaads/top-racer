@@ -46,6 +46,58 @@ def nearest(a, scale):
     return a[ys][:, xs]
 
 
+def top_car(pm, lab, sizes, c):
+    """Carro de cima (Q24): só o maior componente (o carro), sem o logotipo/nome da marca, que
+    no painel encosta embaixo pela sombra. Nas colunas em que o carro chega ao fim da caixa
+    (= o logotipo grudou), a borda de baixo do carro é a das colunas limpas vizinhas
+    (interpolada): abaixo dela sai; nas 4 linhas até ela, um pixel que destoa (> 60 num canal)
+    da coluna limpa mais próxima é coberto pelo logotipo e é COPIADO dela. Devolve a máscara,
+    os pixels (com os completados) e quantos foram completados."""
+    car = lab == 1 + int(np.argmax(sizes))
+    H, W = car.shape
+    cols = np.nonzero(car.any(0))[0]
+    bottom = np.full(W, -1)
+    for x in cols:
+        bottom[x] = np.nonzero(car[:, x])[0].max()
+    touch = [x for x in cols if bottom[x] >= H - 2]
+    c = c.copy()
+    filled = 0
+    if touch:
+        # trechos contíguos de colunas presas ao logotipo
+        runs, start = [], touch[0]
+        for p0, p1 in zip(touch, touch[1:] + [None]):
+            if p1 is None or p1 != p0 + 1:
+                runs.append((start, p0)); start = p1
+        for a, b in runs:
+            left = a - 1 if a - 1 >= 0 and bottom[a - 1] >= 0 and bottom[a - 1] < H - 2 else None
+            right = b + 1 if b + 1 < W and bottom[b + 1] >= 0 and bottom[b + 1] < H - 2 else None
+            for x in range(a, b + 1):
+                if left is not None and right is not None:
+                    u = (x - left) / (right - left)
+                    edge = int(round(bottom[left] * (1 - u) + bottom[right] * u))
+                    src = left if x - left <= right - x else right
+                else:
+                    src = left if left is not None else right
+                    edge = bottom[src]
+                car[edge + 1:, x] = False
+                for y in range(max(0, edge - 4), edge + 1):
+                    if not car[y, src]:
+                        car[y, x] = False  # a vizinha limpa não tem carro aqui: é logotipo
+                    elif not car[y, x] or np.abs(c[y, x] - c[y, src]).max() > 60:
+                        c[y, x] = c[y, src]
+                        car[y, x] = True
+                        filled += 1
+    # sobras soltas do logotipo/sombra dele embaixo (pedaços pequenos separados do carro)
+    lab2, n2 = ndimage.label(car, structure=np.ones((3, 3), bool))
+    if n2 > 1:
+        sz = ndimage.sum(car, lab2, range(1, n2 + 1))
+        main = 1 + int(np.argmax(sz))
+        for i, sl in enumerate(ndimage.find_objects(lab2)):
+            if i + 1 != main and sz[i] < 80 and sl[0].stop >= H - 12:
+                car[lab2 == i + 1] = False
+    return car, c, filled
+
+
 def is_bg(c):
     r, g, b = c[..., 0], c[..., 1], c[..., 2]
     return (b - r >= 4) & (np.maximum(np.maximum(r, g), b) <= 48)
@@ -84,21 +136,9 @@ def main(src, out):
         lab, nl = ndimage.label(m, structure=np.ones((3, 3), bool))
         sizes = ndimage.sum(m, lab, range(1, nl + 1))
         pm = np.isin(lab, 1 + np.nonzero(sizes >= 40)[0])
+        filled = 0
         if group == "carro_cima":
-            # só o carro: o maior componente e o que estiver dentro da caixa dele (espelhos);
-            # o logotipo e o nome da marca, embaixo, ficam de fora
-            big = 1 + int(np.argmax(sizes))
-            by, bx = ndimage.find_objects(lab)[big - 1]
-            keep = np.zeros_like(pm)
-            for i, sl in enumerate(ndimage.find_objects(lab)):
-                if sl is None or sizes[i] < 40:
-                    continue
-                if i + 1 != big and sl[0].stop >= c.shape[0]:
-                    continue  # encosta embaixo: é o logotipo/nome da marca
-                if sl[0].start >= by.start - 4 and sl[0].stop <= by.stop + 4 and \
-                        sl[1].start >= bx.start - 4 and sl[1].stop <= bx.stop + 4:
-                    keep |= lab == i + 1
-            pm = keep
+            pm, c, filled = top_car(pm, lab, sizes, c)
         ys, xs = np.nonzero(pm)
         t, btm, a, b = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
         touches = [k for k, v in (("cima", t == 0), ("baixo", btm == c.shape[0]),
@@ -117,8 +157,9 @@ def main(src, out):
         man["pecas"].append({"arquivo": f"{full}.png", "grupo": group, "nome": name,
                              "origem_no_painel": [int(x0 + a), int(y0 + t), int(b - a), int(btm - t)],
                              "escala": scale, "tamanho_no_jogo": list(big.size),
-                             "pixels_opacos_1x": int(pm.sum()), "encosta_na_caixa": touches})
-        print(full, b - a, "x", btm - t, "->", big.size, "encosta:", touches)
+                             "pixels_opacos_1x": int(pm.sum()), "encosta_na_caixa": touches,
+                             "pixels_completados_Q24": int(filled)})
+        print(full, b - a, "x", btm - t, "->", big.size, "encosta:", touches, "completados:", filled)
     with open(f"{out}/pit_pieces_manifest.json", "w") as f:
         json.dump(man, f, indent=1, ensure_ascii=False)
 

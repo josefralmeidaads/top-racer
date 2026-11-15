@@ -1,6 +1,6 @@
 # HANDOFF — TOP_RACER (retomar em outra conta/sessão sem perder nada)
 
-Atualizado em 2026-11-15, 16h (pit HD em andamento: peças da equipe/itens prontas, Q22–Q27; dos painéis na branch própria; main inalterada desde 2026-11-14, 23h25). **Fonte única** para continuar exatamente daqui. Não repete os outros documentos: aponta para eles. Leia só o necessário (poupa tokens).
+Atualizado em 2026-11-15, 16h20 (pit HD em andamento: equipe, itens e carros de cima prontos, Q22–Q27; dos painéis na branch própria; main inalterada desde 2026-11-14, 23h25). **Fonte única** para continuar exatamente daqui. Não repete os outros documentos: aponta para eles. Leia só o necessário (poupa tokens).
 
 ## Permissões (dadas pelo usuário, valem em qualquer conta/sessão)
 
@@ -86,12 +86,26 @@ x 68–1092 / y 35–483; equipe e itens 1,5× vizinho exato; carros de cima 1:1
 logotipo completado pelo vizinho; luz do clima só no desenho, medida do painel de climas; pilhas
 e mesa com o escondido completado pela própria peça; bomba sem as mangueiras pintadas).
 - Feito: `assets/sprites/ref_hd/pit_pecas/` (9 poses + 6 itens, 1x e 1,5×, manifesto, SHA256).
+- Feito (16h20): **carros de cima** 1:1 (`carro_cima_<id>.png`: 336×145, 342×136, 346×138,
+  351×142), sem logotipo nem nome da marca. Achado: o logotipo e a moldura **não cobrem pixels
+  do carro** — só encostam pela sombra escura; o corte remove o logotipo e, nas 5 linhas da borda
+  de baixo sob ele, o pixel que destoa é copiado da coluna limpa vizinha (Q24). Completados:
+  vermelho 66, branco 38, roxo 38, azul 140 px (no manifesto, `pixels_completados_Q24`). No azul
+  fica uma linha escura de 1 px sob a ponta do aerofólio (sombra pintada).
+- Medido para Q26/Q27 (painel do box, `pit_stop_conceito_referencia.png`, peças sobre a calçada,
+  contorno preto): pilha esquerda x ~20–135, pilha direita x ~745–865 (cada uma = monte da frente
+  com 2 pneus + monte de trás com 3; degrau ~27 px por pneu, face de cima ~13 px), bomba x ~400–475
+  y ~470–590 (mangueira laranja atrás à esquerda e saindo da lateral direita para baixo), mesa
+  vermelha com 2 garrafas x ~575–660 y ~500–585. Recorte pelo contorno (flood pela calçada, que
+  não é escura). Na coreografia atual (`PitCrew`) o pneu novo já espera no chão ao lado do carro;
+  para a Q4b (sumir da pilha) é preciso decidir quando o pneu sai da pilha — perguntar ao usuário
+  com recomendação.
 - Medidas: no fundo recortado o centro do colchete fica em ~(527, 177), a calçada começa em
   y ~265; carros de cima ~336–351 × ~137 (cabem no colchete de 360). Painel do box (bomba,
   mesa, pilhas) em `pit_stop_conceito_referencia.png` x 10–870, y 470–600, sobre a calçada
   (recorte pelo contorno preto, não pelo fundo escuro).
 
-**Próximo passo (pit):** 1) carros de cima (Q24, contar pixels completados); 2) bomba, mesa e
+**Próximo passo (pit):** 1) ~~carros de cima (Q24)~~ feito; 2) bomba, mesa e
 pilhas (Q26/Q27), com estados 4→0 pneus e mesa vazia; 3) fator de luz por clima medido no painel
 de climas (Q25); 4) `PitSceneHD` (ou demo `tools/demo_pit_hd.gd`) que **reaproveita a lógica da
 `PitScene`/`PitCrew`** (tempo de trabalho e saída, estoque de nitro, `rig_level`, fluxo da
