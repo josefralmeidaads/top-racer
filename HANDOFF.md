@@ -95,7 +95,7 @@ e mesa com o escondido completado pela própria peça; bomba sem as mangueiras p
 pilhas (Q26/Q27), com estados 4→0 pneus e mesa vazia; 3) fator de luz por clima medido no painel
 de climas (Q25); 4) `PitSceneHD` (ou demo `tools/demo_pit_hd.gd`) que **reaproveita a lógica da
 `PitScene`/`PitCrew`** (tempo de trabalho e saída, estoque de nitro, `rig_level`, fluxo da
-mangueira, cravos/marcas no gelo, chuva, luzes) com as posições da coreografia (px da arte
+mangueira **pulsando** — pulsos que correm do galão ao bico e estufam o tubo só com fluxo, como `PitScene._update_fuel` (`hose_pulses`, `hose_bulge`), lembrete do usuário às 15h53 —, cravos/marcas no gelo, chuva, luzes; as cores da mangueira são **amostradas da mangueira pintada no painel do box** (contorno, corpo laranja, brilho), sem cor nova) com as posições da coreografia (px da arte
 antiga, carro 30×20) mapeadas para o HD por escala por eixo (~5,7× em x, ~3,5× em y, centro
 no colchete); 5) vídeo por clima (8) para o usuário auditar; 6) commit, push, HANDOFF, bundle.
 
