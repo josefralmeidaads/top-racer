@@ -1,6 +1,6 @@
 # HANDOFF — TOP_RACER (retomar em outra conta/sessão sem perder nada)
 
-Atualizado em 2026-11-14, 21h45. **Fonte única** para continuar exatamente daqui. Não repete os outros documentos: aponta para eles. Leia só o necessário (poupa tokens).
+Atualizado em 2026-11-14, 23h25. **Fonte única** para continuar exatamente daqui. Não repete os outros documentos: aponta para eles. Leia só o necessário (poupa tokens).
 
 ## Permissões (dadas pelo usuário, valem em qualquer conta/sessão)
 
@@ -71,6 +71,21 @@ Pedido do usuário (2026-11-14): lembrar **todos** os detalhes, variedades e dis
 - Regras (simulador): entra pela faixa do pit lane, freia sozinho (~120 km/h/s), reabastece 3.840 un/s (cheio em ~11 s), sai sozinho com o tanque cheio ou ao soltar e apertar o acelerador; acelera até ~151 km/h e volta no fim do pit lane, na faixa da direita; não gasta combustível lá dentro. **Nitro recarrega** (2 garrafas por corrida, uma por parada, só se faltar nitro e se ficar parado ~2,1 s).
 - Equipe (`PitCrew`, uma vez por parada): 4 mecânicos de pneu (dois de cada lado; esperam ao lado do box, fora da faixa), frentista (bico em pistola, mangueira que estufa em pulsos com o fluxo), mecânico do nitro (mesa com garrafas cheias azul-escuras "N2O" e vazias cinza; a vazia volta para a mesa). Tanque do box com visor que esvazia. Sombra do carro.
 - Clima no pit: postes do box (no muro do lado da pista) e farol nos climas escuros; gotas, respingos, reflexos e raios na chuva/tempestade; flocos, marcas de pneu e pneus com cravos na neve.
+
+## Vídeos para rever (na pasta do usuário, fora do git)
+
+| Arquivo (`C:\Users\Jose\Documents\TOP_RACER\...`) | O que mostra | Como refazer |
+|---|---|---|
+| `previas\ticket09\ticket09_local_sobrevoo_go.mp4` | tela de local → sobrevoo (seu carro chega com o pelotão) → 3-2-1 → GO! | `--write-movie ... --fixed-fps 60 --quit-after 1020 -- --intro --autopilot` |
+| `previas\ticket09\ticket09_ultima_volta_chegada_fim.mp4` | última volta → "CHEGADA 1º" (rival "CHEGADA 2º") → câmera segue → "FIM DE CORRIDA" | `-s res://tools/preview_finish.gd` (`--quit-after 2200`; gravar do quadro 360) |
+| `referencia\original\videos\original_local_sobrevoo_go.mp4` | o original no emulador, mesmo trecho (só referência, ADR-0002) | emulador, ver análise §8 |
+| `previas\ticket08\ticket08_largada_pelotao.mp4` | largada com o pelotão de 20, rival ao lado | `--quit-after 900 -- --autopilot` |
+| `previas\ticket08\ticket08_rival_no_pit.mp4` | rival com pouco combustível no pit (metade de baixo) | `-s res://tools/preview_rival_pit.gd` (`--quit-after 1680`) |
+| `previas\ticket08\nosso_ordem_de_desenho_antes_depois.mp4` | sem × com recorte do pelotão pelos objetos de beira | `-s res://tools/preview_pack.gd [--no-occlusion]` |
+| `previas\ticket08\pelotao_luzes_noite_tempestade.mp4` | luzes do pelotão (halo, freio, nitro, farol) à noite e na tempestade | `--quit-after 1500 -- --autopilot --weather=noite` (e `tempestade`) |
+| `referencia\original\videos\original_ordem_de_desenho.mp4` | o original: carros e objetos se cobrindo pela distância | emulador, quadros 780/940/960 |
+
+Comando base: `xvfb-run -a -s "-screen 0 1280x1024x24" godot --path . --rendering-driver opengl3 --write-movie /tmp/x/f.png ...`, depois `ffmpeg -framerate 60 -i /tmp/x/f%08d.png -vf scale=768:672:flags=neighbor -c:v libx264 -crf 24 -pix_fmt yuv420p saida.mp4`. Vídeos novos de cada ticket: `previas\ticketNN\` (via `device_commit_files`; a pasta `previas/` está no `.gitignore`).
 
 ## Vídeo de revisão (sincronizado, como o usuário gosta)
 
