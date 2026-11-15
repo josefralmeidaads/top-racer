@@ -1,6 +1,6 @@
 # HANDOFF — TOP_RACER (retomar em outra conta/sessão sem perder nada)
 
-Atualizado em 2026-11-15, 16h10 (lacunas 1–4 agendadas depois do pit; pit HD em andamento: equipe, itens e carros de cima prontos, Q22–Q27; dos painéis na branch própria; main inalterada desde 2026-11-14, 23h25). **Fonte única** para continuar exatamente daqui. Não repete os outros documentos: aponta para eles. Leia só o necessário (poupa tokens).
+Atualizado em 2026-11-15, 16h45 (**pit HD PAUSADO a pedido do usuário; foco nas lacunas** pelo passo a passo guiado `referencia_hd/3_guias_para_edicao/PASSO_A_PASSO.md`, etapas 1–20; antes: lacunas 1–4 agendadas depois do pit; pit HD: equipe, itens e carros de cima prontos, Q22–Q27; dos painéis na branch própria; main inalterada desde 2026-11-14, 23h25). **Fonte única** para continuar exatamente daqui. Não repete os outros documentos: aponta para eles. Leia só o necessário (poupa tokens).
 
 ## Permissões (dadas pelo usuário, valem em qualquer conta/sessão)
 
@@ -112,6 +112,27 @@ de climas (Q25); 4) `PitSceneHD` (ou demo `tools/demo_pit_hd.gd`) que **reaprove
 mangueira **pulsando** — pulsos que correm do galão ao bico e estufam o tubo só com fluxo, como `PitScene._update_fuel` (`hose_pulses`, `hose_bulge`), lembrete do usuário às 15h53 —, cravos/marcas no gelo, chuva, luzes; as cores da mangueira são **amostradas da mangueira pintada no painel do box** (contorno, corpo laranja, brilho), sem cor nova) com as posições da coreografia (px da arte
 antiga, carro 30×20) mapeadas para o HD por escala por eixo (~5,7× em x, ~3,5× em y, centro
 no colchete); 5) vídeo por clima (8) para o usuário auditar; 6) commit, push, HANDOFF, bundle.
+
+**AGORA (16h45): lacunas pelo passo a passo** — o usuário gera no GPT (mesma conversa que fez os
+painéis) uma etapa por vez e manda; o Claude confere (tamanho 1536×1024, alinhamento ≤ 6 px,
+mudança medida dentro da área) e diz "OK, próxima" ou "refazer" com prompt corrigido. Do
+resultado entra só a área da máscara (resto bit a bit). Guias: `lacuna1_carros/` (sujo, faróis,
+inclinação: guias de 2 carros 1:1 + máscaras disjuntas; `pneus_4x/` grades de pneus 5× por carro,
+fases 2 e 3), `lacuna3_cubos/` (cantos dos 4 carros de cima 2×), `lacuna2_equipe/` (9 poses a
+1,5× + 4 faixas para os ciclos). Gerador: `tools/ref_hd/make_guides_cars.py`,
+`make_guides_tires.py`, `make_guides_crew_hubs.py`. 1ª tentativa (pneus na folha inteira, 16h36)
+reprovada: sulcos não andaram (92 áreas: 49 iguais, 34 com 1 px de reamostragem). Lacuna 4
+(estrada/céu/objetos) precisa de decisão antes (perguntar em seleção). Depois de todas
+conferidas: juntar no jogo, vídeo, e retomar o pit.
+**Pit HD (pausado, commit `0f9e3b5`):** `assets/sprites/ref_hd/pit_box/` = bomba sem mangueiras
+(0 px completados: as mangueiras ficam fora das colunas do corpo), mesa vazia (1256 px do tampo
+completados com o vermelho da mesma linha + contorno de cima) + 2 garrafas (refazem o painel),
+pilhas esq/dir com 5/4/3 pneus (o monte de trás desce um degrau de 24/23 px com a própria face
+de cima; monte da frente intacto), medidor 0–5 barras (casas copiadas da 5ª apagada / 4ª acesa),
+`luz_por_clima.json` (Q25, fator RGB medido no painel de climas). Layout escolhido (16h40):
+**como no painel de climas** (bomba x~391–489, mesa N2O x~659–806, pilha esq cortada na borda,
+2ª pilha entre bomba e mesa), só os pontos de espera mudam (`PitCrew.fueler_wait`/`nitro_wait`,
+teste novo; 261 testes). Falta: a cena `tools/demo_pit_hd.gd` + vídeo dos 8 climas.
 
 **Lacunas a completar depois do pit (pedido do usuário, 2026-11-15 16h06 — nada pode ficar faltando):**
 Nenhuma existe nos painéis; cada uma precisa de imagem nova feita por **edição com seleção/máscara
