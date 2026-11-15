@@ -1,6 +1,6 @@
 # HANDOFF — TOP_RACER (retomar em outra conta/sessão sem perder nada)
 
-Atualizado em 2026-11-15, 16h20 (pit HD em andamento: equipe, itens e carros de cima prontos, Q22–Q27; dos painéis na branch própria; main inalterada desde 2026-11-14, 23h25). **Fonte única** para continuar exatamente daqui. Não repete os outros documentos: aponta para eles. Leia só o necessário (poupa tokens).
+Atualizado em 2026-11-15, 16h10 (lacunas 1–4 agendadas depois do pit; pit HD em andamento: equipe, itens e carros de cima prontos, Q22–Q27; dos painéis na branch própria; main inalterada desde 2026-11-14, 23h25). **Fonte única** para continuar exatamente daqui. Não repete os outros documentos: aponta para eles. Leia só o necessário (poupa tokens).
 
 ## Permissões (dadas pelo usuário, valem em qualquer conta/sessão)
 
@@ -112,6 +112,28 @@ de climas (Q25); 4) `PitSceneHD` (ou demo `tools/demo_pit_hd.gd`) que **reaprove
 mangueira **pulsando** — pulsos que correm do galão ao bico e estufam o tubo só com fluxo, como `PitScene._update_fuel` (`hose_pulses`, `hose_bulge`), lembrete do usuário às 15h53 —, cravos/marcas no gelo, chuva, luzes; as cores da mangueira são **amostradas da mangueira pintada no painel do box** (contorno, corpo laranja, brilho), sem cor nova) com as posições da coreografia (px da arte
 antiga, carro 30×20) mapeadas para o HD por escala por eixo (~5,7× em x, ~3,5× em y, centro
 no colchete); 5) vídeo por clima (8) para o usuário auditar; 6) commit, push, HANDOFF, bundle.
+
+**Lacunas a completar depois do pit (pedido do usuário, 2026-11-15 16h06 — nada pode ficar faltando):**
+Nenhuma existe nos painéis; cada uma precisa de imagem nova feita por **edição com seleção/máscara
+sobre o painel original** (nunca "imagem nova no mesmo estilo": o gerador redesenha tudo). Para
+cada uma: (a) o Claude prepara a guia (painel original + máscara rosa só na área nova, como em
+`referencia_hd/3_guias_para_edicao/`) e o texto exato do pedido; (b) o usuário gera e anexa;
+(c) o Claude aproveita **só a área mascarada**, prova "0 pixels diferentes fora dela" (como o
+`merge_inpaint.py`) e recorta 1:1; (d) perguntar em seleção, com a recomendada marcada, antes de
+usar qualquer resultado.
+1. **Carros na corrida (folha A, 4 carros × 5 ângulos):** pneu girando (3 fases, linhas que
+   descem, ritmo 0,28 troca/s por km/h, teto 50/s); inclinação em subida e em descida; carro
+   sujo (grama/areia) e sujo freando; freada com faróis acesos; nitro com faróis acesos. Hoje: pneu
+   parado, sem inclinação, estado por prioridade freio > nitro > faróis > normal (Q3).
+2. **Equipe do pit:** ciclos completos de andar e de correr, e andar carregando pneu e garrafa
+   N2O (vista de cima, mesmo traço das 9 poses). Hoje: 9 poses com deslocamento e espelho (Q6).
+3. **Cubo da roda sem pneu, visto de cima, por carro (4):** hoje seria desenhado no estilo do
+   painel (Q12); com a imagem, nada é desenhado à mão.
+4. **Estrada, céu, serras e objetos de beira em alta fidelidade** (pista desenhada em 1024×448):
+   hoje são os atuais ampliados 4× (Q8). Inclui os 8 climas e o clima novo **tarde** (Q7) na
+   corrida.
+Ao fim de cada item: commit, push da branch, HANDOFF atualizado, pasta do usuário pelo bundle, e
+vídeo para ele auditar. Só então revisar a lista com o usuário e propor o merge (com aprovação dele).
 
 ## Onde paramos (tudo `done`, commitado e enviado)
 
@@ -257,7 +279,7 @@ Leia HANDOFF.md e CLAUDE.md do TOP_RACER (pasta C:\Users\Jose\Documents\TOP_RACE
 "Começo rápido", lendo só o necessário. Responda sempre em português do Brasil.
 Continue o EXPERIMENTO na branch experiment/high-fidelity-pixel-art (clone nela; a pasta local
 já está nela). Leia a seção "Experimento em andamento" do HANDOFF,
-docs/grill-me/2026-11-15-identidade-paineis.md (Q1–Q27) e referencia_hd/README.md.
+docs/grill-me/2026-11-15-identidade-paineis.md (Q1–Q28) e referencia_hd/README.md.
 Permissão total nesta máquina e no git (commit, push, branch, fetch, pull; instalar Godot 4.7.2
 Linux, pip, ffmpeg; apagar na minha pasta: peça a permissão de apagar uma vez, antes de qualquer
 git nela). Rode os testes GUT headless (260 devem passar). Nunca faça merge na main sem minha
@@ -267,8 +289,11 @@ qualquer alteração ou conflito, pergunte em seleção COM a opção recomendad
 Carro da corrida = só A (folha de sprites). Próximo: o pit HD seguindo o "Próximo passo (pit)"
 do HANDOFF (carros de cima Q24, bomba/mesa/pilhas Q26/Q27, luz por clima Q25, cena reaproveitando
 PitScene/PitCrew com a mangueira pulsando nas cores do painel), vídeo dos 8 climas para eu
-auditar. Ao fim de cada etapa: commit, push da branch, HANDOFF atualizado e minha pasta pelo
-bundle. Relate lacunas e diferenças de pixel; nunca diga "100% pronto" sem prova.
+auditar. Depois, as "Lacunas a completar depois do pit" do HANDOFF (1 carros: pneu girando,
+inclinação, sujo, freio/nitro com faróis; 2 ciclos da equipe; 3 cubo da roda de cima; 4 estrada,
+céu e objetos HD), cada uma por edição com máscara sobre o painel original que eu gero e anexo.
+Ao fim de cada etapa: commit, push da branch, HANDOFF atualizado e minha pasta pelo bundle.
+Relate lacunas e diferenças de pixel; nunca diga "100% pronto" sem prova.
 ```
 
 Retomar o fluxo normal (só depois do experimento aprovado):
