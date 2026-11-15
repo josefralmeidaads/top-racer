@@ -36,6 +36,10 @@ const MID_KINDS: Array[StringName] = [&"cactus", &"cactus", &"cactus_small", &"r
 const FAR_KINDS: Array[StringName] = [&"cactus", &"bush", &"rock", &"cactus_small"]
 ## Formações grandes de rocha (24 m de largura): bem longe, de vez em quando.
 const BUTTE_KINDS: Array[StringName] = [&"butte"]
+## Chão do deserto (polimento, pedido do usuário: "parecia praia"): pedrinhas e capim seco,
+## não sólidos, espalhados perto e no meio.
+const GROUND_KINDS: Array[StringName] = [&"pebbles", &"dry_grass", &"pebbles", &"dry_grass", &"bush"]
+const GROUND_OFFSET := Vector2(1.3, 4.5)
 const NEAR_OFFSET := Vector2(1.5, 2.2)
 const MID_OFFSET := Vector2(2.4, 3.3)
 const FAR_OFFSET := Vector2(4.0, 6.5)
@@ -66,7 +70,8 @@ static func build() -> TrackData:
 		builder.scatter_mix(NEAR_KINDS, side, 2, 1, NEAR_OFFSET, s + 1) \
 			.scatter_mix(MID_KINDS, side, 4, 2 if side > 0 else 0, MID_OFFSET, s + 2) \
 			.scatter_mix(FAR_KINDS, side, 6, 3, FAR_OFFSET, s + 3) \
-			.scatter_mix(BUTTE_KINDS, side, 22, 7 if side > 0 else 18, BUTTE_OFFSET, s + 4)
+			.scatter_mix(BUTTE_KINDS, side, 22, 7 if side > 0 else 18, BUTTE_OFFSET, s + 4) \
+			.scatter_mix(GROUND_KINDS, side, 1, 0, GROUND_OFFSET, s + 5)
 	var track := builder.build()
 	track.display_name = "Las Vegas"
 	track.country = "EUA"

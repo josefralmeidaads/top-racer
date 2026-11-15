@@ -236,6 +236,8 @@ static func nitro_bottle(full: bool = true) -> PixelCanvas:
 	c.fill_rect(Rect2i(17, 2, 2, 4), mid)
 	c.fill_rect(Rect2i(19, 3, 2, 2), Pal.GREY_LIGHT if full else Pal.GREY)
 	c.set_px(20, 2, Pal.GREY_LIGHT if full else Pal.RED)
+	# brilho especular do cilindro (2 px na luz de cima, antes do rótulo)
+	c.hline(2, 3, 1, Pal.CAR_BLUE_LIGHT if full else Pal.WHITE)
 	c.fill_rect(Rect2i(4, 1, 13, 6), Pal.WHITE if full else Pal.GREY_LIGHT)
 	PixelFont.draw_text(c, Vector2i(5, 1), "N2O", Pal.INK if full else Pal.GREY, PixelFont.SMALL, 1, 1)
 	c.outline(Pal.INK)
@@ -255,6 +257,14 @@ static func nitro_table() -> PixelCanvas:
 	c.vline(2, 2, NITRO_TABLE_SIZE.y - 3, Pal.GREY_LIGHT)
 	c.hline(2, NITRO_TABLE_SIZE.x - 3, NITRO_TABLE_SIZE.y - 3, Pal.GREY_DARK)
 	c.vline(NITRO_TABLE_SIZE.x / 2, 3, NITRO_TABLE_SIZE.y - 4, Pal.GREY_DARK)
+	# polimento (pixel-art-studio): borda da direita na sombra, emenda com luz ao lado
+	# (chapa dobrada) e rebites de 2 px nos cantos
+	c.vline(NITRO_TABLE_SIZE.x - 3, 3, NITRO_TABLE_SIZE.y - 3, Pal.GREY_DARK)
+	c.vline(NITRO_TABLE_SIZE.x / 2 + 1, 3, NITRO_TABLE_SIZE.y - 4, Pal.GREY_LIGHT)
+	for corner: Vector2i in [Vector2i(4, 4), Vector2i(NITRO_TABLE_SIZE.x - 6, 4),
+			Vector2i(4, NITRO_TABLE_SIZE.y - 6), Vector2i(NITRO_TABLE_SIZE.x - 6, NITRO_TABLE_SIZE.y - 6)]:
+		c.set_px(corner.x, corner.y, Pal.GREY_LIGHT)
+		c.set_px(corner.x + 1, corner.y + 1, Pal.GREY_DARK)
 	c.outline(Pal.INK)
 	return c
 

@@ -355,21 +355,78 @@ static func _posts(canvas: PixelCanvas, columns: Array[int], y0: int, y1: int) -
 		canvas.hline(x, x + 2, y0, METAL[3])
 
 
+## 20×8 pedrinhas do chão do deserto (não sólidas): cinco seixos encostados uns nos
+## outros, cada um com luz em cima à esquerda, corpo e sombra embaixo à direita.
+static func pebbles() -> PixelCanvas:
+	var canvas := PixelCanvas.new(20, 8)
+	var stones: Array[Vector4] = [ # centro x, centro y, raio x, raio y
+		Vector4(4.5, 5.0, 3.2, 2.2), Vector4(9.0, 5.6, 2.4, 1.6), Vector4(12.5, 4.6, 3.4, 2.6),
+		Vector4(16.4, 5.8, 2.2, 1.5), Vector4(7.0, 3.2, 1.8, 1.4),
+	]
+	for st: Vector4 in stones:
+		for y: int in range(floori(st.y - st.w), ceili(st.y + st.w) + 1):
+			for x: int in range(floori(st.x - st.z), ceili(st.x + st.z) + 1):
+				var u: float = (x + 0.5 - st.x) / st.z
+				var v: float = (y + 0.5 - st.y) / st.w
+				if u * u + v * v > 1.0:
+					continue
+				var c: int = Pal.MESA
+				if u + v < -0.6:
+					c = Pal.MESA_LIGHT
+				elif u + v > 0.55:
+					c = Pal.MESA_DARK
+				canvas.set_px(x, y, c)
+	canvas.hline(1, 18, 7, Pal.MESA_SHADOW) # sombra de contato
+	canvas.outline(Pal.INK)
+	return canvas
+
+
+## 14×10 tufo de capim seco (não sólido): folhas finas saindo do pé em leque, palha clara
+## ao sol e oliva na sombra.
+static func dry_grass() -> PixelCanvas:
+	var canvas := PixelCanvas.new(14, 10)
+	var blades: Array[Vector2] = [ # ângulo (graus a partir da vertical), comprimento
+		Vector2(-55, 6), Vector2(-35, 7), Vector2(-15, 8), Vector2(0, 7), Vector2(18, 8),
+		Vector2(38, 6), Vector2(58, 5),
+	]
+	for k: int in blades.size():
+		var a: float = deg_to_rad(blades[k].x)
+		for step: int in roundi(blades[k].y):
+			var x: int = roundi(7.0 + sin(a) * step)
+			var y: int = roundi(8.0 - cos(a) * step)
+			var c: int = Pal.SAND_LIGHT if blades[k].x < 0 else (Pal.OLIVE_LIGHT if k % 2 == 0 else Pal.OLIVE)
+			if step < 2:
+				c = Pal.OLIVE
+			canvas.set_px(x, y, c)
+	canvas.hline(5, 9, 8, Pal.OLIVE)
+	canvas.hline(4, 10, 9, Pal.BROWN_DARK)
+	canvas.outline(Pal.INK)
+	return canvas
+
+
 ## 16×16 palha seca (tumbleweed), um quadro da rotação (0–3): anéis de galhos oliva e
 ## marrons em volta de um miolo escuro, contorno fino.
 static func tumbleweed(frame: int) -> PixelCanvas:
 	var canvas := PixelCanvas.new(16, 16)
 	var a0: float = frame * PI / 8.0
-	for ring: int in 4:
-		var r: float = 6.2 - ring * 1.5
-		for k: int in 18:
-			var a: float = a0 + TAU * k / 18.0 + ring * 0.5
+	# anéis de galhos contínuos (arcos com folga), claros do lado da luz
+	for ring: int in 3:
+		var r: float = 6.0 - ring * 1.8
+		var steps: int = roundi(TAU * r * 1.4)
+		for k: int in steps:
+			var a: float = a0 * (1.0 + ring * 0.5) + TAU * k / steps + ring * 0.7
+			if fposmod(a + ring, TAU / 3.0) < 0.35:
+				continue # vãos entre os galhos
 			var x: int = roundi(8.0 + cos(a) * r - 0.5)
 			var y: int = roundi(8.0 + sin(a) * r - 0.5)
-			canvas.set_px(x, y, Pal.BROWN_LIGHT if (k + ring) % 3 == 0 else Pal.OLIVE)
-	for k: int in 6:
-		var a: float = a0 * 2.0 + TAU * k / 6.0
-		canvas.set_px(roundi(8.0 + cos(a) * 2.5 - 0.5), roundi(8.0 + sin(a) * 2.5 - 0.5), Pal.BROWN)
+			var lit: bool = cos(a) + sin(a) < -0.3
+			canvas.set_px(x, y, Pal.SAND_LIGHT if lit else (Pal.BROWN_LIGHT if ring == 0 else Pal.OLIVE))
+	# miolo e raios que amarram os anéis (uma peça só)
+	canvas.fill_rect(Rect2i(7, 7, 2, 2), Pal.BROWN)
+	for k: int in 4:
+		var a: float = a0 * 2.0 + TAU * k / 4.0
+		for t: int in range(1, 6):
+			canvas.set_px(roundi(8.0 + cos(a) * t - 0.5), roundi(8.0 + sin(a) * t - 0.5), Pal.BROWN)
 	canvas.outline(Pal.INK)
 	return canvas
 

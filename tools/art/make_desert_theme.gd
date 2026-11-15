@@ -17,6 +17,8 @@ const OBJECTS: Dictionary[StringName, Array] = {
 	&"rock": ["rock.png", 1.8],
 	&"butte": ["butte.png", 16.0],
 	&"bush": ["bush.png", 1.2],
+	&"pebbles": ["pebbles.png", 0.45],
+	&"dry_grass": ["dry_grass.png", 0.7],
 	&"pole": ["pole.png", 9.0],
 	&"street_lamp": ["street_lamp.png", 8.0],
 	&"curve_sign_left": ["sign_curve_left.png", 3.0],
@@ -38,14 +40,14 @@ const BACKDROPS: Array[Array] = [
 
 func _init() -> void:
 	var theme := RoadTheme.new()
-	theme.ground_light = Pal.color(Pal.SAND)
+	theme.ground_light = Pal.color(Pal.MESA_LIGHT)
 	theme.ground_dark = Pal.color(Pal.SAND_DARK)
 	theme.road_light = Pal.color(Pal.ASPHALT_LIGHT)
 	theme.road_dark = Pal.color(Pal.ASPHALT_DARK)
 	theme.rumble_light = Pal.color(Pal.WHITE)
 	theme.rumble_dark = Pal.color(Pal.RED)
 	theme.lane_line = Pal.color(Pal.BONE)
-	theme.shadow_color = Pal.color(Pal.SAND_SHADOW)
+	theme.shadow_color = Pal.color(Pal.MESA_DARK)
 	for frame: int in 4:
 		theme.tumbleweed_frames.append(_sizes("effects/tumbleweed_%d" % frame))
 		theme.snow_roller_frames.append(_sizes("effects/snow_roller_%d" % frame))

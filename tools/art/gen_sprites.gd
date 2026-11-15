@@ -49,6 +49,8 @@ static func sprites() -> Dictionary[String, PixelCanvas]:
 	out["roadside/rock.png"] = Props.rock(1203, Vector2i(32, 22), 18)
 	out["roadside/butte.png"] = Props.rock(1205, Vector2i(96, 64), 58)
 	out["roadside/bush.png"] = Props.bush(1204)
+	out["roadside/pebbles.png"] = Props.pebbles()
+	out["roadside/dry_grass.png"] = Props.dry_grass()
 	out["roadside/pole.png"] = Props.pole()
 	out["roadside/street_lamp.png"] = Props.street_lamp()
 	out["roadside/sign_curve_left.png"] = Props.curve_sign(-1)
