@@ -1,6 +1,6 @@
 # HANDOFF — TOP_RACER (retomar em outra conta/sessão sem perder nada)
 
-Atualizado em 2026-11-15, 15h40 (demo A × B dos carros feita; dos painéis na branch própria; main inalterada desde 2026-11-14, 23h25). **Fonte única** para continuar exatamente daqui. Não repete os outros documentos: aponta para eles. Leia só o necessário (poupa tokens).
+Atualizado em 2026-11-15, 16h (pit HD em andamento: peças da equipe/itens prontas, Q22–Q27; dos painéis na branch própria; main inalterada desde 2026-11-14, 23h25). **Fonte única** para continuar exatamente daqui. Não repete os outros documentos: aponta para eles. Leia só o necessário (poupa tokens).
 
 ## Permissões (dadas pelo usuário, valem em qualquer conta/sessão)
 
@@ -81,12 +81,23 @@ fundos atuais 4× por enquanto; partículas = nuvens dos painéis.
 pasta local do usuário já na branch experimental. Perguntas ao usuário: sempre em seleção e
 **com a opção recomendada marcada** (pedido dele).
 
-**Próximo passo:** o pit
-com os 8 fundos prontos (`assets/sprites/ref_hd/pit`) e as peças vivas recortadas 1:1 dos
-painéis (carro de cima, 9 poses, bomba, bico, garrafas, pneus, medidor), com todas as funções
-atuais: coreografia `PitCrew`, estoque real de nitro, mangueira com fluxo, cravos e marcas no
-gelo, chuva, luzes por clima, e o que a equipe pega some do lugar. Lacunas e bordas de 1 px:
-conferir de perto e relatar.
+**Pit HD — em andamento (2026-11-15, 16h):** decisões Q22–Q27 no grill-me (recorte do fundo
+x 68–1092 / y 35–483; equipe e itens 1,5× vizinho exato; carros de cima 1:1 com contorno sob o
+logotipo completado pelo vizinho; luz do clima só no desenho, medida do painel de climas; pilhas
+e mesa com o escondido completado pela própria peça; bomba sem as mangueiras pintadas).
+- Feito: `assets/sprites/ref_hd/pit_pecas/` (9 poses + 6 itens, 1x e 1,5×, manifesto, SHA256).
+- Medidas: no fundo recortado o centro do colchete fica em ~(527, 177), a calçada começa em
+  y ~265; carros de cima ~336–351 × ~137 (cabem no colchete de 360). Painel do box (bomba,
+  mesa, pilhas) em `pit_stop_conceito_referencia.png` x 10–870, y 470–600, sobre a calçada
+  (recorte pelo contorno preto, não pelo fundo escuro).
+
+**Próximo passo (pit):** 1) carros de cima (Q24, contar pixels completados); 2) bomba, mesa e
+pilhas (Q26/Q27), com estados 4→0 pneus e mesa vazia; 3) fator de luz por clima medido no painel
+de climas (Q25); 4) `PitSceneHD` (ou demo `tools/demo_pit_hd.gd`) que **reaproveita a lógica da
+`PitScene`/`PitCrew`** (tempo de trabalho e saída, estoque de nitro, `rig_level`, fluxo da
+mangueira, cravos/marcas no gelo, chuva, luzes) com as posições da coreografia (px da arte
+antiga, carro 30×20) mapeadas para o HD por escala por eixo (~5,7× em x, ~3,5× em y, centro
+no colchete); 5) vídeo por clima (8) para o usuário auditar; 6) commit, push, HANDOFF, bundle.
 
 ## Onde paramos (tudo `done`, commitado e enviado)
 

@@ -31,6 +31,12 @@ script (ADR-0006) **não valem** nesta branch.
 | Q19 | Recortes **B** (traseiras grandes, luz aditiva) **guardados como referência** em `assets/sprites/ref_hd/cars_b/`; nada no jogo usa. |
 | Q20 | Pasta local do usuário trocada para a branch experimental. |
 | Q21 | Próxima etapa: **pit com os painéis** (estrada nítida em 1024 fica para depois). Perguntas sempre em seleção **com a opção recomendada marcada**. |
+| Q22 | Fundo do pit na metade 1024×448: **recorte 1:1** de `pit_bg_<clima>.png` em x 68–1092, y 35–483 (sai só asfalto/calçada à esquerda e um pouco de céu; box, colchete, número, poste e equipamentos inteiros). |
+| Q23 | Equipe e itens a **1,5× por vizinho mais próximo** (proporção dos prints; sem cor nova). Carros de cima 1:1. |
+| Q24 | Carros de cima: os pixels de contorno escondidos pelo logotipo da marca e pela moldura da célula são **completados copiando o contorno vizinho do próprio carro** (contagem exata relatada). Logotipos e nomes de marca nunca entram. |
+| Q25 | **Luz do clima** nas peças vivas aplicada só na hora de desenhar, com fator **medido no próprio painel de climas**; arquivos intactos. |
+| Q26 | Pilhas de pneus e mesa das garrafas (painel do box): recortadas 1:1 e **só as áreas escondidas completadas com pixels da própria peça** (topo do pneu de baixo, tampo da mesa), para pilhas 4→0 e mesa vazia + garrafas pelo estoque. |
+| Q27 | Bomba **sem as mangueiras pintadas** (lateral coberta completada com a própria lateral); a mangueira dinâmica sai do bocal, nas cores do painel. |
 
 ## Fontes
 

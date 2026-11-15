@@ -1,0 +1,296 @@
+{
+ "fonte": "pit_stop_conceito_referencia.png",
+ "escala_jogo": 1.5,
+ "pecas": [
+  {
+   "arquivo": "equipe_parado.png",
+   "grupo": "equipe",
+   "nome": "parado",
+   "origem_no_painel": [
+    1006,
+    348,
+    43,
+    64
+   ],
+   "escala": 1.5,
+   "tamanho_no_jogo": [
+    64,
+    96
+   ],
+   "pixels_opacos_1x": 2077,
+   "encosta_na_caixa": []
+  },
+  {
+   "arquivo": "equipe_andar.png",
+   "grupo": "equipe",
+   "nome": "andar",
+   "origem_no_painel": [
+    1084,
+    345,
+    38,
+    67
+   ],
+   "escala": 1.5,
+   "tamanho_no_jogo": [
+    57,
+    100
+   ],
+   "pixels_opacos_1x": 1852,
+   "encosta_na_caixa": []
+  },
+  {
+   "arquivo": "equipe_correr.png",
+   "grupo": "equipe",
+   "nome": "correr",
+   "origem_no_painel": [
+    1151,
+    345,
+    57,
+    69
+   ],
+   "escala": 1.5,
+   "tamanho_no_jogo": [
+    86,
+    104
+   ],
+   "pixels_opacos_1x": 2200,
+   "encosta_na_caixa": []
+  },
+  {
+   "arquivo": "equipe_agachar.png",
+   "grupo": "equipe",
+   "nome": "agachar",
+   "origem_no_painel": [
+    1234,
+    361,
+    48,
+    51
+   ],
+   "escala": 1.5,
+   "tamanho_no_jogo": [
+    72,
+    76
+   ],
+   "pixels_opacos_1x": 1859,
+   "encosta_na_caixa": []
+  },
+  {
+   "arquivo": "equipe_pegar_pneu.png",
+   "grupo": "equipe",
+   "nome": "pegar_pneu",
+   "origem_no_painel": [
+    1309,
+    348,
+    47,
+    69
+   ],
+   "escala": 1.5,
+   "tamanho_no_jogo": [
+    70,
+    104
+   ],
+   "pixels_opacos_1x": 2347,
+   "encosta_na_caixa": [
+    "baixo"
+   ]
+  },
+  {
+   "arquivo": "equipe_trocar_pneu.png",
+   "grupo": "equipe",
+   "nome": "trocar_pneu",
+   "origem_no_painel": [
+    1381,
+    350,
+    54,
+    67
+   ],
+   "escala": 1.5,
+   "tamanho_no_jogo": [
+    81,
+    100
+   ],
+   "pixels_opacos_1x": 2553,
+   "encosta_na_caixa": [
+    "baixo"
+   ]
+  },
+  {
+   "arquivo": "equipe_abastecer.png",
+   "grupo": "equipe",
+   "nome": "abastecer",
+   "origem_no_painel": [
+    1458,
+    350,
+    58,
+    64
+   ],
+   "escala": 1.5,
+   "tamanho_no_jogo": [
+    87,
+    96
+   ],
+   "pixels_opacos_1x": 2417,
+   "encosta_na_caixa": []
+  },
+  {
+   "arquivo": "equipe_nitro.png",
+   "grupo": "equipe",
+   "nome": "nitro",
+   "origem_no_painel": [
+    1531,
+    350,
+    47,
+    67
+   ],
+   "escala": 1.5,
+   "tamanho_no_jogo": [
+    70,
+    100
+   ],
+   "pixels_opacos_1x": 2176,
+   "encosta_na_caixa": [
+    "baixo"
+   ]
+  },
+  {
+   "arquivo": "equipe_sinalizar.png",
+   "grupo": "equipe",
+   "nome": "sinalizar",
+   "origem_no_painel": [
+    1593,
+    342,
+    53,
+    75
+   ],
+   "escala": 1.5,
+   "tamanho_no_jogo": [
+    80,
+    112
+   ],
+   "pixels_opacos_1x": 2359,
+   "encosta_na_caixa": [
+    "cima",
+    "baixo"
+   ]
+  },
+  {
+   "arquivo": "item_pneu.png",
+   "grupo": "item",
+   "nome": "pneu",
+   "origem_no_painel": [
+    1001,
+    504,
+    60,
+    54
+   ],
+   "escala": 1.5,
+   "tamanho_no_jogo": [
+    90,
+    81
+   ],
+   "pixels_opacos_1x": 2258,
+   "encosta_na_caixa": []
+  },
+  {
+   "arquivo": "item_pneu_pino.png",
+   "grupo": "item",
+   "nome": "pneu_pino",
+   "origem_no_painel": [
+    1093,
+    504,
+    62,
+    58
+   ],
+   "escala": 1.5,
+   "tamanho_no_jogo": [
+    93,
+    87
+   ],
+   "pixels_opacos_1x": 2607,
+   "encosta_na_caixa": [
+    "baixo"
+   ]
+  },
+  {
+   "arquivo": "item_n2o_cheio.png",
+   "grupo": "item",
+   "nome": "n2o_cheio",
+   "origem_no_painel": [
+    1190,
+    496,
+    40,
+    66
+   ],
+   "escala": 1.5,
+   "tamanho_no_jogo": [
+    60,
+    99
+   ],
+   "pixels_opacos_1x": 2001,
+   "encosta_na_caixa": [
+    "cima",
+    "baixo"
+   ]
+  },
+  {
+   "arquivo": "item_n2o_vazio.png",
+   "grupo": "item",
+   "nome": "n2o_vazio",
+   "origem_no_painel": [
+    1263,
+    496,
+    42,
+    66
+   ],
+   "escala": 1.5,
+   "tamanho_no_jogo": [
+    63,
+    99
+   ],
+   "pixels_opacos_1x": 2001,
+   "encosta_na_caixa": [
+    "cima",
+    "baixo"
+   ]
+  },
+  {
+   "arquivo": "item_bico.png",
+   "grupo": "item",
+   "nome": "bico",
+   "origem_no_painel": [
+    1332,
+    502,
+    83,
+    56
+   ],
+   "escala": 1.5,
+   "tamanho_no_jogo": [
+    124,
+    84
+   ],
+   "pixels_opacos_1x": 1945,
+   "encosta_na_caixa": []
+  },
+  {
+   "arquivo": "item_medidor.png",
+   "grupo": "item",
+   "nome": "medidor",
+   "origem_no_painel": [
+    1442,
+    508,
+    95,
+    54
+   ],
+   "escala": 1.5,
+   "tamanho_no_jogo": [
+    142,
+    81
+   ],
+   "pixels_opacos_1x": 4367,
+   "encosta_na_caixa": [
+    "baixo"
+   ]
+  }
+ ],
+ "pendente": "carros de cima: o logotipo da marca encosta na borda de baixo (vermelho, roxo, azul) e o espelho encosta na moldura da célula; aguardando decisão do usuário sobre esses pixels"
+}
