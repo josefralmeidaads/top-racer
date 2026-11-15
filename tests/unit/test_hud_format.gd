@@ -1,0 +1,66 @@
+extends GutTest
+## Textos, cores e regras do HUD (ticket 10), puros.
+
+
+func test_velocidade_em_kmh_e_mph() -> void:
+	assert_eq(HudFormat.speed_text(187.4, false), "187")
+	assert_eq(HudFormat.speed_text(0.0, false), "0")
+	assert_eq(HudFormat.speed_text(200.0, true), "124", "200 km/h ≈ 124 mph")
+	assert_eq(HudFormat.unit_text(false), "KM/H")
+	assert_eq(HudFormat.unit_text(true), "MPH")
+
+
+func test_marcha_mostra_o_cambio() -> void:
+	assert_eq(HudFormat.gear_text(CarState.Gearbox.AUTO, 4), "AUTO:4")
+	assert_eq(HudFormat.gear_text(CarState.Gearbox.MANUAL, 2), "MANUAL:2")
+
+
+func test_posicao() -> void:
+	assert_eq(HudFormat.place_text(20), "20º")
+	assert_eq(HudFormat.place_text(1), "1º")
+
+
+func test_barra_de_rotacao_acende_pela_rotacao() -> void:
+	assert_eq(HudFormat.rpm_lit(0.0, 12), 0)
+	assert_eq(HudFormat.rpm_lit(1.0, 12), 12)
+	assert_eq(HudFormat.rpm_lit(0.5, 12), 6)
+	assert_eq(HudFormat.rpm_lit(0.01, 12), 1, "qualquer rotação acende o primeiro")
+	assert_eq(HudFormat.rpm_lit(1.7, 12), 12, "não passa do total")
+
+
+func test_rotacao_vai_do_verde_ao_vermelho() -> void:
+	assert_eq(HudFormat.rpm_color(0, 12), TopRacerPalette.GREEN)
+	assert_eq(HudFormat.rpm_color(11, 12), TopRacerPalette.RED)
+	var seen := {}
+	for i in 12:
+		seen[HudFormat.rpm_color(i, 12)] = true
+	assert_true(seen.has(TopRacerPalette.YELLOW), "amarelo no meio")
+
+
+func test_combustivel_muda_de_cor_e_pisca_abaixo_de_25() -> void:
+	assert_eq(HudFormat.fuel_color(1.0), TopRacerPalette.GREEN)
+	assert_eq(HudFormat.fuel_color(0.4), TopRacerPalette.YELLOW)
+	assert_eq(HudFormat.fuel_color(0.2), TopRacerPalette.RED)
+	for t in [0.0, 0.1, 0.2, 0.3, 0.7]:
+		assert_true(HudFormat.fuel_visible(0.5, t), "acima de 25%% não pisca (t=%s)" % t)
+	var states := {}
+	for k in 16:
+		states[HudFormat.fuel_visible(0.2, k * 0.05)] = true
+	assert_eq(states.size(), 2, "abaixo de 25% acende e apaga")
+	assert_true(HudFormat.fuel_visible(0.2, 0.0), "começa aceso")
+
+
+func test_tanque_vazio_fica_aceso_em_vermelho_sem_piscar() -> void:
+	# pane seca: o aviso já é o carro parando; a barra vazia não some
+	for k in 8:
+		assert_true(HudFormat.fuel_visible(0.0, k * 0.07))
+
+
+func test_glifos_novos_do_hud() -> void:
+	for ch in ["'", "\"", "º", "×", "Ú", "%"]:
+		assert_true(PixelFont.HUD.has(ch), "falta o glifo %s" % ch)
+	for ch: String in PixelFont.HUD:
+		var rows: Array = PixelFont.HUD[ch]
+		assert_true(rows.size() == 7 or rows.size() == 9, "%s tem 7 linhas (ou 9 com acento)" % ch)
+		for row: String in rows:
+			assert_eq(row.length(), 5, "%s tem 5 de largura" % ch)

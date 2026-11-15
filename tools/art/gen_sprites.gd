@@ -11,6 +11,7 @@ const Background := preload("res://tools/art/desert_background.gd")
 const Props := preload("res://tools/art/desert_props.gd")
 const Car := preload("res://tools/art/car_art.gd")
 const Pit := preload("res://tools/art/pit_art.gd")
+const HudArt := preload("res://tools/art/hud_art.gd")
 
 const SPRITES: String = "res://assets/sprites/"
 const PALETTE_DIR: String = "res://assets/palette/"
@@ -103,6 +104,8 @@ static func sprites() -> Dictionary[String, PixelCanvas]:
 	sized["pit/nozzle.png"] = Pit.nozzle()
 	sized["pit/fuel_rig.png"] = Pit.fuel_rig()
 	sized["pit/fuel_rig_level.png"] = Pit.fuel_rig_level()
+	# HUD (ticket 10): em 1:1, sem tamanhos reduzidos
+	sized.merge(HudArt.sprites())
 	for path: String in out:
 		if path.begins_with("background"):
 			sized[path] = out[path]

@@ -1,0 +1,17 @@
+[remap]
+
+importer="font_data_bmfont"
+type="FontFile"
+uid="uid://cfjlgvrpyjx75"
+path="res://.godot/imported/hud_red.fnt-2be41e865a9686b62e80bafb06e749b8.fontdata"
+
+[deps]
+
+source_file="res://assets/fonts/hud_red.fnt"
+dest_files=["res://.godot/imported/hud_red.fnt-2be41e865a9686b62e80bafb06e749b8.fontdata"]
+
+[params]
+
+fallbacks=[]
+compress=true
+scaling_mode=2

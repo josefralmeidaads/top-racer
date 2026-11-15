@@ -14,7 +14,7 @@ func _race(intro: bool) -> Node:
 
 
 func _banner(race: Node, half: String = "Top") -> String:
-	return (race.get_node("%%%sBanner" % half) as Label).text
+	return (race.hud(0 if half == "Top" else 1) as Hud).banner_text()
 
 
 func test_tela_de_local_com_os_dados_da_pista() -> void:

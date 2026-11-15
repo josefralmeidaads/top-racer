@@ -1,0 +1,17 @@
+[gd_resource type="Theme" load_steps=5 format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/hud_white.fnt" id="1_white"]
+[ext_resource type="FontFile" path="res://assets/fonts/hud_red.fnt" id="2_red"]
+[ext_resource type="FontFile" path="res://assets/fonts/hud_yellow.fnt" id="3_yellow"]
+[ext_resource type="FontFile" path="res://assets/fonts/hud_big.fnt" id="4_big"]
+
+[resource]
+default_font = ExtResource("1_white")
+default_font_size = 11
+HudBig/base_type = &"Label"
+HudBig/font_sizes/font_size = 20
+HudBig/fonts/font = ExtResource("4_big")
+HudSpeed/base_type = &"Label"
+HudSpeed/fonts/font = ExtResource("2_red")
+HudYellow/base_type = &"Label"
+HudYellow/fonts/font = ExtResource("3_yellow")

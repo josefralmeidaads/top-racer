@@ -1,0 +1,17 @@
+[remap]
+
+importer="font_data_bmfont"
+type="FontFile"
+uid="uid://cab40cceuqvdi"
+path="res://.godot/imported/hud_white.fnt-771d0905e5bc3325fb22ae9a0c3546a1.fontdata"
+
+[deps]
+
+source_file="res://assets/fonts/hud_white.fnt"
+dest_files=["res://.godot/imported/hud_white.fnt-771d0905e5bc3325fb22ae9a0c3546a1.fontdata"]
+
+[params]
+
+fallbacks=[]
+compress=true
+scaling_mode=2

@@ -310,8 +310,9 @@ func test_pane_seca_para_o_carro_na_cena() -> void:
 	watch_signals(race.simulator())
 	Input.action_press("accelerate")
 	await wait_seconds(1.5)
-	var label: Label = race.get_node("%CarLabel")
-	assert_string_contains(label.text, "COMB")
+	var snap: Dictionary = (race.hud(0) as Hud).snapshot()
+	assert_eq(snap.fuel_fraction, 0.0, "o HUD mostra o tanque vazio")
+	assert_eq(snap.fuel_color, TopRacerPalette.RED)
 	Input.action_release("accelerate")
 	assert_signal_emitted(race.simulator(), "fuel_empty")
 	assert_eq(car.fuel, 0.0)
@@ -350,3 +351,26 @@ func test_dificuldade_facil_pela_linha_de_comando_nao_muda_o_tuning_compartilhad
 	assert_eq(shared.difficulty, TuningData.Difficulty.NORMAL, "o .tres carregado continua no normal")
 	var rival: CarState = race.simulator().get_car_state(RaceSimulator.RIVAL_INDEX)
 	assert_eq(rival.gearbox, CarState.Gearbox.MANUAL, "normal: o rival no MANUAL, como o original")
+
+
+func test_um_hud_por_metade_com_o_carro_dela() -> void:
+	# ticket 10: HUD dentro de cada SubViewport, ligado ao carro que a metade segue
+	var race: Node = add_child_autofree(RACE_SCENE.instantiate())
+	await wait_process_frames(3)
+	var top: Hud = race.hud(0)
+	var bottom: Hud = race.hud(1)
+	assert_eq(top.get_viewport(), race.get_node("TopView/SubViewport"))
+	assert_eq(bottom.get_viewport(), race.get_node("BottomView/SubViewport"))
+	assert_eq(top.snapshot().position, "20º", "o jogador larga em 20º")
+	assert_eq(bottom.snapshot().position, "19º", "o rival larga em 19º")
+	assert_null(race.get_node_or_null("CarLabel"), "sem o rótulo provisório")
+	assert_null(race.get_node_or_null("RivalLabel"), "sem o rótulo provisório")
+
+
+func test_sozinho_sem_hud_embaixo() -> void:
+	var race: Node = RACE_SCENE.instantiate()
+	race.field_size = 1
+	add_child_autofree(race)
+	await wait_process_frames(2)
+	assert_true((race.hud(0) as Hud).visible)
+	assert_false((race.hud(1) as Hud).visible, "sem rival, a metade de baixo só mostra a pista")

@@ -1,0 +1,17 @@
+[remap]
+
+importer="font_data_bmfont"
+type="FontFile"
+uid="uid://hsi5sbbxi7p2"
+path="res://.godot/imported/hud_big.fnt-15eba1ac1c0f0c3c87129ee69daaaf5b.fontdata"
+
+[deps]
+
+source_file="res://assets/fonts/hud_big.fnt"
+dest_files=["res://.godot/imported/hud_big.fnt-15eba1ac1c0f0c3c87129ee69daaaf5b.fontdata"]
+
+[params]
+
+fallbacks=[]
+compress=true
+scaling_mode=2

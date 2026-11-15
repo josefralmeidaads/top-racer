@@ -24,6 +24,8 @@ GODOT=/caminho/godot tools/art/generate.sh --verify
 | `scripts/art/top_racer_palette.gd` | `TopRacerPalette`: a paleta única (44 cores, 5 bits por canal como no SNES) |
 | `scripts/art/pixel_canvas.gd` | `PixelCanvas`: canvas indexado, dithering Bayer 4×4, faixas com dithering, contorno, espelho |
 | `scripts/art/pixel_font.gd` | `PixelFont`: nossas letras em pixel (`SMALL` 3×5, `SIGN`, `HUD` 5×7) |
+| `tools/art/hud_art.gd` | HUD (ticket 10): barra de rotação, tubo de combustível, garrafas de nitro e pontos do mapa → `hud/` (regras da skill pixel-art-studio) |
+| `tools/art/make_hud_font.gd` | fontes do HUD (`assets/fonts/hud_*.fnt` + `.png`, contorno embutido, uma por cor) |
 | `tools/art/gen_sprites.gd` | Entrada: escreve todos os sprites, exporta a paleta e a prévia `assets/preview/desert_sheet.png` |
 | `tools/art/desert_background.gd` | Céu com sol, nuvens, cidade e serra ao longe, mesas e dunas (512 px, emendam sem costura) |
 | `tools/art/desert_props.gd` | Cactos (3), pedra e rocha grande, arbusto, poste, placas de curva e do pit, outdoors, palha seca (4 quadros) |
