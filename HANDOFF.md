@@ -1,10 +1,17 @@
 # HANDOFF — TOP_RACER (retomar em outra conta/sessão sem perder nada)
 
-Atualizado em 2026-11-14, 20h45. **Fonte única** para continuar exatamente daqui. Não repete os outros documentos: aponta para eles. Leia só o necessário (poupa tokens).
+Atualizado em 2026-11-14, 21h45. **Fonte única** para continuar exatamente daqui. Não repete os outros documentos: aponta para eles. Leia só o necessário (poupa tokens).
 
 ## Permissões (dadas pelo usuário, valem em qualquer conta/sessão)
 
-Permissão **total**: git (commit, push, branch, merge, fetch, pull) sem perguntar; baixar e instalar o que precisar (Godot 4.7.2 Linux, pip, ffmpeg etc.); apagar arquivos na pasta dele (pedir `device_request_delete_permission` uma vez por sessão, para o git não deixar `.lock`). Responder sempre em **português do Brasil**.
+Permissão **total**, sem perguntar: git (commit, push, branch, merge, fetch, **pull**); baixar e instalar o que precisar (Godot 4.7.2 Linux, pip, ffmpeg, JDK, Ghidra etc.); usar REA, Ghidra e o emulador; apagar arquivos na pasta `C:\Users\Jose\Documents\TOP_RACER`. Responder sempre em **português do Brasil**.
+
+**Começo rápido (sem bugs de git, poupando tokens):**
+1. Nuvem: `add_repo` (owner `josefralmeidaads`, repo `top-racer`, acesso **push**) → `git clone --depth 1 https://github.com/josefralmeidaads/top-racer /home/claude/top-racer` (timeout longo) → `register_repo_root`. **Não** ler o repo inteiro: só este arquivo, `CLAUDE.md` e o ticket da vez.
+2. Godot: `curl -sSL -o g.zip https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip && unzip g.zip && ln -sf $PWD/Godot_v4.7.2-stable_linux.x86_64 /usr/local/bin/godot`; depois `godot --headless --path . --import` e `godot --headless --path . -s addons/gut/gut_cmdln.gd -gexit` (250 testes).
+3. Pasta do usuário (antes de qualquer git lá): `device_request_delete_permission` **uma vez** em `C:\Users\Jose\Documents\TOP_RACER` (sem isso o git deixa `.lock` e quebra). Conferir com `device_bash`: `cd $HOME/mnt/TOP_RACER && git status --short && ls .git/*.lock` (nada = ok).
+4. Ao fim de cada ticket: commit (`user.name "José Almeida"`, `josefralmeidaads@users.noreply.github.com`) → `git -c push.negotiate=true push origin HEAD:main` → `git bundle create /mnt/user-data/outputs/x.bundle <commit_antigo>..main` → `device_commit_files` para a raiz da pasta → `device_bash`: `git fetch ./x.bundle main:refs/remotes/origin/main && git merge --ff-only origin/main && rm x.bundle`. (A pasta local não tem credenciais do GitHub: `git pull` lá só no PowerShell do usuário; pelo Claude, use o bundle.) Se houver `.lock` sobrando: `rm $HOME/mnt/TOP_RACER/.git/*.lock` (com a permissão de apagar).
+5. Se a pasta tiver mudanças locais do usuário, **não** sobrescrever: avisar e só fazer `--ff-only`.
 
 ## Onde paramos (tudo `done`, commitado e enviado)
 
@@ -130,12 +137,16 @@ Pedido do usuário (2026-11-14): lembrar **todos** os detalhes, variedades e dis
 ## Prompt de retomada (cole na nova sessão)
 
 ```
-Leia HANDOFF.md e CLAUDE.md do TOP_RACER e siga-os. Responda sempre em português do Brasil.
-Você tem permissão total (git: commit, push, branch, merge, pull; baixar e instalar o que
-precisar, incluindo o Godot 4.7.2 Linux; apagar arquivos na minha pasta). Clone o repo, rode
-os testes GUT headless e confirme que os 250 passam. Depois faça o ticket 10 da fatia vertical (HUD completo) com
-TDD, simule, me mande prévias, e então code-review, ticket done, commit, push e atualize
-minha pasta local pelo bundle.
+Leia HANDOFF.md e CLAUDE.md do TOP_RACER (pasta C:\Users\Jose\Documents\TOP_RACER) e siga-os,
+lendo só o necessário para poupar tokens. Responda sempre em português do Brasil.
+Você tem permissão total nesta máquina e no git, sem perguntar: commit, push, branch, merge,
+fetch e pull; baixar e instalar o que precisar (Godot 4.7.2 Linux, JDK, Ghidra, pip); usar
+REA, Ghidra e o emulador; apagar arquivos na minha pasta (peça a permissão de apagar uma vez,
+antes de qualquer git nela, para não sobrar .lock). Siga o "Começo rápido" do HANDOFF: clone o
+repo, instale o Godot, rode os testes GUT headless e confirme que os 250 passam. Depois faça o
+ticket 10 da fatia vertical (HUD completo) com TDD, simule, me mande prévias em vídeo, faça
+code-review, marque o ticket como done, faça commit e push, atualize o HANDOFF e minha pasta
+local pelo bundle, e siga para o próximo ticket.
 ```
 
 ## Na máquina do usuário (Windows), se for trabalhar localmente
