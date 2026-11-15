@@ -1,6 +1,6 @@
 # HANDOFF — TOP_RACER (retomar em outra conta/sessão sem perder nada)
 
-Atualizado em 2026-11-15, 18h. **Fonte única** para continuar exatamente daqui. Não repete os outros documentos: aponta para eles. Leia só o necessário (poupa tokens).
+Atualizado em 2026-11-15, 18h15 (fim da sessão do ticket 10; pronto para continuar de outra conta). **Fonte única** para continuar exatamente daqui. Não repete os outros documentos: aponta para eles. Leia só o necessário (poupa tokens).
 
 ## Permissões (dadas pelo usuário, valem em qualquer conta/sessão)
 
@@ -36,7 +36,7 @@ Permissão **total**, sem perguntar: git (commit, push, branch, merge, fetch, **
 
 ## Skills novas (instaladas em 2026-11-15, commit `c7e0747`, pedido do usuário)
 
-Em `.agents/skills/` e `.claude/skills/` (o Godot ignora pastas ocultas). Se a sessão não listar a skill no Skill tool, **ler o SKILL.md direto** (`.claude/skills/<nome>/SKILL.md`).
+Em `.agents/skills/` e `.claude/skills/` (o Godot ignora pastas ocultas). Elas entram no Skill tool depois do `register_repo_root` (no começo rápido) e o agente `pixel-art-reviewer` entra no Agent tool. Se a sessão não listar a skill, **ler o SKILL.md direto** (`.claude/skills/<nome>/SKILL.md`).
 - **pixel-art-studio** (+ agente `.claude/agents/pixel-art-reviewer.md`): usar para **desenhar e polir** (não só revisar): camadas silhueta → base → 3–4 tons → giro de matiz (sombra fria, luz quente; ≥ 30°) → AA seletivo → detalhes sem pixel solto; nunca pillow-shading. Sempre nos **nossos painters GDScript e na paleta de 92 cores** (ADR-0006). Verificar: `mkdir -p /tmp/qc && cd /tmp/qc && python3 -I <repo>/.claude/skills/pixel-art-studio/scripts/quality_check.py <png> --palette-cap 92` (pip `pillow numpy`). A heurística de pillow-shading erra em peça com contorno de UI ou com várias partes: recortar uma parte e checar sozinha.
 - **game-feel**: juice (tremida de câmera por trauma, hit-stop, easing), adaptado ao pseudo-3D (`RoadCamera`; regra só no simulador, ADR-0004).
 - **godot-ui-control**, **godot-shaders**: HUD/Theme e shaders do Godot 4.7.
