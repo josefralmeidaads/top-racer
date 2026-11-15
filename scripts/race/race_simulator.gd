@@ -12,6 +12,8 @@ extends RefCounted
 signal collision(car_index: int, kind: StringName)
 ## O tanque de um carro zerou (pane seca): ele morre até parar.
 signal fuel_empty(car_index: int)
+## Um nitro acendeu (uma vez por garrafa); a cena usa para o game feel.
+signal nitro_started(car_index: int)
 ## Um carro entrou no pit lane (o simulador passa a dirigi-lo) / voltou à pista.
 signal pit_entered(car_index: int)
 signal pit_exited(car_index: int)
@@ -473,6 +475,7 @@ func _nitro(index: int, car: CarState, input: CarInput) -> void:
 		car.nitro_active = true
 		_nitro_left_s[index] = _tuning.nitro_duration_s
 		_nitro_on_s[index] = 0.0
+		nitro_started.emit(index)
 	_nitro_was[index] = input.nitro
 	if car.nitro_active:
 		_nitro_left_s[index] -= _tick_s

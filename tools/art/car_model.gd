@@ -407,6 +407,8 @@ static func colors(r: Render, id: StringName, braking: bool, dirty: bool) -> Pac
 			c = Pal.TREAD_LINE if posmod(i / r.size.x - r.phase, TREAD_PERIOD) == 0 else RAMPS[Mat.TIRE_A][r.shade[i]]
 		if m == Mat.LAMP and braking:
 			c = Pal.BRAKE_LIGHT
+		elif m == Mat.PLATE and _plate_letter(r, i):
+			c = Pal.GREY # letras da placa: traços de 1 px na linha do meio
 		elif dirty and tire:
 			var h := _hash(i % r.size.x, i / r.size.x)
 			if h < 0.24:
@@ -435,9 +437,12 @@ static func _rims_and_bands(r: Render, s: Shape) -> void:
 			var t := clampf((r.height[i] - s.sill_y) / span, 0.0, 1.4)
 			var v: float = r.shade[i]
 			if m == Mat.GLASS:
-				v = 1.2 + 0.9 * (1.0 - clampf((r.height[i] - s.rear_top) / maxf(s.roof_y - s.rear_top, 1.0), 0.0, 1.0))
+				var t_glass := clampf((r.height[i] - s.rear_top) / maxf(s.roof_y - s.rear_top, 1.0), 0.0, 1.0)
+				v = 1.2 + 0.9 * (1.0 - t_glass)
 				if posmod(x - 2 * y, 13) < 2:
 					v += 1.6
+				elif _headrest(r, x, y, t_glass):
+					v = -2.0 # encosto escuro (o volume não clareia)
 			elif -n.z > 0.6:
 				v = 0.6 + 1.9 * pow(clampf(t, 0.0, 1.0), 0.9)
 				if absf(t - 0.42) < 0.5 / span:
@@ -452,6 +457,37 @@ static func _rims_and_bands(r: Render, s: Shape) -> void:
 				v = maxf(v + 1.2, 3.4)
 			shade[i] = clampi(_quantize(v, x, y), 0, 4)
 	r.shade = shade
+
+
+## Pixel do miolo da placa (cercado de placa nos 4 lados) em coluna par: vira um traço
+## das letras.
+static func _plate_letter(r: Render, i: int) -> bool:
+	var x := i % r.size.x
+	if x % 2 == 1 or x < 1 or x >= r.size.x - 1 or i < r.size.x or i >= r.mat.size() - r.size.x:
+		return false
+	for d in [1, -1, r.size.x, -r.size.x]:
+		if r.mat[i + d] != Mat.PLATE:
+			return false
+	return true
+
+
+## Encostos dos bancos vistos pelo vidro de trás (realismo, skill pixel-art-studio): duas
+## manchas escuras na parte de baixo do vidro, a ~1/4 e ~3/4 da largura do vidro na linha.
+static func _headrest(r: Render, x: int, y: int, t_glass: float) -> bool:
+	if t_glass > 0.42:
+		return false
+	var row := y * r.size.x
+	var x0 := x
+	while x0 > 0 and r.mat[row + x0 - 1] == Mat.GLASS:
+		x0 -= 1
+	var x1 := x
+	while x1 < r.size.x - 1 and r.mat[row + x1 + 1] == Mat.GLASS:
+		x1 += 1
+	var w := x1 - x0 + 1
+	if w < 10:
+		return false
+	var u := (x - x0 + 0.5) / w
+	return (u > 0.2 and u < 0.36) or (u > 0.64 and u < 0.8)
 
 
 ## Tom contínuo -> tom da rampa, em faixas sólidas (sem granular a pintura).

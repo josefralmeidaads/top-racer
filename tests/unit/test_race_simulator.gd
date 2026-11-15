@@ -950,3 +950,20 @@ func test_depois_da_batida_volta_a_embalar_rapido() -> void:
 		if c2.speed_kmh >= 66.0:
 			t_ref += DT
 	assert_almost_eq(t, t_ref, 0.3, "volta a embalar como numa arrancada (na 5ª levava 8,9 s)")
+
+
+func test_sinal_quando_o_nitro_acende() -> void:
+	# game feel: a cena reage ao começo do nitro (tremida leve) sem ler o estado todo quadro
+	var tuning: TuningData = load("res://resources/tuning_padrao.tres")
+	var sim := RaceSimulator.new(tuning, 0, LasVegasTrack.build(), 1)
+	watch_signals(sim)
+	var input := CarInput.new()
+	input.accelerate = true
+	for i in 60:
+		sim.step(1.0 / 60.0, input)
+	assert_signal_not_emitted(sim, "nitro_started")
+	input.nitro = true
+	sim.step(1.0 / 60.0, input)
+	sim.step(1.0 / 60.0, input)
+	assert_signal_emit_count(sim, "nitro_started", 1, "uma vez por garrafa, segurar não repete")
+	assert_signal_emitted_with_parameters(sim, "nitro_started", [0])

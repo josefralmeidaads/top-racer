@@ -374,3 +374,25 @@ func test_sozinho_sem_hud_embaixo() -> void:
 	await wait_process_frames(2)
 	assert_true((race.hud(0) as Hud).visible)
 	assert_false((race.hud(1) as Hud).visible, "sem rival, a metade de baixo só mostra a pista")
+
+
+func test_batida_sacode_so_a_metade_do_carro() -> void:
+	# game feel: a câmera (Camera2D da SubViewport) treme na batida; o HUD não
+	var race: Node = add_child_autofree(RACE_SCENE.instantiate())
+	await wait_process_frames(2)
+	race.simulator().collision.emit(RaceSimulator.RIVAL_INDEX, &"cactus")
+	var offsets := {}
+	for i in 8:
+		await wait_process_frames(1)
+		offsets[(race.get_node("BottomView/SubViewport/Shake") as Camera2D).offset] = true
+	assert_gt(offsets.size(), 1, "a metade do rival tremeu")
+	assert_eq((race.get_node("TopView/SubViewport/Shake") as Camera2D).offset, Vector2.ZERO, "a do jogador não")
+	assert_gt(race.shake_of(1).trauma, 0.0)
+	assert_eq(race.shake_of(0).trauma, 0.0)
+
+
+func test_nitro_da_um_tranco_leve() -> void:
+	var race: Node = add_child_autofree(RACE_SCENE.instantiate())
+	await wait_process_frames(2)
+	race.simulator().nitro_started.emit(RaceSimulator.PLAYER_INDEX)
+	assert_between(race.shake_of(0).trauma, 0.1, 0.3, "nitro: tier pequeno")

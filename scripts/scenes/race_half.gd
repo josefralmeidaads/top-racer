@@ -16,6 +16,9 @@ var slide_px: float = 0.0
 var in_tunnel: bool = false
 ## Cena de pit vista de cima (só enquanto o carro está no pit).
 var pit_view: PitScene
+## Tremida da câmera desta metade (game feel: batidas e nitro) e a câmera que ela move.
+var shake := CameraShake.new()
+var camera: Camera2D
 
 
 func _init(sub_viewport: SubViewport, road_view: RoadView, view_of_car: PlayerCarView, car_index: int) -> void:

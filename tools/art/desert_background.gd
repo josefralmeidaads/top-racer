@@ -111,6 +111,13 @@ static func far(rng_seed: int, x_origin: int = 0) -> PixelCanvas:
 	var canvas := PixelCanvas.new(WIDTH, height)
 	var big: Array[float] = _random_values(rng, 8) # célula 64
 	var small: Array[float] = _random_values(rng, 32) # célula 16
+	# a cordilheira lá atrás tem semente própria (a cidade e a serra da frente não mudam)
+	var back: Array[float] = _random_values(PixelCanvas.seeded_rng(rng_seed + 1), 4) # célula 128
+	for column: int in WIDTH:
+		var x: int = column + x_origin
+		var back_top: int = height - 6 - roundi(_wrap_noise(back, 128, x) * 18.0)
+		for y: int in range(back_top, height):
+			canvas.set_px(column, y, Pal.CLOUD if y == back_top else Pal.CLOUD_SHADE)
 	for column: int in WIDTH:
 		var x: int = column + x_origin
 		var ridge: float = _wrap_noise(big, 64, x) * 0.75 + _wrap_noise(small, 16, x) * 0.25
@@ -137,12 +144,22 @@ static func _paint_city(canvas: PixelCanvas, rng: RandomNumberGenerator, x_origi
 		var middle: float = 1.0 - absf(float(x - start - 66) / 66.0)
 		h = roundi(h * (0.55 + 0.6 * middle))
 		var top: int = height - h
+		# torres altas e largas têm um recuo (andares de cima mais estreitos)
+		var setback: int = 2 if w >= 8 and h >= 16 else 0
+		var setback_y: int = top + h / 3
 		for dx: int in w:
 			var column: int = posmod(x + dx - x_origin, WIDTH)
+			var narrow: bool = dx < setback or dx >= w - setback
 			for y: int in range(top, height):
-				var c: int = Pal.HAZE if dx > 0 else Pal.HAZE_LIGHT
-				if dx == w - 1:
+				if narrow and y < setback_y:
+					continue
+				var left: int = setback if narrow == false and y < setback_y else 0
+				var right: int = w - 1 - (setback if y < setback_y else 0)
+				var c: int = Pal.HAZE if dx > left else Pal.HAZE_LIGHT
+				if dx == right:
 					c = Pal.HAZE_DARK
+				elif y == top or (narrow and y == setback_y):
+					c = Pal.HAZE_LIGHT # laje do topo ao sol
 				elif dx > 0 and (y - top) % 3 == 1 and dx % 2 == 1 and y < height - 2:
 					# janela: algumas acendem à noite (o clima troca a cor), outras ficam escuras
 					var lit: int = (x + dx) * 7 + y * 13
@@ -188,18 +205,26 @@ static func near(rng_seed: int, x_origin: int = 0) -> PixelCanvas:
 		var x: int = column + x_origin
 		var top: int = mesa_top[column]
 		var slope: int = mesa_top[(column + 1) % WIDTH] - mesa_top[(column - 1 + WIDTH) % WIDTH]
+		# ravina (verniz do deserto): risco escuro contínuo descendo do topo em algumas colunas
+		# (períodos que dividem 512: a camada emenda sem costura)
+		var gully: bool = posmod(x * 5 + 3, 32) == 0
 		for y: int in range(top, height):
+			var depth: int = y - top
 			var c: int = Pal.MESA
 			if y == top:
-				c = Pal.MESA_LIGHT
-			elif slope > 0 and y - top < 3:
-				c = Pal.MESA_SHADOW
-			elif slope < 0 and y - top < 2:
-				c = Pal.MESA_LIGHT
-			elif (y - top) % 5 == 3:
+				c = Pal.MESA_LIGHT if slope <= 0 else Pal.MESA
+			elif slope > 0:
+				c = Pal.MESA_SHADOW if depth < 3 else Pal.MESA_DARK # encosta na sombra
+			elif slope < 0 and depth < 2:
+				c = Pal.MESA_LIGHT # encosta ao sol
+			elif depth % 5 == 3:
+				c = Pal.MESA_DARK # sombra sob o ressalto do estrato
+			elif depth % 5 == 2 and posmod(x * 7, 16) < 11:
+				c = Pal.MESA_LIGHT # ressalto ao sol (quebrado, não uma régua)
+			if gully and depth >= 2 and depth <= 7 and slope == 0:
 				c = Pal.MESA_DARK
-			elif (y - top) % 5 == 4 and (x + y) % 4 == 0:
-				c = Pal.MESA_DARK
+			if y >= height - 3 and c == Pal.MESA:
+				c = Pal.MESA_DARK # talude no pé
 			canvas.set_px(column, y, c)
 	# dunas na frente
 	var dune: Array[float] = _random_values(rng, 16) # célula 32

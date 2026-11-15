@@ -10,214 +10,349 @@ extends RefCounted
 const Pal := preload("res://scripts/art/top_racer_palette.gd")
 
 
+# --- materiais (regras da skill pixel-art-studio: luz de cima à esquerda, rampas com giro
+# de matiz — a sombra puxa para o frio, a luz para o quente —, bisel nas bordas de
+# placas e metal, oclusão (AO) nos encaixes, nenhum pixel solto) --------------------
+
+## Metal pintado (postes, molduras): luz, corpo, sombra, oclusão.
+const METAL: Array[int] = [Pal.GREY_LIGHT, Pal.GREY, Pal.GREY_DARK, Pal.ASPHALT_DARK]
+## Madeira: luz, corpo, sombra, veio.
+const WOOD: Array[int] = [Pal.BROWN_LIGHT, Pal.BROWN, Pal.BROWN_DARK, Pal.BROWN_DARK]
+## Cacto: brilho (amarelado), luz, corpo, sombra (azulada).
+const CACTUS: Array[int] = [Pal.GREEN_HI, Pal.GREEN_LIGHT, Pal.GREEN, Pal.GREEN_DARK]
+
+
+## Coluna cilíndrica de `ramp.size()` px de largura (uma cor por coluna, da luz à sombra),
+## de y0 a y1.
+static func _cylinder(canvas: PixelCanvas, x: int, y0: int, y1: int, ramp: Array[int]) -> void:
+	for i: int in ramp.size():
+		canvas.vline(x + i, y0, y1, ramp[i])
+
+
+## Placa com bisel: borda INK, linha de cima e coluna da esquerda na luz, de baixo e da
+## direita na sombra (a chapa tem espessura e pega o sol de cima à esquerda).
+static func _bevel_board(canvas: PixelCanvas, board: Rect2i, body: int, light: int, shade: int) -> void:
+	canvas.fill_rect(board, body)
+	var inner := board.grow(-1)
+	canvas.hline(inner.position.x, inner.end.x - 1, inner.position.y, light)
+	canvas.vline(inner.position.x, inner.position.y, inner.end.y - 1, light)
+	canvas.hline(inner.position.x + 1, inner.end.x - 1, inner.end.y - 1, shade)
+	canvas.vline(inner.end.x - 1, inner.position.y + 1, inner.end.y - 1, shade)
+	canvas.frame_rect(board, Pal.INK)
+
+
+## Texto com sombra projetada (1 px para baixo e para a direita, na cor `shadow`).
+static func _shadowed_text(canvas: PixelCanvas, at: Vector2i, text: String, colour: int, shadow: int,
+		scale: int, gap: int) -> void:
+	PixelFont.draw_text(canvas, at + Vector2i(1, 1), text, shadow, PixelFont.HUD, scale, gap)
+	PixelFont.draw_text(canvas, at, text, colour, PixelFont.HUD, scale, gap)
+
+
 # --- cactos ------------------------------------------------------------------
 
-## 24×48 cacto alto de dois braços.
-static func saguaro(rng_seed: int) -> PixelCanvas:
-	var rng: RandomNumberGenerator = PixelCanvas.seeded_rng(rng_seed)
+## 24×48 cacto alto de dois braços (saguaro), com duas flores no topo.
+static func saguaro(_rng_seed: int) -> PixelCanvas:
 	var canvas := PixelCanvas.new(24, 48)
 	_pillar(canvas, 9, 3, 6, 47)
 	_arm(canvas, 9, 28, 3, 14, -1)
 	_arm(canvas, 14, 22, 3, 10, 1)
-	_spines(canvas, rng, 18)
+	# flores brancas de miolo amarelo no alto do tronco
+	canvas.hline(10, 11, 3, Pal.WHITE)
+	canvas.set_px(11, 2, Pal.YELLOW)
+	canvas.hline(12, 13, 3, Pal.BONE)
 	canvas.outline(Pal.INK)
 	return canvas
 
 
 ## 16×28 cacto baixo de um braço.
-static func cactus_small(rng_seed: int) -> PixelCanvas:
-	var rng: RandomNumberGenerator = PixelCanvas.seeded_rng(rng_seed)
+static func cactus_small(_rng_seed: int) -> PixelCanvas:
 	var canvas := PixelCanvas.new(16, 28)
 	_pillar(canvas, 5, 4, 5, 27)
 	_arm(canvas, 10, 16, 3, 8, 1)
-	_spines(canvas, rng, 8)
 	canvas.outline(Pal.INK)
 	return canvas
 
 
-## 16×14 cacto-barril com flor amarela no topo.
+## 16×14 cacto-barril: gomos curvos que seguem a forma, luz à esquerda, espinhos
+## amarelados nas cristas e flor amarela no topo.
 static func cactus_barrel() -> PixelCanvas:
 	var canvas := PixelCanvas.new(16, 14)
 	for y: int in range(2, 14):
 		var t: float = (y - 7.5) / 6.5
 		var half: int = roundi(6.5 * sqrt(maxf(0.0, 1.0 - t * t * 0.55)))
 		for x: int in range(8 - half, 8 + half):
-			var u: int = x - (8 - half)
-			var c: int = Pal.GREEN
-			if u < 2:
-				c = Pal.GREEN_LIGHT
-			elif x >= 8 + half - 2:
-				c = Pal.GREEN_DARK
-			elif u % 3 == 2:
-				c = Pal.GREEN_DARK
-			canvas.set_px(x, y, c)
+			# posição na volta do barril (0 = borda esquerda, 1 = direita)
+			var u: float = (x - (8 - half) + 0.5) / (2.0 * half)
+			var light: int = 1 if u < 0.3 else (2 if u < 0.7 else 3)
+			if y <= 3:
+				light = maxi(0, light - 1) # o topo pega o sol
+			# gomo: a crista é um tom mais clara, o vale um mais escuro
+			var rib: float = fposmod(u * 6.0, 1.0)
+			if rib < 0.34:
+				light = maxi(0, light - 1)
+			elif rib > 0.75:
+				light = mini(3, light + 1)
+			canvas.set_px(x, y, CACTUS[light])
+	# sombra de contato no chão
+	canvas.hline(3, 12, 13, Pal.GREEN_DARK)
+	# espinhos nas cristas da frente (pares, nada solto)
+	for x: int in [5, 8, 11]:
+		canvas.vline(x, 6, 7, Pal.SAND_LIGHT)
+		canvas.vline(x, 10, 11, Pal.SAND_DARK)
+	# flor
 	canvas.fill_rect(Rect2i(6, 0, 4, 2), Pal.YELLOW)
-	canvas.set_px(7, 0, Pal.ORANGE)
+	canvas.hline(7, 8, 1, Pal.ORANGE)
+	canvas.set_px(6, 0, Pal.SUN)
 	canvas.outline(Pal.INK)
 	return canvas
 
 
-## Tronco vertical com gomos: claro à esquerda, escuro à direita, topo arredondado.
+## Tronco com gomos: rampa de luz da esquerda para a direita, cristas um tom mais claras
+## e vales um mais escuros, topo em cúpula pegando o sol, base com sombra de contato.
 static func _pillar(canvas: PixelCanvas, x: int, top: int, w: int, bottom: int) -> void:
 	for y: int in range(top, bottom + 1):
 		var inset: int = 1 if y == top else 0
 		for dx: int in range(inset, w - inset):
-			var c: int = Pal.GREEN
-			if dx == 0:
-				c = Pal.GREEN_HI
-			elif dx == 1:
-				c = Pal.GREEN_LIGHT
-			elif dx == w - 1:
-				c = Pal.GREEN_DARK
-			elif dx % 2 == 1:
-				c = Pal.GREEN_DARK if w > 5 else Pal.GREEN
-			canvas.set_px(x + dx, y, c)
+			var u: float = (dx + 0.5) / w
+			var light: int = 1 if u < 0.34 else (2 if u < 0.7 else 3)
+			if dx % 2 == 0:
+				light -= 1 # crista
+			elif w > 3:
+				light += 1 # vale
+			if y <= top + 1:
+				light -= 1 # cúpula ao sol
+			if y >= bottom - 1:
+				light += 1 # oclusão no pé
+			canvas.set_px(x + dx, y, CACTUS[clampi(light, 0, 3)])
 
 
 ## Braço que sai do tronco em `x0` na altura `y`, vai `reach` px para o lado `dir` e sobe
-## até `top` (largura `w`).
+## até `top` (largura `w`). O cotovelo tem luz em cima e sombra embaixo; onde encosta
+## no tronco, oclusão.
 static func _arm(canvas: PixelCanvas, x0: int, y: int, w: int, top: int, dir: int) -> void:
 	var reach: int = 5
 	for i: int in reach:
 		var x: int = x0 + dir * (i + 1) - (1 if dir < 0 else 0)
 		for dy: int in w:
-			canvas.set_px(x, y - dy, Pal.GREEN if dy > 0 else Pal.GREEN_DARK)
-		canvas.set_px(x, y - w + 1, Pal.GREEN_LIGHT)
+			var c: int = Pal.GREEN
+			if dy == 0:
+				c = Pal.GREEN_DARK
+			elif dy == w - 1:
+				c = Pal.GREEN_LIGHT
+			canvas.set_px(x, y - dy, c)
 	var arm_x: int = x0 + dir * reach - (w - 1 if dir < 0 else 0)
 	if dir > 0:
 		arm_x = x0 + reach - 1
 	_pillar(canvas, arm_x, top, w, y)
+	# oclusão no encaixe com o tronco (embaixo do braço)
+	var joint: int = x0 if dir < 0 else x0 - 1
+	canvas.vline(joint, y + 1, y + 2, Pal.GREEN_DARK)
 
 
-static func _spines(canvas: PixelCanvas, rng: RandomNumberGenerator, count: int) -> void:
-	for i: int in count:
-		var x: int = rng.randi_range(0, canvas.width - 1)
-		var y: int = rng.randi_range(0, canvas.height - 1)
-		if canvas.get_px(x, y) == Pal.GREEN:
-			canvas.set_px(x, y, Pal.GREEN_HI)
+# --- arbusto, postes -----------------------------------------------------------
 
-
-# --- pedra, arbusto, poste ---------------------------------------------------------
-
-## 24×16 arbusto seco: galhos emaranhados oliva e marrom.
+## 24×16 arbusto seco (creosoto): galhos marrons saindo do pé e tufos de folhas oliva,
+## claros em cima à esquerda e escuros embaixo à direita; sombra de contato no chão.
 static func bush(rng_seed: int) -> PixelCanvas:
 	var rng: RandomNumberGenerator = PixelCanvas.seeded_rng(rng_seed)
 	var canvas := PixelCanvas.new(24, 16)
-	for i: int in 22:
-		var a: float = rng.randf_range(PI * 1.05, PI * 1.95)
-		var length: float = rng.randf_range(5.0, 11.0)
-		var c: int = [Pal.OLIVE, Pal.OLIVE_LIGHT, Pal.BROWN_LIGHT][rng.randi_range(0, 2)]
+	var tips: Array[Vector2i] = []
+	for i: int in 13:
+		var a: float = lerpf(PI * 1.06, PI * 1.94, (i + rng.randf_range(-0.35, 0.35)) / 12.0)
+		var length: float = rng.randf_range(6.0, 10.0)
+		var last := Vector2i(12, 14)
 		for s: int in roundi(length):
-			var x: int = roundi(12.0 + cos(a) * s * 1.1)
-			var y: int = roundi(15.0 + sin(a) * s * 0.9)
-			canvas.set_px(x, y, c)
-			if s > 3 and rng.randf() < 0.35:
-				canvas.set_px(x + 1, y, Pal.OLIVE)
-	canvas.hline(9, 14, 15, Pal.BROWN)
+			var p := Vector2i(roundi(12.0 + cos(a) * s * 1.25), roundi(14.0 + sin(a) * s * 0.8))
+			canvas.set_px(p.x, p.y, Pal.BROWN if s < 3 else Pal.BROWN_LIGHT)
+			last = p
+			if s == roundi(length * 0.6):
+				tips.append(p)
+		tips.append(last)
+	# tufos de folhas miúdas nas pontas e no meio dos galhos
+	for t: Vector2i in tips:
+		for dy: int in range(-1, 2):
+			for dx: int in range(-1, 2):
+				if absi(dx) + absi(dy) > 1 and rng.randf() < 0.5:
+					continue
+				var c: int = Pal.OLIVE
+				if dx + dy <= -2:
+					c = Pal.OLIVE_LIGHT
+				elif dx + dy >= 2:
+					c = Pal.GREEN_DARK
+				canvas.set_px(t.x + dx, t.y + dy, c)
+	canvas.hline(8, 16, 15, Pal.BROWN_DARK)
+	canvas.hline(10, 14, 14, Pal.BROWN)
 	canvas.outline(Pal.INK)
 	return canvas
 
 
-## 16×64 poste de telégrafo de madeira com travessa e isoladores.
+## 16×64 poste de telégrafo de madeira: tronco cilíndrico com veios, travessa com bisel,
+## mão-francesa e isoladores de vidro verde.
 static func pole() -> PixelCanvas:
 	var canvas := PixelCanvas.new(16, 64)
-	for y: int in range(4, 64):
-		canvas.set_px(7, y, Pal.BROWN_LIGHT)
-		canvas.set_px(8, y, Pal.BROWN)
-		canvas.set_px(9, y, Pal.BROWN_DARK if y % 9 != 0 else Pal.BROWN)
-	canvas.hline(1, 14, 8, Pal.BROWN_LIGHT)
-	canvas.hline(1, 14, 9, Pal.BROWN_DARK)
-	for x: int in [2, 5, 11, 14]:
-		canvas.set_px(x, 7, Pal.GREY_LIGHT)
-		canvas.set_px(x, 6, Pal.WHITE)
-	canvas.set_px(7, 3, Pal.BROWN_LIGHT)
-	canvas.set_px(8, 3, Pal.BROWN)
+	_cylinder(canvas, 7, 4, 63, [WOOD[0], WOOD[1], WOOD[2]])
+	# veios: riscos de 3 px no meio e na sombra, desencontrados
+	for y: int in range(12, 60, 7):
+		canvas.vline(8, y, y + 2, WOOD[3])
+		canvas.vline(9, y + 3, y + 5, Pal.BROWN)
+	# topo arredondado e oclusão sob a travessa
+	canvas.hline(7, 8, 3, WOOD[0])
+	canvas.vline(9, 10, 11, WOOD[3])
+	# travessa
+	canvas.hline(1, 14, 8, WOOD[0])
+	canvas.hline(1, 14, 9, WOOD[2])
+	canvas.set_px(1, 9, WOOD[1])
+	# mãos-francesas (do poste à travessa)
+	canvas.set_px(6, 10, WOOD[1])
+	canvas.set_px(5, 10, WOOD[2])
+	canvas.set_px(10, 10, WOOD[2])
+	canvas.set_px(11, 10, WOOD[2])
+	# isoladores de vidro: 2×2, luz em cima
+	for x: int in [2, 4, 11, 13]:
+		canvas.set_px(x, 6, Pal.SNOW_SHADE)
+		canvas.set_px(x, 7, Pal.FROST_GREEN)
 	canvas.outline(Pal.INK)
 	return canvas
 
 
-## 24×64 poste de luz: coluna de metal, braço para a esquerda (a pista) e luminária.
+## 24×64 poste de luz: coluna de metal cilíndrica com brilho especular, braço curvo para
+## a esquerda (a pista), luminária com bisel e base com flange.
 ## A lâmpada usa a cor LAMP: o clima a deixa apagada de dia e acesa à noite.
 static func street_lamp() -> PixelCanvas:
 	var canvas := PixelCanvas.new(24, 64)
-	canvas.vline(17, 6, 63, Pal.GREY_LIGHT)
-	canvas.vline(18, 6, 63, Pal.GREY)
-	canvas.vline(19, 8, 63, Pal.GREY_DARK)
-	canvas.hline(5, 18, 5, Pal.GREY_LIGHT)
-	canvas.hline(5, 18, 6, Pal.GREY_DARK)
-	canvas.fill_rect(Rect2i(2, 3, 8, 3), Pal.GREY)
-	canvas.hline(2, 9, 3, Pal.GREY_LIGHT)
-	canvas.fill_rect(Rect2i(3, 6, 6, 2), Pal.LAMP)
-	canvas.fill_rect(Rect2i(16, 60, 5, 4), Pal.GREY_DARK)
+	_cylinder(canvas, 17, 8, 63, [METAL[0], METAL[1], METAL[2]])
+	# brilho especular do metal (2 px, não solto: encostado na luz)
+	canvas.vline(17, 20, 24, Pal.WHITE)
+	# curva do braço
+	canvas.set_px(17, 7, METAL[0])
+	canvas.set_px(18, 7, METAL[1])
+	canvas.set_px(16, 6, METAL[0])
+	# braço
+	canvas.hline(8, 16, 5, METAL[0])
+	canvas.hline(8, 17, 6, METAL[2])
+	# luminária: carcaça com bisel e lente LAMP embaixo
+	canvas.fill_rect(Rect2i(1, 3, 9, 3), METAL[1])
+	canvas.hline(2, 9, 3, METAL[0])
+	canvas.set_px(1, 4, METAL[0])
+	canvas.hline(2, 9, 5, METAL[2])
+	canvas.fill_rect(Rect2i(2, 6, 7, 2), Pal.LAMP)
+	# base com flange e oclusão no chão
+	canvas.fill_rect(Rect2i(15, 59, 7, 5), METAL[1])
+	canvas.hline(15, 21, 59, METAL[0])
+	canvas.vline(21, 60, 63, METAL[2])
+	canvas.hline(15, 21, 63, METAL[3])
 	canvas.outline(Pal.INK)
 	return canvas
 
 
 # --- placas e outdoors ---------------------------------------------------------------
 
-## 32×40 placa de curva: fundo amarelo, 2 chevrons pretos de 3 px, dois postes.
-## `direction` +1 aponta para a direita, -1 para a esquerda.
+## 32×40 placa de curva: chapa amarela com bisel, 2 chevrons pretos de 3 px com sombra
+## projetada na chapa, dois postes cilíndricos. `direction` +1 aponta para a direita, -1
+## para a esquerda.
 static func curve_sign(direction: int) -> PixelCanvas:
 	var canvas := PixelCanvas.new(32, 40)
-	_posts(canvas, [7, 23], 22, 39)
+	_posts(canvas, [6, 22], 22, 39)
 	var board := Rect2i(1, 2, 30, 20)
-	canvas.fill_rect(board, Pal.YELLOW)
-	canvas.hline(board.position.x + 1, board.end.x - 2, board.end.y - 2, Pal.YELLOW_DARK)
-	canvas.hline(board.position.x, board.end.x - 1, board.end.y, Pal.YELLOW_DARK)
-	canvas.frame_rect(board, Pal.INK)
-	var y0: int = board.position.y + 3
-	var y1: int = board.end.y - 4
+	_bevel_board(canvas, board, Pal.YELLOW, Pal.SUN, Pal.YELLOW_DARK)
+	# espessura da chapa embaixo
+	canvas.hline(board.position.x + 1, board.end.x - 2, board.end.y, Pal.YELLOW_DARK)
+	var y0: int = board.position.y + 4
+	var y1: int = board.end.y - 5
 	var mid: int = (y0 + y1) / 2
 	for n: int in 2:
 		var tip: int = board.position.x + 6 + n * 10
 		for y: int in range(y0, y1 + 1):
 			var dy: int = absi(y - mid)
-			canvas.hline(tip + dy, tip + dy + 3, y, Pal.INK)
-	canvas.outline(Pal.INK)
-	return canvas if direction < 0 else canvas.mirrored()
-
-
-## 48×44 placa do pit: "PIT" branco em fundo vermelho e seta para a direita.
-static func pit_sign() -> PixelCanvas:
-	var canvas := PixelCanvas.new(48, 44)
-	_posts(canvas, [10, 36], 28, 43)
-	var board := Rect2i(1, 2, 46, 26)
-	canvas.fill_rect(board, Pal.RED)
-	canvas.hline(board.position.x + 1, board.end.x - 2, board.end.y - 2, Pal.RED_DARK)
-	canvas.frame_rect(board, Pal.INK)
-	var text_w: int = PixelFont.text_width("PIT", PixelFont.HUD, 2, 2)
-	PixelFont.draw_text(canvas, Vector2i(24 - text_w / 2, 4), "PIT", Pal.WHITE, PixelFont.HUD, 2, 2)
-	# seta
-	canvas.fill_rect(Rect2i(12, 21, 18, 2), Pal.WHITE)
-	for i: int in 4:
-		canvas.vline(30 + i, 18 + i, 25 - i, Pal.WHITE)
+			# para a direita, só os chevrons espelham (a luz continua vindo da esquerda)
+			var x0: int = tip + dy if direction < 0 else canvas.width - 1 - (tip + dy + 3)
+			canvas.hline(x0, x0 + 3, y, Pal.INK)
+	# sombra dos chevrons na chapa (1 px para baixo e para a direita)
+	var ink_px: Array[Vector2i] = []
+	for y: int in range(y0, y1 + 1):
+		for x: int in range(board.position.x + 2, board.end.x - 2):
+			if canvas.get_px(x, y) == Pal.INK:
+				ink_px.append(Vector2i(x, y))
+	for p: Vector2i in ink_px:
+		if canvas.get_px(p.x + 1, p.y + 1) == Pal.YELLOW:
+			canvas.set_px(p.x + 1, p.y + 1, Pal.YELLOW_DARK)
+	# parafusos
+	for x: int in [7, 23]:
+		canvas.set_px(x, board.position.y + 2, Pal.GREY_LIGHT)
+		canvas.set_px(x, board.end.y - 3, Pal.GREY)
 	canvas.outline(Pal.INK)
 	return canvas
 
 
-## 64×48 outdoor numa estrutura de dois postes: duas linhas de texto (marcas inventadas).
+## 48×44 placa do pit: "PIT" branco com sombra numa chapa vermelha com bisel e seta para a
+## direita.
+static func pit_sign() -> PixelCanvas:
+	var canvas := PixelCanvas.new(48, 44)
+	_posts(canvas, [9, 35], 28, 43)
+	var board := Rect2i(1, 2, 46, 26)
+	_bevel_board(canvas, board, Pal.RED, Pal.CAR_RED_LIGHT, Pal.RED_DARK)
+	var text_w: int = PixelFont.text_width("PIT", PixelFont.HUD, 2, 2)
+	_shadowed_text(canvas, Vector2i(24 - text_w / 2, 4), "PIT", Pal.WHITE, Pal.RED_DARK, 2, 2)
+	# seta com sombra
+	for pass_i: int in 2:
+		var o: int = 1 - pass_i
+		var c: int = Pal.RED_DARK if pass_i == 0 else Pal.WHITE
+		canvas.fill_rect(Rect2i(12 + o, 21 + o, 18, 2), c)
+		for i: int in 4:
+			canvas.vline(30 + i + o, 18 + i + o, 25 - i + o, c)
+	canvas.outline(Pal.INK)
+	return canvas
+
+
+## Tons de cada fundo de outdoor: [luz, sombra].
+const BOARD_TONES: Dictionary[int, Array] = {
+	Pal.RED: [Pal.CAR_RED_LIGHT, Pal.RED_DARK],
+	Pal.MAGENTA: [Pal.CAR_PURPLE_LIGHT, Pal.CAR_PURPLE_DARK],
+	Pal.CYAN: [Pal.SKY_HAZE, Pal.SKY_MID],
+}
+
+
+## 64×48 outdoor: painel com moldura de metal em bisel, emendas das folhas do cartaz, texto
+## com sombra projetada (marcas inventadas), passarela com 3 refletores (lente LAMP: acesos
+## à noite, apagados de dia) e dois postes cilíndricos com travessa.
 static func billboard(top_line: String, bottom_line: String, background: int, ink: int, accent: int) -> PixelCanvas:
 	var canvas := PixelCanvas.new(64, 48)
-	_posts(canvas, [14, 48], 31, 47)
-	canvas.hline(8, 55, 37, Pal.GREY)
+	var tones: Array = BOARD_TONES.get(background, [background, background])
+	_posts(canvas, [13, 47], 34, 47)
+	# travessa entre os postes
+	canvas.hline(15, 46, 39, METAL[0])
+	canvas.hline(15, 46, 40, METAL[2])
+	# passarela com refletores
+	canvas.hline(3, 60, 32, METAL[0])
+	canvas.hline(3, 60, 33, METAL[2])
+	for x: int in [10, 30, 50]:
+		canvas.hline(x, x + 3, 32, Pal.LAMP)
+		canvas.hline(x, x + 3, 33, METAL[1])
+	# painel
 	var board := Rect2i(1, 1, 62, 31)
-	canvas.fill_rect(board, background)
-	canvas.fill_rect(Rect2i(2, 2, 60, 2), accent)
-	canvas.fill_rect(Rect2i(2, 28, 60, 2), accent)
-	canvas.frame_rect(board, Pal.INK)
-	var w1: int = PixelFont.text_width(top_line, PixelFont.HUD, 2, 2)
-	PixelFont.draw_text(canvas, Vector2i(32 - w1 / 2, 6), top_line, ink, PixelFont.HUD, 2, 2)
+	_bevel_board(canvas, board, METAL[1], METAL[0], METAL[2])
+	var panel := board.grow(-2)
+	canvas.fill_rect(panel, background)
+	# luz do sol na faixa de cima do painel e emendas das folhas do cartaz
+	canvas.hline(panel.position.x, panel.end.x - 1, panel.position.y, tones[0])
+	for x: int in [panel.position.x + 19, panel.position.x + 39]:
+		canvas.vline(x, panel.position.y + 1, panel.end.y - 1, tones[1])
+	canvas.fill_rect(Rect2i(panel.position.x, panel.position.y + 1, panel.size.x, 1), accent)
+	canvas.fill_rect(Rect2i(panel.position.x, panel.end.y - 2, panel.size.x, 2), accent)
+	var w1: int = PixelFont.text_width(top_line, PixelFont.HUD, 2, 1)
+	_shadowed_text(canvas, Vector2i(32 - w1 / 2, 6), top_line, ink, tones[1], 2, 1)
 	var w2: int = PixelFont.text_width(bottom_line, PixelFont.HUD, 1, 1)
 	PixelFont.draw_text(canvas, Vector2i(32 - w2 / 2, 21), bottom_line, accent if accent != background else ink, PixelFont.HUD, 1, 1)
 	canvas.outline(Pal.INK)
 	return canvas
 
 
-## Postes de duas cores (lado iluminado e lado da sombra) da linha y0 à y1.
+## Postes cilíndricos de metal (luz, corpo, sombra) da linha y0 à y1, com oclusão logo
+## abaixo da placa.
 static func _posts(canvas: PixelCanvas, columns: Array[int], y0: int, y1: int) -> void:
 	for x: int in columns:
-		canvas.vline(x, y0, y1, Pal.GREY_LIGHT)
-		canvas.vline(x + 1, y0, y1, Pal.GREY_DARK)
+		_cylinder(canvas, x, y0, y1, [METAL[0], METAL[1], METAL[2]])
+		canvas.hline(x, x + 2, y0, METAL[3])
 
 
 ## 16×16 palha seca (tumbleweed), um quadro da rotação (0–3): anéis de galhos oliva e
@@ -350,20 +485,23 @@ static func _fill_rock(canvas: PixelCanvas, shape: RockShape, tones: Array[int],
 			for stratum: int in strata:
 				if y < stratum + shifts[k]:
 					band += 1
-			var c: int = ROCK_TONES[tone]
-			if band % 2 == 1:
-				c = PixelCanvas.dither(x, y, 5, c, ROCK_TONES[tone - 1]) # every other band slightly darker
+			# camadas alternadas: a de baixo um tom mais escura, sem pontilhado (a skill
+			# pixel-art-studio: pontilhado em superfície lisa vira granulado)
+			var c: int = ROCK_TONES[tone] if band % 2 == 0 else ROCK_TONES[maxi(1, tone - 1)]
 			if pos == 1 and tone < 4:
 				c = ROCK_TONES[tone + 1] # lit left edge of the facet
 			for stratum: int in strata:
-				if y == stratum + shifts[k] and depth > 2 and (x * 3 + stratum) % 11 != 0:
-					c = ROCK_TONES[maxi(0, tone - 1)]
+				if depth > 2 and (x * 3 + stratum) % 11 != 0:
+					if y == stratum + shifts[k]:
+						c = ROCK_TONES[maxi(0, tone - 1)] # sombra sob o ressalto
+					elif y == stratum + shifts[k] - 1:
+						c = ROCK_TONES[mini(4, tone + 1)] # ressalto ao sol
 			if depth == 0:
 				c = Pal.SAND_LIGHT if tone >= 2 else Pal.MESA_LIGHT
 			elif depth == 1:
 				c = ROCK_TONES[mini(4, tone + 1)]
-			if y >= height - 3:
-				c = Pal.MESA_SHADOW if y == height - 1 or (x + y) % 2 == 0 else Pal.MESA_DARK
+			if y >= height - 2:
+				c = Pal.MESA_SHADOW if y == height - 1 else Pal.MESA_DARK # oclusão no chão
 			canvas.set_px(x, y, c)
 
 
@@ -372,9 +510,13 @@ static func _rock_cracks(canvas: PixelCanvas, rng: RandomNumberGenerator, shape:
 	for x: int in range(2, canvas.width - 1):
 		if x != ceili(shape.edges[shape.facet[x]] - 0.5):
 			continue
+		# rachadura contínua que às vezes pula uma coluna (nunca um pixel solto)
+		var cx: int = x
 		for y: int in range(shape.top[x] + 2, canvas.height - 2):
-			if rng.randf() < 0.8:
-				canvas.set_px(x, y, Pal.MESA_SHADOW)
+			if rng.randf() < 0.12 and cx + 1 < canvas.width - 1 and canvas.get_px(cx + 1, y) != PixelCanvas.TRANSPARENT:
+				canvas.set_px(cx, y, Pal.MESA_SHADOW)
+				cx += 1
+			canvas.set_px(cx, y, Pal.MESA_SHADOW)
 
 
 ## 16×16 tufo de neve rolando (gelo), um quadro da rotação (0–3): bola de neve com

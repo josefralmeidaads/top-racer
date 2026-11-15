@@ -37,6 +37,9 @@ render_target_update_mode = 4
 
 [node name="Hud" parent="TopView/SubViewport" instance=ExtResource("14_hud")]
 
+[node name="Shake" type="Camera2D" parent="TopView/SubViewport"]
+anchor_mode = 0
+
 [node name="BottomView" type="SubViewportContainer" parent="."]
 offset_top = 112.0
 offset_right = 256.0
@@ -53,6 +56,9 @@ render_target_update_mode = 4
 [node name="RivalCar" parent="BottomView/SubViewport/RoadView/CarLayer" instance=ExtResource("11_car")]
 
 [node name="Hud" parent="BottomView/SubViewport" instance=ExtResource("14_hud")]
+
+[node name="Shake" type="Camera2D" parent="BottomView/SubViewport"]
+anchor_mode = 0
 
 [node name="WeatherLabel" type="Label" parent="."]
 unique_name_in_owner = true

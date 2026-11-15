@@ -18,6 +18,8 @@ extends Node2D
 ## jogador, `race_over`. `--intro` liga o roteiro pela linha de comando.
 ## HUD (ticket 10): um Hud em cada metade, ligado ao carro dela (os avisos também vão nele);
 ## `--units=mph` mostra a velocidade em mph.
+## Game feel (skill game-feel): a câmera da metade treme por trauma nas batidas (objeto
+## mais forte que carro) e dá um tranco leve no começo do nitro; o HUD não treme.
 
 ## A corrida acabou de vez (depois da chegada): hora do resultado (ticket 11).
 signal race_over()
@@ -28,6 +30,10 @@ const LOCATION_SCENE := preload("res://scenes/location_screen.tscn")
 const LAP_BANNER_S := 2.0
 ## Quanto tempo o nome do clima fica na tela depois de trocar (F2).
 const WEATHER_LABEL_S := 2.0
+## Trauma por evento (tiers da skill game-feel: pequeno 0,1–0,2; médio 0,3–0,5; grande 0,7+).
+const TRAUMA_OBJECT := 0.6
+const TRAUMA_CAR := 0.35
+const TRAUMA_NITRO := 0.18
 
 @export var tuning: TuningData
 ## Carro do jogador (id do TuningData); a folha dele é resources/cars/<id>.tres.
@@ -122,6 +128,7 @@ func _ready() -> void:
 	_sim.race_finished.connect(_on_race_finished)
 	_sim.pit_entered.connect(_on_pit_entered)
 	_sim.pit_exited.connect(_on_pit_exited)
+	_sim.nitro_started.connect(_on_nitro_started)
 	_car = _sim.get_car_state(RaceSimulator.PLAYER_INDEX)
 	if _arg("fuel").is_valid_float():
 		start_fuel = _arg("fuel").to_float()
@@ -151,6 +158,7 @@ func _ready() -> void:
 	_top.setup(track, _top_viewport.size)
 	_bottom.setup(track, _bottom_viewport.size, 2)
 	for h in _halves:
+		h.camera = h.viewport.get_node("Shake")
 		h.car = cars[h.index]
 		h.view.camera.height_ref_ahead_m = h.view.settings.car_distance_m
 		h.car_view.sheet = sheets[h.index]
@@ -200,6 +208,7 @@ func _process(delta: float) -> void:
 	_update_banners(delta)
 	for k in _halves.size():
 		_huds[k].refresh(delta)
+		_halves[k].camera.offset = _halves[k].shake.step(delta)
 	if _weather_label_s > 0.0:
 		_weather_label_s -= delta
 		_weather_label.visible = _weather_label_s > 0.0
@@ -219,6 +228,11 @@ func simulator() -> RaceSimulator:
 
 func flow() -> RaceFlow:
 	return _flow
+
+
+## Tremida da metade de cima (0) ou de baixo (1).
+func shake_of(half: int) -> CameraShake:
+	return _halves[half].shake
 
 
 ## HUD da metade de cima (0, o jogador) ou de baixo (1, o rival).
@@ -335,10 +349,17 @@ func _car_index(id: StringName) -> int:
 	return tuning.reference_car_index
 
 
-func _on_collision(car_index: int, _kind: StringName) -> void:
+func _on_collision(car_index: int, kind: StringName) -> void:
 	var h := _half_of(car_index)
 	if h != null:
 		h.car_view.on_collision()
+		h.shake.add_trauma(TRAUMA_CAR if kind == RaceSimulator.CAR_HIT else TRAUMA_OBJECT)
+
+
+func _on_nitro_started(car_index: int) -> void:
+	var h := _half_of(car_index)
+	if h != null:
+		h.shake.add_trauma(TRAUMA_NITRO)
 
 
 ## Clima nas duas metades e no simulador; a metade dentro de um túnel fica com a luz do
