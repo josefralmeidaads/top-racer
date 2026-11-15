@@ -239,13 +239,22 @@ Comando base: `xvfb-run -a -s "-screen 0 1280x1024x24" godot --path . --renderin
 
 Retomar o **experimento** (não o ticket 10):
 ```
-Leia HANDOFF.md e CLAUDE.md do TOP_RACER (pasta C:\Users\Jose\Documents\TOP_RACER), seção
-"Experimento em andamento", e docs/grill-me/2026-11-15-identidade-paineis.md. Responda em
-português do Brasil. Trabalhe na branch experiment/high-fidelity-pixel-art. Permissão total
-(git, instalar, apagar na minha pasta). Regra: os painéis em referencia_hd/1_originais são a
-arte, idêntica, sem redesenhar/reduzir/recolorir; pergunte em forma de seleção, com a opção recomendada marcada, antes de qualquer
-alteração. A demo A × B está feita e o usuário escolheu só A (folha de sprites); faça o pit com os 8 fundos prontos e as peças vivas 1:1, com todas as
-funções atuais. Ao fim de cada etapa: commit, push da branch, HANDOFF e minha pasta pelo bundle.
+Leia HANDOFF.md e CLAUDE.md do TOP_RACER (pasta C:\Users\Jose\Documents\TOP_RACER) e siga o
+"Começo rápido", lendo só o necessário. Responda sempre em português do Brasil.
+Continue o EXPERIMENTO na branch experiment/high-fidelity-pixel-art (clone nela; a pasta local
+já está nela). Leia a seção "Experimento em andamento" do HANDOFF,
+docs/grill-me/2026-11-15-identidade-paineis.md (Q1–Q27) e referencia_hd/README.md.
+Permissão total nesta máquina e no git (commit, push, branch, fetch, pull; instalar Godot 4.7.2
+Linux, pip, ffmpeg; apagar na minha pasta: peça a permissão de apagar uma vez, antes de qualquer
+git nela). Rode os testes GUT headless (260 devem passar). Nunca faça merge na main sem minha
+aprovação. Regra inegociável: os painéis em referencia_hd/1_originais são a arte, idêntica —
+sem redesenhar, reduzir, recolorir ou distorcer; confira os SHA256SUMS antes de usar. Antes de
+qualquer alteração ou conflito, pergunte em seleção COM a opção recomendada marcada.
+Carro da corrida = só A (folha de sprites). Próximo: o pit HD seguindo o "Próximo passo (pit)"
+do HANDOFF (carros de cima Q24, bomba/mesa/pilhas Q26/Q27, luz por clima Q25, cena reaproveitando
+PitScene/PitCrew com a mangueira pulsando nas cores do painel), vídeo dos 8 climas para eu
+auditar. Ao fim de cada etapa: commit, push da branch, HANDOFF atualizado e minha pasta pelo
+bundle. Relate lacunas e diferenças de pixel; nunca diga "100% pronto" sem prova.
 ```
 
 Retomar o fluxo normal (só depois do experimento aprovado):
