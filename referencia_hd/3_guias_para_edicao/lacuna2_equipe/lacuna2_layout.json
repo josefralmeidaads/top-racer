@@ -1,0 +1,52 @@
+{
+ "fundo_rgb": [
+  4,
+  4,
+  16
+ ],
+ "escala": 1.5,
+ "poses_painel": [
+  995,
+  336,
+  1660,
+  421
+ ],
+ "faixas": [
+  {
+   "nome": "ANDAR (4 quadros)",
+   "caixa": [
+    170,
+    178,
+    1516,
+    363
+   ]
+  },
+  {
+   "nome": "CORRER (4 quadros)",
+   "caixa": [
+    170,
+    378,
+    1516,
+    563
+   ]
+  },
+  {
+   "nome": "ANDAR COM PNEU (4)",
+   "caixa": [
+    170,
+    578,
+    1516,
+    763
+   ]
+  },
+  {
+   "nome": "ANDAR COM N2O (4)",
+   "caixa": [
+    170,
+    778,
+    1516,
+    963
+   ]
+  }
+ ]
+}

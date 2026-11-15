@@ -1,5 +1,8 @@
 # Lacuna 1 — carros na corrida (folha A): pedidos ao editor (ChatGPT, edição com seleção)
 
+> **Atualizado (16h40):** siga `../PASSO_A_PASSO.md`. Os pedidos 1 e 2 (pneus na folha inteira)
+> foram substituídos pelas grades ampliadas `pneus_4x/` (a 1ª tentativa não moveu os sulcos).
+
 Gerado por `tools/ref_hd/make_guides_cars.py` a partir de
 `referencia_hd/1_originais/carros_sprite_sheet_alta_qualidade.png` (conferir o SHA256 antes).
 Método aprovado pelo usuário em 2026-11-15 (16h20).
