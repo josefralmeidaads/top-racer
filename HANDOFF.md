@@ -1,6 +1,6 @@
 # HANDOFF — TOP_RACER (retomar em outra conta/sessão sem perder nada)
 
-Atualizado em 2026-11-15 (experimento HD na branch própria; main inalterada desde 2026-11-14, 23h25). **Fonte única** para continuar exatamente daqui. Não repete os outros documentos: aponta para eles. Leia só o necessário (poupa tokens).
+Atualizado em 2026-11-15, 15h (experimento dos painéis na branch própria; main inalterada desde 2026-11-14, 23h25). **Fonte única** para continuar exatamente daqui. Não repete os outros documentos: aponta para eles. Leia só o necessário (poupa tokens).
 
 ## Permissões (dadas pelo usuário, valem em qualquer conta/sessão)
 
@@ -13,19 +13,55 @@ Permissão **total**, sem perguntar: git (commit, push, branch, merge, fetch, **
 4. Ao fim de cada ticket: commit (`user.name "José Almeida"`, `josefralmeidaads@users.noreply.github.com`) → `git -c push.negotiate=true push origin HEAD:main` → `git bundle create /mnt/user-data/outputs/x.bundle <commit_antigo>..main` → `device_commit_files` para a raiz da pasta → `device_bash`: `git fetch ./x.bundle main:refs/remotes/origin/main && git merge --ff-only origin/main && rm x.bundle`. (A pasta local não tem credenciais do GitHub: `git pull` lá só no PowerShell do usuário; pelo Claude, use o bundle.) Se houver `.lock` sobrando: `rm $HOME/mnt/TOP_RACER/.git/*.lock` (com a permissão de apagar).
 5. Se a pasta tiver mudanças locais do usuário, **não** sobrescrever: avisar e só fazer `--ff-only`.
 
-## Experimento em andamento (2026-11-15): nova identidade visual HD
+## Experimento em andamento (2026-11-15, 15h): identidade dos painéis em alta fidelidade
 
-Branch **`experiment/high-fidelity-pixel-art`** (não está na `main`). Pedido do usuário: carros,
-pit e efeitos no nível dos painéis de referência. Fatia vertical (F40 + pit) **pronta e
-aguardando aprovação visual do usuário**; não produzir os outros carros antes disso. Ticket 10
-**pausado** (nada dele nesta branch). Tudo em `docs/experimento-identidade-hd.md` (chave
-`--art=hd`, decisões, cobertura, lacunas, inventário dos pacotes, vídeos). Gerar: `GODOT=godot
-tools/art/generate_hd.sh --verify`. Testes: 260 (10 do experimento). Na `main` (e com a chave em
-`classic`) nada muda.
+Branch **`experiment/high-fidelity-pixel-art`** (não está na `main`; ticket 10 **pausado**, nada
+dele aqui). Na `main` nada muda.
 
-Retomar o experimento: `git switch experiment/high-fidelity-pixel-art`, ler o doc acima, ver os
-vídeos `previas/experiment_visual_identity/` e seguir as lacunas na ordem (depois da aprovação:
-branco, roxo, azul; climas restantes; bomba/garrafas/mangueira HD; poses novas da equipe).
+**Regra do usuário (inegociável nesta branch):** usar os **próprios painéis de referência** como
+sprites, **idênticos**, sem redesenhar, sem reduzir, sem recolorir. As regras de Top Gear, paleta
+de 92 cores e arte por script (ADR-0006) **não valem nesta branch**. Se algo exigir alterar a
+arte, **perguntar antes** (AskUserQuestion, em forma de seleção, como ele pediu). Gerador de
+imagem (ChatGPT) **redesenha tudo** — nunca pedir imagem nova "no mesmo estilo"; só edição com
+seleção/máscara, e do resultado aproveitar **só a área mascarada** (resto bit a bit do original).
+
+**Primeira tentativa (rejeitada pelo usuário):** F40/pit "HD" reinterpretados pelo gerador de
+script (`tools/art/car_hd.gd`, `pit_art_hd.gd`, `--art=hd`, `resources/cars_hd/`, vídeos
+`auditoria01/02`). Perdeu os detalhes dos painéis. O código continua na branch (chave
+`ArtIdentity`, 10 testes) e pode ser reaproveitado como mecanismo de troca, mas **a arte dele
+não é o alvo**.
+
+**Decisões do grill-me (Q1–Q17):** `docs/grill-me/2026-11-15-identidade-paineis.md`. Resumo: jogo
+em **1024×896** (metades 1024×448), sprites dos painéis **1:1**; demo no Godot + vídeo antes de
+mexer no jogo; quadros inexistentes (pneu girando, inclinação, sujo, freio+faróis) só listados;
+pit com **todas** as funções atuais (medidor do painel, mangueira que estufa só com fluxo,
+garrafas N2O pelo estoque real, pneus de cravos e marcas no gelo, gotas/impacto/rastro na chuva,
+luzes por clima) e **o que a equipe pega some do lugar**; fundo do pit = painel do clima **3×
+exato**, carros de cima 1:1, equipe/itens 1,5× (Q17); clima novo **tarde**; estrada nítida e
+fundos atuais 4× por enquanto; partículas = nuvens dos painéis.
+
+**Pronto e verificado (commit `89f6605`):**
+- `referencia_hd/` (com `.gdignore` e `SHA256SUMS`): `1_originais/` (painéis byte a byte — fonte
+  da verdade; `*_ALTERADA_nao_usar` = versões que o ChatGPT redesenhou), `2_chatgpt_editadas/`
+  (8 cenas do box vazio), `3_guias_para_edicao/`. README explica.
+- `assets/sprites/ref_hd/pit/pit_bg_<clima>.png` (8, 1092×483): painel 3× com só as áreas
+  removidas preenchidas; **0 pixels diferentes fora delas** (provado por `merge_inpaint.py`).
+- `assets/sprites/ref_hd/cars/` (80 PNG + `cars_manifest.json`): 4 carros × normal/freando/
+  faróis/nitro × 5 ângulos, recortes 1:1 da folha `carros_sprite_sheet_alta_qualidade.png`.
+- `tools/ref_hd/`: `extract_cars.py`, `extract_pit_bg.py` (caixas das áreas, preenchimento por
+  blocos), `merge_inpaint.py` (alinha, junta, Poisson, prova pixel a pixel). Python + numpy/scipy/PIL.
+- Uma cópia de tudo também na pasta do usuário: `referencia_hd_backup\` (hashes conferidos).
+
+**Próximo passo (pedido às 15h04):** demo no Godot 1024×896 com o simulador real comparando
+**A** = carros da folha de sprites (5 ângulos × 4 estados, mesmo tamanho) e **B** = traseira
+grande do painel `carros_quatro_modelos_referencia.png` (~190 px; normal, freando e faróis, só
+reto; nitro e curvas caem na folha A). Medido: as traseiras grandes da F40 ficam em x ≈ 150–310
+(normal), 355–510 (freando), 560–… (faróis), y ≈ 50–145 do painel; fundo escuro ~(5,4,11) — o
+recorte precisa de alfa a partir do fundo escuro (flood da borda), sem tocar no contorno.
+Gravar vídeo lado a lado A × B (dia, noite, freada, nitro, curvas), mandar ao usuário, e só
+depois o pit (fundos prontos + peças vivas recortadas: carro de cima, 9 poses, bomba, bico,
+garrafas, pneus, medidor, com a coreografia `PitCrew` e o estoque real). Lacunas e bordas de
+1 px nos brilhos: conferir de perto e relatar.
 
 ## Onde paramos (tudo `done`, commitado e enviado)
 
@@ -165,6 +201,17 @@ Comando base: `xvfb-run -a -s "-screen 0 1280x1024x24" godot --path . --renderin
 
 ## Prompt de retomada (cole na nova sessão)
 
+Retomar o **experimento** (não o ticket 10):
+```
+Leia HANDOFF.md e CLAUDE.md do TOP_RACER (pasta C:\Users\Jose\Documents\TOP_RACER), seção
+"Experimento em andamento", e docs/grill-me/2026-11-15-identidade-paineis.md. Responda em
+português do Brasil. Trabalhe na branch experiment/high-fidelity-pixel-art. Permissão total
+(git, instalar, apagar na minha pasta). Regra: os painéis em referencia_hd/1_originais são a
+arte, idêntica, sem redesenhar/reduzir/recolorir; pergunte em forma de seleção antes de qualquer
+alteração. Faça a demo A × B dos carros no Godot 1024×896 com vídeo, depois o pit.
+```
+
+Retomar o fluxo normal (só depois do experimento aprovado):
 ```
 Leia HANDOFF.md e CLAUDE.md do TOP_RACER (pasta C:\Users\Jose\Documents\TOP_RACER) e siga-os,
 lendo só o necessário para poupar tokens. Responda sempre em português do Brasil.

@@ -1,5 +1,10 @@
 # Experimento — nova identidade visual em alta fidelidade (pixel art HD)
 
+> **Atualização 2026-11-15, 15h:** esta primeira versão (arte reinterpretada por script) foi
+> **rejeitada** pelo usuário por perder a qualidade dos painéis. O caminho atual é usar os
+> próprios painéis 1:1 — ver `HANDOFF.md` ("Experimento em andamento"),
+> `docs/grill-me/2026-11-15-identidade-paineis.md` e `referencia_hd/README.md`.
+
 Branch `experiment/high-fidelity-pixel-art` (base `main` @ `87183df`). Ticket 10 **pausado**:
 nada do HUD foi feito aqui. Estado: **fatia vertical (Fase D) pronta para aprovação visual**;
 produção em massa (outros 3 carros, todos os climas, pit completo) só depois da aprovação.
