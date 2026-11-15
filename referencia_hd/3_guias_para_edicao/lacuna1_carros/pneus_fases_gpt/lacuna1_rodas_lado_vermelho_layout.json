@@ -1,0 +1,229 @@
+{
+ "escala": 4,
+ "ladrilhos": [
+  {
+   "estado": "nitro",
+   "angulo": 0,
+   "folha_xywh": [
+    90,
+    276,
+    32,
+    51
+   ],
+   "quadro_xy": [
+    12,
+    12
+   ]
+  },
+  {
+   "estado": "nitro",
+   "angulo": 4,
+   "folha_xywh": [
+    1083,
+    276,
+    32,
+    51
+   ],
+   "quadro_xy": [
+    152,
+    12
+   ]
+  },
+  {
+   "estado": "normal",
+   "angulo": 0,
+   "folha_xywh": [
+    94,
+    45,
+    32,
+    50
+   ],
+   "quadro_xy": [
+    292,
+    12
+   ]
+  },
+  {
+   "estado": "normal",
+   "angulo": 4,
+   "folha_xywh": [
+    1078,
+    45,
+    32,
+    50
+   ],
+   "quadro_xy": [
+    432,
+    12
+   ]
+  },
+  {
+   "estado": "freando",
+   "angulo": 0,
+   "folha_xywh": [
+    95,
+    122,
+    32,
+    50
+   ],
+   "quadro_xy": [
+    572,
+    12
+   ]
+  },
+  {
+   "estado": "freando",
+   "angulo": 4,
+   "folha_xywh": [
+    1077,
+    122,
+    32,
+    50
+   ],
+   "quadro_xy": [
+    712,
+    12
+   ]
+  },
+  {
+   "estado": "farois",
+   "angulo": 0,
+   "folha_xywh": [
+    93,
+    197,
+    32,
+    50
+   ],
+   "quadro_xy": [
+    852,
+    12
+   ]
+  },
+  {
+   "estado": "farois",
+   "angulo": 4,
+   "folha_xywh": [
+    1079,
+    197,
+    32,
+    50
+   ],
+   "quadro_xy": [
+    992,
+    12
+   ]
+  },
+  {
+   "estado": "freando",
+   "angulo": 0,
+   "folha_xywh": [
+    63,
+    120,
+    22,
+    45
+   ],
+   "quadro_xy": [
+    1132,
+    12
+   ]
+  },
+  {
+   "estado": "freando",
+   "angulo": 4,
+   "folha_xywh": [
+    1119,
+    120,
+    22,
+    45
+   ],
+   "quadro_xy": [
+    1232,
+    12
+   ]
+  },
+  {
+   "estado": "farois",
+   "angulo": 0,
+   "folha_xywh": [
+    61,
+    195,
+    22,
+    45
+   ],
+   "quadro_xy": [
+    1332,
+    12
+   ]
+  },
+  {
+   "estado": "farois",
+   "angulo": 4,
+   "folha_xywh": [
+    1121,
+    195,
+    22,
+    45
+   ],
+   "quadro_xy": [
+    1432,
+    12
+   ]
+  },
+  {
+   "estado": "nitro",
+   "angulo": 0,
+   "folha_xywh": [
+    58,
+    274,
+    22,
+    42
+   ],
+   "quadro_xy": [
+    12,
+    228
+   ]
+  },
+  {
+   "estado": "nitro",
+   "angulo": 4,
+   "folha_xywh": [
+    1125,
+    274,
+    22,
+    42
+   ],
+   "quadro_xy": [
+    112,
+    228
+   ]
+  },
+  {
+   "estado": "normal",
+   "angulo": 0,
+   "folha_xywh": [
+    62,
+    43,
+    22,
+    41
+   ],
+   "quadro_xy": [
+    212,
+    228
+   ]
+  },
+  {
+   "estado": "normal",
+   "angulo": 4,
+   "folha_xywh": [
+    1120,
+    43,
+    22,
+    41
+   ],
+   "quadro_xy": [
+    312,
+    228
+   ]
+  }
+ ]
+}

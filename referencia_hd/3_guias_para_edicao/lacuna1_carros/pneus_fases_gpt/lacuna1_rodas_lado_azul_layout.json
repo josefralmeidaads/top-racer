@@ -1,0 +1,229 @@
+{
+ "escala": 4,
+ "ladrilhos": [
+  {
+   "estado": "nitro",
+   "angulo": 0,
+   "folha_xywh": [
+    83,
+    1253,
+    32,
+    52
+   ],
+   "quadro_xy": [
+    12,
+    12
+   ]
+  },
+  {
+   "estado": "nitro",
+   "angulo": 4,
+   "folha_xywh": [
+    1090,
+    1254,
+    32,
+    51
+   ],
+   "quadro_xy": [
+    152,
+    12
+   ]
+  },
+  {
+   "estado": "normal",
+   "angulo": 0,
+   "folha_xywh": [
+    87,
+    1024,
+    32,
+    50
+   ],
+   "quadro_xy": [
+    292,
+    12
+   ]
+  },
+  {
+   "estado": "normal",
+   "angulo": 4,
+   "folha_xywh": [
+    1085,
+    1024,
+    32,
+    50
+   ],
+   "quadro_xy": [
+    432,
+    12
+   ]
+  },
+  {
+   "estado": "freando",
+   "angulo": 0,
+   "folha_xywh": [
+    88,
+    1099,
+    32,
+    50
+   ],
+   "quadro_xy": [
+    572,
+    12
+   ]
+  },
+  {
+   "estado": "freando",
+   "angulo": 4,
+   "folha_xywh": [
+    1085,
+    1099,
+    32,
+    50
+   ],
+   "quadro_xy": [
+    712,
+    12
+   ]
+  },
+  {
+   "estado": "farois",
+   "angulo": 0,
+   "folha_xywh": [
+    87,
+    1174,
+    32,
+    50
+   ],
+   "quadro_xy": [
+    852,
+    12
+   ]
+  },
+  {
+   "estado": "farois",
+   "angulo": 4,
+   "folha_xywh": [
+    1085,
+    1174,
+    32,
+    50
+   ],
+   "quadro_xy": [
+    992,
+    12
+   ]
+  },
+  {
+   "estado": "freando",
+   "angulo": 0,
+   "folha_xywh": [
+    56,
+    1097,
+    22,
+    45
+   ],
+   "quadro_xy": [
+    1132,
+    12
+   ]
+  },
+  {
+   "estado": "freando",
+   "angulo": 4,
+   "folha_xywh": [
+    1127,
+    1097,
+    22,
+    45
+   ],
+   "quadro_xy": [
+    1232,
+    12
+   ]
+  },
+  {
+   "estado": "farois",
+   "angulo": 4,
+   "folha_xywh": [
+    1127,
+    1172,
+    22,
+    45
+   ],
+   "quadro_xy": [
+    1332,
+    12
+   ]
+  },
+  {
+   "estado": "normal",
+   "angulo": 0,
+   "folha_xywh": [
+    55,
+    1022,
+    22,
+    43
+   ],
+   "quadro_xy": [
+    1432,
+    12
+   ]
+  },
+  {
+   "estado": "normal",
+   "angulo": 4,
+   "folha_xywh": [
+    1127,
+    1022,
+    22,
+    43
+   ],
+   "quadro_xy": [
+    12,
+    232
+   ]
+  },
+  {
+   "estado": "farois",
+   "angulo": 0,
+   "folha_xywh": [
+    55,
+    1174,
+    22,
+    43
+   ],
+   "quadro_xy": [
+    112,
+    232
+   ]
+  },
+  {
+   "estado": "nitro",
+   "angulo": 0,
+   "folha_xywh": [
+    51,
+    1251,
+    22,
+    43
+   ],
+   "quadro_xy": [
+    212,
+    232
+   ]
+  },
+  {
+   "estado": "nitro",
+   "angulo": 4,
+   "folha_xywh": [
+    1132,
+    1252,
+    22,
+    41
+   ],
+   "quadro_xy": [
+    312,
+    232
+   ]
+  }
+ ]
+}

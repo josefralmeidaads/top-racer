@@ -1,6 +1,6 @@
 # Lacunas — passo a passo guiado para o GPT (uma etapa por vez)
 
-Pedido do usuário (2026-11-15, 16h40): parar o pit e focar nas lacunas; cada etapa com o
+Pedido do usuário (2026-11-15, 16h40; renumerado às 17h12: pneus = etapas 1–20): parar o pit e focar nas lacunas; cada etapa com o
 arquivo, a seleção, o prompt exato e o que o Claude confere. Substitui as etapas de pneus do
 `lacuna1_carros/PEDIDOS.md` (a 1ª tentativa de pneus, na folha inteira, não serviu: os sulcos de
 ~20 px não andaram).
@@ -23,30 +23,33 @@ e se a mudança pedida aconteceu **dentro** da área (medida, não só no olho).
 
 ## Lacuna 1 — carros na corrida (folha A)
 
-### ETAPAS 1 a 8 — pneus girando (3 fases com sulcos horizontais)
+### ETAPAS 1 a 20 — pneus girando (o GPT faz as 3 fases, uma por geração)
 
-Refeito às 17h (decisão do usuário): a 1ª versão pedia para "descer" os sulcos do painel, que,
-vistos de trás, são riscos **verticais** — risco vertical descendo fica igual, então o GPT não
-mudou nada (48 pneus com deslocamento 0–1 px). Agora cada pneu vem em **trio** (FASE 1 | FASE 2 |
-FASE 3) e o GPT desenha **sulcos horizontais** nas 3 fases de uma vez. A fase 1 também passa a
-ser gerada. Rodas vistas de lado (ângulos 0 e 4) têm guia à parte (raios girando).
+Histórico: (16h47) pedir para "descer" os sulcos do painel não muda nada (vistos de trás são
+riscos verticais); (17h04) em trios, o GPT desenhou sulcos horizontais bons mas repetiu a mesma
+altura nas 3 fases; (17h06) fases 2/3 por deslocamento no código deixaram ruído — **reprovado
+pelo usuário (17h09)**: o GPT faz cada fase numa geração, guiado por **marquinhas rosa** na altura
+exata de cada sulco. As marcas ficam fora do pneu e são descartadas.
 
-Arquivos (`lacuna1_carros/pneus_3fases/`):
+Por carro, 5 etapas (A–E):
+- **A — traseiros fase 1:** guia em trios `pneus_3fases/lacuna1_pneus3_<carro>_traseiros.png`,
+  prompt T (só a coluna FASE 1 vale).
+- **B — traseiros fase 2** e **C — traseiros fase 3:** guias `pneus_fases_gpt/lacuna1_pneus_<carro>_fase2_guia.png`
+  e `..._fase3_guia.png` (os pneus da fase 1 aprovada + marcas rosa). **São geradas por mim
+  depois que a A do carro é aprovada.** Prompt M.
+- **D — rodas de lado fase 2:** `pneus_fases_gpt/lacuna1_rodas_lado_<carro>_guia.png`, prompt L2.
+- **E — rodas de lado fase 3:** sem anexo (em cima do resultado da D), prompt L3.
 
-| Etapa | Enviar | Prompt | Me mande como |
-|---|---|---|---|
-| 1 | `lacuna1_pneus3_vermelho_traseiros.png` | T | `etapa01_vermelho_traseiros.png` |
-| 2 | `lacuna1_pneus3_vermelho_laterais.png` | L | `etapa02_vermelho_laterais.png` |
-| 3 | `lacuna1_pneus3_branco_traseiros.png` | T | `etapa03_branco_traseiros.png` |
-| 4 | `lacuna1_pneus3_branco_laterais.png` | L | `etapa04_branco_laterais.png` |
-| 5 | `lacuna1_pneus3_roxo_traseiros.png` | T | `etapa05_roxo_traseiros.png` |
-| 6 | `lacuna1_pneus3_roxo_laterais.png` | L | `etapa06_roxo_laterais.png` |
-| 7 | `lacuna1_pneus3_azul_traseiros.png` | T | `etapa07_azul_traseiros.png` |
-| 8 | `lacuna1_pneus3_azul_laterais.png` | L | `etapa08_azul_laterais.png` |
+| Etapas | Carro |
+|---|---|
+| 1 (A, aprovada 17h06) · 2 (B) · 3 (C) · 4 (D) · 5 (E) | vermelho |
+| 6 · 7 · 8 · 9 · 10 | branco |
+| 11 · 12 · 13 · 14 · 15 | roxo |
+| 16 · 17 · 18 · 19 · 20 | azul |
 
-Seleção: imagem inteira (sem pincel).
+Seleção: imagem inteira (sem pincel) em todas.
 
-**Prompt T — pneus vistos de trás:**
+**Prompt T — fase 1 (A):**
 ```
 ETAPA N. Esta imagem mostra os pneus de um carro em pixel art 16-bit, vistos de trás e
 ampliados. Cada pneu aparece 3 vezes lado a lado, nas colunas FASE 1, FASE 2 e FASE 3. Em TODOS
@@ -60,40 +63,52 @@ exatamente igual ao original: mesma forma e contorno do pneu, mesma lataria, mes
 branco, mesmas posições e tamanhos dos ladrilhos e as mesmas faixas brancas entre eles, imagem
 em 1536×1024. Não mude os rótulos FASE e não acrescente outro texto.
 ```
-**Prompt L — rodas vistas de lado:**
+**Prompt M — fases 2 e 3 com marcas (B e C):**
 ```
-ETAPA N. Esta imagem mostra as rodas de um carro em pixel art 16-bit vistas de lado, ampliadas.
-Cada roda aparece 3 vezes lado a lado, nas colunas FASE 1, FASE 2 e FASE 3. FASE 1: deixe a roda
-igual ao original. FASE 2: gire os raios do aro (e os desenhos da borracha, se houver) um terço
-do espaço entre dois raios, no sentido em que a roda gira com o carro andando para a frente.
-FASE 3: dois terços do espaço entre dois raios, no mesmo sentido. Mantenha o pneu, o contorno,
-a lataria, o fundo branco, as posições, os tamanhos e as faixas brancas entre os ladrilhos
-exatamente iguais, imagem em 1536×1024. Não mude os rótulos FASE e não acrescente outro texto.
+ETAPA N. Esta imagem mostra os pneus de um carro em pixel art 16-bit, vistos de trás e
+ampliados, já com sulcos horizontais na borracha. Do lado esquerdo e do lado direito de cada
+pneu há marquinhas cor-de-rosa. Redesenhe CADA pneu igual, mudando só os sulcos horizontais:
+cada sulco deve ficar exatamente na altura de um par de marquinhas rosa (a da esquerda e a da
+direita), atravessando a borracha de um lado ao outro, com a mesma espessura e a mesma cor de
+agora; onde não houver marquinha, não deve haver sulco. Não mude mais nada: mesma forma e
+contorno do pneu, mesma lataria, mesmo fundo branco, mesmas posições e tamanhos dos pneus,
+imagem em 1536×1024. Não apague nem mova as marquinhas rosa e não acrescente texto.
 ```
-**Atualização (17h06, decisão do usuário):** do GPT só vale a coluna **FASE 1** dos traseiros
-(ele desenha os sulcos horizontais bem, mas repete a mesma altura nas 3 fases). As fases 2 e 3
-são a fase 1 dele com as linhas descidas 1/3 e 2/3 do espaçamento, só na borracha
-(`tools/ref_hd/build_tire_phases.py`). Etapa 1 aprovada assim.
+**Prompt L2 — rodas de lado, fase 2 (D):**
+```
+ETAPA N. Esta imagem mostra rodas de um carro em pixel art 16-bit vistas de lado, ampliadas.
+Em CADA roda, gire o aro (os raios) um terço do espaço entre dois raios, no sentido em que a
+roda gira quando o carro anda para a frente. Não mude mais nada: mesmo pneu, mesmo contorno,
+mesma lataria, mesmo fundo branco, mesmas posições e tamanhos das rodas, imagem em 1536×1024.
+Não acrescente texto.
+```
+**Prompt L3 — rodas de lado, fase 3 (E), sem anexo:**
+```
+ETAPA N. Na imagem que você acabou de gerar (ETAPA anterior), gire o aro (os raios) de CADA
+roda mais um terço do espaço entre dois raios, no mesmo sentido. Não mude mais nada: mesmo pneu,
+mesmo contorno, mesma lataria, mesmo fundo branco, mesmas posições e tamanhos das rodas, imagem
+em 1536×1024. Não acrescente texto.
+```
+Eu confiro: A = 3 linhas horizontais em cada ladrilho da FASE 1; B/C = cada linha na altura
+das marcas (medido, tolerância 1 px a 1×); D/E = o aro girou em relação à fase anterior e o
+pneu/contorno ficaram no lugar.
 
-Eu confiro: nos traseiros, 3 linhas horizontais em cada ladrilho da FASE 1; o contorno do pneu no mesmo lugar. Nos
-laterais, o aro girado na FASE 2 e na FASE 3 e a FASE 1 igual ao original.
-
-### ETAPAS 9 a 18 — sujo, faróis e inclinação (guias de 2 carros, 1:1)
+### ETAPAS 21 a 30 — sujo, faróis e inclinação (guias de 2 carros, 1:1)
 
 Arquivos (`lacuna1_carros/`): envie o `..._original.png`; a área rosa está no `..._guia_<tipo>.png`.
 
 | Etapa | Enviar | Seleção rosa de | Prompt | Me mande como |
 |---|---|---|---|---|
-| 9 | `lacuna1_vermelho_branco_original.png` | `..._guia_sujo.png` | A (grama) | `etapa09_vb_sujo_grama.png` |
-| 10 | idem | `..._guia_sujo.png` | A (areia) | `etapa10_vb_sujo_areia.png` |
-| 11 | idem | `..._guia_farois.png` | B | `etapa11_vb_farois.png` |
-| 12 | idem | `..._guia_inclinacao.png` | C (subida) | `etapa12_vb_subida.png` |
-| 13 | idem | `..._guia_inclinacao.png` | C (descida) | `etapa13_vb_descida.png` |
-| 14 | `lacuna1_roxo_azul_original.png` | `..._guia_sujo.png` | A (grama) | `etapa14_ra_sujo_grama.png` |
-| 15 | idem | `..._guia_sujo.png` | A (areia) | `etapa15_ra_sujo_areia.png` |
-| 16 | idem | `..._guia_farois.png` | B | `etapa16_ra_farois.png` |
-| 17 | idem | `..._guia_inclinacao.png` | C (subida) | `etapa17_ra_subida.png` |
-| 18 | idem | `..._guia_inclinacao.png` | C (descida) | `etapa18_ra_descida.png` |
+| 21 | `lacuna1_vermelho_branco_original.png` | `..._guia_sujo.png` | A (grama) | `etapa21_vb_sujo_grama.png` |
+| 22 | idem | `..._guia_sujo.png` | A (areia) | `etapa22_vb_sujo_areia.png` |
+| 23 | idem | `..._guia_farois.png` | B | `etapa23_vb_farois.png` |
+| 24 | idem | `..._guia_inclinacao.png` | C (subida) | `etapa24_vb_subida.png` |
+| 25 | idem | `..._guia_inclinacao.png` | C (descida) | `etapa25_vb_descida.png` |
+| 26 | `lacuna1_roxo_azul_original.png` | `..._guia_sujo.png` | A (grama) | `etapa26_ra_sujo_grama.png` |
+| 27 | idem | `..._guia_sujo.png` | A (areia) | `etapa27_ra_sujo_areia.png` |
+| 28 | idem | `..._guia_farois.png` | B | `etapa28_ra_farois.png` |
+| 29 | idem | `..._guia_inclinacao.png` | C (subida) | `etapa29_ra_subida.png` |
+| 30 | idem | `..._guia_inclinacao.png` | C (descida) | `etapa30_ra_descida.png` |
 
 **Prompt A — sujo** (grama: "terra marrom-escura e grama verde" / "pela grama"; areia: "poeira e
 areia bege/ocre" / "pela areia do deserto"):
@@ -138,13 +153,13 @@ mesmo modelo/estado/ângulo e o pé na mesma linha (comparo célula a célula e 
 
 ---
 
-## Lacuna 3 — cubo da roda sem pneu, visto de cima (ETAPA 19)
+## Lacuna 3 — cubo da roda sem pneu, visto de cima (ETAPA 31)
 
 Arquivos (`lacuna3_cubos/`): envie `lacuna3_cubos_original.png`; seleção rosa como em
 `lacuna3_cubos_guia.png` (os 4 cantos de cada carro). Embaixo da imagem está a tira do painel
 "ESTADOS DO CARRO – TROCA DE PNEUS" como referência (fora da seleção).
 ```
-ETAPA 19. Edite SOMENTE a área selecionada: os 4 cantos de cada um dos 4 carros vistos de cima.
+ETAPA 31. Edite SOMENTE a área selecionada: os 4 cantos de cada um dos 4 carros vistos de cima.
 Em cada canto desenhe o cubo da roda SEM o pneu, visto de cima, exatamente como na tira
 "ESTADOS DO CARRO – TROCA DE PNEUS" que está embaixo da imagem (o quadradinho cinza-metálico com
 parafusos que aparece no canto do carro quando o pneu é retirado), na escala de cada carro desta
@@ -152,17 +167,17 @@ imagem, no mesmo estilo pixel art 16-bit, com contorno escuro. Mantenha a latari
 igual onde o cubo não cobre. Não altere os carros fora da seleção, nem o fundo, nem a tira de
 baixo. Não mude o tamanho da imagem (1536×1024). Não acrescente texto.
 ```
-Me mande como `etapa19_cubos.png`. Eu confiro: 16 cubos (4 por carro), cada um dentro do seu
+Me mande como `etapa31_cubos.png`. Eu confiro: 16 cubos (4 por carro), cada um dentro do seu
 canto, e a lataria fora dos cantos igual.
 
 ---
 
-## Lacuna 2 — ciclos da equipe (ETAPA 20)
+## Lacuna 2 — ciclos da equipe (ETAPA 32)
 
 Arquivos (`lacuna2_equipe/`): envie `lacuna2_equipe_original.png` (as 9 poses do painel já na
 escala do jogo); seleção rosa como em `lacuna2_equipe_guia.png` (as 4 faixas de baixo).
 ```
-ETAPA 20. Edite SOMENTE a área selecionada (as 4 faixas de baixo). Desenhe nelas o MESMO
+ETAPA 32. Edite SOMENTE a área selecionada (as 4 faixas de baixo). Desenhe nelas o MESMO
 mecânico das 9 figuras do alto da imagem — mesmo macacão laranja, mesmo capacete branco com
 viseira, mesmo tamanho na tela, mesmo traço pixel art 16-bit com contorno preto, sobre o mesmo
 fundo azul-escuro liso, sem sombra nova. Cada faixa tem 4 quadros de um ciclo, lado a lado,
@@ -174,12 +189,12 @@ com espaço entre eles, todos virados para a DIREITA:
 Não altere as 9 figuras do alto nem os rótulos da esquerda. Não escreva texto. Não mude o
 tamanho da imagem (1536×1024).
 ```
-Me mande como `etapa20_equipe.png`. Eu confiro: 16 quadros, mesma altura das 9 poses (±5%),
+Me mande como `etapa32_equipe.png`. Eu confiro: 16 quadros, mesma altura das 9 poses (±5%),
 mesmas cores do macacão/capacete (amostradas das 9 poses), virados para a direita.
 
 ---
 
 ## Lacuna 4 — estrada, céu, serras e objetos de beira HD
 
-Fica para depois das etapas 1–20 (precisa de uma decisão sua sobre a origem de cada parte; eu
+Fica para depois das etapas 1–32 (precisa de uma decisão sua sobre a origem de cada parte; eu
 pergunto em seleção quando chegarmos nela).
