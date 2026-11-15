@@ -1,6 +1,6 @@
 # HANDOFF — TOP_RACER (retomar em outra conta/sessão sem perder nada)
 
-Atualizado em 2026-11-15, 15h (experimento dos painéis na branch própria; main inalterada desde 2026-11-14, 23h25). **Fonte única** para continuar exatamente daqui. Não repete os outros documentos: aponta para eles. Leia só o necessário (poupa tokens).
+Atualizado em 2026-11-15, 15h40 (demo A × B dos carros feita; dos painéis na branch própria; main inalterada desde 2026-11-14, 23h25). **Fonte única** para continuar exatamente daqui. Não repete os outros documentos: aponta para eles. Leia só o necessário (poupa tokens).
 
 ## Permissões (dadas pelo usuário, valem em qualquer conta/sessão)
 
@@ -8,7 +8,7 @@ Permissão **total**, sem perguntar: git (commit, push, branch, merge, fetch, **
 
 **Começo rápido (sem bugs de git, poupando tokens):**
 1. Nuvem: `add_repo` (owner `josefralmeidaads`, repo `top-racer`, acesso **push**) → `git clone --depth 1 https://github.com/josefralmeidaads/top-racer /home/claude/top-racer` (timeout longo) → `register_repo_root`. **Não** ler o repo inteiro: só este arquivo, `CLAUDE.md` e o ticket da vez.
-2. Godot: `curl -sSL -o g.zip https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip && unzip g.zip && ln -sf $PWD/Godot_v4.7.2-stable_linux.x86_64 /usr/local/bin/godot`; depois `godot --headless --path . --import` e `godot --headless --path . -s addons/gut/gut_cmdln.gd -gexit` (250 testes).
+2. Godot: `curl -sSL -o g.zip https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip && unzip g.zip && ln -sf $PWD/Godot_v4.7.2-stable_linux.x86_64 /usr/local/bin/godot`; depois `godot --headless --path . --import` e `godot --headless --path . -s addons/gut/gut_cmdln.gd -gexit` (260 testes na branch experimental, 250 na main).
 3. Pasta do usuário (antes de qualquer git lá): `device_request_delete_permission` **uma vez** em `C:\Users\Jose\Documents\TOP_RACER` (sem isso o git deixa `.lock` e quebra). Conferir com `device_bash`: `cd $HOME/mnt/TOP_RACER && git status --short && ls .git/*.lock` (nada = ok).
 4. Ao fim de cada ticket: commit (`user.name "José Almeida"`, `josefralmeidaads@users.noreply.github.com`) → `git -c push.negotiate=true push origin HEAD:main` → `git bundle create /mnt/user-data/outputs/x.bundle <commit_antigo>..main` → `device_commit_files` para a raiz da pasta → `device_bash`: `git fetch ./x.bundle main:refs/remotes/origin/main && git merge --ff-only origin/main && rm x.bundle`. (A pasta local não tem credenciais do GitHub: `git pull` lá só no PowerShell do usuário; pelo Claude, use o bundle.) Se houver `.lock` sobrando: `rm $HOME/mnt/TOP_RACER/.git/*.lock` (com a permissão de apagar).
 5. Se a pasta tiver mudanças locais do usuário, **não** sobrescrever: avisar e só fazer `--ff-only`.
@@ -52,16 +52,37 @@ fundos atuais 4× por enquanto; partículas = nuvens dos painéis.
   blocos), `merge_inpaint.py` (alinha, junta, Poisson, prova pixel a pixel). Python + numpy/scipy/PIL.
 - Uma cópia de tudo também na pasta do usuário: `referencia_hd_backup\` (hashes conferidos).
 
-**Próximo passo (pedido às 15h04):** demo no Godot 1024×896 com o simulador real comparando
-**A** = carros da folha de sprites (5 ângulos × 4 estados, mesmo tamanho) e **B** = traseira
-grande do painel `carros_quatro_modelos_referencia.png` (~190 px; normal, freando e faróis, só
-reto; nitro e curvas caem na folha A). Medido: as traseiras grandes da F40 ficam em x ≈ 150–310
-(normal), 355–510 (freando), 560–… (faróis), y ≈ 50–145 do painel; fundo escuro ~(5,4,11) — o
-recorte precisa de alfa a partir do fundo escuro (flood da borda), sem tocar no contorno.
-Gravar vídeo lado a lado A × B (dia, noite, freada, nitro, curvas), mandar ao usuário, e só
-depois o pit (fundos prontos + peças vivas recortadas: carro de cima, 9 poses, bomba, bico,
-garrafas, pneus, medidor, com a coreografia `PitCrew` e o estoque real). Lacunas e bordas de
-1 px nos brilhos: conferir de perto e relatar.
+**Demo A × B dos carros — FEITA (2026-11-15, 15h40), aguardando auditoria do usuário:**
+- `assets/sprites/ref_hd/cars_b/` (opção B): 12 traseiras grandes do painel
+  `carros_quatro_modelos_referencia.png` (4 carros × normal/freando/faróis; só reto), corpo 1:1
+  opaco + `_luz.png` aditiva (halo da freada, fachos dos faróis). `tools/ref_hd/extract_cars_b.py`
+  (o fundo do painel é quase preto como o contorno e os pneus: corte por flood com abertura 3×3,
+  linhas preenchidas; máscara do NORMAL alinhada nos outros estados). Tamanhos do corpo:
+  vermelho 157×92, branco 168×93, roxo 167×91, azul 157×99 (A reto: ~163–171 px de largura).
+- `tools/demo_ref_hd.gd`: janela 1024×896, metades 1024×448; pista do jogo (256×112) ampliada 4×
+  e o carro HD por cima em 1:1 (o carro atual fica com `modulate` 0). Em cima A (folha), embaixo
+  B (traseira grande; nitro e curvas caem na folha A). Estado: freando > nitro > faróis (clima
+  com farol) > normal; ângulo pela virada (`PlayerCarView._yaw_now`). Linha do tempo no cabeçalho.
+- Gravar: `bash tools/ref_hd/gravar_demo.sh <saida.mp4>` (cria um `override.cfg` temporário
+  1024×896, no `.gitignore`: o gravador do Godot usa o tamanho do projeto). Vídeo enviado:
+  `demo_carros_A_x_B.mp4` (104 s: 4 carros × dia/noite) + `demo_carros_A_x_B_quadros_1x1.png`
+  (pasta do usuário, `Claude outputs\`).
+- **Prova:** nos quadros PNG gravados, os pixels opacos do carro (A e B; normal, freada, faróis,
+  nitro) são **idênticos** aos recortes (0 diferentes). Testes: 260/260.
+- **Lacunas conhecidas:** pista/fundo/objetos ainda são os atuais ampliados 4× (Q8: estrada nítida
+  em 1024 ainda não feita); faltam reflexo do nitro no asfalto e partículas (o carro atual some
+  inteiro); sem troca de cor pelo clima no carro HD (o painel já é a cor final); pneu parado, sem
+  inclinação (Q3); folha A tem borda clara fina herdada do fundo branco em alguns contornos; B tem
+  a faixa escura de baixo do carro (é do painel) e os fachos cortados no topo pela moldura do
+  painel; tamanhos A e B diferem um pouco (1:1 dos dois, sem escala). Os
+  `*_ALTERADA_nao_usar.png` são duplicatas idênticas dos originais (registro perdido).
+
+**Próximo passo:** o usuário escolhe A ou B (ou misto) depois de auditar o vídeo; então o pit
+com os 8 fundos prontos (`assets/sprites/ref_hd/pit`) e as peças vivas recortadas 1:1 dos
+painéis (carro de cima, 9 poses, bomba, bico, garrafas, pneus, medidor), com todas as funções
+atuais: coreografia `PitCrew`, estoque real de nitro, mangueira com fluxo, cravos e marcas no
+gelo, chuva, luzes por clima, e o que a equipe pega some do lugar. Lacunas e bordas de 1 px:
+conferir de perto e relatar.
 
 ## Onde paramos (tudo `done`, commitado e enviado)
 
@@ -208,7 +229,9 @@ Leia HANDOFF.md e CLAUDE.md do TOP_RACER (pasta C:\Users\Jose\Documents\TOP_RACE
 português do Brasil. Trabalhe na branch experiment/high-fidelity-pixel-art. Permissão total
 (git, instalar, apagar na minha pasta). Regra: os painéis em referencia_hd/1_originais são a
 arte, idêntica, sem redesenhar/reduzir/recolorir; pergunte em forma de seleção antes de qualquer
-alteração. Faça a demo A × B dos carros no Godot 1024×896 com vídeo, depois o pit.
+alteração. A demo A × B dos carros está feita (tools/demo_ref_hd.gd); siga com a escolha do
+usuário (A, B ou misto) e faça o pit com os 8 fundos prontos e as peças vivas 1:1, com todas as
+funções atuais. Ao fim de cada etapa: commit, push da branch, HANDOFF e minha pasta pelo bundle.
 ```
 
 Retomar o fluxo normal (só depois do experimento aprovado):

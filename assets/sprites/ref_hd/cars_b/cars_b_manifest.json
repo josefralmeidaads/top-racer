@@ -1,0 +1,347 @@
+{
+ "fonte": "carros_quatro_modelos_referencia.png",
+ "estados": [
+  "normal",
+  "freando",
+  "farois"
+ ],
+ "luz": "camada aditiva = max(pixel - fundo(12,10,22), 0)",
+ "celulas": [
+  {
+   "arquivo": "vermelho_normal.png",
+   "luz": "vermelho_normal_luz.png",
+   "carro": "vermelho",
+   "estado": "normal",
+   "origem_no_painel": [
+    145,
+    39,
+    190,
+    104
+   ],
+   "corpo": [
+    10,
+    12,
+    167,
+    104
+   ],
+   "pe": [
+    88,
+    104
+   ],
+   "alinhamento_do_normal": [
+    0,
+    0,
+    0.0
+   ],
+   "pixels_diferentes_na_reconstrucao": 0
+  },
+  {
+   "arquivo": "vermelho_freando.png",
+   "luz": "vermelho_freando_luz.png",
+   "carro": "vermelho",
+   "estado": "freando",
+   "origem_no_painel": [
+    335,
+    39,
+    205,
+    104
+   ],
+   "corpo": [
+    26,
+    12,
+    183,
+    104
+   ],
+   "pe": [
+    104,
+    104
+   ],
+   "alinhamento_do_normal": [
+    0,
+    16,
+    30.05
+   ],
+   "pixels_diferentes_na_reconstrucao": 661
+  },
+  {
+   "arquivo": "vermelho_farois.png",
+   "luz": "vermelho_farois_luz.png",
+   "carro": "vermelho",
+   "estado": "farois",
+   "origem_no_painel": [
+    540,
+    39,
+    216,
+    104
+   ],
+   "corpo": [
+    34,
+    12,
+    191,
+    104
+   ],
+   "pe": [
+    112,
+    104
+   ],
+   "alinhamento_do_normal": [
+    0,
+    24,
+    14.64
+   ],
+   "pixels_diferentes_na_reconstrucao": 4
+  },
+  {
+   "arquivo": "branco_normal.png",
+   "luz": "branco_normal_luz.png",
+   "carro": "branco",
+   "estado": "normal",
+   "origem_no_painel": [
+    913,
+    39,
+    190,
+    104
+   ],
+   "corpo": [
+    13,
+    11,
+    181,
+    104
+   ],
+   "pe": [
+    97,
+    104
+   ],
+   "alinhamento_do_normal": [
+    0,
+    0,
+    0.0
+   ],
+   "pixels_diferentes_na_reconstrucao": 0
+  },
+  {
+   "arquivo": "branco_freando.png",
+   "luz": "branco_freando_luz.png",
+   "carro": "branco",
+   "estado": "freando",
+   "origem_no_painel": [
+    1103,
+    39,
+    205,
+    104
+   ],
+   "corpo": [
+    27,
+    10,
+    195,
+    103
+   ],
+   "pe": [
+    111,
+    103
+   ],
+   "alinhamento_do_normal": [
+    -1,
+    14,
+    24.56
+   ],
+   "pixels_diferentes_na_reconstrucao": 123
+  },
+  {
+   "arquivo": "branco_farois.png",
+   "luz": "branco_farois_luz.png",
+   "carro": "branco",
+   "estado": "farois",
+   "origem_no_painel": [
+    1308,
+    39,
+    216,
+    104
+   ],
+   "corpo": [
+    37,
+    11,
+    205,
+    104
+   ],
+   "pe": [
+    121,
+    104
+   ],
+   "alinhamento_do_normal": [
+    0,
+    24,
+    19.46
+   ],
+   "pixels_diferentes_na_reconstrucao": 0
+  },
+  {
+   "arquivo": "roxo_normal.png",
+   "luz": "roxo_normal_luz.png",
+   "carro": "roxo",
+   "estado": "normal",
+   "origem_no_painel": [
+    145,
+    551,
+    190,
+    104
+   ],
+   "corpo": [
+    14,
+    13,
+    181,
+    104
+   ],
+   "pe": [
+    97,
+    104
+   ],
+   "alinhamento_do_normal": [
+    0,
+    0,
+    0.0
+   ],
+   "pixels_diferentes_na_reconstrucao": 6
+  },
+  {
+   "arquivo": "roxo_freando.png",
+   "luz": "roxo_freando_luz.png",
+   "carro": "roxo",
+   "estado": "freando",
+   "origem_no_painel": [
+    335,
+    551,
+    205,
+    104
+   ],
+   "corpo": [
+    29,
+    13,
+    196,
+    104
+   ],
+   "pe": [
+    112,
+    104
+   ],
+   "alinhamento_do_normal": [
+    0,
+    15,
+    30.53
+   ],
+   "pixels_diferentes_na_reconstrucao": 667
+  },
+  {
+   "arquivo": "roxo_farois.png",
+   "luz": "roxo_farois_luz.png",
+   "carro": "roxo",
+   "estado": "farois",
+   "origem_no_painel": [
+    540,
+    551,
+    216,
+    104
+   ],
+   "corpo": [
+    34,
+    13,
+    201,
+    104
+   ],
+   "pe": [
+    117,
+    104
+   ],
+   "alinhamento_do_normal": [
+    0,
+    20,
+    15.84
+   ],
+   "pixels_diferentes_na_reconstrucao": 27
+  },
+  {
+   "arquivo": "azul_normal.png",
+   "luz": "azul_normal_luz.png",
+   "carro": "azul",
+   "estado": "normal",
+   "origem_no_painel": [
+    913,
+    551,
+    190,
+    104
+   ],
+   "corpo": [
+    20,
+    5,
+    177,
+    104
+   ],
+   "pe": [
+    98,
+    104
+   ],
+   "alinhamento_do_normal": [
+    0,
+    0,
+    0.0
+   ],
+   "pixels_diferentes_na_reconstrucao": 23
+  },
+  {
+   "arquivo": "azul_freando.png",
+   "luz": "azul_freando_luz.png",
+   "carro": "azul",
+   "estado": "freando",
+   "origem_no_painel": [
+    1103,
+    551,
+    205,
+    104
+   ],
+   "corpo": [
+    35,
+    5,
+    192,
+    104
+   ],
+   "pe": [
+    113,
+    104
+   ],
+   "alinhamento_do_normal": [
+    0,
+    15,
+    34.21
+   ],
+   "pixels_diferentes_na_reconstrucao": 289
+  },
+  {
+   "arquivo": "azul_farois.png",
+   "luz": "azul_farois_luz.png",
+   "carro": "azul",
+   "estado": "farois",
+   "origem_no_painel": [
+    1308,
+    551,
+    216,
+    104
+   ],
+   "corpo": [
+    40,
+    5,
+    197,
+    104
+   ],
+   "pe": [
+    118,
+    104
+   ],
+   "alinhamento_do_normal": [
+    0,
+    20,
+    14.05
+   ],
+   "pixels_diferentes_na_reconstrucao": 25
+  }
+ ]
+}

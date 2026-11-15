@@ -18,5 +18,19 @@ Arte final (no jogo): `assets/sprites/ref_hd/`
 - `cars/<carro>_<estado>_<ângulo>.png` (80): recortes 1:1 da folha de sprites, só o fundo branco
   vira transparência; `cars_manifest.json` com origem na folha, corpo e pé de cada um.
 
-Refazer tudo a partir dos originais: `tools/ref_hd/extract_cars.py`, `tools/ref_hd/merge_inpaint.py`.
+- `cars_b/<carro>_<estado>.png` (12) + `<carro>_<estado>_luz.png`: opção **B** = traseiras
+  grandes do painel `carros_quatro_modelos_referencia.png` (normal, freando, faróis; só reto).
+  Corpo copiado 1:1 e opaco; o escuro de baixo do carro (entre os pneus) fica como no painel.
+  Halo da freada e fachos dos faróis = camada de luz **aditiva** (pixel − fundo (12,10,22)):
+  sobre o fundo do painel, corpo + luz reconstrói o painel (diferenças só em halos mais
+  escuros que o fundo, contadas no `cars_b_manifest.json`). Gerado por
+  `tools/ref_hd/extract_cars_b.py`.
+
+**Atenção (2026-11-15):** os `1_originais/*_v2_chatgpt_ALTERADA_nao_usar.png` são **idênticos**
+byte a byte aos originais (aqui e no backup da pasta do usuário): o registro das versões
+redesenhadas pelo ChatGPT se perdeu. Os originais conferem com os painéis reenviados pelo
+usuário em 2026-11-15 (mesmo SHA256).
+
+Refazer tudo a partir dos originais: `tools/ref_hd/extract_cars.py`, `tools/ref_hd/extract_cars_b.py`, `tools/ref_hd/merge_inpaint.py`.
+Demo A × B: `tools/demo_ref_hd.gd`; gravar: `bash tools/ref_hd/gravar_demo.sh <saida.mp4>`.
 Decisões: `docs/grill-me/2026-11-15-identidade-paineis.md`.

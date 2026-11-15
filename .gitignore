@@ -24,3 +24,6 @@ __pycache__/
 
 # Prévias em vídeo dos tickets: ficam só na pasta do usuário (grandes); ver HANDOFF
 /previas/
+
+# Gravação da demo HD em 1024×896 (temporário, ver tools/ref_hd/gravar_demo.sh)
+/override.cfg
