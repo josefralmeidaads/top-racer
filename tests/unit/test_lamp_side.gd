@@ -105,15 +105,33 @@ func test_coqueiros_pendem_para_a_pista() -> void:
 		assert_eq(theme.object_heights_m[left_kind], theme.object_heights_m[kind])
 
 
-## Pedido do usuário: à noite, no escuro e na tempestade o poste tem de parecer aceso. Além da
-## luz no chão, a lâmpada ganha um halo (raio no lamp_heads[k].z), maior de perto, com limite.
-func test_lampada_tem_halo_que_cresce_de_perto() -> void:
-	var dest := Rect2i(100, 16, 24, 64)
-	var longe := RoadView.lamp_light(Rect2i(100, 40, 6, 16), Vector2i(24, 64), Vector2(9.0, 3.0), 0.5)
-	var perto := RoadView.lamp_light(dest, Vector2i(24, 64), Vector2(9.0, 3.0), 8.0)
-	assert_gte(longe[0].z, RoadView.LAMP_GLOW_MIN_PX, "halo mínimo ao longe")
-	assert_gt(perto[0].z, longe[0].z, "maior de perto")
+## Pedido do usuário: o halo só aparece com o poste já desenhado de verdade (nada de luzes
+## "subindo" do horizonte), maior de perto e com limite.
+func test_halo_so_com_o_poste_grande_na_tela() -> void:
+	var longe := RoadView.lamp_light(Rect2i(100, 40, 6, 16), Vector2i(24, 64), Vector2(4.5, 4.0), 0.5)
+	assert_eq(longe[0].z, 0.0, "poste pequenino ao longe: sem halo (a luz no chão continua)")
+	assert_eq(longe.size(), 2)
+	var medio := RoadView.lamp_light(Rect2i(100, 16, 12, RoadView.LAMP_GLOW_MIN_SPRITE_PX), Vector2i(24, 64), Vector2(4.5, 4.0), 3.0)
+	var perto := RoadView.lamp_light(Rect2i(100, 16, 24, 64), Vector2i(24, 64), Vector2(4.5, 4.0), 12.0)
+	assert_gte(medio[0].z, RoadView.LAMP_GLOW_MIN_PX, "poste já visível: halo")
+	assert_gt(perto[0].z, medio[0].z, "maior de perto")
 	assert_lte(perto[0].z, RoadView.LAMP_GLOW_MAX_PX, "com limite")
+
+
+## A luz no chão é um círculo em perspectiva embaixo da luminária: o raio vertical vem das
+## linhas da tela onde o chão está a ±raio de profundidade (achatado longe, alto perto).
+func test_luz_no_chao_em_perspectiva() -> void:
+	var dest := Rect2i(100, 16, 24, 64)
+	var luz := RoadView.lamp_light(dest, Vector2i(24, 64), Vector2(4.5, 4.0), 6.0, 256, false, Vector2(70.0, 90.0))
+	assert_eq(luz[1].y, 80.0, "centro entre as linhas de longe e de perto")
+	assert_eq(luz[1].w, 10.0, "raio vertical = metade das linhas")
+	assert_eq(luz[1].z, 27.0, "raio lateral = 4,5 m × 6 px/m")
+	assert_eq(luz[1].x, luz[0].x, "embaixo da luminária")
+
+
+func test_raio_padrao_da_luz_nao_cobre_a_pista_toda() -> void:
+	var view: RoadView = add_child_autofree(preload("res://scenes/road_view.tscn").instantiate())
+	assert_lte(view.lamp_pool_m.x, 5.0, "raio lateral ≤ meia largura da pista")
 
 
 func test_cor_do_halo_e_a_da_lampada() -> void:

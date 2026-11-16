@@ -25,10 +25,13 @@ const MAX_POOLS := 32
 const LAMP_HEAD_TEXEL := Vector2(6.0, 7.0)
 ## Halo da lâmpada acesa (pedido do usuário: o poste tem de parecer aceso à noite): raio em
 ## fração do raio da luz no chão, com mínimo e máximo em px.
-const LAMP_GLOW_RATIO := 0.09
+const LAMP_GLOW_RATIO := 0.2
 const LAMP_GLOW_MIN_PX := 1.5
-const LAMP_GLOW_MAX_PX := 5.0
-@export var lamp_pool_m := Vector2(9.0, 3.0)
+const LAMP_GLOW_MAX_PX := 4.0
+## Só tem halo o poste desenhado com pelo menos esta altura na tela (a luminária já se vê);
+## ao longe, sem halo: senão viram "luzes no horizonte" subindo com o poste.
+const LAMP_GLOW_MIN_SPRITE_PX := 24
+@export var lamp_pool_m := Vector2(4.5, 4.0)
 ## Linhas do pé do poste que a pista da frente pode cobrir sem apagar a luz.
 @export var lamp_hidden_px: int = 3
 ## Faróis do carro: meia largura do facho na frente do carro e no alcance (px), altura
@@ -239,7 +242,9 @@ func _place_object(obj: RoadsideObject, strip: RoadStrip, depth_m: float) -> voi
 		var full := _roadside.last_full_rect()
 		if full.size.y - _roadside.last_drawn_rect().size.y > lamp_hidden_px:
 			return
-		var light := lamp_light(full, Vector2i(texture.get_size()), lamp_pool_m, strip.near_scale, _view_size.x, left)
+		# círculo de luz no chão em perspectiva: linhas onde o chão está a ±raio de profundidade
+		var rows := Vector2(ground_y_at(depth_m + lamp_pool_m.y), ground_y_at(maxf(depth_m - lamp_pool_m.y, settings.near_m)))
+		var light := lamp_light(full, Vector2i(texture.get_size()), lamp_pool_m, strip.near_scale, _view_size.x, left, rows)
 		if not light.is_empty():
 			# de longe para perto: cheio, sai o mais longe (o de perto fica aceso)
 			if _lamp_heads.size() == MAX_POOLS:
@@ -585,12 +590,14 @@ func _on_flash_changed(on: bool) -> void:
 	(_car_layer.material as ShaderMaterial).set_shader_parameter("row", 2 if on else 0)
 
 
-## Luz de um poste desenhado em `full` (retângulo inteiro na tela, textura de `tex`):
+## Luz de um poste desenhado em `full` (retângulo inteiro na tela, textura de `tex`). Com
+## `pool_rows` (linhas da tela do chão a ±pool_m.y de profundidade), o círculo fica em
+## perspectiva; sem, centrado no pé com raio vertical pool_m.y × px_per_m.
 ## [luminária (x, y, raio do halo, 0), círculo no chão (x, y, raio x, raio y)]. O círculo fica bem
 ## embaixo da luminária, na linha do pé do poste. Vazio se o poste não aparece ou se a
 ## luminária está fora da tela. `mirrored`: o poste da esquerda, com a luminária à direita.
 static func lamp_light(full: Rect2i, tex: Vector2i, pool_m: Vector2, px_per_m: float, view_width: int = 256,
-		mirrored: bool = false) -> Array[Vector4]:
+		mirrored: bool = false, pool_rows: Vector2 = Vector2(NAN, NAN)) -> Array[Vector4]:
 	var out: Array[Vector4] = []
 	if not full.has_area():
 		return out
@@ -599,9 +606,16 @@ static func lamp_light(full: Rect2i, tex: Vector2i, pool_m: Vector2, px_per_m: f
 	var head := Vector2(full.position.x + head_x * s, full.position.y + LAMP_HEAD_TEXEL.y * s)
 	if head.x < 0.0 or head.x >= view_width:
 		return out
-	var glow := clampf(pool_m.x * px_per_m * LAMP_GLOW_RATIO, LAMP_GLOW_MIN_PX, LAMP_GLOW_MAX_PX)
+	var glow := 0.0
+	if full.size.y >= LAMP_GLOW_MIN_SPRITE_PX:
+		glow = clampf(pool_m.x * px_per_m * LAMP_GLOW_RATIO, LAMP_GLOW_MIN_PX, LAMP_GLOW_MAX_PX)
 	out.append(Vector4(head.x, head.y, glow, 0.0))
-	out.append(Vector4(head.x, full.end.y, pool_m.x * px_per_m, pool_m.y * px_per_m))
+	if is_nan(pool_rows.x):
+		out.append(Vector4(head.x, full.end.y, pool_m.x * px_per_m, pool_m.y * px_per_m))
+	else:
+		# pool_rows = (linha de longe, linha de perto) do círculo no chão
+		out.append(Vector4(head.x, (pool_rows.x + pool_rows.y) / 2.0, pool_m.x * px_per_m,
+			maxf(1.0, (pool_rows.y - pool_rows.x) / 2.0)))
 	return out
 
 
