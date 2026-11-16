@@ -10,7 +10,11 @@ extends Node2D
 ## `--tunnel=40:80` cobre esses segmentos com um túnel (prévia das luzes no túnel);
 ## `--fuel=500` começa com esse combustível (prévia da pane seca); `--field=1` corre
 ## sozinho (sem rival nem IA); `--difficulty=facil|normal|dificil` (câmbio do rival).
-## Prévia de clima: a ação `weather_next` (F2) troca o clima nas duas metades.
+## Prévia de clima: a ação `weather_next` (F2) troca o clima nas duas metades, entre os
+## climas da pista.
+## Pistas (pistas/01): a ficha da pista (TrackDef, TrackCatalog) dá o traçado, o tema e os
+## climas; `--track=rio` escolhe a pista e a ação `track_next` (F3, prévia) passa para a
+## próxima do catálogo (recarrega a corrida).
 ## Pit (ticket 07): enquanto o jogador (ou o rival) está no pit, a metade dele mostra a cena
 ## de pit vista de cima no lugar da pista.
 ## Roteiro (ticket 09, RaceFlow): com `intro`, tela de local → sobrevoo → 3-2-1 → GO!; avisos
@@ -60,7 +64,9 @@ const TRAUMA_NITRO := 0.18
 @export var slope_span_m: float = 4.0
 ## Velocidade da câmera de baixo quando não há rival (`field_size` 1).
 @export var camera_speed_kmh: float = 180.0
-## Climas na ordem da troca.
+## Pista (id do TrackCatalog); `--track=` na linha de comando tem precedência.
+@export var track_id: StringName = &"las_vegas"
+## Climas na ordem da troca (vêm da ficha da pista).
 @export var weathers: Array[WeatherPreset] = []
 ## Luz dentro de um túnel (ticket mundo-vivo/08): farol e lanternas acesos e o nitro
 ## iluminando o asfalto, seja qual for o clima lá fora. Só as cores e efeitos: o asfalto
@@ -72,7 +78,11 @@ const TRAUMA_NITRO := 0.18
 ## só os túneis da própria pista.
 @export var tunnel_segments := Vector2i(-1, -1)
 
+## Pista pedida pelo F3 para a próxima carga da cena (sobrevive ao recarregar).
+static var _pending_track: StringName = &""
+
 var _weather_index: int = 0
+var _def: TrackDef
 var _sim: RaceSimulator
 var _car: CarState
 var _pilot: Autopilot
@@ -101,7 +111,20 @@ var _weather_label_s := 0.0
 
 
 func _ready() -> void:
-	var track := LasVegasTrack.build()
+	if not _pending_track.is_empty():
+		track_id = _pending_track
+		_pending_track = &""
+	elif not _arg("track").is_empty():
+		track_id = StringName(_arg("track"))
+	_def = TrackCatalog.def(track_id)
+	track_id = _def.id
+	if not _def.weathers.is_empty():
+		weathers = _def.weathers.duplicate()
+	if _def.tunnel_lighting != null:
+		tunnel_lighting = _def.tunnel_lighting
+	_top.road_theme = _def.theme
+	_bottom.road_theme = _def.theme
+	var track := _def.build()
 	_track = track
 	var span := _arg("tunnel").split(":")
 	if span.size() == 2 and span[0].is_valid_int() and span[1].is_valid_int():
@@ -220,6 +243,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		_apply_weather()
 		_weather_label.visible = true
 		_weather_label_s = WEATHER_LABEL_S
+	elif event.is_action_pressed("track_next") and get_tree().current_scene == self:
+		_pending_track = TrackCatalog.next_id(track_id)
+		get_tree().reload_current_scene()
+
+
+func track_def() -> TrackDef:
+	return _def
 
 
 func simulator() -> RaceSimulator:

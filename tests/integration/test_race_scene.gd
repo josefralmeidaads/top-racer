@@ -396,3 +396,18 @@ func test_nitro_da_um_tranco_leve() -> void:
 	await wait_process_frames(2)
 	race.simulator().nitro_started.emit(RaceSimulator.PLAYER_INDEX)
 	assert_between(race.shake_of(0).trauma, 0.1, 0.3, "nitro: tier pequeno")
+
+
+func test_monta_a_pista_pela_ficha() -> void:
+	var race: Node = RACE_SCENE.instantiate()
+	race.track_id = &"atlantida"
+	add_child_autofree(race)
+	await wait_process_frames(1)
+	var def: TrackDef = race.track_def()
+	assert_eq(def.id, &"las_vegas", "pista desconhecida: a primeira do catálogo")
+	assert_eq(race.weathers.size(), def.weathers.size(), "o F2 só passa pelos climas da pista")
+	for i in def.weathers.size():
+		assert_eq(race.weathers[i], def.weathers[i])
+	var top: RoadView = race.get_node("TopView/SubViewport/RoadView")
+	assert_eq(top.road_theme, def.theme, "o tema vem da ficha")
+	assert_true(InputMap.has_action("track_next"), "F3 troca de pista (prévia)")

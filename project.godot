@@ -58,6 +58,10 @@ weather_next={
 "deadzone": 0.2,
 "events": [Object(InputEventKey,"physical_keycode":4194333), Object(InputEventJoypadButton,"button_index":4)]
 }
+track_next={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":4194334)]
+}
 pause={
 "deadzone": 0.2,
 "events": [Object(InputEventKey,"physical_keycode":4194305), Object(InputEventKey,"physical_keycode":4194309), Object(InputEventJoypadButton,"button_index":6)]
