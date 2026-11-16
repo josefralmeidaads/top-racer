@@ -412,3 +412,30 @@ func test_monta_a_pista_pela_ficha() -> void:
 	var top: RoadView = race.get_node("TopView/SubViewport/RoadView")
 	assert_eq(top.road_theme, def.theme, "o tema vem da ficha")
 	assert_true(InputMap.has_action("track_next"), "F3 troca de pista (prévia)")
+
+
+func test_sombra_da_tarde_nao_pisa_na_pista() -> void:
+	var race: Node = RACE_SCENE.instantiate()
+	add_child_autofree(race)
+	await wait_process_frames(1)
+	var ev := InputEventAction.new()
+	ev.action = "weather_next"
+	ev.pressed = true
+	for i in race._index_of("tarde"):
+		race._unhandled_input(ev)
+	var view: RoadView = race.get_node("TopView/SubViewport/RoadView")
+	var roadside: RoadsideRenderer = view.get_node("Roadside")
+	var road: RoadRenderer = view.get_node("Road")
+	var long_rows := 0
+	for k in 40:
+		await wait_process_frames(3)
+		for i in roadside.item_count():
+			var item: RoadsideRenderer.Item = roadside._items[i]
+			var r := item.shadow_rows
+			for j in range(0, r.size(), 4):
+				var edge := road.edge_span(r[j])
+				if edge.x <= edge.y:
+					assert_true(r[j + 2] <= floori(edge.x) or r[j + 1] >= ceili(edge.y), "sombra fora do asfalto e da zebra (linha %d)" % r[j])
+				if r[j] >= item.dest.end.y:
+					long_rows += 1
+	assert_gt(long_rows, 0, "a tarde tem sombra comprida vindo para a câmera")

@@ -107,6 +107,8 @@ func setup(track_data: TrackData, view_size: Vector2i, effects_seed: int = 1) ->
 	var horizon_y := roundf(_projection.horizon_y())
 	_road.setup(track, settings, road_theme, view_size, horizon_y)
 	_roadside.shadow_color = road_theme.shadow_color
+	_roadside.shadow_soft_color = road_theme.shadow_soft_color
+	_roadside.road = _road
 	_build_backdrop(horizon_y)
 	_setup_effects(view_size, horizon_y, effects_seed)
 	_last_z = camera.z_m

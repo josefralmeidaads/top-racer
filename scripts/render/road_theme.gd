@@ -13,6 +13,8 @@ extends Resource
 @export var lane_line: Color = Color8(242, 242, 242)
 ## Sombra dos objetos no chão.
 @export var shadow_color: Color = Color8(170, 115, 57)
+## Penumbra (ponta e bordas da sombra comprida da tarde), um tom mais claro que a sombra.
+@export var shadow_soft_color: Color = Color8(190, 135, 70)
 
 @export_group("Fundo")
 ## Camadas de trás para a frente (céu primeiro).

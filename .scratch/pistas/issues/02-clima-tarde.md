@@ -21,3 +21,12 @@ Clima novo `tarde` (gerado em `make_weathers.gd`): céu alaranjado/rosado, sol b
 - Ficha de Las Vegas: tarde logo depois do dia (F2: dia, tarde, noite...). Rio terá a tarde no ticket 04.
 - Testes: `tests/unit/test_weather_tarde.gd` (5) + ordem dos climas; testes de cena que contavam F2 agora procuram o clima pelo nome. 298 verdes, smell_check 0, determinismo/paleta/emenda ok.
 - Vídeo: `previas\pistas\pistas02_dia_x_tarde.mp4`.
+
+### 2026-11-16 — revisão do usuário: sombra da tarde
+Pedido: a sombra esticada invadia o asfalto, atrapalhava a direção e tremia; fazer algo mais realista, em alta fidelidade.
+- **Sol baixo à frente** (o pôr do sol está no horizonte): a sombra comprida agora **deita no chão vindo para a câmera**, paralela à beira da pista (acompanha as curvas pela pista desta metade), com comprimento pela altura do objeto e afinando na ponta; **miolo escuro** perto do pé e **penumbra** (`RoadTheme.shadow_soft_color`) na borda de 1 px e na ponta. Contato centrado no pé, só nas 2 linhas da base.
+- **Nunca pisa na pista**: cada linha é recortada fora do asfalto, da zebra e do pit (`RoadRenderer.edge_span`), com 1 px de chão de folga, também na diagonal.
+- **Não treme**: a forma é relativa ao pé em pixels inteiros (andar 1 px move a sombra inteira 1 px); as linhas da pista são montadas em `show_strips`, antes de colocar os objetos.
+- Revisor de pixel art (HOLD, 74) → corrigido: sem sombra solta acima da crista (pé escondido = sem sombra), nada acima do pé, sem penumbra de 1 px perto do horizonte (objetos < 8 px sem sombra comprida), folga da zebra.
+- Testes: `tests/unit/test_long_shadow.gd` (9) + `test_sombra_da_tarde_nao_pisa_na_pista` (cena, 40 quadros). 308 verdes.
+- Vídeos: `previas\pistas\pistas02_sombra_tarde_antes_depois.mp4` e `pistas02_sombra_ampliada.mp4` (3×).

@@ -35,7 +35,36 @@ func setup(track: TrackData, settings: RoadViewSettings, theme: RoadTheme, size:
 func show_strips(strips: Array[RoadStrip], count: int) -> void:
 	_strips = strips
 	_count = count
+	_build_rows()
 	queue_redraw()
+
+
+## Bordas de fora da pista na linha `y` (zebra e, no pit, a faixa do pit incluídas), para
+## a sombra dos objetos não pisar no asfalto; (INF, -INF) se a linha não tem pista.
+func edge_span(y: int) -> Vector2:
+	if y < 0 or y >= _row_strip.size() or _row_strip[y] < 0:
+		return Vector2(INF, -INF)
+	var rumble := 1.0 + _settings.rumble_width
+	var right := rumble + _settings.pit_lane_width + _settings.rumble_width if _row_pit[y] else rumble
+	return Vector2(_row_cx[y] - rumble * _row_hw[y], _row_cx[y] + right * _row_hw[y])
+
+
+## Centro da pista na linha `y` (NAN se a linha não tem pista).
+func center_at(y: int) -> float:
+	if y < 0 or y >= _row_strip.size() or _row_strip[y] < 0:
+		return NAN
+	return _row_cx[y]
+
+
+## Meia largura da pista (px) na linha `y` (NAN se a linha não tem pista).
+func half_width_at(y: int) -> float:
+	if y < 0 or y >= _row_strip.size() or _row_strip[y] < 0:
+		return NAN
+	return _row_hw[y]
+
+
+func horizon_y() -> float:
+	return _horizon_y
 
 
 func strip_count() -> int:
@@ -59,7 +88,8 @@ func _draw() -> void:
 	if _track == null:
 		return
 	draw_rect(Rect2(0.0, _horizon_y, _size.x, _size.y - _horizon_y), _theme.ground_dark)
-	_build_rows()
+	if _row_strip.size() != _size.y:
+		_build_rows()
 	# Passadas separadas (chão, zebra/pit, asfalto, faixas) para o desenho sair em
 	# poucos lotes; como as linhas não se sobrepõem, a ordem não muda a imagem.
 	var rumble := 1.0 + _settings.rumble_width

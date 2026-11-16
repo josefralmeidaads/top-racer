@@ -369,6 +369,7 @@ rumble_light = Color(1, 1, 1, 1)
 rumble_dark = Color(0.90588236, 0.12941177, 0.12941177, 1)
 lane_line = Color(0.9372549, 0.9372549, 0.87058824, 1)
 shadow_color = Color(0.6117647, 0.25882354, 0.19215687, 1)
+shadow_soft_color = Color(0.80784315, 0.3882353, 0.22352941, 1)
 backdrops = Array[ExtResource("1_7qvig")]([SubResource("Resource_34swl"), SubResource("Resource_2vp76"), SubResource("Resource_t7had"), SubResource("Resource_x7p4p")])
 object_sizes = Dictionary[StringName, ExtResource("6_7jpnr")]({
 &"billboard_casino": SubResource("Resource_rnul6"),

@@ -1,6 +1,8 @@
 # HANDOFF — TOP_RACER (retomar em outra conta/sessão sem perder nada)
 
-Atualizado em 2026-11-16, 9h30 (sessão em andamento). HUD em alta fidelidade **aprovado**. **Grill-me das pistas novas concluído** (`docs/grill-me/sessao-02-pistas-novas.md`): spec `.scratch/pistas/spec.md` e tickets `.scratch/pistas/issues/01–08` (base de várias pistas → tarde → chuva com respingos → Rio: traçado, fundo com Cristo e Pão de Açúcar, chão e objetos, noite, pit e túnel). **Ticket 01 das pistas `done`** (base de várias pistas: `TrackDef`, `TrackCatalog`, `resources/tracks/las_vegas.tres`, `--track=`, F3). **Ticket 02 (clima tarde) `done`**, vídeo `previas\pistas\pistas02_dia_x_tarde.mp4` aguardando aprovação. **Próximo: ticket 03 (chuva com respingos e spray).** Rodada 2 do polimento ainda sem avaliação. **Fonte única** para continuar exatamente daqui. Não repete os outros documentos: aponta para eles. Leia só o necessário (poupa tokens).
+> **Idioma: responder SEMPRE em português do Brasil (pt-BR)** — mensagens, perguntas, resumos, commits e documentos (pedido do usuário, reforçado em 2026-11-16).
+
+Atualizado em 2026-11-16, 9h30 (sessão em andamento). HUD em alta fidelidade **aprovado**. **Grill-me das pistas novas concluído** (`docs/grill-me/sessao-02-pistas-novas.md`): spec `.scratch/pistas/spec.md` e tickets `.scratch/pistas/issues/01–08` (base de várias pistas → tarde → chuva com respingos → Rio: traçado, fundo com Cristo e Pão de Açúcar, chão e objetos, noite, pit e túnel). **Ticket 01 das pistas `done`** (base de várias pistas: `TrackDef`, `TrackCatalog`, `resources/tracks/las_vegas.tres`, `--track=`, F3). **Ticket 02 (clima tarde) `done`**; a sombra foi refeita a pedido do usuário (deita vindo para a câmera, fora da pista, sem tremer): vídeos `previas\pistas\pistas02_sombra_*.mp4` aguardando aprovação. **Próximo: ticket 03 (chuva com respingos e spray).** Rodada 2 do polimento ainda sem avaliação. **Fonte única** para continuar exatamente daqui. Não repete os outros documentos: aponta para eles. Leia só o necessário (poupa tokens).
 
 ## Permissões (dadas pelo usuário, valem em qualquer conta/sessão)
 
@@ -9,7 +11,7 @@ Permissão **total**, sem perguntar (reconfirmada em 2026-11-15): git (commit, p
 **Começo rápido (sem bugs de git, poupando tokens):**
 0. Branch: trabalhar **só na `main`**. A `experiment/high-fidelity-pixel-art` fica intacta (não alterar nem fazer merge). A pasta local pode estar nela: `git checkout main` antes de atualizar (sem apagar não versionados).
 1. Nuvem: `add_repo` (owner `josefralmeidaads`, repo `top-racer`, acesso **push**) → `git clone --depth 1 https://github.com/josefralmeidaads/top-racer /home/claude/top-racer` (timeout longo) → `register_repo_root`. **Não** ler o repo inteiro: só este arquivo, `CLAUDE.md` e o ticket da vez.
-2. Godot: `curl -sSL -o g.zip https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip && unzip g.zip && ln -sf $PWD/Godot_v4.7.2-stable_linux.x86_64 /usr/local/bin/godot`; depois `godot --headless --path . --import` e `godot --headless --path . -s addons/gut/gut_cmdln.gd -gexit` (298 testes).
+2. Godot: `curl -sSL -o g.zip https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip && unzip g.zip && ln -sf $PWD/Godot_v4.7.2-stable_linux.x86_64 /usr/local/bin/godot`; depois `godot --headless --path . --import` e `godot --headless --path . -s addons/gut/gut_cmdln.gd -gexit` (308 testes).
 3. Pasta do usuário (antes de qualquer git lá): `device_request_delete_permission` **uma vez** em `C:\Users\Jose\Documents\TOP_RACER` (sem isso o git deixa `.lock` e quebra). Conferir com `device_bash`: `cd $HOME/mnt/TOP_RACER && git status --short && ls .git/*.lock` (nada = ok).
 4. Ao fim de cada ticket: commit (`user.name "José Almeida"`, `josefralmeidaads@users.noreply.github.com`) → `git -c push.negotiate=true push origin HEAD:main` → `git bundle create /mnt/user-data/outputs/x.bundle <commit_antigo>..main` → `device_commit_files` para a raiz da pasta → `device_bash`: `git fetch ./x.bundle main:refs/remotes/origin/main && git merge --ff-only origin/main && rm x.bundle`. (A pasta local não tem credenciais do GitHub: `git pull` lá só no PowerShell do usuário; pelo Claude, use o bundle.) Depois de todo merge, conferir e limpar `.lock` sobrando (o git às vezes deixa `.git/gc.log.lock` ao rodar a limpeza automática): `rm -f $HOME/mnt/TOP_RACER/.git/*.lock && git status -sb` (com a permissão de apagar).
 5. Se a pasta tiver mudanças locais do usuário, **não** sobrescrever: avisar e só fazer `--ff-only`.
@@ -36,7 +38,8 @@ Permissão **total**, sem perguntar (reconfirmada em 2026-11-15): git (commit, p
 - **Polimento rodada 2** (2026-11-15, aguardando o OK do usuário): **chão do deserto** avermelhado (`make_desert_theme.gd`: listras `MESA_LIGHT`/`SAND_DARK`, sombra `MESA_DARK`; antes `SAND`/`SAND_DARK` "parecia praia") e objetos novos **não sólidos** `pebbles` (pedrinhas) e `dry_grass` (capim seco) espalhados a cada segmento (`LasVegasTrack.GROUND_KINDS`, `scatter_mix` próprio, semente `s + 5`: os objetos antigos não mudaram de lugar); palha rolando com arcos contínuos e luz; mesa do nitro do pit com chapa dobrada e rebites; garrafa de nitro com brilho especular. Climas conferidos (noite, chuva, gelo, tempestade). Vídeos: `previas\polimento\polimento2_*`.
 - **HUD em alta fidelidade** (2026-11-16, aprovado): conta-giros em arco com degradê verde→vermelho, inércia e corte piscando; mostrador de 7 segmentos; caixa da marcha com seta de troca (manual); TEMPO e VOLTA (tempo da volta, piscando ao fechar); voltas com bandeira; combustível segmentado na borda direita; garrafas de nitro detalhadas; mini-mapa em relevo; fontes em degradê + fontes pequenas. Detalhes no adendo do ticket 10. Composição estudada no emulador (`hudcap.py`: `new_race` → `wait_go` → acelera e salva quadros; só referência, ADR-0002).
 - **Clima tarde** (pistas/02, aguardando OK): `tarde.tres` (mapa `DUSK`, 8 cores `SUNSET_*`), sombras compridas (`WeatherPreset.shadow_stretch`); F2 em Las Vegas: dia, tarde, noite, escuro, chuva, tempestade, gelo, gelo à noite.
-- **Testes:** 298 GUT passando; `smell_check` 0; arte: determinismo, paleta (106 cores), emenda ok.
+- **Sombras** (2026-11-16, revisão do usuário): `RoadsideRenderer` monta as linhas da sombra no `add()` (`shadow_rows`), recortadas fora da pista (`RoadRenderer.edge_span`, 1 px de folga); na tarde, sombra comprida para a câmera (`long_shadow_rows`, paralela à beira) com penumbra (`RoadTheme.shadow_soft_color`).
+- **Testes:** 308 GUT passando; `smell_check` 0; arte: determinismo, paleta (106 cores), emenda ok.
 - **Último vídeo aprovado para revisão:** `revisao_sincronizada.mp4` (grade 7 cenários × 4 carros, mesmo quadro, normal + câmera lenta). Como refazer: seção "Vídeo de revisão" abaixo.
 
 ## Skills novas (instaladas em 2026-11-15, commit `c7e0747`, pedido do usuário)
@@ -91,7 +94,7 @@ Pedido do usuário (2026-11-14): lembrar **todos** os detalhes, variedades e dis
 ## Vídeos para avaliar primeiro (o usuário retoma por aqui)
 
 Na pasta do usuário, `C:\Users\Jose\Documents\TOP_RACER\previas\` (fora do git; cópias só lá):
-0. `pistas\pistas02_dia_x_tarde.mp4` — clima tarde (novo) ao lado do dia, mesmo roteiro (`preview_drive.gd -- --weather=tarde`).
+0. `pistas\pistas02_sombra_tarde_antes_depois.mp4` e `pistas02_sombra_ampliada.mp4` — sombra da tarde refeita (antiga × nova); `pistas02_dia_x_tarde.mp4` — dia × tarde.
 1. `polimento\hud\hud_antes_depois_dia.mp4` — HUD antigo (em cima) × novo (embaixo), metade de cima a 3×, de dia, com reserva de combustível.
 2. `polimento\hud\hud_antes_depois_noite.mp4` — o mesmo à noite.
 3. `polimento\hud\hud_cambio_manual_corte.mp4` — câmbio manual: arco subindo, corte piscando, seta de troca.
@@ -202,9 +205,9 @@ fetch e pull; baixar e instalar o que precisar (Godot 4.7.2 Linux, JDK, Ghidra, 
 REA, Ghidra, o emulador e as skills do projeto (pixel-art-studio, game-feel, godot-ui-control,
 godot-shaders); apagar arquivos na minha pasta (peça a permissão de apagar uma vez, antes de
 qualquer git nela, para não sobrar .lock). Siga o "Começo rápido" do HANDOFF: clone o repo,
-instale o Godot, rode os testes GUT headless e confirme que os 298 passam. Depois siga o
+instale o Godot, rode os testes GUT headless e confirme que os 308 passam. Depois siga o
 "Próximo passo": tickets das pistas novas em .scratch/pistas/issues/ (01 base de várias pistas
-e 02 tarde já done — quero avaliar previas\pistas\pistas02_dia_x_tarde.mp4; siga pelo 03 chuva com respingos, 04–08 Rio de Janeiro com Cristo e Pão de Açúcar), um por vez,
+e 02 tarde já done — quero avaliar previas\pistas\pistas02_sombra_*.mp4 (sombra refeita); siga pelo 03 chuva com respingos, 04–08 Rio de Janeiro com Cristo e Pão de Açúcar), um por vez,
 com TDD, arte em alta fidelidade (pixel-art-studio + revisor), vídeo antes/depois para eu aprovar,
 code-review, ticket done; a cada ticket ou passo aprovado faça commit e push, atualize o HANDOFF
 e minha pasta local pelo bundle (nome novo a cada vez) e me mostre o prompt de retomada.

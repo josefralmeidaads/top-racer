@@ -48,6 +48,7 @@ func _init() -> void:
 	theme.rumble_dark = Pal.color(Pal.RED)
 	theme.lane_line = Pal.color(Pal.BONE)
 	theme.shadow_color = Pal.color(Pal.MESA_DARK)
+	theme.shadow_soft_color = Pal.color(Pal.MESA)
 	for frame: int in 4:
 		theme.tumbleweed_frames.append(_sizes("effects/tumbleweed_%d" % frame))
 		theme.snow_roller_frames.append(_sizes("effects/snow_roller_%d" % frame))
