@@ -40,6 +40,13 @@ extends Resource
 ## colisão não mudam; só o sprite.
 @export var left_variants: Dictionary[StringName, StringName] = {}
 
+## Marco que acende à noite (pistas/07g): o Cristo com o refletor na cor do mês. Um desenho por
+## cor (MonthLights.color_name), desenhado por cima da troca de paleta, com o pé do marco em
+## `landmark_light_anchor`. Vazio = a pista não tem.
+@export var landmark_light_key: StringName = &""
+@export var landmark_lights: Dictionary[StringName, Texture2D] = {}
+@export var landmark_light_anchor: Vector2i = Vector2i.ZERO
+
 @export_group("Fora da pista")
 ## O que fica fora do asfalto: decide o que o pneu levanta (areia, grama ou neve).
 enum Ground { SAND, GRASS, SNOW }

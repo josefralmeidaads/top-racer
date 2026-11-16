@@ -194,25 +194,75 @@ static func _paint_massif(canvas: PixelCanvas, top_of: PackedInt32Array, x_origi
 ## branco e o da sombra cinza-claro, sobre um pedestal cinza.
 static func _paint_cristo(canvas: PixelCanvas, centre: int, x_origin: int, peak_top: int) -> void:
 	var foot: int = peak_top - 1 # pedestal encostado no pico
-	# (dx, linha acima do pé, cor): corpo de 2 px (luz | sombra), braços de 8 px abertos
-	# na altura dos ombros, cabeça de 2 px, manto que alarga no pé, pedestal
-	var px: Array[Vector3i] = [
-		Vector3i(0, 9, Pal.WHITE), Vector3i(1, 9, Pal.GREY_LIGHT),
-		Vector3i(-3, 8, Pal.WHITE), Vector3i(-2, 8, Pal.WHITE), Vector3i(-1, 8, Pal.WHITE),
-		Vector3i(0, 8, Pal.WHITE), Vector3i(1, 8, Pal.GREY_LIGHT), Vector3i(2, 8, Pal.GREY_LIGHT),
-		Vector3i(3, 8, Pal.GREY_LIGHT), Vector3i(4, 8, Pal.GREY),
-		Vector3i(0, 7, Pal.WHITE), Vector3i(1, 7, Pal.GREY_LIGHT),
-		Vector3i(0, 6, Pal.WHITE), Vector3i(1, 6, Pal.GREY_LIGHT),
-		Vector3i(0, 5, Pal.WHITE), Vector3i(1, 5, Pal.GREY_LIGHT),
-		Vector3i(-1, 4, Pal.WHITE), Vector3i(0, 4, Pal.WHITE), Vector3i(1, 4, Pal.GREY_LIGHT), Vector3i(2, 4, Pal.GREY),
-		Vector3i(-1, 3, Pal.WHITE), Vector3i(0, 3, Pal.WHITE), Vector3i(1, 3, Pal.GREY_LIGHT), Vector3i(2, 3, Pal.GREY),
-		Vector3i(-1, 2, Pal.GREY_LIGHT), Vector3i(0, 2, Pal.GREY_LIGHT), Vector3i(1, 2, Pal.GREY), Vector3i(2, 2, Pal.HAZE_DARK),
-		Vector3i(-1, 1, Pal.GREY), Vector3i(0, 1, Pal.GREY), Vector3i(1, 1, Pal.GREY), Vector3i(2, 1, Pal.HAZE_DARK),
-		Vector3i(-2, 0, Pal.GREY), Vector3i(-1, 0, Pal.GREY), Vector3i(0, 0, Pal.GREY),
-		Vector3i(1, 0, Pal.HAZE_DARK), Vector3i(2, 0, Pal.HAZE_DARK), Vector3i(3, 0, Pal.HAZE_DARK),
-	]
-	for p: Vector3i in px:
-		canvas.set_px(posmod(centre + p.x - x_origin, canvas.width), foot - p.y, p.z)
+	var day: Array[int] = [Pal.WHITE, Pal.GREY_LIGHT, Pal.GREY, Pal.HAZE_DARK]
+	for p: Vector3i in CRISTO:
+		canvas.set_px(posmod(centre + p.x - x_origin, canvas.width), foot - p.y, day[p.z])
+
+
+## O Cristo: (dx, linha acima do pé, tom 0 luz / 1 corpo / 2 sombra / 3 sombra funda). Corpo
+## de 2 px (luz | sombra), braços de 8 px abertos na altura dos ombros, cabeça de 2 px, manto
+## que alarga no pé, pedestal. O mesmo desenho de dia (cores da pedra) e aceso (cor do mês).
+const CRISTO: Array[Vector3i] = [
+	Vector3i(0, 9, 0), Vector3i(1, 9, 1),
+	Vector3i(-3, 8, 0), Vector3i(-2, 8, 0), Vector3i(-1, 8, 0), Vector3i(0, 8, 0), Vector3i(1, 8, 1),
+	Vector3i(2, 8, 1), Vector3i(3, 8, 1), Vector3i(4, 8, 2),
+	Vector3i(0, 7, 0), Vector3i(1, 7, 1), Vector3i(0, 6, 0), Vector3i(1, 6, 1), Vector3i(0, 5, 0), Vector3i(1, 5, 1),
+	Vector3i(-1, 4, 0), Vector3i(0, 4, 0), Vector3i(1, 4, 1), Vector3i(2, 4, 2),
+	Vector3i(-1, 3, 0), Vector3i(0, 3, 0), Vector3i(1, 3, 1), Vector3i(2, 3, 2),
+	Vector3i(-1, 2, 1), Vector3i(0, 2, 1), Vector3i(1, 2, 2), Vector3i(2, 2, 3),
+	Vector3i(-1, 1, 2), Vector3i(0, 1, 2), Vector3i(1, 1, 2), Vector3i(2, 1, 3),
+	Vector3i(-2, 0, 2), Vector3i(-1, 0, 2), Vector3i(0, 0, 2), Vector3i(1, 0, 3), Vector3i(2, 0, 3), Vector3i(3, 0, 3),
+]
+## Onde fica o pé do Cristo no sprite aceso (cristo_lit).
+const CRISTO_LIT_ANCHOR := Vector2i(11, 16)
+## Rampas do refletor por cor do mês (MonthLights): luz, corpo, sombra, halo.
+const CRISTO_RAMPS: Dictionary[String, Array] = {
+	"branco": [Pal.WHITE, Pal.BONE, Pal.GREY_LIGHT, Pal.CLOUD_SHADE],
+	"roxo": [Pal.CAR_PURPLE_LIGHT, Pal.CAR_PURPLE, Pal.CAR_PURPLE_DARK, Pal.SUNSET_VIOLET],
+	"azul_marinho": [Pal.CAR_BLUE_LIGHT, Pal.CAR_BLUE, Pal.CAR_BLUE_DARK, Pal.CAR_BLUE_SHADOW],
+	"azul": [Pal.CAR_BLUE_HI, Pal.CAR_BLUE_LIGHT, Pal.CAR_BLUE, Pal.CAR_BLUE_DARK],
+	"amarelo": [Pal.SUN, Pal.YELLOW, Pal.YELLOW_DARK, Pal.AMBER],
+	"vermelho": [Pal.CAR_RED_HI, Pal.RED, Pal.RED_DARK, Pal.RED_DARK],
+	"dourado": [Pal.SUNSET_GLOW, Pal.AMBER, Pal.YELLOW_DARK, Pal.YELLOW_DARK],
+	"rosa": [Pal.CAR_PURPLE_HI, Pal.MAGENTA, Pal.CAR_PURPLE_DARK, Pal.SUNSET_ROSE],
+}
+
+
+## 24×22 Cristo aceso pelo refletor (desenhado por cima da noite, alinhado pixel a pixel com o
+## do fundo): a estátua na rampa da cor do mês, a luz vinda de baixo (a base e o manto mais
+## claros que o normal), um halo pontilhado colado na estátua e uma auréola rala mais fora,
+## e o topo da pedra lambido pela luz dos refletores.
+static func cristo_lit(ramp: Array) -> PixelCanvas:
+	var canvas := PixelCanvas.new(24, 22)
+	var a := CRISTO_LIT_ANCHOR
+	var body := {}
+	for p: Vector3i in CRISTO:
+		body[Vector2i(a.x + p.x, a.y - p.y)] = p.z
+	# auréola: pontilhada a até 3,5 px da estátua; halo cheio a 1 px
+	for y: int in canvas.height:
+		for x: int in canvas.width:
+			var q := Vector2i(x, y)
+			if body.has(q):
+				continue
+			var d: float = 99.0
+			for k: Vector2i in body:
+				d = minf(d, Vector2(q - k).length())
+			# (leve: a silhueta em cruz tem de continuar legível)
+			if d <= 1.0 and posmod(x + y, 2) == 0:
+				canvas.set_px(x, y, ramp[3])
+			elif d > 1.5 and d <= 2.6 and posmod(x, 2) == 0 and posmod(y, 2) == 0 and y <= a.y:
+				canvas.set_px(x, y, ramp[3])
+	# a estátua: refletores na base → o manto e o pedestal ficam claros (tom 2 → corpo)
+	for q: Vector2i in body:
+		var tone: int = body[q]
+		var lift: bool = q.y >= a.y - 2 and tone >= 2
+		canvas.set_px(q.x, q.y, ramp[mini(tone - (1 if lift else 0), 2)])
+	# topo da pedra iluminado logo abaixo do pedestal (2 linhas que se abrem)
+	for dy: int in range(1, 3):
+		for dx: int in range(-2 - dy, 4 + dy):
+			if posmod(dx + dy, 2) == 0 or dy == 1:
+				canvas.set_px(a.x + dx, a.y + dy, ramp[2] if dy == 1 else ramp[3])
+	return canvas
 
 
 ## O Morro da Urca (à esquerda, baixo e redondo, coberto de mata) e o Pão de Açúcar (domo

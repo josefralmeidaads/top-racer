@@ -63,3 +63,12 @@ Comparado com o original no emulador (stable-retro compilado do GitHub só com o
 - O piloto automático da IA (usado nos vídeos) costura de propósito: isso move o carro, não é tremor da pista.
 - Testes: `test_render_interpolation.gd` (4), `test_curve_continuity.gd` (2); 2 testes de cena passaram a esperar a posição desenhada. Total 369 GUT. Medidor: `tools/analise-original/tremor_zebra.py`.
 - Vídeos: `previas\pistas\pistas07f_144hz_camera_lenta_antes_depois.mp4`, `pistas07f_rio_curva_60hz_antes_depois.mp4`, `pistas07f_las_vegas_curva_60hz_antes_depois.mp4`; original (fora do git): `referencia\original\videos\top_gear_original_curvas.mp4`.
+
+### 2026-11-16 — etapa 07g: Cristo com refletor na cor do mês
+- `MonthLights` (puro): 12 meses → cor da campanha (calendário completo), `resolve` (mês escolhido vale mais que o do computador), `next_month` (F4), `label` ("OUTUBRO ROSA").
+- Arte: `rio_background.CRISTO` (desenho único do Cristo em tons; o de dia não mudou) e `cristo_lit(rampa)`: estátua na rampa da cor (luz de baixo: manto e pedestal claros), halo pontilhado colado e auréola rala (a cruz continua legível), topo da pedra lambido pela luz. 8 cores (`background/cristo_lit_<cor>.png`, 1:1): branco, roxo, azul-marinho, azul, amarelo, vermelho, dourado, rosa — só cores da paleta.
+- Render: `RoadTheme.landmark_light_key/landmark_lights/landmark_light_anchor` e `BackdropLayer.landmark_rows` (linha do pé, achada na textura). `RoadView` desenha o Cristo aceso **depois da troca de paleta** (cores finais, como o carro), alinhado com o panorama; aceso onde a luz dos postes acende (noite, escuro, tempestade), apagado de dia/tarde/chuva e no túnel; só no Rio. `set_month(m)`.
+- Mês: `--month=N` na linha de comando; **F4** (prévia) troca o mês na corrida, com o aviso "MES: OUTUBRO ROSA [F4]". A ação `month_next` é criada pelo jogo ao iniciar (`RaceScene.ensure_month_action`), sem mexer no project.godot. Escolha automático/manual no menu da pista: **ticket 10** (novo).
+- Testes: `test_month_lights.gd` (8) e 1 em `test_track_switch.gd`. Total 377 GUT.
+- Vídeo `previas\pistas\pistas07g_cristo_refletor_noite_escuro_tempestade.mp4`; imagens `pistas07g_cristo_cores_dos_meses.png`, `pistas07g_cristo_refletor_ampliado.png`.
+- **Falta no 07 (07h)**: janelas acesas mais vivas nos prédios, luzes nos morros, reflexo das luzes no mar.

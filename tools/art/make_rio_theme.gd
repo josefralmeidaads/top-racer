@@ -73,9 +73,14 @@ func _init() -> void:
 	theme.backdrops = [
 		sky,
 		_layer("rio_clouds.png", 0.3, 2.0, 8),
-		_layer("rio_far.png", 0.0, 0.0, 0, {&"pao_de_acucar": marks[&"pao_de_acucar"], &"cristo": marks[&"cristo"]}),
+		_far_layer(marks),
 		_layer("rio_near.png", 0.0, 0.0, 0, {&"orla": marks[&"orla"], &"morro": marks[&"morro"]}),
 	]
+	# Cristo aceso à noite, na cor do mês (pistas/07g)
+	theme.landmark_light_key = &"cristo"
+	theme.landmark_light_anchor = RioBackground.CRISTO_LIT_ANCHOR
+	for cor: String in RioBackground.CRISTO_RAMPS:
+		theme.landmark_lights[StringName(cor)] = load(SPRITES + "background/cristo_lit_%s.png" % cor)
 	var err := ResourceSaver.save(theme, OUT)
 	print("tema do Rio salvo em %s (%s)" % [OUT, error_string(err)])
 	quit(0 if err == OK else 1)
@@ -106,3 +111,16 @@ func _sizes(dir: String) -> SpriteSizes:
 	for f in pngs:
 		out.textures.append(load(SPRITES + dir + "/" + f))
 	return out
+
+
+## A camada distante com os marcos e a linha do pé do Cristo (a cabeça é o pixel mais alto da
+## coluna dele; o pé fica 9 linhas abaixo, como em rio_background.CRISTO).
+func _far_layer(marks: Dictionary) -> BackdropLayer:
+	var layer := _layer("rio_far.png", 0.0, 0.0, 0, {&"pao_de_acucar": marks[&"pao_de_acucar"], &"cristo": marks[&"cristo"]})
+	var img: Image = layer.texture.get_image()
+	var col: int = marks[&"cristo"]
+	for y: int in img.get_height():
+		if img.get_pixel(col, y).a > 0.5:
+			layer.landmark_rows[&"cristo"] = y + 9
+			break
+	return layer

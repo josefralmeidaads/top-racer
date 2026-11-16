@@ -79,6 +79,11 @@ var _turns := PackedFloat32Array()
 ## Fração do passo do simulador já passada (RaceSimulator.render_alpha): os carros do pelotão
 ## são desenhados entre o passo anterior e o atual, lisos em qualquer monitor.
 var render_alpha: float = 1.0
+## Cristo aceso à noite (pistas/07g): desenhado depois da troca de paleta (cores finais, como o
+## carro), alinhado com o marco da camada em panorama; textura pela cor do mês.
+var _landmark_light: Sprite2D
+var _landmark_layer := -1
+var _month: int = 0
 var _drift_s: float = 0.0
 var _last_z: float = 0.0
 var _rain_amounts := Vector3i.ZERO
@@ -186,6 +191,59 @@ func _build_backdrop(horizon_y: float) -> void:
 		layer.add_child(sprite)
 		_backdrop.add_child(layer)
 		_layers.append(layer)
+	_build_landmark_light()
+
+
+## O desenho aceso do marco da pista (se o tema tem), logo depois do nó da troca de paleta.
+func _build_landmark_light() -> void:
+	if _landmark_light != null:
+		_landmark_light.queue_free()
+		_landmark_light = null
+	_landmark_layer = -1
+	if road_theme.landmark_lights.is_empty():
+		return
+	for i in road_theme.backdrops.size():
+		if road_theme.backdrops[i].landmark_rows.has(road_theme.landmark_light_key):
+			_landmark_layer = i
+	if _landmark_layer < 0:
+		return
+	_landmark_light = Sprite2D.new()  # godot-ok: um por metade, criado no setup a partir do tema
+	_landmark_light.centered = false
+	add_child(_landmark_light)
+	move_child(_landmark_light, _weather_rect.get_index() + 1)
+	set_month(_month)
+
+
+## Mês do refletor (MonthLights): 1–12 escolhido; 0 = o do computador.
+func set_month(month: int) -> void:
+	_month = month
+	if _landmark_light != null:
+		var key := StringName(MonthLights.color_name(MonthLights.resolve(month, MonthLights.today_month())))
+		_landmark_light.texture = road_theme.landmark_lights.get(key)
+	_update_landmark_light()
+
+
+## O Cristo acende onde a luz dos postes acende (noite, escuro, tempestade), fora do túnel.
+func landmark_light_visible() -> bool:
+	return _landmark_light != null and _landmark_light.visible
+
+
+func _update_landmark_light() -> void:
+	if _landmark_light == null:
+		return
+	var on := _weather != null and _weather.lamp_pools and _weather.resource_path.get_file() != "tunel.tres"
+	_landmark_light.visible = on
+	if not on or _landmark_layer >= _layers.size():
+		return
+	var data := road_theme.backdrops[_landmark_layer]
+	var w := data.texture.get_width()
+	var key := road_theme.landmark_light_key
+	var x := posmod(roundi(data.landmarks[key] + _layers[_landmark_layer].scroll_offset.x), w)
+	if x > _view_size.x + 32:
+		x -= w
+	var sprite_top: float = (_layers[_landmark_layer].get_child(0) as Sprite2D).position.y
+	_landmark_light.position = Vector2(x - road_theme.landmark_light_anchor.x,
+		sprite_top + data.landmark_rows[key] - road_theme.landmark_light_anchor.y)
 
 
 ## O fundo desliza para o lado de fora da curva, proporcional ao quanto a câmera andou;
@@ -204,6 +262,7 @@ func _scroll_backdrop(delta: float) -> void:
 			_layers[i].scroll_offset.x = Panorama.scroll_px(_turns, track, camera.z_m, data.texture.get_width())
 		else:
 			_layers[i].scroll_offset.x = roundf(_horizon_scroll_px * data.scroll_factor - _drift_s * data.drift_px_s)
+	_update_landmark_light()
 
 
 ## Objetos de beira e palha seca, de longe para perto (os de perto ficam por cima),
@@ -498,6 +557,7 @@ func set_weather(weather: WeatherPreset) -> void:
 	car_mat.set_shader_parameter("active", true)
 	mat.set_shader_parameter("headlights", weather.headlights)
 	mat.set_shader_parameter("lamp_pools", weather.lamp_pools)
+	_update_landmark_light()
 	mat.set_shader_parameter("lamp_glow_color", TopRacerPalette.color(TopRacerPalette.LAMP))
 	mat.set_shader_parameter("lamp_glow_rim", TopRacerPalette.color(TopRacerPalette.SUN))
 	mat.set_shader_parameter("pool_count", 0)

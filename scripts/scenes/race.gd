@@ -99,6 +99,8 @@ var _location: LocationScreen
 var _lap_text: Array[String] = ["", ""]
 var _lap_left_s := PackedFloat32Array([0.0, 0.0])
 var _weather_label_s := 0.0
+## Mês do refletor do Cristo (pistas/07g): 0 = o do computador; `--month=N` ou F4 (prévia).
+var _month: int = 0
 
 @onready var _top_viewport: SubViewport = $TopView/SubViewport
 @onready var _bottom_viewport: SubViewport = $BottomView/SubViewport
@@ -166,6 +168,11 @@ func _ready() -> void:
 	elif autopilot or OS.get_cmdline_user_args().has("--autopilot"):
 		# no meio do pelotão: o mesmo piloto da IA, que desvia de quem está à frente
 		_sim.drive_with_ai(RaceSimulator.PLAYER_INDEX)
+	ensure_month_action()
+	if _arg("month").is_valid_int():
+		_month = _arg("month").to_int()
+	_top.set_month(_month)
+	_bottom.set_month(_month)
 	_top_half = RaceHalf.new(_top_viewport, _top, _player, RaceSimulator.PLAYER_INDEX)
 	_halves = [_top_half]
 	if _sim.car_count() > RaceSimulator.RIVAL_INDEX:
@@ -244,6 +251,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		_apply_weather()
 		_weather_label.visible = true
 		_weather_label_s = WEATHER_LABEL_S
+	elif event.is_action_pressed(MONTH_NEXT_ACTION):
+		_month = MonthLights.next_month(_month)
+		for h in _halves:
+			h.view.set_month(_month)
+		_weather_label.text = "MES: %s  [F4]" % MonthLights.label(_month)
+		_weather_label.visible = true
+		_weather_label_s = WEATHER_LABEL_S
 	elif event.is_action_pressed("track_next") and switches_track_in(get_tree().current_scene.scene_file_path):
 		_pending_track = TrackCatalog.next_id(track_id)
 		get_tree().reload_current_scene()
@@ -253,6 +267,20 @@ func _unhandled_input(event: InputEvent) -> void:
 ## a corrida dentro, e race.tscn sozinha), nunca nos testes. Bug do usuário (2026-11-16): o
 ## F3 não fazia nada no jogo de verdade, que abre por main.tscn.
 const TRACK_SWITCH_SCENES: Array[String] = ["res://scenes/main.tscn", "res://scenes/race.tscn"]
+
+
+## Prévia do mês do refletor (F4). Criada pelo jogo ao iniciar (sem mexer no project.godot); a
+## escolha automático/manual de verdade vai para o menu da pista (fase 2).
+const MONTH_NEXT_ACTION := &"month_next"
+
+
+static func ensure_month_action() -> void:
+	if InputMap.has_action(MONTH_NEXT_ACTION):
+		return
+	InputMap.add_action(MONTH_NEXT_ACTION)
+	var key := InputEventKey.new()
+	key.physical_keycode = KEY_F4
+	InputMap.action_add_event(MONTH_NEXT_ACTION, key)
 
 
 static func switches_track_in(scene_path: String) -> bool:

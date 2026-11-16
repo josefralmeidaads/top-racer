@@ -52,6 +52,9 @@ static func sprites() -> Dictionary[String, PixelCanvas]:
 	out["background/rio_clouds.png"] = RioBackground.clouds(SEED_RIO_CLOUDS)
 	out["background/rio_far.png"] = RioBackground.far(SEED_RIO_FAR)
 	out["background/rio_near.png"] = RioBackground.near(SEED_RIO_NEAR)
+	# Cristo aceso pelo refletor, uma cor por campanha do mês (pistas/07g; 1:1, sem tamanhos)
+	for cor: String in RioBackground.CRISTO_RAMPS:
+		out["background/cristo_lit_%s.png" % cor] = RioBackground.cristo_lit(RioBackground.CRISTO_RAMPS[cor])
 	# Rio de Janeiro (pistas/06): objetos da orla e dos morros
 	out["roadside/palm_tall.png"] = RioProps.palm_tall()
 	out["roadside/palm_short.png"] = RioProps.palm_short()

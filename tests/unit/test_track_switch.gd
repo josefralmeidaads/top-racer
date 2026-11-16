@@ -17,3 +17,12 @@ func test_f3_nao_recarrega_outras_cenas() -> void:
 func test_f3_passa_para_a_proxima_pista() -> void:
 	assert_eq(TrackCatalog.next_id(&"las_vegas"), &"rio")
 	assert_eq(TrackCatalog.next_id(&"rio"), &"las_vegas")
+
+
+func test_acao_do_f4_existe_depois_de_iniciar() -> void:
+	RaceScene.ensure_month_action()
+	assert_true(InputMap.has_action(RaceScene.MONTH_NEXT_ACTION))
+	var tem_f4 := false
+	for e in InputMap.action_get_events(RaceScene.MONTH_NEXT_ACTION):
+		tem_f4 = tem_f4 or (e is InputEventKey and (e as InputEventKey).physical_keycode == KEY_F4)
+	assert_true(tem_f4, "F4")

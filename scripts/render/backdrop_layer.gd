@@ -18,3 +18,6 @@ extends Resource
 ## Colunas (na textura) dos marcos desenhados nesta camada, por nome (ex.: &"cristo"). Dados
 ## do gerador, para os testes e para a luz dos marcos à noite.
 @export var landmarks: Dictionary[StringName, int] = {}
+## Linha (na textura) do pé de cada marco que acende à noite (o Cristo), para o desenho aceso
+## (RoadTheme.landmark_lights) ficar alinhado pixel a pixel.
+@export var landmark_rows: Dictionary[StringName, int] = {}
