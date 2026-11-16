@@ -1,3 +1,4 @@
+class_name RaceScene
 extends Node2D
 ## Cena da corrida, tela sempre dividida (ADR-0005): jogador em cima, rival embaixo.
 ## O RaceSimulator move os 20 carros (ticket 08: o jogador em 20º, o rival ao lado, 18
@@ -243,9 +244,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		_apply_weather()
 		_weather_label.visible = true
 		_weather_label_s = WEATHER_LABEL_S
-	elif event.is_action_pressed("track_next") and get_tree().current_scene == self:
+	elif event.is_action_pressed("track_next") and switches_track_in(get_tree().current_scene.scene_file_path):
 		_pending_track = TrackCatalog.next_id(track_id)
 		get_tree().reload_current_scene()
+
+
+## A troca de pista (F3) recarrega a cena principal: só nas cenas do jogo (main.tscn, que tem
+## a corrida dentro, e race.tscn sozinha), nunca nos testes. Bug do usuário (2026-11-16): o
+## F3 não fazia nada no jogo de verdade, que abre por main.tscn.
+const TRACK_SWITCH_SCENES: Array[String] = ["res://scenes/main.tscn", "res://scenes/race.tscn"]
+
+
+static func switches_track_in(scene_path: String) -> bool:
+	return TRACK_SWITCH_SCENES.has(scene_path)
 
 
 func track_def() -> TrackDef:

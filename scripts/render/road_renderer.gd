@@ -49,9 +49,11 @@ func show_strips(strips: Array[RoadStrip], count: int) -> void:
 func edge_span(y: int) -> Vector2:
 	if y < 0 or y >= _row_strip.size() or _row_strip[y] < 0:
 		return Vector2(INF, -INF)
-	var rumble := 1.0 + _settings.rumble_width
-	var right := rumble + _settings.pit_lane_width + _settings.rumble_width if _row_pit[y] else rumble
-	return Vector2(_row_cx[y] - rumble * _row_hw[y], _row_cx[y] + right * _row_hw[y])
+	var e := row_edges(_row_cx[y], _row_hw[y], _settings.rumble_width)
+	var right := e[3]
+	if _row_pit[y]:
+		right += maxi(1, roundi(_settings.pit_lane_width * _row_hw[y])) + (e[3] - e[2])
+	return Vector2(e[0], right)
 
 
 ## Centro da pista na linha `y` (NAN se a linha não tem pista).
@@ -97,34 +99,53 @@ func _draw() -> void:
 		_build_rows()
 	# Passadas separadas (chão, zebra/pit, asfalto, faixas) para o desenho sair em
 	# poucos lotes; como as linhas não se sobrepõem, a ordem não muda a imagem.
-	var rumble := 1.0 + _settings.rumble_width
-	var pit_out := rumble + _settings.pit_lane_width
+	var rw := _settings.rumble_width
 	for y in _size.y:
 		if _row_strip[y] >= 0:
 			_flat(0.0, _size.x, y, _theme.ground_light if _row_light[y] else _theme.ground_dark)
 			if _row_sea[y]:
 				_seafront_row(y)
+	# bordas inteiras e estáveis (row_edges): a zebra e o asfalto não tremem nas curvas
 	for y in _size.y:
 		if _row_strip[y] < 0:
 			continue
-		var cx := _row_cx[y]
-		var hw := _row_hw[y]
+		var e := row_edges(_row_cx[y], _row_hw[y], rw)
 		var rumble_color := _theme.rumble_light if _row_light[y] else _theme.rumble_dark
 		if _row_pit[y]:
-			_flat(cx + rumble * hw, cx + pit_out * hw, y, _road_color(y))
-			_flat(cx + pit_out * hw, cx + (pit_out + _settings.rumble_width) * hw, y, rumble_color)
-		_flat(cx - rumble * hw, cx + rumble * hw, y, rumble_color)
-	for y in _size.y:
-		if _row_strip[y] >= 0:
-			_flat(_row_cx[y] - _row_hw[y], _row_cx[y] + _row_hw[y], y, _road_color(y))
+			var lane_w := maxi(1, roundi(_settings.pit_lane_width * _row_hw[y]))
+			var pit_rumble := e[3] - e[2]
+			_span(e[3], e[3] + lane_w, y, _road_color(y))
+			_span(e[3] + lane_w, e[3] + lane_w + pit_rumble, y, rumble_color)
+		_span(e[0], e[1], y, rumble_color)
+		_span(e[2], e[3], y, rumble_color)
+		_span(e[1], e[2], y, _road_color(y))
 	var lanes := _settings.lane_count
 	var line := _settings.lane_line_width
 	for y in _size.y:
 		if _row_strip[y] < 0 or not _row_light[y]:
 			continue
 		for lane in range(1, lanes):
-			var at := -1.0 + 2.0 * lane / lanes
-			_flat(_row_cx[y] + (at - line) * _row_hw[y], _row_cx[y] + (at + line) * _row_hw[y], y, _theme.lane_line)
+			var f := lane_span(_row_cx[y], _row_hw[y], -1.0 + 2.0 * lane / lanes, line)
+			_span(f.x, f.y, y, _theme.lane_line)
+
+
+## Bordas de uma linha em pixels inteiros: (fora da zebra esquerda, asfalto esquerdo, asfalto
+## direito, fora da zebra direita). O asfalto tem largura inteira roundi(2·hw) a partir da
+## borda esquerda arredondada; a zebra tem largura inteira roundi(rumble·hw), no mínimo 1 px.
+## As larguras só dependem de `hw`: com o centro andando frações de pixel (curva), a pista
+## anda inteira, sem a zebra pular de largura (o tremor que o usuário viu).
+static func row_edges(cx: float, hw: float, rumble: float) -> Vector4i:
+	var left := roundi(cx - hw)
+	var right := left + roundi(2.0 * hw)
+	var w := maxi(1, roundi(rumble * hw))
+	return Vector4i(left - w, left, right, right + w)
+
+
+## Faixa central em `at` (−1..1 da pista) com largura inteira fixa (no mínimo 1 px).
+static func lane_span(cx: float, hw: float, at: float, half_line: float) -> Vector2i:
+	var w := maxi(1, roundi(2.0 * half_line * hw))
+	var x0 := roundi(cx + at * hw - w / 2.0)
+	return Vector2i(x0, x0 + w)
 
 
 ## Uma entrada por linha da tela: qual segmento aparece nela e onde. Cada segmento só
@@ -172,7 +193,7 @@ func _build_rows() -> void:
 func _seafront_row(y: int) -> void:
 	var hw := _row_hw[y]
 	var px_per_m := hw / _settings.road_half_width_m
-	var inner := _row_cx[y] - (1.0 + _settings.rumble_width) * hw
+	var inner := float(row_edges(_row_cx[y], hw, _settings.rumble_width)[0])
 	var outer := inner - Promenade.WIDTH_M * px_per_m
 	_flat(0.0, outer, y, _theme.beach_light if _row_light[y] else _theme.beach_dark)
 	var a := clampi(roundi(outer), 0, _size.x)
@@ -206,6 +227,14 @@ func _promenade_color(t: int) -> Color:
 
 func _road_color(y: int) -> Color:
 	return _theme.road_light if _row_light[y] else _theme.road_dark
+
+
+## Trecho liso da linha `y` entre colunas inteiras (cortado na tela).
+func _span(a: int, b: int, y: int, color: Color) -> void:
+	a = clampi(a, 0, _size.x)
+	b = clampi(b, 0, _size.x)
+	if b > a:
+		draw_rect(Rect2(a, y, b - a, 1), color)
 
 
 ## Trecho liso da linha `y` entre x0 e x1 (arredondados para pixel inteiro).
