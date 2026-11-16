@@ -21,3 +21,6 @@ extends Resource
 ## Linha (na textura) do pé de cada marco que acende à noite (o Cristo), para o desenho aceso
 ## (RoadTheme.landmark_lights) ficar alinhado pixel a pixel.
 @export var landmark_rows: Dictionary[StringName, int] = {}
+## Cabos de bondinho (pistas/07i): cada um é a linha do cabo em pixels da textura, da estação
+## de baixo para a de cima; a RoadView põe uma CablewayView com os bondinhos andando.
+@export var cableways: Array[PackedVector2Array] = []

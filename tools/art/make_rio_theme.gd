@@ -123,4 +123,6 @@ func _far_layer(marks: Dictionary) -> BackdropLayer:
 		if img.get_pixel(col, y).a > 0.5:
 			layer.landmark_rows[&"cristo"] = y + RioBackground.CRISTO_HEAD
 			break
+	# os bondinhos andam nos cabos do Pão de Açúcar (pistas/07i)
+	layer.cableways = RioBackground.cableways(marks[&"pao_de_acucar"])
 	return layer

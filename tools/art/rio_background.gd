@@ -385,17 +385,7 @@ static func _paint_urca_and_pao(canvas: PixelCanvas, pao: int, x_origin: int) ->
 	var w: int = canvas.width
 	var h: int = canvas.height
 	var urca: int = pao - 19
-	# perfis (linha do topo por coluna, h = vazio)
-	var top_of := {}
-	for dx: int in range(-11, 12):
-		# Urca: meia elipse achatada, 9 px de altura
-		var t: float = float(dx) / 11.5
-		top_of[urca + dx] = mini(top_of.get(urca + dx, h), roundi(h - 1 - 9.0 * sqrt(maxf(0.0, 1.0 - t * t))))
-	for dx: int in range(-9, 10):
-		# Pão de Açúcar: domo alto (22 px), paredes quase verticais, pé alargado
-		var t: float = absf(float(dx) + 0.5) / 9.5
-		var dome: float = 22.0 * pow(maxf(0.0, 1.0 - pow(t, 2.6)), 0.55)
-		top_of[pao + dx] = mini(top_of.get(pao + dx, h), roundi(h - 1 - dome))
+	var top_of := _urca_pao_tops(pao, h)
 	for x: int in top_of:
 		var top: int = top_of[x]
 		var l: int = top_of.get(x - 1, h)
@@ -440,34 +430,72 @@ static func _paint_urca_and_pao(canvas: PixelCanvas, pao: int, x_origin: int) ->
 				if y >= h - 2:
 					c = Pal.FROST_GREEN
 			canvas.set_px(posmod(x - x_origin, w), y, c)
-	# cabo do bondinho: do alto da Urca ao ombro do Pão (linha de 1 px, levemente caída)
-	var a := Vector2(urca + 3, top_of[urca + 3] - 1)
-	var b := Vector2(pao - 6, top_of[pao - 6] + 1)
-	var steps: int = roundi(b.x - a.x)
-	for i: int in range(0, steps + 1):
-		var t: float = float(i) / float(steps)
-		var y: float = lerpf(a.y, b.y, t) + 2.0 * t * (1.0 - t) * 2.0 # catenária rasa
-		var cx: int = roundi(a.x) + i
-		if canvas.is_opaque(posmod(cx - x_origin, w), roundi(y)) and i > 0 and i < steps:
-			continue
-		canvas.set_px(posmod(cx - x_origin, w), roundi(y), Pal.GREY)
-	# dois carrinhos pendurados (2×2, vermelho com o lado da sombra escuro e janela LAMP que
-	# acende à noite), um no meio e outro chegando ao Pão
-	for t_car: float in [0.42, 0.78]:
-		var cx: int = roundi(a.x) + roundi(steps * t_car)
-		var cy: int = roundi(lerpf(a.y, b.y, t_car) + 4.0 * t_car * (1.0 - t_car)) + 1
-		canvas.set_px(posmod(cx - x_origin, w), cy, Pal.RED)
-		canvas.set_px(posmod(cx + 1 - x_origin, w), cy, Pal.RED_DARK)
-		canvas.set_px(posmod(cx - x_origin, w), cy + 1, Pal.LAMP)
-		canvas.set_px(posmod(cx + 1 - x_origin, w), cy + 1, Pal.RED_DARK)
-	# estações do bondinho: casinha clara no alto da Urca e no ombro do Pão, com a luz LAMP
-	for st: Vector2 in [a + Vector2(-2, 0), b + Vector2(0, -1)]:
-		var sx: int = roundi(st.x)
-		var sy: int = roundi(st.y)
-		canvas.set_px(posmod(sx - x_origin, w), sy, Pal.BONE)
-		canvas.set_px(posmod(sx + 1 - x_origin, w), sy, Pal.GREY_LIGHT)
-		canvas.set_px(posmod(sx + 2 - x_origin, w), sy, Pal.GREY)
-		canvas.set_px(posmod(sx + 1 - x_origin, w), sy + 1, Pal.LAMP)
+	# os cabos do bondinho (Praia Vermelha → Urca → Pão), 1 px, levemente caídos; os bondinhos
+	# andam por cima deles no jogo (CablewayView), aqui só o cabo e as estações
+	var routes := cableways(pao)
+	for r: int in routes.size():
+		var route: PackedVector2Array = routes[r]
+		for i: int in route.size():
+			var q := Vector2i(route[i].round())
+			var cx: int = posmod(q.x - x_origin, w)
+			# o 2º trecho passa por trás do ombro do Pão; o 1º corre rente à encosta da Urca
+			if r == 1 and canvas.is_opaque(cx, q.y) and i > 0 and i < route.size() - 1:
+				continue
+			canvas.set_px(cx, q.y, Pal.GREY)
+	# estações: na Praia Vermelha (no chão), no alto da Urca e no ombro do Pão, casinhas claras
+	# com telhado e janela LAMP que acende à noite
+	var stations: Array[Vector2i] = []
+	for route: PackedVector2Array in cableways(pao):
+		stations.append(Vector2i(route[0].round()))
+		stations.append(Vector2i(route[route.size() - 1].round()))
+	for st: Vector2i in stations:
+		var roof: Array[int] = [Pal.GREY_LIGHT, Pal.GREY, Pal.GREY_DARK]
+		var wall: Array[int] = [Pal.BONE, Pal.LAMP, Pal.GREY]
+		for dx: int in 3:
+			canvas.set_px(posmod(st.x - 1 + dx - x_origin, w), st.y, roof[dx])
+			canvas.set_px(posmod(st.x - 1 + dx - x_origin, w), st.y + 1, wall[dx])
+
+
+## Perfis da Urca e do Pão de Açúcar (linha do topo por coluna absoluta; ausente = vazio).
+static func _urca_pao_tops(pao: int, h: int) -> Dictionary:
+	var urca: int = pao - 19
+	var top_of := {}
+	for dx: int in range(-11, 12):
+		# Urca: meia elipse achatada, 9 px de altura
+		var t: float = float(dx) / 11.5
+		top_of[urca + dx] = mini(top_of.get(urca + dx, h), roundi(h - 1 - 9.0 * sqrt(maxf(0.0, 1.0 - t * t))))
+	for dx: int in range(-9, 10):
+		# Pão de Açúcar: domo alto (22 px), paredes quase verticais, pé alargado
+		var t: float = absf(float(dx) + 0.5) / 9.5
+		var dome: float = 22.0 * pow(maxf(0.0, 1.0 - pow(t, 2.6)), 0.55)
+		top_of[pao + dx] = mini(top_of.get(pao + dx, h), roundi(h - 1 - dome))
+	return top_of
+
+
+## Os cabos do bondinho do Pão de Açúcar (pistas/07i), em pixels da camada distante (x absoluto,
+## sem `x_origin`), cada um da estação de baixo para a de cima: Praia Vermelha (no chão, à
+## esquerda da Urca) → alto da Urca, e Urca → ombro do Pão. Um ponto por coluna, com a barriga
+## do cabo caída no meio.
+static func cableways(pao: int) -> Array[PackedVector2Array]:
+	var h: int = FAR_HEIGHT
+	var urca: int = pao - 19
+	var top_of := _urca_pao_tops(pao, h)
+	var ends: Array = [
+		[Vector2(urca - 16, h - 3), Vector2(urca - 4, top_of[urca - 4] - 1), 0.6],
+		[Vector2(urca - 2, top_of[urca - 2] - 1), Vector2(pao - 6, top_of[pao - 6] + 1), 2.0],
+	]
+	var out: Array[PackedVector2Array] = []
+	for e: Array in ends:
+		var a: Vector2 = e[0]
+		var b: Vector2 = e[1]
+		var sag: float = e[2]
+		var line := PackedVector2Array()
+		var steps: int = roundi(b.x - a.x)
+		for i: int in range(0, steps + 1):
+			var t: float = float(i) / float(steps)
+			line.append(Vector2(a.x + i, lerpf(a.y, b.y, t) + sag * 4.0 * t * (1.0 - t)))
+		out.append(line)
+	return out
 
 
 # ----------------------------------------------------------------------------------- frente

@@ -189,6 +189,10 @@ func _build_backdrop(horizon_y: float) -> void:
 		sprite.centered = false
 		sprite.position = Vector2(0.0, horizon_y - data.lift_px - data.texture.get_height())
 		layer.add_child(sprite)
+		if not data.cableways.is_empty():
+			var cars := CablewayView.new()  # godot-ok: só nas camadas com cabo, criada uma vez no setup
+			cars.routes = data.cableways
+			sprite.add_child(cars)
 		_backdrop.add_child(layer)
 		_layers.append(layer)
 	_build_landmark_light()

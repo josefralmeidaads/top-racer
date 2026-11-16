@@ -294,6 +294,7 @@ landmarks = Dictionary[StringName, int]({
 landmark_rows = Dictionary[StringName, int]({
 &"cristo": 14
 })
+cableways = Array[PackedVector2Array]([PackedVector2Array(239, 29, 240, 28.6, 241, 28.166666, 242, 27.7, 243, 27.2, 244, 26.666666, 245, 26.1, 246, 25.5, 247, 24.866667, 248, 24.2, 249, 23.5, 250, 22.766666, 251, 22), PackedVector2Array(253, 21, 254, 20.964445, 255, 20.857779, 256, 20.68, 257, 20.43111, 258, 20.11111, 259, 19.72, 260, 19.257778, 261, 18.724445, 262, 18.12, 263, 17.444445, 264, 16.697779, 265, 15.88, 266, 14.991111, 267, 14.031111, 268, 13)])
 
 [sub_resource type="Resource" id="Resource_sv74f"]
 script = ExtResource("1_w7206")
