@@ -103,15 +103,25 @@ func test_neve_na_pista_de_gelo_levanta_po_de_gelo() -> void:
 
 
 func test_asfalto_molhado_joga_agua_dos_pneus() -> void:
+	# o mesmo spray do pelotão (pedido do usuário, 2026-11-16), no tamanho do carro grande
+	const FX := preload("res://resources/cars/far_effects.tres")
 	view.set_condition(TuningData.Condition.WET)
 	car.speed_kmh = 15.0
 	await wait_process_frames(2)
-	var spray: CPUParticles2D = view.get_node("Spray")
-	assert_false(spray.emitting, "devagar quase não espirra")
-	car.speed_kmh = 120.0
+	var water: Sprite2D = view.get_node("WaterSpray")
+	assert_false(water.visible, "devagar quase não espirra")
+	car.speed_kmh = 90.0
 	await wait_process_frames(2)
-	assert_true(spray.emitting, "água saindo dos pneus")
-	assert_true(_cores(spray).has(P.GREY_LIGHT))
+	assert_true(water.visible, "água saindo dos pneus")
+	assert_true(water.texture in [FX.spray(0, 0), FX.spray(0, 1)], "spray fraco")
+	car.speed_kmh = 200.0
+	await wait_process_frames(2)
+	assert_true(water.texture in [FX.spray(0, 2), FX.spray(0, 3)], "rápido: spray forte")
+	assert_gt(water.get_index(), view.get_node("Body").get_index(), "na frente da carroceria (espirra para a câmera)")
+	assert_false((view.get_node("Spray") as CPUParticles2D).emitting, "as partículas ficam só para o gelo")
+	car.offroad = true
+	await wait_process_frames(2)
+	assert_false(water.visible, "fora da pista é terra, não água")
 
 
 func test_pneu_cantando_solta_fumaca_branca() -> void:

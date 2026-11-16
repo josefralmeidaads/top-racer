@@ -32,6 +32,12 @@ hframes = 4
 unique_name_in_owner = true
 use_parent_material = true
 
+[node name="WaterSpray" type="Sprite2D" parent="."]
+unique_name_in_owner = true
+visible = false
+use_parent_material = true
+centered = false
+
 [node name="LampGlowLeft" type="Sprite2D" parent="."]
 unique_name_in_owner = true
 visible = false

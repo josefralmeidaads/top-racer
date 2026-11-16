@@ -75,6 +75,8 @@ var _ramps_stale: bool = true
 @onready var _smoke: CPUParticles2D = %TireSmoke
 @onready var _dirt: CPUParticles2D = %Dirt
 @onready var _spray: CPUParticles2D = %Spray
+## Spray de água na pista molhada: o mesmo leque de névoa do pelotão, no tamanho grande.
+@onready var _water: Sprite2D = %WaterSpray
 @onready var _sparks: CPUParticles2D = %Sparks
 
 
@@ -187,9 +189,29 @@ func _process(delta: float) -> void:
 	if _ramps_stale:
 		_update_ramps()
 	_dirt.emitting = _car.offroad and speed > dirt_min_kmh
-	var wet := _condition == TuningData.Condition.WET and speed > spray_min_kmh
 	var ice := _condition == TuningData.Condition.ICE and speed > ice_powder_min_kmh
-	_spray.emitting = not _car.offroad and (wet or ice)
+	_spray.emitting = not _car.offroad and ice
+	_update_water(speed)
+
+
+const PACK_FX := preload("res://resources/cars/far_effects.tres")
+var _water_t: float = 0.0
+
+
+## Leque de névoa dos pneus de trás no asfalto molhado (quadros do pelotão, tamanho 1):
+## fraco acima de RoadView.SPRAY_MIN_KMH, forte acima de RoadView.SPRAY_HEAVY_KMH.
+func _update_water(speed: float) -> void:
+	_water_t += get_process_delta_time()
+	var wet := _condition == TuningData.Condition.WET and not _car.offroad
+	var f := RoadView.spray_frame(wet, speed, int(_water_t * RoadView.SPRAY_FPS))
+	_water.visible = f >= 0
+	if f < 0:
+		return
+	_water.texture = PACK_FX.spray(0, f)
+	var tires := sheet.rear_tires_of(_yaw_index, _pitch_index)
+	var mid_x := (tires[0].x + tires[1].x) / 2.0 if tires.size() >= 2 else 0.0
+	# a linha do chão do quadro na linha do chão do carro (o pé do carro é a origem)
+	_water.position = Vector2(roundf(mid_x - _water.texture.get_width() / 2.0), -1.0 - PACK_FX.spray_ground(0))
 
 
 func _yaw_now() -> int:
