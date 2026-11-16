@@ -23,6 +23,11 @@ const SPRAY_FPS := 12.0
 const MAX_POOLS := 32
 ## Centro da lâmpada no sprite do poste de luz (texels; ver desert_props.street_lamp).
 const LAMP_HEAD_TEXEL := Vector2(6.0, 7.0)
+## Halo da lâmpada acesa (pedido do usuário: o poste tem de parecer aceso à noite): raio em
+## fração do raio da luz no chão, com mínimo e máximo em px.
+const LAMP_GLOW_RATIO := 0.09
+const LAMP_GLOW_MIN_PX := 1.5
+const LAMP_GLOW_MAX_PX := 5.0
 @export var lamp_pool_m := Vector2(9.0, 3.0)
 ## Linhas do pé do poste que a pista da frente pode cobrir sem apagar a luz.
 @export var lamp_hidden_px: int = 3
@@ -484,6 +489,8 @@ func set_weather(weather: WeatherPreset) -> void:
 	car_mat.set_shader_parameter("active", true)
 	mat.set_shader_parameter("headlights", weather.headlights)
 	mat.set_shader_parameter("lamp_pools", weather.lamp_pools)
+	mat.set_shader_parameter("lamp_glow_color", TopRacerPalette.color(TopRacerPalette.LAMP))
+	mat.set_shader_parameter("lamp_glow_rim", TopRacerPalette.color(TopRacerPalette.SUN))
 	mat.set_shader_parameter("pool_count", 0)
 	mat.set_shader_parameter("wet_glints", weather.wet_glints)
 	mat.set_shader_parameter("flash", false)
@@ -579,7 +586,7 @@ func _on_flash_changed(on: bool) -> void:
 
 
 ## Luz de um poste desenhado em `full` (retângulo inteiro na tela, textura de `tex`):
-## [luminária (x, y, 0, 0), círculo no chão (x, y, raio x, raio y)]. O círculo fica bem
+## [luminária (x, y, raio do halo, 0), círculo no chão (x, y, raio x, raio y)]. O círculo fica bem
 ## embaixo da luminária, na linha do pé do poste. Vazio se o poste não aparece ou se a
 ## luminária está fora da tela. `mirrored`: o poste da esquerda, com a luminária à direita.
 static func lamp_light(full: Rect2i, tex: Vector2i, pool_m: Vector2, px_per_m: float, view_width: int = 256,
@@ -592,7 +599,8 @@ static func lamp_light(full: Rect2i, tex: Vector2i, pool_m: Vector2, px_per_m: f
 	var head := Vector2(full.position.x + head_x * s, full.position.y + LAMP_HEAD_TEXEL.y * s)
 	if head.x < 0.0 or head.x >= view_width:
 		return out
-	out.append(Vector4(head.x, head.y, 0.0, 0.0))
+	var glow := clampf(pool_m.x * px_per_m * LAMP_GLOW_RATIO, LAMP_GLOW_MIN_PX, LAMP_GLOW_MAX_PX)
+	out.append(Vector4(head.x, head.y, glow, 0.0))
 	out.append(Vector4(head.x, full.end.y, pool_m.x * px_per_m, pool_m.y * px_per_m))
 	return out
 

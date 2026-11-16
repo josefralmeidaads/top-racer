@@ -35,6 +35,9 @@ uniform bool lamp_pools = false;
 uniform int pool_count = 0;
 uniform vec4 lamp_heads[MAX_POOLS];
 uniform vec4 pools[MAX_POOLS];
+// halo da lâmpada acesa (raio em lamp_heads[k].z): miolo na cor da lâmpada, borda pontilhada
+uniform vec3 lamp_glow_color = vec3(1.0, 0.9, 0.45);
+uniform vec3 lamp_glow_rim = vec3(1.0, 1.0, 0.8);
 // Asfalto molhado: pixels de asfalto (índices da paleta original) cintilam com a cor de
 // reflexo, sorteados por posição e tempo.
 uniform bool wet_glints = false;
@@ -86,6 +89,25 @@ bool in_cone(vec2 px) {
 	return false;
 }
 
+// 0 = fora, 1 = miolo do halo, 2 = borda (pontilhada, sem misturar cores)
+int lamp_glow(vec2 px) {
+	bool odd = mod(px.x + px.y, 2.0) < 1.0;
+	for (int k = 0; k < pool_count; k++) {
+		vec4 h = lamp_heads[k];
+		if (h.z <= 0.0) {
+			continue;
+		}
+		float d = length(px + 0.5 - h.xy);
+		if (d < h.z * 0.5) {
+			return 1;
+		}
+		if (d < h.z && odd) {
+			return 2;
+		}
+	}
+	return 0;
+}
+
 bool in_lamp(vec2 px) {
 	bool odd = mod(px.x + px.y, 2.0) < 1.0;
 	for (int k = 0; k < pool_count; k++) {
@@ -120,6 +142,8 @@ void fragment() {
 		COLOR = vec4(c, 1.0);
 	} else if (flash) {
 		COLOR = vec4(mapped(i, 2), 1.0);
+	} else if (lamp_pools && lamp_glow(px) > 0) {
+		COLOR = vec4(lamp_glow(px) == 1 ? lamp_glow_color : lamp_glow_rim, 1.0);
 	} else if (headlights && in_cone(px)) {
 		COLOR = vec4(mapped(i, 1), 1.0);
 	} else if (lamp_pools && in_lamp(px)) {

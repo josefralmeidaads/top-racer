@@ -32,3 +32,8 @@ Noite/escuro do Rio: janelas acesas nos prédios, Cristo iluminado, luzes nos mo
 - Testes: `tests/unit/test_lamp_side.gd` (4). Total 350 GUT; `smell_check` 0; `generate.sh --verify` ok.
 - Imagem `previas\pistas\pistas07a_postes_coqueiros_climas.png` (dia, tarde e noite; largada, começo e meio da orla).
 - **Falta no 07**: janelas acesas nos prédios do fundo, Cristo com refletor na cor da campanha do mês (decisões acima), luzes nos morros e reflexo no mar.
+
+### 2026-11-16 — etapa 07b (pedido do usuário: "os postes continuam sem iluminação")
+- A luz no chão existia, mas a lâmpada era só 1–2 px amarelos: o poste parecia apagado. Agora a lâmpada acesa tem **halo** (`lamp_heads[k].z` = raio, `RoadView.LAMP_GLOW_*`; shader `lamp_glow`: miolo LAMP e borda pontilhada SUN), em todo clima com `lamp_pools` (noite, escuro, tempestade, gelo à noite em Las Vegas; túnel do Rio terá luzes no teto, sem postes — ticket 08). Las Vegas conferido: luz igual a antes + halo.
+- Testes: 2 novos em `test_lamp_side.gd`. Total 352 GUT.
+- Vídeos: `previas\pistas\pistas07b_postes_noite_antes_depois.mp4`, `pistas07a_postes_escuro_e_tempestade.mp4`, `pistas07a_dia_x_tarde.mp4`; imagens `pistas07a_postes_acesos_noite_escuro_tempestade.png`, `pistas07b_las_vegas_noite_antes_depois.png`.

@@ -103,3 +103,24 @@ func test_coqueiros_pendem_para_a_pista() -> void:
 		assert_lt(_crown_shift(right_sizes.textures[0]), -1.0, "%s à direita pende para a esquerda (pista)" % kind)
 		assert_gt(_crown_shift(left_sizes.textures[0]), 1.0, "%s à esquerda pende para a direita (pista)" % kind)
 		assert_eq(theme.object_heights_m[left_kind], theme.object_heights_m[kind])
+
+
+## Pedido do usuário: à noite, no escuro e na tempestade o poste tem de parecer aceso. Além da
+## luz no chão, a lâmpada ganha um halo (raio no lamp_heads[k].z), maior de perto, com limite.
+func test_lampada_tem_halo_que_cresce_de_perto() -> void:
+	var dest := Rect2i(100, 16, 24, 64)
+	var longe := RoadView.lamp_light(Rect2i(100, 40, 6, 16), Vector2i(24, 64), Vector2(9.0, 3.0), 0.5)
+	var perto := RoadView.lamp_light(dest, Vector2i(24, 64), Vector2(9.0, 3.0), 8.0)
+	assert_gte(longe[0].z, RoadView.LAMP_GLOW_MIN_PX, "halo mínimo ao longe")
+	assert_gt(perto[0].z, longe[0].z, "maior de perto")
+	assert_lte(perto[0].z, RoadView.LAMP_GLOW_MAX_PX, "com limite")
+
+
+func test_cor_do_halo_e_a_da_lampada() -> void:
+	var view: RoadView = add_child_autofree(preload("res://scenes/road_view.tscn").instantiate())
+	view.setup(TrackBuilder.new().add_straight(50).build(), Vector2i(256, 112))
+	view.set_weather(load("res://resources/weather/noite.tres"))
+	var mat := view.get_node("Weather").material as ShaderMaterial
+	var lamp := TopRacerPalette.color(TopRacerPalette.LAMP)
+	var c: Color = Color(mat.get_shader_parameter("lamp_glow_color"))
+	assert_true(c.is_equal_approx(Color(lamp.r, lamp.g, lamp.b, 1.0)), "halo na cor LAMP")
