@@ -1,4 +1,4 @@
-Status: in-progress
+Status: done
 Type: feature
 Blocked by: 05, 06
 Spec: ../spec.md
@@ -71,4 +71,14 @@ Comparado com o original no emulador (stable-retro compilado do GitHub só com o
 - Mês: `--month=N` na linha de comando; **F4** (prévia) troca o mês na corrida, com o aviso "MES: OUTUBRO ROSA [F4]". A ação `month_next` é criada pelo jogo ao iniciar (`RaceScene.ensure_month_action`), sem mexer no project.godot. Escolha automático/manual no menu da pista: **ticket 10** (novo).
 - Testes: `test_month_lights.gd` (8) e 1 em `test_track_switch.gd`. Total 377 GUT.
 - Vídeo `previas\pistas\pistas07g_cristo_refletor_noite_escuro_tempestade.mp4`; imagens `pistas07g_cristo_cores_dos_meses.png`, `pistas07g_cristo_refletor_ampliado.png`.
-- **Falta no 07 (07h)**: janelas acesas mais vivas nos prédios, luzes nos morros, reflexo das luzes no mar.
+- (07h feita abaixo.)
+
+### 2026-11-16 — etapa 07h: Cristo, Corcovado, Pão de Açúcar, prédios e luzes da noite (referências de pixel art do usuário)
+- **Composição escolhida pelo usuário** (o céu tem ~30 px): Cristo de **14 px** (cabeça com cabelo e barba, braços de 13 px com a manga caída, manto, túnica, pedestal de 5 px com porta, plataforma com escadaria) sobre o **Corcovado de ~18 px**. O cume é uma **agulha de granito de 3 px** que alarga ~2 px por linha (o pedestal sobra 1 px de cada lado): o Cristo é um monumento no cume, não uma base em cima do morro (pedido do usuário). `rio_background.CRISTO_ROWS` (texto), `cristo_pixels()`, `CORCOVADO_TOP`, `CRISTO_HEAD = 13`.
+- **Granito rosado** (5 cores novas na paleta, agora 111: `GRANITE_HI/LIGHT/–/DARK/SHADOW`, realce quente e sombra violeta): Corcovado com lajes em diagonal (quina ao sol, rachaduras curtas, pé da laje na sombra da mata), paredão da direita mais escuro, **mata em bolotas** (`_forest_px`: células 4×3 desencontradas, topo lima, vão de sombra sorteado) nas bordas, no pé e nas faixas; Pão de Açúcar no mesmo granito, com escorridos quebrados e mata em bolotas no pé e no Morro da Urca; bondinho com os dois carrinhos e as estações com luz.
+- **Cristo aceso** (`cristo_lit`, 31×26, 8 cores do mês): **mesma silhueta do apagado**; a luz vem **do pé, como um refletor** (túnica clara, cabeça e braços esmaecendo para cima); base sem brilho (sem fachos nem pedra acesa: o usuário achou que parecia uma base sobre a montanha); halo = auréola em volta da cabeça.
+- **Noite**: janelas dos prédios da orla (~55% acesas, quentes e laranja), letreiros dos hotéis, postes da avenida, casinhas nos morros com janela, reflexo das luzes no mar perto da areia, luz no bondinho e nas estações; janelas acesas também na **tempestade** (`LAMP_ON`). Granito vira silhueta à noite (mapas `NIGHT`, `DUSK`, `RAIN`). Postes da pista **não foram mexidos** (pedido do usuário).
+- Morros da frente mais baixos perto do Corcovado (raio 56) para a montanha aparecer quando a pista passa por ela.
+- Revisor de pixel art (pixel-art-studio): HOLD 64 na primeira versão; as 6 correções aplicadas (cume em ponta, estátua em tons limpos, fachos/halo, rachaduras em vez de listras, bolotas na Urca e no Pão).
+- Testes: `tests/unit/test_rio_fundo.gd` (5: rampa do granito com giro de matiz, Cristo de 14 px com o pé no cume, granito e mata no Corcovado e no Pão, noite apaga o granito, Cristo aceso com a mesma silhueta e base sem brilho). Total 382 GUT; arte: determinismo, paleta 111, emenda 0; `smell_check` 0.
+- Vídeos: `previas\pistas\pistas07h_rio_cristo_climas_e_cores.mp4` (Cristo em dia, tarde, chuva, noite, escuro, tempestade; orla de dia/noite/escuro/tempestade; as 8 cores do mês), `pistas07h_rio_fundo_dia_antes_depois.mp4`, `pistas07h_rio_fundo_noite_antes_depois.mp4`; imagens `pistas07h_cristo_corcovado_pao.png`, `pistas07h_cristo_aceso_8_cores.png`.

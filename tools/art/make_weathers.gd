@@ -128,6 +128,7 @@ const DUSK := {
 	P.BROWN_LIGHT: P.BROWN, P.BROWN: P.BROWN_DARK,
 	P.BONE: P.SUNSET_GLOW, P.WHITE: P.SUN, P.GREY_LIGHT: P.SUNSET_HAZE_LIGHT,
 	P.WINDOW_WARM: P.SUNSET_GLOW, P.WINDOW_ORANGE: P.SUNSET_ORANGE,
+	P.GRANITE_HI: P.SUNSET_GLOW, P.GRANITE_SHADOW: P.SUNSET_VIOLET,
 }
 
 const NIGHT := {
@@ -148,6 +149,8 @@ const NIGHT := {
 	P.OLIVE: P.NIGHT_GREEN, P.OLIVE_LIGHT: P.NIGHT_GREEN,
 	P.LAMP: P.LAMP, P.WINDOW_WARM: P.LAMP, P.WINDOW_ORANGE: P.ORANGE,
 	P.CAR_RED_LIGHT: P.RED, P.TAIL_LIGHT: P.TAIL_LIGHT,
+	P.GRANITE_HI: P.GREY_DARK, P.GRANITE_LIGHT: P.NIGHT_SILHOUETTE, P.GRANITE: P.NIGHT_SILHOUETTE,
+	P.GRANITE_DARK: P.NIGHT_ROAD_DARK, P.GRANITE_SHADOW: P.NIGHT_ROAD_DARK,
 }
 
 ## Sob os faróis: as cores do dia, um tom mais escuras no chão (o resto do quadro é noite).
@@ -187,6 +190,8 @@ const RAIN := {
 	P.GREEN_HI: P.GREEN_LIGHT, P.GREEN_LIGHT: P.GREEN, P.GREEN: P.GREEN_DARK,
 	P.BONE: P.GREY_LIGHT, P.WINDOW_WARM: P.STORM_LIGHT, P.WINDOW_ORANGE: P.STORM_LIGHT,
 	P.TAIL_LIGHT: P.TAIL_LIGHT,
+	P.GRANITE_HI: P.GRANITE_LIGHT, P.GRANITE_LIGHT: P.GRANITE, P.GRANITE: P.GRANITE_DARK,
+	P.GRANITE_DARK: P.GRANITE_SHADOW,
 }
 
 ## Tempestade: céu mais fechado que na chuva.
@@ -204,7 +209,11 @@ const STORM_LAMP := {
 }
 
 ## Lâmpada do poste acesa (nos climas em que ela não vem acesa pelo mapa).
-const LAMP_ON := {P.LAMP: P.LAMP}
+## Lâmpadas acesas e, onde os postes acendem (tempestade, gelo à noite), as janelas da cidade
+## também (pedido do usuário: os prédios do Rio iluminados na tempestade).
+const LAMP_ON := {
+	P.LAMP: P.LAMP, P.WINDOW_WARM: P.LAMP, P.WINDOW_ORANGE: P.ORANGE,
+}
 
 ## Túnel (até o ticket 05 desenhar teto e paredes): a noite sem céu e sem janelas; o
 ## farol, os postes e o nitro iluminam.

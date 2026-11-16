@@ -25,6 +25,8 @@ const NEAR_HEIGHT: int = 24
 ## Onde cada marco aparece na tela (x de 256), entre o mini-mapa e o conta-giros.
 const PAO_SCREEN_X: int = 100
 const CRISTO_SCREEN_X: int = 112
+## Linha do topo do Corcovado na camada distante (o pé do Cristo fica logo acima).
+const CORCOVADO_TOP: int = 14
 const SCREEN_CENTRE: int = 128
 
 
@@ -137,6 +139,9 @@ static func far(rng_seed: int, x_origin: int = 0) -> PixelCanvas:
 	var massif := PackedInt32Array()
 	massif.resize(w)
 	massif.fill(h)
+	var corcovado := PackedInt32Array() # topo do cone do Corcovado (na frente da serra)
+	corcovado.resize(w)
+	corcovado.fill(h)
 	for column: int in w:
 		var x: int = column + x_origin
 		var dx: int = _wrap_dx(x, cristo, w)
@@ -144,17 +149,22 @@ static func far(rng_seed: int, x_origin: int = 0) -> PixelCanvas:
 		if absi(dx) > reach:
 			continue
 		var t: float = 1.0 - float(absi(dx)) / float(reach)
-		var top: float = h - 3.0 - t * t * 8.0 - _noise(ridge, 32, w, x) * 3.0 * t
-		# o Corcovado: pico de granito, paredão íngreme à direita, encosta mais suave à esquerda
-		var steep: float = 0.95 if dx > 0 else 0.6
-		var peak: float = 12.0 + pow(absf(dx), 1.25) * steep
+		var top: float = h - 3.0 - t * t * 9.0 - _noise(ridge, 32, w, x) * 2.5 * t
+		# o Corcovado (referências do usuário): agulha de granito com o paredão à direita e a
+		# encosta da esquerda mais longa, com um ombro a meia altura
+		# o cume é uma ponta de 3 px (o pedestal sobra 1 px de cada lado) que alarga ~2 px por linha
+		var steep: float = 2.9 if dx > 0 else 1.53
+		var peak: float = float(CORCOVADO_TOP) + pow(maxf(0.0, absf(dx) - 1.0), 0.85) * steep
+		if dx < -9:
+			peak -= 2.0 * clampf(1.0 - absf(dx + 15.0) / 6.0, 0.0, 1.0) # o ombro
 		# os dois morros gêmeos lá na ponta da serra (arredondados, mais baixos)
 		var twin: float = h
 		for c: int in [-70, -61]:
 			var d: float = float(dx - c) / 5.0
 			twin = minf(twin, 19.0 + d * d * 1.6)
 		massif[column] = roundi(minf(minf(top, peak), twin))
-	_paint_massif(canvas, massif, x_origin, cristo)
+		corcovado[column] = roundi(peak)
+	_paint_massif(canvas, massif, x_origin, cristo, corcovado)
 	_paint_cristo(canvas, cristo, x_origin, massif[posmod(cristo - x_origin, w)] + 1)
 	# 3) Morro da Urca (baixo, largo, verde) e o Pão de Açúcar
 	_paint_urca_and_pao(canvas, pao, x_origin)
@@ -163,7 +173,7 @@ static func far(rng_seed: int, x_origin: int = 0) -> PixelCanvas:
 
 ## Encostas do maciço: miolo verde azulado da mata na distância, encosta ao sol mais clara,
 ## encosta na sombra azul, e o paredão nu de granito logo abaixo do pico.
-static func _paint_massif(canvas: PixelCanvas, top_of: PackedInt32Array, x_origin: int, peak_x: int) -> void:
+static func _paint_massif(canvas: PixelCanvas, top_of: PackedInt32Array, x_origin: int, peak_x: int, corcovado: PackedInt32Array) -> void:
 	var w: int = canvas.width
 	var h: int = canvas.height
 	for column: int in w:
@@ -181,87 +191,191 @@ static func _paint_massif(canvas: PixelCanvas, top_of: PackedInt32Array, x_origi
 				c = Pal.HAZE_DARK if depth < 3 else Pal.FROST_GREEN # encosta de costas para a luz
 			elif depth == 0:
 				c = Pal.HAZE_LIGHT # borda ao sol, na névoa
-			# o pico: granito nu (face ao sol clara, paredão da direita na sombra)
-			if absi(dx) <= 5 and y < top_of[posmod(column, w)] + 5 and y < 20:
-				if dx < 0:
-					c = Pal.GREY_LIGHT if depth < 2 else Pal.GREY
-				else:
-					c = Pal.GREY if dx < 2 else Pal.HAZE_DARK
+			# mata na névoa: copas em grupos de 2 px (luz em cima, sombra embaixo), desencontradas
+			var p: int = posmod(x, w)
+			if c == Pal.FROST_GREEN and depth >= 2 and y < h - 2:
+				var cell: int = (p / 2 * 7 + y * 5) % 11
+				if cell == 0 and trend < 2 and posmod(y, 2) == 0:
+					c = Pal.HAZE_LIGHT # copa ao sol (traço de 2 px)
+			if y >= corcovado[column]:
+				c = _corcovado_px(dx, y, y - corcovado[column], corcovado, column, w)
 			canvas.set_px(column, y, c)
+
+
+## Um pixel do Corcovado (referências do usuário): faixas de **granito rosado** (lajes com a
+## quina ao sol clara, o corpo malva, estrias verticais e o pé de cada laje na sombra da mata de
+## cima) alternando, em diagonal, com faixas de **mata em bolotas** (copa com o topo lima, a luz
+## à esquerda e a sombra embaixo à direita). A face da direita, de costas para o sol, fica um
+## tom abaixo. Mata no cocuruto (onde fica a plataforma) e no pé do morro.
+static func _corcovado_px(dx: int, y: int, depth: int, top_of: PackedInt32Array, column: int, w: int) -> int:
+	var shade: int = 1 if dx > 2 else 0
+	# o cume onde a plataforma assenta é de rocha nua (como no Corcovado de verdade): quina
+	# clara ao sol, a face da direita na sombra; a mata começa logo abaixo e dos lados
+	var below: int = y - CORCOVADO_TOP
+	if below <= 6 and dx >= -1 - below and dx <= 1 + below and not (below >= 3 and dx < -below / 2 - 1):
+		if depth == 0:
+			return Pal.GRANITE_HI if dx < 1 else Pal.GRANITE_DARK
+		if dx <= -1 - below / 3:
+			return Pal.GRANITE_HI if depth == 1 else Pal.GRANITE_LIGHT
+		if dx >= 2:
+			return Pal.GRANITE_DARK if posmod(dx, 2) == 0 else Pal.GRANITE_SHADOW
+		return Pal.GRANITE_LIGHT if dx < 1 else Pal.GRANITE
+	var forest: bool = depth <= 1 or y >= FAR_HEIGHT - 3
+	# borda de mata nas duas encostas (o granito fica no miolo, como nas referências)
+	if top_of[posmod(column - 2, w)] > y or top_of[posmod(column + 2, w)] > y:
+		forest = true
+	# faixas em diagonal (descem para a direita): lajes de 6 linhas e mata de 3, com o desenho
+	# quebrado de 3 em 3 colunas
+	var jog: int = posmod((dx + 40) / 3 * 7, 3)
+	var band: int = posmod(y - (dx + 40) / 2 + jog, 9)
+	if not forest and band >= 6:
+		forest = true
+	if forest:
+		return _forest_px(dx + 40, y, depth, shade)
+	var rocks: Array[int] = [Pal.GRANITE_HI, Pal.GRANITE_LIGHT, Pal.GRANITE, Pal.GRANITE_DARK, Pal.GRANITE_SHADOW]
+	var tone: int = 1
+	if band == 0:
+		tone = 3 # o pé da mata de cima faz sombra no alto da laje
+	elif band == 1 and posmod(dx, 3) != 2:
+		tone = 0 # a quina da laje ao sol
+	elif posmod(dx * 2 + y + (dx + 40) / 5, 7) == 0:
+		tone = 2 # rachadura curta em diagonal, acompanhando a encosta
+	# o paredão da direita (perto da borda do morro) mais escuro
+	var edge: int = top_of[posmod(column + 1, w)] - top_of[column]
+	if dx > 0 and edge >= 1:
+		tone = maxi(tone, 3)
+	return rocks[mini(4, tone + shade)]
+
+
+## Mata em bolotas (referências do usuário): copas em células de 4×3 desencontradas, topo lima
+## de 2 px, luz à esquerda e sombra embaixo à direita; cada célula sorteia um tom (umas copas
+## mais fundas, umas viram o vão de sombra). `u` é a coluna (≥ 0), `shade` desce um tom.
+static func _forest_px(u: int, y: int, depth: int, shade: int) -> int:
+	# bolotas de copa em células de 4×3 desencontradas; cada célula sorteia um tom (umas
+	# copas mais escuras, umas viram o vão de sombra entre as copas)
+	var row_cell: int = y / 3
+	var shift: int = 2 if row_cell % 2 == 1 else 0
+	var col_cell: int = (u + shift) / 4
+	var cx: int = posmod(u + shift, 4)
+	var cy: int = posmod(y, 3)
+	var hv: int = posmod(col_cell * 7 + row_cell * 13 + col_cell * row_cell, 6)
+	var greens: Array[int] = [Pal.GREEN_HI, Pal.GREEN_LIGHT, Pal.GREEN, Pal.GREEN_DARK, Pal.GREEN_DARK]
+	var tone: int = 2
+	if cy == 0:
+		tone = 0 if cx == 1 or cx == 2 else 2
+	elif cy == 1:
+		tone = 1 if cx <= 1 else (2 if cx == 2 else 3)
+	else:
+		tone = 2 if cx == 0 else 3
+	if hv == 0:
+		tone += 1 # copa mais funda
+	elif hv == 5 and depth > 1:
+		tone = 3 if cy > 0 else 2 # vão de sombra entre as copas
+	if depth == 0 and posmod(u, 2) == 1:
+		tone = mini(tone, 1) # a borda do morro contra o céu, de copas claras
+	return greens[mini(4, tone + shade)]
 
 
 ## O Cristo Redentor no alto do Corcovado: 8 px de altura, braços abertos (7 px), lado da luz
 ## branco e o da sombra cinza-claro, sobre um pedestal cinza.
 static func _paint_cristo(canvas: PixelCanvas, centre: int, x_origin: int, peak_top: int) -> void:
 	var foot: int = peak_top - 1 # pedestal encostado no pico
-	var day: Array[int] = [Pal.WHITE, Pal.GREY_LIGHT, Pal.GREY, Pal.HAZE_DARK]
-	for p: Vector3i in CRISTO:
+	# pedra-sabão clara ao sol (luz de cima à esquerda): realce, luz, corpo, sombra, sombra funda
+	var day: Array[int] = [Pal.CLOUD, Pal.CLOUD, Pal.GREY_LIGHT, Pal.GREY, Pal.GREY_DARK]
+	for p: Vector3i in cristo_pixels():
 		canvas.set_px(posmod(centre + p.x - x_origin, canvas.width), foot - p.y, day[p.z])
 
 
-## O Cristo: (dx, linha acima do pé, tom 0 luz / 1 corpo / 2 sombra / 3 sombra funda). Corpo
-## de 2 px (luz | sombra), braços de 8 px abertos na altura dos ombros, cabeça de 2 px, manto
-## que alarga no pé, pedestal. O mesmo desenho de dia (cores da pedra) e aceso (cor do mês).
-const CRISTO: Array[Vector3i] = [
-	Vector3i(0, 9, 0), Vector3i(1, 9, 1),
-	Vector3i(-3, 8, 0), Vector3i(-2, 8, 0), Vector3i(-1, 8, 0), Vector3i(0, 8, 0), Vector3i(1, 8, 1),
-	Vector3i(2, 8, 1), Vector3i(3, 8, 1), Vector3i(4, 8, 2),
-	Vector3i(0, 7, 0), Vector3i(1, 7, 1), Vector3i(0, 6, 0), Vector3i(1, 6, 1), Vector3i(0, 5, 0), Vector3i(1, 5, 1),
-	Vector3i(-1, 4, 0), Vector3i(0, 4, 0), Vector3i(1, 4, 1), Vector3i(2, 4, 2),
-	Vector3i(-1, 3, 0), Vector3i(0, 3, 0), Vector3i(1, 3, 1), Vector3i(2, 3, 2),
-	Vector3i(-1, 2, 1), Vector3i(0, 2, 1), Vector3i(1, 2, 2), Vector3i(2, 2, 3),
-	Vector3i(-1, 1, 2), Vector3i(0, 1, 2), Vector3i(1, 1, 2), Vector3i(2, 1, 3),
-	Vector3i(-2, 0, 2), Vector3i(-1, 0, 2), Vector3i(0, 0, 2), Vector3i(1, 0, 3), Vector3i(2, 0, 3), Vector3i(3, 0, 3),
+## O Cristo Redentor (14 px de altura com o pedestal e a plataforma, braços de 13 px),
+## desenhado em linhas de texto (de cima para baixo; coluna 6 = eixo da estátua; tons: 0 realce,
+## 1 luz, 2 corpo, 3 sombra, 4 sombra funda; "." vazio). Luz do alto à esquerda. Detalhes (das
+## referências do usuário): cabelo escuro dos lados e o rosto claro, a barba; os braços abertos
+## com a manga larga caída por baixo; o manto em diagonal do ombro até o quadril; a túnica com
+## as pregas; o pedestal com a porta escura; a plataforma com a escadaria clara no meio.
+const CRISTO_ROWS: Array[String] = [
+	".....313.....",
+	".....213.....",
+	"0111111122223",
+	"2211111222333",
+	"...3111223...",
+	"....11223....",
+	"....11223....",
+	"....11233....",
+	"....11233....",
+	".....1123....",
+	".....1123....",
+	"....12233....",
+	"....12333....",
+	"....10023....",
 ]
+const CRISTO_AXIS := 6
+
+
+## O desenho em (dx, linha acima do pé, tom), lido de CRISTO_ROWS.
+static func cristo_pixels() -> Array[Vector3i]:
+	var out: Array[Vector3i] = []
+	var n: int = CRISTO_ROWS.size()
+	for r: int in n:
+		var row: String = CRISTO_ROWS[r]
+		for i: int in row.length():
+			var ch: String = row[i]
+			if ch != ".":
+				out.append(Vector3i(i - CRISTO_AXIS, n - 1 - r, ch.to_int()))
+	return out
+
+
+## Linha da cabeça (a mais alta) acima do pé.
+const CRISTO_HEAD := 13
 ## Onde fica o pé do Cristo no sprite aceso (cristo_lit).
-const CRISTO_LIT_ANCHOR := Vector2i(11, 16)
-## Rampas do refletor por cor do mês (MonthLights): luz, corpo, sombra, halo.
+const CRISTO_LIT_ANCHOR := Vector2i(15, 24)
+## Rampas do refletor por cor do mês (MonthLights): realce, luz, corpo, sombra, sombra funda, halo.
 const CRISTO_RAMPS: Dictionary[String, Array] = {
-	"branco": [Pal.WHITE, Pal.BONE, Pal.GREY_LIGHT, Pal.CLOUD_SHADE],
-	"roxo": [Pal.CAR_PURPLE_LIGHT, Pal.CAR_PURPLE, Pal.CAR_PURPLE_DARK, Pal.SUNSET_VIOLET],
-	"azul_marinho": [Pal.CAR_BLUE_LIGHT, Pal.CAR_BLUE, Pal.CAR_BLUE_DARK, Pal.CAR_BLUE_SHADOW],
-	"azul": [Pal.CAR_BLUE_HI, Pal.CAR_BLUE_LIGHT, Pal.CAR_BLUE, Pal.CAR_BLUE_DARK],
-	"amarelo": [Pal.SUN, Pal.YELLOW, Pal.YELLOW_DARK, Pal.AMBER],
-	"vermelho": [Pal.CAR_RED_HI, Pal.RED, Pal.RED_DARK, Pal.RED_DARK],
-	"dourado": [Pal.SUNSET_GLOW, Pal.AMBER, Pal.YELLOW_DARK, Pal.YELLOW_DARK],
-	"rosa": [Pal.CAR_PURPLE_HI, Pal.MAGENTA, Pal.CAR_PURPLE_DARK, Pal.SUNSET_ROSE],
+	"branco": [Pal.WHITE, Pal.CLOUD, Pal.BONE, Pal.GREY_LIGHT, Pal.GREY, Pal.CLOUD_SHADE],
+	"roxo": [Pal.CAR_PURPLE_HI, Pal.CAR_PURPLE_LIGHT, Pal.CAR_PURPLE, Pal.CAR_PURPLE_DARK, Pal.CAR_PURPLE_SHADOW, Pal.SUNSET_VIOLET],
+	"azul_marinho": [Pal.CAR_BLUE_LIGHT, Pal.CAR_BLUE, Pal.CAR_BLUE_DARK, Pal.CAR_BLUE_SHADOW, Pal.NIGHT_SKY_TOP, Pal.CAR_BLUE_DARK],
+	"azul": [Pal.CAR_BLUE_HI, Pal.CAR_BLUE_LIGHT, Pal.CAR_BLUE, Pal.CAR_BLUE_DARK, Pal.CAR_BLUE_SHADOW, Pal.CAR_BLUE],
+	"amarelo": [Pal.WHITE, Pal.SUN, Pal.YELLOW, Pal.YELLOW_DARK, Pal.BROWN, Pal.AMBER],
+	"vermelho": [Pal.CAR_RED_HI, Pal.CAR_RED_LIGHT, Pal.RED, Pal.RED_DARK, Pal.CAR_RED_SHADOW, Pal.RED],
+	"dourado": [Pal.SUN, Pal.SUNSET_GLOW, Pal.AMBER, Pal.YELLOW_DARK, Pal.BROWN, Pal.AMBER],
+	"rosa": [Pal.CAR_PURPLE_HI, Pal.CAR_RED_HI, Pal.MAGENTA, Pal.CAR_PURPLE_DARK, Pal.CAR_PURPLE_SHADOW, Pal.SUNSET_ROSE],
 }
 
 
-## 24×22 Cristo aceso pelo refletor (desenhado por cima da noite, alinhado pixel a pixel com o
-## do fundo): a estátua na rampa da cor do mês, a luz vinda de baixo (a base e o manto mais
-## claros que o normal), um halo pontilhado colado na estátua e uma auréola rala mais fora,
-## e o topo da pedra lambido pela luz dos refletores.
+## 31×26 Cristo aceso pelos refletores (desenhado por cima da noite, alinhado pixel a pixel com
+## o do fundo e com a **mesma silhueta** do Cristo apagado): a estátua na rampa da cor do mês com
+## a luz vindo **do pé, como um refletor** (a túnica mais clara, a cabeça e os braços esmaecendo
+## para cima); o pedestal e a plataforma ficam no tom do dia, sem brilho na base; o **halo**
+## colorido é só a auréola em volta da cabeça (pedido do usuário: nada de
+## fachos ou de pedra acesa no pé, que pareciam uma base sobre a montanha).
 static func cristo_lit(ramp: Array) -> PixelCanvas:
-	var canvas := PixelCanvas.new(24, 22)
+	var canvas := PixelCanvas.new(31, 26)
 	var a := CRISTO_LIT_ANCHOR
 	var body := {}
-	for p: Vector3i in CRISTO:
-		body[Vector2i(a.x + p.x, a.y - p.y)] = p.z
-	# auréola: pontilhada a até 3,5 px da estátua; halo cheio a 1 px
-	for y: int in canvas.height:
+	for p: Vector3i in cristo_pixels():
+		body[Vector2i(a.x + p.x, a.y - p.y)] = p
+	# halo: a auréola em volta da cabeça (arco de 1 px, sem encostar no rosto), acima dos braços
+	var arms_top: int = a.y - (CRISTO_HEAD - 2)
+	for y: int in range(0, arms_top):
 		for x: int in canvas.width:
 			var q := Vector2i(x, y)
 			if body.has(q):
 				continue
 			var d: float = 99.0
 			for k: Vector2i in body:
-				d = minf(d, Vector2(q - k).length())
-			# (leve: a silhueta em cruz tem de continuar legível)
-			if d <= 1.0 and posmod(x + y, 2) == 0:
+				if body[k].y >= CRISTO_HEAD - 1:
+					d = minf(d, Vector2(q - k).length())
+			if d > 1.0 and d <= 2.0:
 				canvas.set_px(x, y, ramp[3])
-			elif d > 1.5 and d <= 2.6 and posmod(x, 2) == 0 and posmod(y, 2) == 0 and y <= a.y:
-				canvas.set_px(x, y, ramp[3])
-	# a estátua: refletores na base → o manto e o pedestal ficam claros (tom 2 → corpo)
 	for q: Vector2i in body:
-		var tone: int = body[q]
-		var lift: bool = q.y >= a.y - 2 and tone >= 2
-		canvas.set_px(q.x, q.y, ramp[mini(tone - (1 if lift else 0), 2)])
-	# topo da pedra iluminado logo abaixo do pedestal (2 linhas que se abrem)
-	for dy: int in range(1, 3):
-		for dx: int in range(-2 - dy, 4 + dy):
-			if posmod(dx + dy, 2) == 0 or dy == 1:
-				canvas.set_px(a.x + dx, a.y + dy, ramp[2] if dy == 1 else ramp[3])
+		var p: Vector3i = body[q]
+		var tone: int = p.z
+		# refletor no pé: a luz sobe pela estátua, forte na túnica e esmaecendo para cima
+		# (pedestal e plataforma ficam no tom do dia: a base não brilha)
+		if p.y >= 3 and p.y <= 7:
+			tone = maxi(0, tone - 1)
+		elif p.y >= 10 and tone <= 2:
+			tone += 1
+		canvas.set_px(q.x, q.y, ramp[tone])
 	return canvas
 
 
@@ -292,22 +406,29 @@ static func _paint_urca_and_pao(canvas: PixelCanvas, pao: int, x_origin: int) ->
 			var c: int
 			if on_pao:
 				var dx: int = x - pao
-				# rampa do granito: osso ao sol, cinza-claro, cinza, sombra azul-escura
+				# rampa do granito rosado: realce ao sol, luz, corpo malva, sombra violeta
 				# (a divisa entre luz e sombra acompanha o domo: desce curvando para a esquerda)
-				c = Pal.GREY_LIGHT
+				c = Pal.GRANITE_LIGHT
 				if dx <= -6 + depth / 10 or (dx <= -4 and depth < 3):
-					c = Pal.BONE
+					c = Pal.GRANITE_HI
 				elif dx >= 5 - depth / 7:
-					c = Pal.HAZE_DARK
+					c = Pal.GRANITE_DARK
 				elif dx >= 2 - depth / 8:
-					c = Pal.GREY
+					c = Pal.GRANITE
 				if depth == 0 and r > top:
-					c = Pal.GREY # quina do topo descendo para a sombra
+					c = Pal.GRANITE # quina do topo descendo para a sombra
+				# estrias verticais da chuva no granito (escorridos) e fendas horizontais rasas
+				elif depth >= 2 and c == Pal.GRANITE_LIGHT and posmod(dx * 3 + 1, 5) == 0 and posmod(depth + dx * 5, 7) < 4:
+					c = Pal.GRANITE
+				elif depth >= 2 and c == Pal.GRANITE_HI and posmod(dx * 3 + 1, 5) == 0 and depth % 3 != 0:
+					c = Pal.GRANITE_LIGHT
+				elif depth >= 3 and posmod(depth * 5 + dx, 9) == 0 and c != Pal.GRANITE_DARK:
+					c = Pal.GRANITE if c == Pal.GRANITE_LIGHT else (Pal.GRANITE_DARK if c == Pal.GRANITE else c)
 				# mata nos pés do morro (faixa irregular) e um tufo no topo ao sol
 				# (degraus de 2 colunas; verdes da névoa: mais claros que os morros da frente)
 				var forest_line: int = h - 6 - posmod(floori(dx / 2.0) * 3, 5) / 2
 				if y >= forest_line:
-					c = Pal.GREEN if dx > 0 else Pal.GREEN_LIGHT
+					c = _forest_px(dx + 40, y, y - forest_line, 1 if dx > 2 else 0)
 				if y >= h - 2:
 					c = Pal.FROST_GREEN
 				if depth == 0 and dx >= -3 and dx <= 0:
@@ -315,11 +436,7 @@ static func _paint_urca_and_pao(canvas: PixelCanvas, pao: int, x_origin: int) ->
 			else:
 				# Urca na névoa: miolo verde, borda ao sol clara, lado da sombra verde azulado
 				var lit: bool = x <= urca
-				c = Pal.GREEN if lit else Pal.FROST_GREEN
-				if depth == 0:
-					c = Pal.GREEN_LIGHT if lit else Pal.GREEN
-				elif lit and depth < 2 and l > y - 1:
-					c = Pal.GREEN_LIGHT
+				c = _forest_px(posmod(x, 512) + 40, y, depth, 0 if lit else 1)
 				if y >= h - 2:
 					c = Pal.FROST_GREEN
 			canvas.set_px(posmod(x - x_origin, w), y, c)
@@ -334,13 +451,23 @@ static func _paint_urca_and_pao(canvas: PixelCanvas, pao: int, x_origin: int) ->
 		if canvas.is_opaque(posmod(cx - x_origin, w), roundi(y)) and i > 0 and i < steps:
 			continue
 		canvas.set_px(posmod(cx - x_origin, w), roundi(y), Pal.GREY)
-	# carrinho do bondinho no meio do cabo, pendurado (2×2, vermelho com teto escuro)
-	var mid: int = roundi(a.x) + steps / 2
-	var my: int = roundi(lerpf(a.y, b.y, 0.5) + 1.0)
-	canvas.set_px(posmod(mid - x_origin, w), my + 1, Pal.RED)
-	canvas.set_px(posmod(mid + 1 - x_origin, w), my + 1, Pal.RED_DARK)
-	canvas.set_px(posmod(mid - x_origin, w), my + 2, Pal.RED_DARK)
-	canvas.set_px(posmod(mid + 1 - x_origin, w), my + 2, Pal.RED_DARK)
+	# dois carrinhos pendurados (2×2, vermelho com o lado da sombra escuro e janela LAMP que
+	# acende à noite), um no meio e outro chegando ao Pão
+	for t_car: float in [0.42, 0.78]:
+		var cx: int = roundi(a.x) + roundi(steps * t_car)
+		var cy: int = roundi(lerpf(a.y, b.y, t_car) + 4.0 * t_car * (1.0 - t_car)) + 1
+		canvas.set_px(posmod(cx - x_origin, w), cy, Pal.RED)
+		canvas.set_px(posmod(cx + 1 - x_origin, w), cy, Pal.RED_DARK)
+		canvas.set_px(posmod(cx - x_origin, w), cy + 1, Pal.LAMP)
+		canvas.set_px(posmod(cx + 1 - x_origin, w), cy + 1, Pal.RED_DARK)
+	# estações do bondinho: casinha clara no alto da Urca e no ombro do Pão, com a luz LAMP
+	for st: Vector2 in [a + Vector2(-2, 0), b + Vector2(0, -1)]:
+		var sx: int = roundi(st.x)
+		var sy: int = roundi(st.y)
+		canvas.set_px(posmod(sx - x_origin, w), sy, Pal.BONE)
+		canvas.set_px(posmod(sx + 1 - x_origin, w), sy, Pal.GREY_LIGHT)
+		canvas.set_px(posmod(sx + 2 - x_origin, w), sy, Pal.GREY)
+		canvas.set_px(posmod(sx + 1 - x_origin, w), sy + 1, Pal.LAMP)
 
 
 # ----------------------------------------------------------------------------------- frente
@@ -373,13 +500,42 @@ static func near(rng_seed: int, x_origin: int = 0) -> PixelCanvas:
 			hill *= float(to_sea) / 24.0
 		# baixo na direção do Cristo (no alto do morro ele aparece por cima)
 		var to_cristo: int = absi(_wrap_dx(x, morro - (CRISTO_SCREEN_X - SCREEN_CENTRE), w))
-		if to_cristo < 40:
-			hill = minf(hill, 2.0 + float(to_cristo) * 0.3)
+		if to_cristo < 56:
+			hill = minf(hill, 1.0 + float(to_cristo) * 0.25)
 		top_of[column] = h - 1 - roundi(hill) if hill >= 1.0 else h
 	_paint_hills(canvas, top_of, x_origin)
+	# casinhas nos morros, depois dos prédios da orla (janelas acendem à noite)
+	for cluster: Vector2i in [Vector2i(orla + 222, 34), Vector2i(orla + 330, 30)]:
+		_paint_hill_houses(canvas, top_of, cluster.x, cluster.y, x_origin)
 	_paint_sea(canvas, sea_from, sea_to, x_origin)
 	_paint_seafront(canvas, rng, sea_to + 8, x_origin)
 	return canvas
+
+
+## Casinhas encarapitadas no morro (`width` colunas a partir de `from`): telhado de barro ou
+## laje, parede clara, uma janela por casa (WINDOW_WARM: vidro de dia, acesa à noite), em
+## fileiras desencontradas que acompanham a encosta.
+static func _paint_hill_houses(canvas: PixelCanvas, top_of: PackedInt32Array, from: int, width: int, x_origin: int) -> void:
+	var w: int = canvas.width
+	var h: int = canvas.height
+	var roofs: Array[int] = [Pal.RED_DARK, Pal.BROWN, Pal.BROWN_LIGHT, Pal.GREY]
+	var walls: Array[int] = [Pal.BONE, Pal.SAND_LIGHT, Pal.WHITE, Pal.SAND]
+	for i: int in range(0, width, 4):
+		var x: int = from + i
+		var column: int = posmod(x - x_origin, w)
+		var y: int = top_of[column] + 2 + posmod(i, 8) / 4
+		var k: int = 0
+		while y < h - 3:
+			var hsh: int = posmod(posmod(x, w) * 7 + y * 13, 17)
+			for dx: int in 3:
+				var cc: int = posmod(x + dx - x_origin, w)
+				if top_of[cc] >= y:
+					continue
+				canvas.set_px(cc, y, roofs[hsh % roofs.size()])
+				var wall: int = walls[(hsh + k) % walls.size()]
+				canvas.set_px(cc, y + 1, Pal.WINDOW_WARM if dx == 1 and hsh % 3 != 0 else wall)
+			y += 3
+			k += 1
 
 
 static func _in_span(x: int, from: int, to: int, width: int) -> bool:
@@ -466,6 +622,12 @@ static func _paint_sea(canvas: PixelCanvas, from: int, to: int, x_origin: int) -
 		canvas.set_px(column, h - 3, Pal.SKY_LOW)
 		canvas.set_px(column, h - 2, Pal.SKY_MID)
 		canvas.set_px(column, h - 1, Pal.SKY_MID)
+		# reflexo das luzes da orla perto da praia (traços verticais; de dia é um brilho claro na
+		# água, à noite o clima os acende): só nos 48 px do mar que encostam na orla
+		var to_shore: int = posmod(to - x, w)
+		if to_shore < 48 and posmod(posmod(x, w) * 3, 7) < 2:
+			canvas.set_px(column, h - 2, Pal.WINDOW_ORANGE)
+			canvas.set_px(column, h - 1, Pal.WINDOW_WARM if posmod(posmod(x, w), 2) == 0 else Pal.WINDOW_ORANGE)
 		if posmod(x, 24) < 3:
 			canvas.set_px(column, h - 3, Pal.WHITE) # brilho do sol ao longe
 		elif posmod(x + 11, 16) < 2:
@@ -483,26 +645,51 @@ static func _paint_seafront(canvas: PixelCanvas, rng: RandomNumberGenerator, sta
 	var walls: Array[int] = [Pal.BONE, Pal.WHITE, Pal.SAND_LIGHT, Pal.BONE, Pal.GREY_LIGHT]
 	var x: int = start
 	var length: int = 210
+	var k: int = 0
 	while x < start + length:
 		var bw: int = rng.randi_range(6, 12)
 		var t: float = float(x - start) / float(length)
 		var bh: int = roundi(rng.randi_range(9, 15) * (1.0 - 0.45 * t))
+		var hotel: bool = k % 7 == 3 # um hotel mais alto, com letreiro no topo
+		if hotel:
+			bh += 3
 		var top: int = h - 2 - bh
 		var wall: int = walls[rng.randi_range(0, walls.size() - 1)]
+		var balconies: bool = rng.randf() < 0.55
 		for dx: int in bw:
 			var column: int = posmod(x + dx - x_origin, w)
 			for y: int in range(top, h - 1):
+				var floor_row: int = (y - top) % 2
 				var c: int = wall
-				if dx >= bw - 2:
+				var shade_side: bool = dx >= bw - 2
+				if shade_side:
 					c = Pal.GREY if dx == bw - 1 else Pal.GREY_LIGHT # lateral na sombra
 				if y == top:
-					c = Pal.WHITE if dx < bw - 2 else Pal.GREY_LIGHT # laje ao sol
-				elif dx > 0 and dx < bw - 2 and (y - top) % 2 == 0 and y < h - 3:
-					# janelas acesas em pares (2 px): sem pixel solto na fachada
-					var lit: int = ((x + dx) / 2) * 7 + y * 13
-					c = Pal.WINDOW_WARM if lit % 4 == 0 else Pal.GREY
+					c = Pal.WHITE if not shade_side else Pal.GREY_LIGHT # laje ao sol
+				elif dx > 0 and not shade_side and floor_row == 0 and y < h - 3:
+					# janelas em pares (2 px): ~55% acesas à noite (amarela ou laranja), o resto
+					# apagadas (vidro escuro); de dia o vidro reflete o céu
+					var lit: int = (((x + dx) / 2) * 7 + y * 13 + k * 5) % 20
+					c = Pal.WINDOW_WARM if lit < 7 else (Pal.WINDOW_ORANGE if lit < 11 else Pal.GREY)
+				elif balconies and floor_row == 1 and y > top + 1 and y < h - 3 and not shade_side:
+					c = Pal.WHITE if dx < bw / 2 else Pal.BONE # sacada (laje fina com a luz)
 				canvas.set_px(column, y, c)
+		# no telhado: caixa d'água ou antena; no hotel, o letreiro aceso (LAMP à noite)
+		var roof: int = top - 1
+		if hotel:
+			for dx: int in range(1, bw - 1):
+				canvas.set_px(posmod(x + dx - x_origin, w), roof, Pal.RED if dx % 3 != 0 else Pal.LAMP)
+		elif rng.randf() < 0.5:
+			canvas.set_px(posmod(x + 2 - x_origin, w), roof, Pal.GREY_LIGHT)
+			canvas.set_px(posmod(x + 3 - x_origin, w), roof, Pal.GREY)
+		elif bw >= 8:
+			canvas.set_px(posmod(x + bw / 2 - x_origin, w), roof, Pal.GREY_DARK)
+			canvas.set_px(posmod(x + bw / 2 - x_origin, w), roof - 1, Pal.GREY_DARK)
 		x += bw + rng.randi_range(0, 2)
-	# areia da praia na frente dos prédios
+		k += 1
+	# areia da praia na frente dos prédios e os postes da avenida (LAMP: acendem à noite)
 	for dx: int in range(-4, length + 4):
-		canvas.set_px(posmod(start + dx - x_origin, w), h - 1, Pal.SAND_LIGHT)
+		var column: int = posmod(start + dx - x_origin, w)
+		canvas.set_px(column, h - 1, Pal.SAND_LIGHT)
+		if posmod(start + dx, 6) == 0:
+			canvas.set_px(column, h - 2, Pal.LAMP)

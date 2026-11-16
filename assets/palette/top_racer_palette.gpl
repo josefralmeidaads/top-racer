@@ -108,3 +108,8 @@ Columns: 8
 123  74 140	sunset_haze
 173  99 140	sunset_haze_light
 222 132  74	sunset_sand
+222 173 156	granite_hi
+189 132 148	granite_light
+148  99 132	granite
+107  74 115	granite_dark
+ 74  57  99	granite_shadow

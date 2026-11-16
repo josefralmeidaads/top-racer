@@ -292,7 +292,7 @@ landmarks = Dictionary[StringName, int]({
 &"pao_de_acucar": 274
 })
 landmark_rows = Dictionary[StringName, int]({
-&"cristo": 12
+&"cristo": 14
 })
 
 [sub_resource type="Resource" id="Resource_sv74f"]
@@ -485,7 +485,7 @@ landmark_lights = Dictionary[StringName, Texture2D]({
 &"roxo": ExtResource("7_ys0oo"),
 &"vermelho": ExtResource("11_20mro")
 })
-landmark_light_anchor = Vector2i(11, 16)
+landmark_light_anchor = Vector2i(15, 24)
 ground = 1
 ground_debris = PackedColorArray(0.16078432, 0.5176471, 0.22352941, 1, 0.0627451, 0.32156864, 0.16078432, 1, 0.32156864, 0.70980394, 0.25882354, 1)
 snow_roller_frames = Array[ExtResource("14_kprru")]([SubResource("Resource_41ixp"), SubResource("Resource_h6lgv"), SubResource("Resource_vxnv6"), SubResource("Resource_685yc")])

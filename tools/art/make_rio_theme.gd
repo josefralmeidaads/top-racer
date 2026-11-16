@@ -121,6 +121,6 @@ func _far_layer(marks: Dictionary) -> BackdropLayer:
 	var col: int = marks[&"cristo"]
 	for y: int in img.get_height():
 		if img.get_pixel(col, y).a > 0.5:
-			layer.landmark_rows[&"cristo"] = y + 9
+			layer.landmark_rows[&"cristo"] = y + RioBackground.CRISTO_HEAD
 			break
 	return layer

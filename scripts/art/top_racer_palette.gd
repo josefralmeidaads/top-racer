@@ -47,6 +47,9 @@ enum {
 	# tarde (pistas/02): céu do pôr do sol (do alto ao horizonte) e serras ao longe arroxeadas
 	SUNSET_TOP, SUNSET_VIOLET, SUNSET_ROSE, SUNSET_ORANGE, SUNSET_GLOW, SUNSET_HAZE, SUNSET_HAZE_LIGHT,
 	SUNSET_SAND,
+	# Rio (pistas/07h): granito rosado do Corcovado e do Pão de Açúcar (luz quente, sombra
+	# fria e arroxeada: giro de matiz na rampa)
+	GRANITE_HI, GRANITE_LIGHT, GRANITE, GRANITE_DARK, GRANITE_SHADOW,
 }
 
 const NAMES: Array[String] = [
@@ -82,6 +85,7 @@ const NAMES: Array[String] = [
 	"ghost_red", "ghost_amber",
 	"sunset_top", "sunset_violet", "sunset_rose", "sunset_orange", "sunset_glow", "sunset_haze", "sunset_haze_light",
 	"sunset_sand",
+	"granite_hi", "granite_light", "granite", "granite_dark", "granite_shadow",
 ]
 
 ## Canais de 5 bits (R, G, B).
@@ -147,6 +151,8 @@ const RGB5: Array[Vector3i] = [
 	Vector3i(15, 9, 17), Vector3i(21, 12, 17),
 	# chão na luz rasante: a listra escura, um tom só abaixo da clara (sem faixas fortes)
 	Vector3i(27, 16, 9),
+	# granito rosado do Rio: realce quente, luz, corpo malva, sombra e sombra funda violeta
+	Vector3i(27, 21, 19), Vector3i(23, 16, 18), Vector3i(18, 12, 16), Vector3i(13, 9, 14), Vector3i(9, 7, 12),
 ]
 
 static var _colors := PackedColorArray()
