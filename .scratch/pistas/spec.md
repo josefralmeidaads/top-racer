@@ -47,3 +47,4 @@ TDD em cada ticket; testes GUT verdes; `smell_check` 0; vídeo antes/depois para
 | 06 | Rio: chão e objetos da beira | 04 |
 | 07 | Rio: noite e iluminação | 05, 06 |
 | 08 | Rio: pit e túnel | 06 |
+| 09 | Revisão completa das duas pistas (pedido do usuário) | 06, 07, 08 |
