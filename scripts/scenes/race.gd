@@ -372,11 +372,16 @@ func _read_input() -> CarInput:
 func _follow(h: RaceHalf) -> void:
 	var view := h.view
 	var distance := view.settings.car_distance_m
-	view.camera.z_m = h.car.track_z_m - distance
-	view.camera.x = h.car.x - h.slide_px / view.px_per_half_width(distance)
+	# entre o passo anterior e o atual do simulador: a câmera anda lisa em qualquer monitor
+	# (sem isso a pista tremia nas curvas jogando; nos vídeos de 60 quadros exatos não)
+	var alpha := _sim.render_alpha()
+	view.render_alpha = alpha
+	var car_z := h.car.z_at(alpha)
+	view.camera.z_m = car_z - distance
+	view.camera.x = h.car.x_at(alpha) - h.slide_px / view.px_per_half_width(distance)
 	h.car_view.position = Vector2(roundf(h.viewport.size.x / 2.0 + h.slide_px), roundf(view.ground_y_at(distance)))
-	var h0 := RoadProjection.ground_height_at(_track, h.car.track_z_m - slope_span_m / 2.0)
-	var h1 := RoadProjection.ground_height_at(_track, h.car.track_z_m + slope_span_m / 2.0)
+	var h0 := RoadProjection.ground_height_at(_track, car_z - slope_span_m / 2.0)
+	var h1 := RoadProjection.ground_height_at(_track, car_z + slope_span_m / 2.0)
 	h.car_view.set_slope((h1 - h0) / slope_span_m)
 	var origin := h.car_view.position + h.car_view.front_offset()
 	var far := Vector2(origin.x, view.ground_y_at(distance + headlight_reach_m))

@@ -76,6 +76,9 @@ var _rng := RandomNumberGenerator.new()
 var _horizon_scroll_px: float = 0.0
 ## Giro acumulado das curvas, para as camadas em panorama (Panorama.turns).
 var _turns := PackedFloat32Array()
+## Fração do passo do simulador já passada (RaceSimulator.render_alpha): os carros do pelotão
+## são desenhados entre o passo anterior e o atual, lisos em qualquer monitor.
+var render_alpha: float = 1.0
 var _drift_s: float = 0.0
 var _last_z: float = 0.0
 var _rain_amounts := Vector3i.ZERO
@@ -292,7 +295,7 @@ func _place_cars(count: int) -> void:
 	for i in _cars.size():
 		if i == _own_car:
 			continue
-		var ahead := fposmod(_cars[i].track_z_m - camera.z_m, lap_m)
+		var ahead := fposmod(_cars[i].z_at(render_alpha) - camera.z_m, lap_m)
 		if ahead >= settings.car_distance_m * 0.5:
 			_car_queue.append(Vector2(ahead, i))
 	_car_queue.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x > b.x)
@@ -326,7 +329,7 @@ func _place_car(index: int, s: RoadStrip, ahead_m: float, cam_z: float, count: i
 	var mult := pick.y
 	var body := sizes.textures[size]
 	var e := sheet.far_scales[size] * mult
-	var x := p.x + car.x * p.z
+	var x := p.x + car.x_at(render_alpha) * p.z
 	# pé do carro (meio do eixo de trás) dentro do quadro de longe
 	var foot := Vector2(x, p.y - (body.get_height() - sheet.origin.y * sheet.far_scales[size]) * mult)
 	var lights := _weather != null and _weather.car_lights
@@ -385,7 +388,7 @@ func _queue_beam(car: CarState, sheet: CarSheet, yaw: int, foot: Vector2, e: flo
 	var far_k := (settings.car_distance_m + pack_headlight_reach_m) / reach_ahead
 	var origin := foot + sheet.front_of(yaw, sheet.level_pitch()) * e
 	var cap := headlight_cap_px * far_k
-	var far := Vector2(q.x + car.x * q.z + car.steer * headlight_turn_px * far_k, q.y)
+	var far := Vector2(q.x + car.x_at(render_alpha) * q.z + car.steer * headlight_turn_px * far_k, q.y)
 	far.y = clampf(far.y, _horizon_y + cap, origin.y - cap)
 	var half := Vector2(headlight_half_width_px.x * e, headlight_half_width_px.y * far_k)
 	_beams.append([ahead_m, Vector4(origin.x, origin.y, far.x, far.y), Vector4(half.x, half.y, cap, 0.0)])

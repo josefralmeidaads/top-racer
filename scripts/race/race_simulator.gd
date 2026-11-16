@@ -139,6 +139,7 @@ func _place_on_grid(car: CarState, slot: int) -> void:
 	var left := slot % 2 == 1
 	car.track_z_m = -_tuning.grid_front_m - row * _tuning.grid_row_gap_m - (_tuning.grid_stagger_m if left else 0.0)
 	car.x = _tuning.grid_columns_x.x if left else _tuning.grid_columns_x.y
+	car.snap_render()
 
 
 ## Avança o tempo real `dt_s` em passos fixos; o resto fica para a próxima chamada.
@@ -152,11 +153,20 @@ func step(dt_s: float, player_input: CarInput) -> void:
 		_race_time_s += _tick_s
 		_rubber_band()
 		_sort_ring()
+		for car in _cars:
+			car.prev_track_z_m = car.track_z_m
+			car.prev_x = car.x
 		for i in _cars.size():
 			_tick(i, _input_for(i, player_input))
 		if _cars.size() > 1:
 			_collide_cars()
 		_count_laps()
+
+
+## Quanto do próximo passo já passou (0..1): a cena desenha os carros entre o passo anterior e
+## o atual (CarState.z_at/x_at), liso em qualquer monitor.
+func render_alpha() -> float:
+	return clampf(_accumulator_s / _tick_s, 0.0, 1.0)
 
 
 ## Segura todos os carros no grid (contagem antes da largada): nada anda, o cronômetro

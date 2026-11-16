@@ -44,7 +44,12 @@ func build_strips(track: TrackData, camera: RoadCamera, out: Array[RoadStrip]) -
 	var cam_x := camera.x * settings.road_half_width_m
 	var k := settings.curve_m_per_unit
 	var half_w := settings.road_half_width_m
-	var x := 0.0
+	# Curva ancorada na câmera (bug do usuário, 2026-11-16: a pista tremia nas curvas). O
+	# desvio começa no início do segmento da câmera, que fica `frac` atrás dela; com só o dx
+	# parcial (-curva·frac), a câmera ficava fora do zero e, a cada divisa de segmento, todas as
+	# linhas de longe pulavam para o lado. x0 = curva·k·frac² põe a câmera em x = 0 e deixa a
+	# pista contínua ao cruzar a divisa.
+	var x := segments[base].curve * k * frac * frac
 	var dx := -segments[base].curve * k * frac
 	var max_y := float(view_size.y)
 	var count := 0

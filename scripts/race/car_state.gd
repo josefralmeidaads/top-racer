@@ -23,6 +23,10 @@ var rpm: float = 0.0
 var track_z_m: float = 0.0
 ## Posição lateral em meias larguras de pista: -1 borda esquerda, +1 borda direita.
 var x: float = 0.0
+## Posição no passo anterior do simulador: a cena desenha entre ela e a atual (z_at/x_at),
+## senão a câmera anda aos solavancos num monitor que não é 60 Hz.
+var prev_track_z_m: float = 0.0
+var prev_x: float = 0.0
 ## Quanto o carro anda de lado (meias larguras/s): volante + centrífuga + empurrão.
 var lateral_speed: float = 0.0
 ## Fora do asfalto (e fora da faixa do pit): velocidade limitada.
@@ -55,3 +59,19 @@ var best_lap_s: float = 0.0
 var finished: bool = false
 var place: int = 0
 var finish_time_s: float = 0.0
+
+
+## Distância desenhada: entre o passo anterior e o atual (`alpha` = RaceSimulator.render_alpha).
+func z_at(alpha: float) -> float:
+	return lerpf(prev_track_z_m, track_z_m, alpha)
+
+
+## Posição lateral desenhada (ver z_at).
+func x_at(alpha: float) -> float:
+	return lerpf(prev_x, x, alpha)
+
+
+## O carro foi posto num lugar (grid, pit, teste): sem interpolar a partir de onde estava.
+func snap_render() -> void:
+	prev_track_z_m = track_z_m
+	prev_x = x

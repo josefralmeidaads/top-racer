@@ -25,7 +25,9 @@ func test_a_metade_de_baixo_segue_o_rival_e_da_a_volta() -> void:
 	var z0 := rival.track_z_m
 	await wait_process_frames(60)
 	assert_gt(rival.track_z_m, z0, "o rival larga sozinho")
-	assert_almost_eq(view.camera.z_m, rival.track_z_m - view.settings.car_distance_m, 0.001, "câmera atrás do rival")
+	# a câmera segue a posição desenhada (entre o passo anterior e o atual do simulador)
+	var alpha: float = race.simulator().render_alpha()
+	assert_almost_eq(view.camera.z_m, rival.z_at(alpha) - view.settings.car_distance_m, 0.001, "câmera atrás do rival")
 	var car: PlayerCarView = view.get_node("CarLayer/RivalCar")
 	assert_eq(car.sheet.resource_path, "res://resources/cars/%s.tres" % rival.spec.id, "com o carro dele")
 	assert_ne(rival.spec.id, race.simulator().get_car_state(RaceSimulator.PLAYER_INDEX).spec.id, "outro carro")
@@ -98,7 +100,8 @@ func test_acelerar_anda_e_a_camera_segue_o_carro() -> void:
 	var view: RoadView = race.get_node("TopView/SubViewport/RoadView")
 	assert_gt(car.speed_kmh, 0.0, "acelerou")
 	assert_gt(car.x, x0, "virou à direita")
-	assert_almost_eq(view.camera.z_m, car.track_z_m - view.settings.car_distance_m, 0.001, "câmera atrás do carro")
+	var alpha: float = race.simulator().render_alpha()
+	assert_almost_eq(view.camera.z_m, car.z_at(alpha) - view.settings.car_distance_m, 0.001, "câmera atrás do carro")
 	# o carro desliza na tela para o lado em que anda, e fica sobre a pista no lugar certo
 	var player: Node2D = view.get_node("CarLayer/PlayerCar")
 	var na_pista := (car.x - view.camera.x) * view.px_per_half_width(view.settings.car_distance_m)
