@@ -28,6 +28,7 @@ try {
     }
     & $GodotBin --headless --path . --import | Out-Null
     Invoke-Godot res://tools/art/make_desert_theme.gd
+    Invoke-Godot res://tools/art/make_rio_theme.gd
     Invoke-Godot res://tools/art/make_weathers.gd
     Invoke-Godot res://tools/art/make_car_sheet.gd
     Invoke-Godot res://tools/art/check_palette.gd

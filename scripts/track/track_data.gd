@@ -13,6 +13,10 @@ const SEGMENT_LENGTH_M := 5.0
 ## Primeiro e último segmento do pit lane (inclusive), ou -1 se não há pit.
 @export var pit_entry_segment: int = -1
 @export var pit_exit_segment: int = -1
+## Consumo de combustível por metro nesta pista, relativo ao da ficha do carro (1 = Las
+## Vegas). Calibra o tanque para o número de voltas que ele aguenta (pit obrigatório nas
+## pistas longas, como no original).
+@export var fuel_burn_scale: float = 1.0
 
 
 func length_m() -> float:

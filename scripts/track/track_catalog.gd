@@ -5,6 +5,7 @@ extends RefCounted
 
 const PATHS: Array[String] = [
 	"res://resources/tracks/las_vegas.tres",
+	"res://resources/tracks/rio.tres",
 ]
 
 

@@ -483,12 +483,14 @@ func _nitro(index: int, car: CarState, input: CarInput) -> void:
 		car.nitro_active = _nitro_left_s[index] > 0.0
 
 
-## Gasta combustível acelerando (proporcional à velocidade); ao zerar, avisa uma vez e
+## Gasta combustível acelerando (proporcional à velocidade, vezes o consumo da pista,
+## `TrackData.fuel_burn_scale`); ao zerar, avisa uma vez e
 ## apaga o nitro: o motor morreu.
 func _burn_fuel(index: int, car: CarState, input: CarInput) -> void:
 	if not _has_fuel(car) or not input.accelerate or input.brake:
 		return
-	car.fuel = maxf(0.0, car.fuel - _tuning.fuel_per_s(car.spec, car.speed_kmh) * _tick_s)
+	var scale := _track.fuel_burn_scale if _track != null else 1.0
+	car.fuel = maxf(0.0, car.fuel - _tuning.fuel_per_s(car.spec, car.speed_kmh) * scale * _tick_s)
 	if not _has_fuel(car):
 		car.nitro_active = false
 		_nitro_left_s[index] = 0.0

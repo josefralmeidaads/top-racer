@@ -17,9 +17,10 @@ func add_straight(count: int) -> TrackBuilder:
 
 
 ## Curva com `enter` segmentos de entrada, `hold` no máximo e `leave` de saída.
-## A entrada já curva no 1º segmento e a saída termina em reta (curva 0).
-func add_curve(enter: int, hold: int, leave: int, curve: float) -> TrackBuilder:
-	return _add_road(enter, hold, leave, curve, 0.0)
+## A entrada já curva no 1º segmento e a saída termina em reta (curva 0). Com `height_m`,
+## sobe (ou desce, se negativo) ao longo da curva, com ease-in-out (curva contornando um morro).
+func add_curve(enter: int, hold: int, leave: int, curve: float, height_m: float = 0.0) -> TrackBuilder:
+	return _add_road(enter, hold, leave, curve, height_m)
 
 
 ## Trecho reto que sobe (ou desce, se negativo) `height_m` com ease-in-out.
