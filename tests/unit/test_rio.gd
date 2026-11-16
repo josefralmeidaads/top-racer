@@ -249,7 +249,7 @@ func test_consumo_da_pista_multiplica_o_gasto() -> void:
 
 
 ## Pistas/06: só os objetos do Rio (nada de cacto, pedra ou outdoor de cassino) e os sólidos certos.
-const KINDS_DO_RIO: Array[StringName] = [&"palm_tall", &"palm_short", &"tall_grass", &"shrub", &"kiosk",
+const KINDS_DO_RIO: Array[StringName] = [&"palm_tall", &"palm_short", &"tall_grass", &"grass_patch", &"shrub", &"kiosk",
 	&"parasol_red", &"parasol_yellow", &"lifeguard_post", &"newsstand", &"seawall", &"street_sign",
 	&"billboard_coco", &"billboard_radio", &"street_lamp", &"curve_sign_left", &"curve_sign_right", &"pit_sign"]
 const SO_DO_DESERTO: Array[StringName] = [&"cactus", &"cactus_small", &"cactus_barrel", &"rock", &"butte",
@@ -272,7 +272,7 @@ func test_solidos_e_nao_solidos() -> void:
 		&"seawall", &"street_sign", &"billboard_coco", &"billboard_radio"]
 	for k in solidos:
 		assert_gt(tuning.solid_objects.get(k, -1.0), 0.0, "%s é obstáculo" % k)
-	for k: StringName in [&"tall_grass", &"shrub", &"parasol_red", &"parasol_yellow"]:
+	for k: StringName in [&"tall_grass", &"grass_patch", &"shrub", &"parasol_red", &"parasol_yellow"]:
 		assert_false(tuning.solid_objects.has(k), "%s o carro atravessa" % k)
 
 

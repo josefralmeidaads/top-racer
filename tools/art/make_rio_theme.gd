@@ -17,9 +17,10 @@ const SPRITES := "res://assets/sprites/"
 ## Objetos do Rio (pistas/06): tipo -> [pasta em roadside/, altura no mundo em metros]. Os
 ## compartilhados (poste de luz, placas) vêm do tema do deserto; os do deserto saem.
 const OBJECTS: Dictionary[StringName, Array] = {
-	&"palm_tall": ["palm_tall", 12.0],
-	&"palm_short": ["palm_short", 6.5],
-	&"tall_grass": ["tall_grass", 0.9],
+	&"palm_tall": ["palm_tall", 12.5],
+	&"palm_short": ["palm_short", 7.0],
+	&"tall_grass": ["tall_grass", 1.0],
+	&"grass_patch": ["grass_patch", 0.32],
 	&"shrub": ["shrub", 1.6],
 	&"kiosk": ["kiosk", 4.4],
 	&"parasol_red": ["parasol_red", 2.5],

@@ -11,11 +11,12 @@ Permissão **total**, sem perguntar (reconfirmada em 2026-11-15): git (commit, p
 **Começo rápido (sem bugs de git, poupando tokens):**
 0. Branch: trabalhar **só na `main`**. A `experiment/high-fidelity-pixel-art` fica intacta (não alterar nem fazer merge). A pasta local pode estar nela: `git checkout main` antes de atualizar (sem apagar não versionados).
 1. Nuvem: `add_repo` (owner `josefralmeidaads`, repo `top-racer`, acesso **push**) → `git clone --depth 1 https://github.com/josefralmeidaads/top-racer /home/claude/top-racer` (timeout longo) → `register_repo_root`. **Não** ler o repo inteiro: só este arquivo, `CLAUDE.md` e o ticket da vez.
-2. Godot: `curl -sSL -o g.zip https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip && unzip g.zip && ln -sf $PWD/Godot_v4.7.2-stable_linux.x86_64 /usr/local/bin/godot`; depois `godot --headless --path . --import` e `godot --headless --path . -s addons/gut/gut_cmdln.gd -gexit` (344 testes).
+2. Godot: `curl -sSL -o g.zip https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip && unzip g.zip && ln -sf $PWD/Godot_v4.7.2-stable_linux.x86_64 /usr/local/bin/godot`; depois `godot --headless --path . --import` e `godot --headless --path . -s addons/gut/gut_cmdln.gd -gexit` (346 testes).
 3. Pasta do usuário (antes de qualquer git lá): `device_request_delete_permission` **uma vez** em `C:\Users\Jose\Documents\TOP_RACER` (sem isso o git deixa `.lock` e quebra). Conferir com `device_bash`: `cd $HOME/mnt/TOP_RACER && git status --short && ls .git/*.lock` (nada = ok).
 4. Ao fim de cada ticket: commit (`user.name "José Almeida"`, `josefralmeidaads@users.noreply.github.com`) → `git -c push.negotiate=true push origin HEAD:main` → `git bundle create /mnt/user-data/outputs/x.bundle <commit_antigo>..main` → `device_commit_files` para a raiz da pasta → `device_bash`: `git fetch ./x.bundle main:refs/remotes/origin/main && git merge --ff-only origin/main && rm x.bundle`. (A pasta local não tem credenciais do GitHub: `git pull` lá só no PowerShell do usuário; pelo Claude, use o bundle.) Depois de todo merge, conferir e limpar `.lock` sobrando (o git às vezes deixa `.git/gc.log.lock` ao rodar a limpeza automática): `rm -f $HOME/mnt/TOP_RACER/.git/*.lock && git status -sb` (com a permissão de apagar).
 5. Se a pasta tiver mudanças locais do usuário, **não** sobrescrever: avisar e só fazer `--ff-only`.
-6. **Todo HANDOFF** (pedido do usuário, 2026-11-16): atualizar este arquivo, commit + push, pasta local pelo bundle **e imprimir na resposta o "Prompt de retomada" abaixo** num bloco de copiar e colar.
+6. **Padrão fixo** (pedido do usuário, reforçado em 2026-11-16): ao terminar **cada pedido, ticket ou etapa**, sempre commit + push, HANDOFF atualizado (com todas as permissões: máquina e git, inclusive `git pull` e instalações) e o prompt de retomada impresso na resposta num bloco de copiar e colar, para seguir de outra conta.
+7. **Todo HANDOFF** (pedido do usuário, 2026-11-16): atualizar este arquivo, commit + push, pasta local pelo bundle **e imprimir na resposta o "Prompt de retomada" abaixo** num bloco de copiar e colar.
 
 ## Onde paramos (tudo `done`, commitado e enviado)
 
@@ -43,7 +44,7 @@ Permissão **total**, sem perguntar (reconfirmada em 2026-11-15): git (commit, p
 - **Rio: fundo** (pistas/05, aguardando OK): camadas em **panorama** (`Panorama`, `BackdropLayer.panorama`/`landmarks`: dão uma volta por volta da pista, marcos sempre no mesmo trecho); painter `tools/art/rio_background.gd` (`rio_clouds`, `rio_far` 512×32 com Corcovado/Cristo e Pão de Açúcar/Urca/bondinho, `rio_near` 768×24 com morros, prédios da orla e mar); colunas dos marcos tiradas do traçado (`anchors()`; mudou o traçado → regerar). Revisor PASS (84).
 - **Rio: chão e objetos** (pistas/06): orla com calçadão de ondas (`Promenade`, `SegmentData.seafront`) e areia; objetos em `tools/art/rio_props.gd` (coqueiros, capim, arbusto, quiosque, guarda-sóis, posto, banca, mureta, placa azul, outdoors novos); tema do Rio só com eles. Revisor: PASS depois de 8 correções.
 - **Chuva** (pistas/03): respingos em coroa de 6 quadros sem ampliar (`splash_near_sheet.png`/`splash_far_sheet.png`), `WeatherPreset.rain_density` (tempestade 1,7), spray do pelotão (`FarCarEffects.spray`, `RoadView.spray_frame`), também no carro do jogador e no rival (`PlayerCarView` nó `WaterSpray`; partículas `Spray` só no gelo).
-- **Testes:** 344 GUT passando; `smell_check` 0; arte: determinismo, paleta (106 cores), emenda ok.
+- **Testes:** 346 GUT passando; `smell_check` 0; arte: determinismo, paleta (106 cores), emenda ok.
 - **Último vídeo aprovado para revisão:** `revisao_sincronizada.mp4` (grade 7 cenários × 4 carros, mesmo quadro, normal + câmera lenta). Como refazer: seção "Vídeo de revisão" abaixo.
 
 ## Skills novas (instaladas em 2026-11-15, commit `c7e0747`, pedido do usuário)
@@ -98,6 +99,7 @@ Pedido do usuário (2026-11-14): lembrar **todos** os detalhes, variedades e dis
 ## Vídeos para avaliar primeiro (o usuário retoma por aqui)
 
 Na pasta do usuário, `C:\Users\Jose\Documents\TOP_RACER\previas\` (fora do git; cópias só lá):
+0000. `pistas\pistas06b_calcadao_e_polimento_antes_depois.mp4` (calçadão visível até o horizonte, coqueiros/capim/grama/outdoors polidos), `pistas06b_calcadao_antes_depois.png`, `pistas06b_pecas_polidas.png`.
 000. `pistas\pistas06_rio_chao_objetos_antes_depois.mp4` (fundo do Rio com objetos de Las Vegas × chão e objetos do Rio), `pistas06_pecas_do_rio.png`, `pistas06_orla_x4.png`.
 00a. `pistas\pistas05_rio_fundo_antes_depois.mp4` (dia: fundo de Las Vegas × fundo do Rio, mesma volta) e `pistas05_rio_tarde_volta.mp4` (tarde) — Pão de Açúcar à frente na orla (~0'17"–0'25"), Cristo no alto do morro (~0'32"–0'35"). Como refazer: `--quit-after 3900 -- --track=rio --autopilot [--weather=tarde]` + `tools/video_antes_depois.py`.
 00. `pistas\pistas04_rio_uma_volta.mp4` — Rio: tela de local, largada e uma volta no piloto da IA (passa pelo túnel; fundo/objetos ainda de Las Vegas, chão de grama provisório). Como refazer: `--write-movie ... --fixed-fps 60 --quit-after 3900 -- --track=rio --autopilot`.
@@ -213,7 +215,7 @@ fetch e pull; baixar e instalar o que precisar (Godot 4.7.2 Linux, JDK, Ghidra, 
 REA, Ghidra, o emulador e as skills do projeto (pixel-art-studio, game-feel, godot-ui-control,
 godot-shaders); apagar arquivos na minha pasta (peça a permissão de apagar uma vez, antes de
 qualquer git nela, para não sobrar .lock). Siga o "Começo rápido" do HANDOFF: clone o repo,
-instale o Godot, rode os testes GUT headless e confirme que os 344 passam. Depois siga o
+instale o Godot, rode os testes GUT headless e confirme que os 346 passam. Depois siga o
 "Próximo passo": tickets das pistas novas em .scratch/pistas/issues/ (01 base de várias pistas,
 02 tarde, 03 chuva, 04 Rio traçado, 05 Rio fundo e 06 Rio chão e objetos já done — quero avaliar previas\pistas\pistas02_sombra_*.mp4, pistas03_*.mp4 e pistas04 a 06; siga pelo 07–09 do Rio de Janeiro: decisões do refletor do Cristo no ticket 07; capricho máximo no pixel art), um por vez,
 com TDD, arte em alta fidelidade (pixel-art-studio + revisor), vídeo antes/depois para eu aprovar,

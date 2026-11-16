@@ -22,6 +22,8 @@ const BILLBOARD_MOTEL := &"billboard_motel"
 const PALM_TALL := &"palm_tall"
 const PALM_SHORT := &"palm_short"
 const TALL_GRASS := &"tall_grass"
+## Grama rasteira com trevos e florzinhas (quebra o chão liso perto da pista).
+const GRASS_PATCH := &"grass_patch"
 const SHRUB := &"shrub"
 const KIOSK := &"kiosk"
 const PARASOL_RED := &"parasol_red"

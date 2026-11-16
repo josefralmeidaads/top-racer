@@ -58,7 +58,7 @@ const STREET_SIGNS: Array[int] = [84, 128, 176]
 const SEAWALL := Vector2i(182, 219)
 const SEAWALL_OFFSET := -1.35
 ## Vegetação do resto: capim rasteiro (denso), arbustos, coqueiros nos morros.
-const GRASS_KINDS: Array[StringName] = [&"tall_grass", &"tall_grass", &"shrub"]
+const GRASS_KINDS: Array[StringName] = [&"tall_grass", &"grass_patch", &"grass_patch", &"tall_grass", &"shrub"]
 const NEAR_KINDS: Array[StringName] = [&"shrub", &"tall_grass", &"palm_short"]
 const FAR_KINDS: Array[StringName] = [&"palm_tall", &"palm_short", &"shrub"]
 const GRASS_OFFSET := Vector2(1.25, 2.6)

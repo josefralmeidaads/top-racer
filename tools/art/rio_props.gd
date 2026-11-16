@@ -19,135 +19,237 @@ const METAL: Array[int] = [Pal.GREY_LIGHT, Pal.GREY, Pal.GREY_DARK, Pal.ASPHALT_
 
 # --------------------------------------------------------------------------- coqueiros
 
-## Coqueiro: tronco curvo que afina, com anéis, inclinado `lean` px no topo; copa de folhas
-## compridas e caídas (nervura clara, folíolos pendurados mais escuros na ponta e do lado da
-## sombra) e um cacho de cocos. `size` é a tela; o pé fica no meio de baixo.
+## Coqueiro: tronco curvo que afina, com pé inchado e raízes, cicatrizes das folhas em anéis
+## curvos (sorriso: o meio do anel desce, as pontas sobem — o tronco é redondo), textura de
+## casca em losangos do lado da luz e uma fenda vertical; copa com folhas de verdade
+## (nervura arqueada e folíolos dos dois lados, em V, que encurtam até a ponta; os de cima ao
+## sol, os de baixo na sombra), duas folhas secas penduradas, as bainhas marrons no
+## miolo e um cacho de cocos verdes e maduros. `size` é a tela; o pé fica no meio de baixo.
 static func palm(size: Vector2i, lean: int, fronds: int, rng_seed: int) -> PixelCanvas:
 	var rng: RandomNumberGenerator = PixelCanvas.seeded_rng(rng_seed)
 	var canvas := PixelCanvas.new(size.x, size.y)
 	var w: int = size.x
 	var h: int = size.y
 	var base_x: float = w / 2.0
-	var crown_y: int = roundi(h * 0.2)
-	var trunk_top: int = crown_y + 2
+	var crown_y: int = roundi(h * 0.22)
+	var trunk_top: int = crown_y + 1
 	var top_x: float = base_x + lean
-	# tronco: da base ao topo, curva suave (mais inclinado em cima)
+	# tronco
 	for y: int in range(h - 1, trunk_top - 1, -1):
 		var t: float = float(h - 1 - y) / float(h - 1 - trunk_top)
 		var cx: float = base_x + lean * pow(t, 1.7)
-		var half: float = lerpf(2.6, 1.4, t)
+		var half: float = lerpf(2.7, 1.5, t)
+		if t < 0.08:
+			half += (0.08 - t) * 22.0 # pé inchado
 		var x0: int = roundi(cx - half)
 		var x1: int = roundi(cx + half) - 1
-		var ring: bool = posmod(y + roundi(t * 3.0), 4) == 0
+		var width: int = x1 - x0
 		for x: int in range(x0, x1 + 1):
-			var k: float = float(x - x0) / maxf(1.0, float(x1 - x0))
+			var k: float = float(x - x0) / maxf(1.0, float(width))
+			# anel em sorriso: desce no meio, sobe nas bordas
+			var bow: int = roundi(sin(PI * k) * 1.0)
+			var ring: bool = posmod(y - bow + roundi(t * 5.0), 4) == 0
 			var c: int = TRUNK[1]
-			if k < 0.25:
-				c = TRUNK[0] if not ring else TRUNK[1] # lado do sol
-			elif k > 0.7:
-				c = TRUNK[3] if ring else TRUNK[2] # lado da sombra
+			if k < 0.22:
+				c = TRUNK[0] if not ring else TRUNK[1]
+			elif k > 0.72:
+				c = TRUNK[3] if ring or k > 0.9 else TRUNK[2]
 			elif ring:
-				c = TRUNK[2] # anel: sulco escuro que dá a volta
+				c = TRUNK[2]
+			elif k < 0.5 and posmod(y * 3 + x, 7) == 0:
+				c = TRUNK[0] # escama da casca ao sol (losango)
+			# pé mais cinzento (casca velha), com a base na sombra
+			if t < 0.12 and c == TRUNK[1]:
+				c = Pal.GREY_LIGHT if k < 0.5 else Pal.GREY
 			canvas.set_px(x, y, c)
-	# raiz alargada no pé (oclusão no chão)
-	for dx: int in range(-3, 3):
+		# fenda vertical do lado da sombra, no meio do tronco
+		if t > 0.25 and t < 0.45 and width >= 3:
+			canvas.set_px(x1 - 1, y, TRUNK[3])
+	# raízes e oclusão no chão
+	for dx: int in range(-4, 4):
 		canvas.set_px(roundi(base_x) + dx, h - 1, TRUNK[3] if dx > 0 else TRUNK[2])
-	# copa: folhas em leque, das de trás (escuras) para as da frente (claras)
+	canvas.set_px(roundi(base_x) - 5, h - 1, TRUNK[2])
+	canvas.set_px(roundi(base_x) + 4, h - 1, TRUNK[3])
+	# copa
 	var crown := Vector2(top_x, crown_y)
 	var angles: Array[float] = []
 	for i: int in fronds:
-		angles.append(lerpf(-PI * 0.97, -PI * 0.03, float(i) / float(fronds - 1)) + rng.randf_range(-0.08, 0.08))
-	# duas folhas caídas para baixo, uma de cada lado (coqueiro de praia)
-	angles.append(PI * 0.82)
-	angles.append(PI * 0.18)
+		angles.append(lerpf(-PI * 0.98, -PI * 0.02, float(i) / float(fronds - 1)) + rng.randf_range(-0.07, 0.07))
+	angles.append(PI * 0.80)
+	angles.append(PI * 0.20)
 	var order: Array[int] = []
 	for i: int in angles.size():
 		order.append(i)
-	# as de trás primeiro: as que apontam para cima ficam atrás
 	order.sort_custom(func(a: int, b: int) -> bool: return sin(angles[a]) < sin(angles[b]))
-	var reach: float = w * 0.46
+	var reach: float = w * 0.47
+	# folhas secas penduradas (atrás das verdes): marrom, coladas no tronco
+	for side: int in [-1, 1]:
+		_dead_frond(canvas, crown + Vector2(side * 1.0, 2.0), side, h * 0.22)
 	for i: int in order:
 		var ang: float = angles[i]
-		var length: float = reach * rng.randf_range(0.82, 1.0) * (0.75 if sin(ang) > 0.0 else 1.0)
-		_frond(canvas, crown, ang, length, cos(ang) > 0.25)
-	# cocos: cacho de 3 a 4 sob a copa, cada um 2×2 com brilho em cima à esquerda
-	var nuts: Array[Vector2i] = [Vector2i(-3, 1), Vector2i(1, 1), Vector2i(-1, 3)]
+		var length: float = reach * rng.randf_range(0.84, 1.0) * (0.72 if sin(ang) > 0.0 else 1.0)
+		_frond(canvas, crown, ang, length, cos(ang) > 0.3)
+	# bainhas das folhas no miolo (marrom com luz)
+	for dx: int in range(-2, 3):
+		canvas.set_px(roundi(crown.x) + dx, crown_y, Pal.BROWN_LIGHT if dx < 0 else Pal.BROWN)
+	canvas.set_px(roundi(crown.x), crown_y - 1, Pal.OLIVE_LIGHT)
+	# cacho de cocos: verdes (luz OLIVE_LIGHT, corpo OLIVE, sombra BROWN_DARK) e um maduro
+	# (cacho contra o tronco, abaixo da copa: verde-escuro com luz oliva, um maduro marrom)
+	var nuts: Array[Vector2i] = [Vector2i(-3, 2), Vector2i(0, 2), Vector2i(-2, 4), Vector2i(1, 4), Vector2i(-1, 6)]
 	for k: int in nuts.size():
 		var p: Vector2i = Vector2i(roundi(crown.x), crown_y) + nuts[k]
-		canvas.set_px(p.x, p.y, Pal.OLIVE_LIGHT)
-		canvas.set_px(p.x + 1, p.y, Pal.OLIVE)
-		canvas.set_px(p.x, p.y + 1, Pal.OLIVE)
-		canvas.set_px(p.x + 1, p.y + 1, Pal.OLIVE)
+		var ripe: bool = k == 3
+		canvas.set_px(p.x, p.y, Pal.BROWN_LIGHT if ripe else Pal.OLIVE)
+		canvas.set_px(p.x + 1, p.y, Pal.BROWN if ripe else Pal.GREEN_DARK)
+		canvas.set_px(p.x, p.y + 1, Pal.BROWN if ripe else Pal.GREEN_DARK)
+		canvas.set_px(p.x + 1, p.y + 1, Pal.BROWN_DARK)
+	# furos dentro da copa viram folha escura (senão o contorno pinta pontos de INK lá dentro)
+	_fill_holes(canvas, LEAF[3], crown_y + roundi(h * 0.2))
 	canvas.outline(Pal.INK)
 	return canvas
 
 
-## Uma folha de coqueiro: nervura curva que sai da copa em `ang` e cai (gravidade), com
-## folíolos pendurados que encurtam até a ponta. Do lado da sombra (`shade`), tons escuros.
+## Folha de coqueiro: nervura que sobe um pouco e cai em arco; folíolos dos dois lados, em
+## V caído (o de fora mais comprido), mais longos no meio e curtos na ponta. Do lado da sombra
+## (`shade`) e embaixo, tons escuros; em cima e perto do miolo, ao sol, com brilho.
 static func _frond(canvas: PixelCanvas, root: Vector2, ang: float, length: float, shade: bool) -> void:
 	var dir := Vector2.from_angle(ang)
-	var steps: int = maxi(6, roundi(length * 1.4))
+	var steps: int = maxi(8, roundi(length * 1.6))
 	var last := Vector2i(-999, -999)
+	var up: bool = dir.y < -0.2
 	for i: int in range(1, steps + 1):
 		var s: float = float(i) / float(steps)
-		# a folha sobe um pouco e cai na ponta (arco)
-		var p: Vector2 = root + dir * length * s + Vector2(0.0, length * 0.55 * s * s - length * 0.12 * s)
+		var p: Vector2 = root + dir * length * s + Vector2(0.0, length * 0.6 * s * s - length * 0.14 * s)
 		var q := Vector2i(roundi(p.x), roundi(p.y))
 		if q == last:
 			continue
 		last = q
-		var spine: int = LEAF[2] if shade else (LEAF[0] if s < 0.35 and dir.y < -0.3 else LEAF[1])
-		canvas.set_px(q.x, q.y, spine)
-		if s < 0.12:
+		# tangente da nervura e o lado de fora (perpendicular que aponta para baixo)
+		var tangent := (dir + Vector2(0.0, 1.2 * s - 0.14)).normalized()
+		var normal := Vector2(-tangent.y, tangent.x)
+		if normal.y < 0.0:
+			normal = -normal
+		var spine: int = LEAF[3] if shade and s > 0.5 else (LEAF[2] if shade else (LEAF[0] if s < 0.3 and up else LEAF[1]))
+		if s < 0.1:
 			continue
-		# folíolos: pendem do lado de baixo; mais longos no meio da folha
-		var hang: int = roundi(3.0 * sin(PI * clampf(s * 1.1, 0.0, 1.0)))
-		for k: int in range(1, hang + 1):
-			var c: int = LEAF[2] if k == 1 and not shade else LEAF[3]
-			if not canvas.is_opaque(q.x, q.y + k):
-				canvas.set_px(q.x, q.y + k, c)
-		# folíolos de cima (curtos) só no começo da folha, ao sol
-		if s < 0.55 and not shade and not canvas.is_opaque(q.x, q.y - 1):
-			canvas.set_px(q.x, q.y - 1, LEAF[1])
+		canvas.set_px(q.x, q.y, spine)
+		# folíolos a cada 2 passos: a folha fica "penteada", com vãos (não uma massa)
+		if i % 2 == 1:
+			continue
+		var leaflet: float = 3.6 * sin(PI * clampf(s * 1.05, 0.0, 1.0)) + 0.8
+		# folíolo de baixo (fora): pende na direção da normal, puxado para trás da folha
+		var hang := (normal * 0.9 - tangent * 0.45).normalized()
+		for k: int in range(1, roundi(leaflet) + 1):
+			var r := Vector2i(roundi(p.x + hang.x * k), roundi(p.y + hang.y * k))
+			if canvas.is_opaque(r.x, r.y):
+				continue
+			var c: int = LEAF[2] if k <= 1 and not shade else LEAF[3]
+			canvas.set_px(r.x, r.y, c)
+		# folíolo de cima (dentro): mais curto, ao sol
+		var lift := (-normal * 0.8 - tangent * 0.5).normalized()
+		for k: int in range(1, roundi(leaflet * 0.55) + 1):
+			var r := Vector2i(roundi(p.x + lift.x * k), roundi(p.y + lift.y * k))
+			if canvas.is_opaque(r.x, r.y):
+				continue
+			canvas.set_px(r.x, r.y, LEAF[2] if shade else (LEAF[0] if k == 1 and s < 0.5 and up else LEAF[1]))
+		canvas.set_px(q.x, q.y, spine)
+
+
+## Folha seca pendurada rente ao tronco: nervura marrom que cai quase reta, com fiapos.
+static func _dead_frond(canvas: PixelCanvas, root: Vector2, side: int, length: float) -> void:
+	for k: int in roundi(length):
+		var x: int = roundi(root.x + side * (1.5 + k * 0.18))
+		var y: int = roundi(root.y + k)
+		canvas.set_px(x, y, Pal.BROWN_LIGHT if side < 0 else Pal.BROWN)
+		if k > 1 and k % 2 == 0:
+			canvas.set_px(x + side, y, Pal.OLIVE if side < 0 else Pal.BROWN_DARK)
 
 
 static func palm_tall() -> PixelCanvas:
-	return palm(Vector2i(56, 96), 7, 7, 4101)
+	return palm(Vector2i(60, 100), 8, 8, 4101)
 
 
 static func palm_short() -> PixelCanvas:
-	return palm(Vector2i(44, 56), -4, 6, 4102)
+	return palm(Vector2i(48, 60), -5, 7, 4102)
 
 
-# ------------------------------------------------------------------ capim e arbustos
+# ------------------------------------------------------------------ capim e grama
 
-## 22×18 touceira de capim: lâminas finas que saem do pé em leque e se curvam, as de trás
-## escuras e as da frente claras, pontas ao sol, contorno INK como os outros objetos.
+## 24×20 touceira de capim-colonião: lâminas que saem do pé em leque e se curvam, em 3
+## camadas (fundo escuro, meio, frente clara), umas secas (oliva) e pendões de semente
+## (espigas claras e curvadas) em algumas; furos tapados para o contorno não entrar.
 static func tall_grass(rng_seed: int) -> PixelCanvas:
 	var rng: RandomNumberGenerator = PixelCanvas.seeded_rng(rng_seed)
-	var canvas := PixelCanvas.new(22, 18)
-	# base escura e cheia (a touceira tem pé)
-	canvas.hline(5, 16, 17, LEAF[3])
-	canvas.hline(6, 15, 16, LEAF[3])
+	var canvas := PixelCanvas.new(24, 20)
+	canvas.hline(9, 14, 19, LEAF[3])
 	for layer: int in 3:
-		for b: int in 5:
-			var x0: float = 7.0 + rng.randf_range(0.0, 8.0)
-			var tall: int = rng.randi_range(8, 16) - layer * 2
-			var bend: float = rng.randf_range(-5.0, 5.0)
-			var body: int = [LEAF[3], LEAF[2], LEAF[1]][layer]
+		for b: int in 6:
+			var x0: float = 11.0 + rng.randf_range(0.0, 2.0)
+			var tall: int = rng.randi_range(9, 17) - layer * 2
+			var bend: float = rng.randf_range(-8.0, 8.0)
+			var dry: bool = rng.randf() < 0.18
+			var body: int = Pal.OLIVE if dry else [LEAF[3], LEAF[2], LEAF[1]][layer]
+			var tip := Vector2i(-1, -1)
 			for k: int in tall:
 				var t: float = float(k) / float(tall)
-				var x: int = roundi(x0 + bend * t * t)
-				var y: int = 16 - k
+				# as de fora tombam nos últimos 3 px
+				var droop: float = signf(bend) * 1.5 if k >= tall - 3 and absf(bend) > 5.0 else 0.0
+				var x: int = roundi(x0 + bend * t * t + droop)
+				var y: int = 18 - k
 				var c: int = body
-				if k >= tall - 2 and layer > 0:
-					c = LEAF[0] if layer == 2 else LEAF[1] # ponta ao sol
+				if k >= tall - 2 and layer > 0 and not dry:
+					c = LEAF[0] if layer == 2 else LEAF[1]
 				canvas.set_px(x, y, c)
 				if k < 3:
-					canvas.set_px(x + 1, y, LEAF[3] if layer == 0 else body) # lâmina mais grossa no pé
-	# tapa os furos entre as lâminas (senão o contorno vira pontos de INK dentro da touceira)
+					canvas.set_px(x + 1, y, LEAF[3] if layer == 0 else body)
+				tip = Vector2i(x, y)
+			# pendão: espiga de 3 px curvada para o lado da lâmina, clara (BONE/OLIVE_LIGHT)
+			if layer > 0 and b % 3 == 0:
+				var sx: int = 1 if bend >= 0.0 else -1
+				canvas.set_px(tip.x, tip.y - 1, Pal.OLIVE_LIGHT)
+				canvas.set_px(tip.x + sx, tip.y - 1, Pal.BONE) # encostado na ponta
+				canvas.set_px(tip.x + sx, tip.y - 2, Pal.OLIVE_LIGHT)
+	_fill_holes(canvas, LEAF[3])
+	canvas.outline(Pal.INK)
+	return canvas
+
+
+## 26×8 grama rasteira: tapete baixo de folhinhas em dente de serra, trevos claros e
+## florzinhas brancas e amarelas (grupos de 2 px), para quebrar o chão liso perto da pista.
+static func grass_patch(rng_seed: int) -> PixelCanvas:
+	var rng: RandomNumberGenerator = PixelCanvas.seeded_rng(rng_seed)
+	var canvas := PixelCanvas.new(26, 8)
+	for x: int in range(1, 25):
+		var edge: float = sin(PI * float(x) / 25.0)
+		var top: int = 7 - roundi(edge * 3.0) - [0, 1, 2, 1][posmod(x / 2, 4)] * int(edge > 0.4) # serrilha
+		for y: int in range(top, 8):
+			var c: int = LEAF[2]
+			if y == top:
+				c = LEAF[1] if x < 16 else LEAF[2]
+			elif y >= 6:
+				c = LEAF[3]
+			canvas.set_px(x, y, c)
+	# trevos (3 px em L, claros) e flores
+	for k: int in 4:
+		var x: int = rng.randi_range(3, 20)
+		canvas.set_px(x, 5, LEAF[0])
+		canvas.set_px(x + 1, 5, LEAF[1])
+		canvas.set_px(x, 4, LEAF[1])
+	# flores dentro da massa, sem simetria
+	var spots: Array[Vector2i] = [Vector2i(5, 6), Vector2i(13, 5), Vector2i(19, 6)]
+	for k: int in spots.size():
+		var f: Vector2i = spots[k] + Vector2i(rng.randi_range(0, 1), 0)
+		var flower: int = Pal.WHITE if k != 1 else Pal.YELLOW
+		canvas.set_px(f.x, f.y, flower)
+		canvas.set_px(f.x + 1, f.y, Pal.BONE if k != 1 else Pal.YELLOW_DARK)
+	canvas.outline(Pal.INK)
+	return canvas
+
+
+## Tapa os furos (transparentes com 3+ vizinhos opacos), senão o contorno vira pontos de INK.
+static func _fill_holes(canvas: PixelCanvas, colour: int, max_y: int = -1) -> void:
 	var holes: Array[Vector2i] = []
-	for y: int in canvas.height:
+	for y: int in (canvas.height if max_y < 0 else mini(max_y, canvas.height)):
 		for x: int in canvas.width:
 			if canvas.is_opaque(x, y):
 				continue
@@ -158,9 +260,7 @@ static func tall_grass(rng_seed: int) -> PixelCanvas:
 			if n >= 3:
 				holes.append(Vector2i(x, y))
 	for q: Vector2i in holes:
-		canvas.set_px(q.x, q.y, LEAF[3])
-	canvas.outline(Pal.INK)
-	return canvas
+		canvas.set_px(q.x, q.y, colour)
 
 
 ## 28×18 arbusto tropical: tufos de folhas largas (gotas de 3–4 px) em domo, luz em cima à
@@ -439,3 +539,149 @@ static func street_sign() -> PixelCanvas:
 	PixelFont.draw_text(canvas, Vector2i(16 - t2 / 2, 9), "PRAIA", Pal.WHITE, PixelFont.SMALL, 1, 1)
 	canvas.outline(Pal.INK)
 	return canvas
+
+
+# --------------------------------------------------------------------------- outdoors
+
+## 64×48 outdoor do Rio: painel com moldura de metal em bisel (parafusos com escorrido de
+## ferrugem), cartaz ilustrado com emendas do papel, três luminárias pescoço-de-ganso em cima
+## (LAMP: acendem à noite), passarela embaixo e um mastro de perfil I com flanges e base.
+## `art`: &"coco" (coco verde aberto com canudo e gotas geladas) ou &"radio" (pôr do sol no
+## mar com ondas de rádio).
+static func billboard(art: StringName) -> PixelCanvas:
+	var canvas := PixelCanvas.new(64, 48)
+	# mastro em I: alma escura, flanges claras, base com chapa e oclusão
+	canvas.fill_rect(Rect2i(29, 34, 6, 14), METAL[2])
+	canvas.vline(29, 34, 47, METAL[0])
+	canvas.vline(30, 34, 47, METAL[1])
+	canvas.vline(34, 34, 47, METAL[1])
+	canvas.hline(26, 37, 46, METAL[1])
+	canvas.hline(26, 37, 47, METAL[3])
+	canvas.hline(26, 37, 45, METAL[0])
+	# passarela com guarda-corpo
+	canvas.hline(4, 59, 34, METAL[0])
+	canvas.hline(4, 59, 35, METAL[2])
+	for x: int in range(5, 59, 6):
+		canvas.set_px(x, 36, METAL[2])
+	# painel com moldura em bisel
+	var board := Rect2i(1, 4, 62, 30)
+	Props._bevel_board(canvas, board, METAL[1], METAL[0], METAL[2])
+	var panel := board.grow(-2)
+	if art == &"coco":
+		_poster_coco(canvas, panel)
+	else:
+		_poster_radio(canvas, panel)
+	# parafusos da moldura com ferrugem escorrendo
+	for x: int in [3, 60]:
+		canvas.set_px(x, 6, Pal.GREY_LIGHT)
+		canvas.set_px(x, 31, Pal.GREY_LIGHT)
+		canvas.set_px(x, 32, Pal.BROWN)
+		canvas.set_px(x, 33, Pal.BROWN_DARK)
+	# luminárias pescoço-de-ganso: haste que sai de cima e cabeça com lente LAMP
+	for x: int in [12, 31, 50]:
+		canvas.vline(x, 1, 3, METAL[0])
+		canvas.hline(x - 2, x, 0, METAL[1])
+		canvas.hline(x - 4, x - 2, 1, METAL[2])
+		canvas.hline(x - 4, x - 3, 2, Pal.LAMP)
+	canvas.outline(Pal.INK)
+	return canvas
+
+
+## Cartaz do coco gelado: céu claro com uma nuvem, faixa de mar, coco verde aberto (polpa
+## branca à mostra, casca com luz/corpo/sombra), canudo listrado e gotas de água gelada; à
+## direita o nome com sombra e a faixa amarela.
+static func _poster_coco(canvas: PixelCanvas, panel: Rect2i) -> void:
+	for y: int in range(panel.position.y, panel.end.y):
+		var c: int = Pal.SKY_LOW if y < panel.position.y + 9 else (Pal.SKY_HAZE if y < panel.position.y + 18 else Pal.SKY_MID)
+		canvas.hline(panel.position.x, panel.end.x - 1, y, c)
+	var sea_y: int = panel.end.y - 5
+	for x: int in range(panel.position.x, panel.end.x):
+		canvas.set_px(x, sea_y, Pal.SKY_HIGH)
+		if posmod(x * 5, 11) < 2:
+			canvas.set_px(x, sea_y + 1, Pal.WHITE) # espuma irregular
+	# nuvem
+	for x: int in range(4, 12):
+		canvas.set_px(x, panel.position.y + 3, Pal.WHITE)
+		if x > 5 and x < 10:
+			canvas.set_px(x, panel.position.y + 2, Pal.WHITE)
+		canvas.set_px(x, panel.position.y + 4, Pal.CLOUD_SHADE)
+	# coco: disco com rampa de verde (luz em cima à esquerda) e a tampa cortada mostrando a polpa
+	var c := Vector2(15.5, 21.0)
+	for y: int in range(12, 31):
+		for x: int in range(6, 26):
+			var d := (Vector2(x + 0.5, y + 0.5) - c) / Vector2(9.0, 8.5)
+			if d.length() > 1.0:
+				continue
+			var lit: float = -d.x * 0.6 - d.y * 0.8
+			var col: int = LEAF[3]
+			if lit > 0.55:
+				col = LEAF[0]
+			elif lit > 0.1:
+				col = LEAF[1]
+			elif lit > -0.45:
+				col = LEAF[2]
+			canvas.set_px(x, y, col)
+	for x: int in range(10, 21):
+		canvas.set_px(x, 14, Pal.GREEN_DARK)
+		if x > 10 and x < 20:
+			canvas.set_px(x, 13, Pal.BONE)
+	canvas.hline(12, 18, 12, Pal.WHITE)
+	# canudo listrado (vermelho e branco) saindo inclinado
+	for k: int in 9:
+		canvas.set_px(17 + k / 2, 12 - k, Pal.RED if k % 3 != 0 else Pal.WHITE)
+		canvas.set_px(18 + k / 2, 12 - k, Pal.RED_DARK if k % 3 != 0 else Pal.GREY_LIGHT)
+	# gotas geladas na casca (2 px: brilho + corpo)
+	for p: Vector2i in [Vector2i(9, 19), Vector2i(21, 22), Vector2i(12, 26), Vector2i(19, 17)]:
+		canvas.set_px(p.x, p.y, Pal.WHITE)
+		canvas.set_px(p.x, p.y + 1, Pal.SKY_LOW)
+	# nome
+	var tw: int = PixelFont.text_width("COCO", PixelFont.HUD, 1, 1)
+	PixelFont.draw_text(canvas, Vector2i(44 - tw / 2 + 1, 9), "COCO", Pal.WHITE, PixelFont.HUD, 1, 1)
+	PixelFont.draw_text(canvas, Vector2i(44 - tw / 2, 8), "COCO", Pal.GREEN_DARK, PixelFont.HUD, 1, 1)
+	canvas.fill_rect(Rect2i(30, 18, 29, 7), Pal.YELLOW)
+	canvas.hline(30, 58, 18, Pal.SUN)
+	canvas.hline(30, 58, 24, Pal.YELLOW_DARK)
+	var t2: int = PixelFont.text_width("GELADO", PixelFont.SMALL, 1, 1)
+	PixelFont.draw_text(canvas, Vector2i(44 - t2 / 2, 19), "GELADO", Pal.GREEN_DARK, PixelFont.SMALL, 1, 1)
+
+
+## Cartaz da rádio: pôr do sol em faixas (laranja ao amarelo), sol meio afundado no mar com
+## o reflexo em traços, torre de rádio à esquerda com três arcos de onda e o nome à direita.
+static func _poster_radio(canvas: PixelCanvas, panel: Rect2i) -> void:
+	var bands: Array[int] = [Pal.SUNSET_VIOLET, Pal.SUNSET_ROSE, Pal.ORANGE, Pal.SUNSET_GLOW]
+	for y: int in range(panel.position.y, panel.end.y):
+		var k: int = clampi((y - panel.position.y) * bands.size() / (panel.size.y - 6), 0, bands.size() - 1)
+		canvas.hline(panel.position.x, panel.end.x - 1, y, bands[k])
+	var sea_y: int = panel.end.y - 6
+	for y: int in range(sea_y, panel.end.y):
+		canvas.hline(panel.position.x, panel.end.x - 1, y, Pal.SKY_HIGH if y > sea_y else Pal.HAZE_DARK)
+	# sol: meio disco com borda amarela, núcleo claro
+	var sc := Vector2(52.0, sea_y)
+	for y: int in range(sea_y - 8, sea_y):
+		for x: int in range(43, 61):
+			var d: float = Vector2(x + 0.5, y + 0.5).distance_to(sc)
+			if d < 8.5:
+				canvas.set_px(x, y, Pal.SUN if d < 6.0 else Pal.YELLOW)
+	# reflexo do sol na água (traços que encolhem para baixo)
+	for k: int in 4:
+		var half: int = 6 - k
+		canvas.hline(roundi(sc.x) - half, roundi(sc.x) + half - 1 - (k % 2), sea_y + 1 + k, Pal.SUNSET_GLOW if k < 2 else Pal.ORANGE)
+	# torre de rádio (treliça) e ondas
+	for y: int in range(panel.position.y + 6, sea_y):
+		var spread: int = (y - panel.position.y - 6) / 6
+		canvas.set_px(10 - spread, y, Pal.INK)
+		canvas.set_px(10 + spread, y, Pal.INK)
+		if posmod(y, 3) == 0:
+			canvas.hline(10 - spread, 10 + spread, y, Pal.INK)
+	canvas.set_px(10, panel.position.y + 4, Pal.RED)
+	canvas.set_px(10, panel.position.y + 5, Pal.INK)
+	for r: int in [3, 6, 9]:
+		for a: int in range(-50, 51, 6):
+			var ang: float = deg_to_rad(float(a))
+			canvas.set_px(roundi(10.5 + cos(ang) * r), roundi(panel.position.y + 5 + sin(ang) * r), Pal.WHITE)
+	var tw: int = PixelFont.text_width("PRAIA", PixelFont.HUD, 1, 1)
+	PixelFont.draw_text(canvas, Vector2i(42 - tw / 2 + 1, 8), "PRAIA", Pal.RED_DARK, PixelFont.HUD, 1, 1)
+	PixelFont.draw_text(canvas, Vector2i(42 - tw / 2, 7), "PRAIA", Pal.WHITE, PixelFont.HUD, 1, 1)
+	var t2: int = PixelFont.text_width("98 FM", PixelFont.SMALL, 1, 1)
+	PixelFont.draw_text(canvas, Vector2i(38 - t2 / 2 + 1, 16), "98 FM", Pal.RED_DARK, PixelFont.SMALL, 1, 1)
+	PixelFont.draw_text(canvas, Vector2i(38 - t2 / 2, 15), "98 FM", Pal.SUN, PixelFont.SMALL, 1, 1)

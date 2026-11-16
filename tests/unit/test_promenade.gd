@@ -30,9 +30,33 @@ func test_a_onda_desloca_a_faixa_ao_longo_da_pista() -> void:
 		Promenade.tone(d, 0.3 + Promenade.WAVE_M, NEAR_PX_PER_M, NEAR_Z_PER_ROW), "repete a cada onda")
 
 
-func test_longe_vira_tom_medio_sem_serrilhado() -> void:
-	assert_eq(Promenade.tone(1.0, 0.0, 2.0, NEAR_Z_PER_ROW), Promenade.Tone.MID, "faixa com menos de 2 px")
-	assert_eq(Promenade.tone(1.0, 0.0, NEAR_PX_PER_M, Promenade.WAVE_M), Promenade.Tone.MID, "uma linha da tela pula a onda")
+## Pedido do usuário: o calçadão tem de aparecer até onde o asfalto aparece (nada de "ir
+## carregando"). Longe, as faixas engrossam (dobram de largura) em vez de virar cinza liso.
+func test_longe_as_faixas_engrossam_e_continuam_pretas_e_brancas() -> void:
+	for px_per_m: float in [8.0, 3.0, 1.5, 0.8, 0.4]:
+		var tons := {}
+		var d := 0.0
+		while d < Promenade.WIDTH_M:
+			tons[Promenade.tone(d, 0.0, px_per_m, NEAR_Z_PER_ROW)] = true
+			d += 0.05
+		assert_true(tons.has(Promenade.Tone.DARK) and tons.has(Promenade.Tone.LIGHT),
+			"preto e branco com %.1f px/m" % px_per_m)
+		if px_per_m * Promenade.WIDTH_M >= Promenade.MIN_STRIPE_PX * 2.0:
+			var faixa := Promenade.stripe_m(px_per_m) * px_per_m
+			assert_gte(faixa, Promenade.MIN_STRIPE_PX - 0.001, "faixa com pelo menos 2 px a %.1f px/m" % px_per_m)
+
+
+func test_so_vira_tom_medio_quando_o_calcadao_inteiro_nao_cabe() -> void:
+	assert_eq(Promenade.tone(1.0, 0.0, 0.3, NEAR_Z_PER_ROW), Promenade.Tone.MID, "calçadão com 1,5 px")
+	assert_ne(Promenade.tone(1.0, 0.0, 0.4, NEAR_Z_PER_ROW), Promenade.Tone.MID, "calçadão com 2 px")
+
+
+func test_linha_que_pula_a_onda_fica_com_faixas_retas() -> void:
+	# ao longe a onda some (faixas retas), mas o preto e branco continua
+	var a := Promenade.tone(1.0, 0.0, NEAR_PX_PER_M, Promenade.WAVE_M)
+	var b := Promenade.tone(1.0, Promenade.WAVE_M / 4.0, NEAR_PX_PER_M, Promenade.WAVE_M)
+	assert_eq(a, b, "sem onda: o tom só depende da distância lateral")
+	assert_ne(a, Promenade.Tone.MID)
 
 
 func test_orla_do_rio_tem_calcadao_a_esquerda() -> void:
