@@ -76,6 +76,8 @@ static func sprites() -> Dictionary[String, PixelCanvas]:
 	var sized: Dictionary[String, PixelCanvas] = {
 		"particles/raindrop.png": drop, "particles/splash.png": splash, "particles/snowflake.png": flake,
 		"particles/splash_sheet.png": Props.impact_sheet(Pal.GREY_LIGHT, Pal.WHITE),
+		"particles/splash_near_sheet.png": Props.rain_splash_sheet(true, Pal.GREY_LIGHT, Pal.WHITE),
+		"particles/splash_far_sheet.png": Props.rain_splash_sheet(false, Pal.GREY_LIGHT, Pal.WHITE),
 		"particles/snow_impact_sheet.png": Props.impact_sheet(Pal.SNOW_SHADE, Pal.WHITE),
 		"particles/snow_drift.png": streak,
 		"particles/puff.png": Car.puff(),

@@ -29,6 +29,8 @@ enum Roller { NONE, TUMBLEWEED, SNOW }
 
 ## Comprimento das sombras dos objetos (1 = sol alto; a tarde, de sol baixo, estica).
 @export var shadow_stretch: float = 1.0
+## Densidade da chuva e dos respingos (1 = chuva; a tempestade é mais densa).
+@export var rain_density: float = 1.0
 @export_group("Efeitos")
 @export var roller: Roller = Roller.NONE
 @export var dust: bool = false

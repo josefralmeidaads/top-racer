@@ -9,6 +9,16 @@ extends Node2D
 ## Folhas de impacto (4 quadros lado a lado) da gota de chuva e do floco de neve.
 @export var rain_impact_sheet: Texture2D
 @export var snow_impact_sheet: Texture2D
+## Respingos de chuva (pistas/03): 6 quadros no tamanho deles — perto (metade de baixo) e
+## longe (perto do horizonte). A neve continua com a folha de 4 quadros.
+@export var rain_near_sheet: Texture2D = preload("res://assets/sprites/particles/splash_near_sheet.png")
+@export var rain_far_sheet: Texture2D = preload("res://assets/sprites/particles/splash_far_sheet.png")
+const SPLASH_FRAMES := 6
+const SNOW_IMPACT_FRAMES := 4
+## O pelotão levanta spray de água acima disto (km/h); forte acima de SPRAY_HEAVY_KMH.
+const SPRAY_MIN_KMH := 30.0
+const SPRAY_HEAVY_KMH := 120.0
+const SPRAY_FPS := 12.0
 ## Luz dos postes: quantas cabem no shader e o tamanho do círculo de luz no chão (metros).
 const MAX_POOLS := 16
 ## Centro da lâmpada no sprite do poste de luz (texels; ver desert_props.street_lamp).
@@ -58,6 +68,9 @@ var _rng := RandomNumberGenerator.new()
 var _horizon_scroll_px: float = 0.0
 var _drift_s: float = 0.0
 var _last_z: float = 0.0
+var _rain_amounts := Vector3i.ZERO
+var _rain_impact_mat := CanvasItemMaterial.new()
+var _snow_impact_mat := CanvasItemMaterial.new()
 ## Carros na pista (o pelotão), a folha de cada um e o desta metade (não é desenhado aqui:
 ## é o carro grande da CarLayer). Cada quadro: (distância à frente da câmera, índice).
 var _cars: Array[CarState] = []
@@ -101,6 +114,14 @@ class Tumbleweed:
 
 ## Liga a pista; `view_size` é a área útil desta metade (ex.: 256×112).
 ## `effects_seed` muda onde a palha seca aparece (cada metade da tela tem a sua).
+## Quadro do spray de água de um carro do pelotão (−1 = nenhum): só com a pista molhada e
+## acima de SPRAY_MIN_KMH; 0–1 fraco, 2–3 forte (acima de SPRAY_HEAVY_KMH); `phase` anima.
+static func spray_frame(wet: bool, speed_kmh: float, phase: int) -> int:
+	if not wet or speed_kmh < SPRAY_MIN_KMH:
+		return -1
+	return (2 if speed_kmh >= SPRAY_HEAVY_KMH else 0) + posmod(phase, 2)
+
+
 func setup(track_data: TrackData, view_size: Vector2i, effects_seed: int = 1) -> void:
 	track = track_data
 	_projection = RoadProjection.new(settings, view_size)
@@ -298,6 +319,13 @@ func _place_car(index: int, s: RoadStrip, ahead_m: float, cam_z: float, count: i
 			var g := PACK_FX.glow(size, wide, phase + i * 2)
 			_add_centered(g, mult, foot + Vector2(pipes[i].x * e, pack_nitro_glow_y * e), s.clip_y, ahead_m)
 	_add_pack(body, mult, x, p.y, s.clip_y, ahead_m)
+	var wet := _weather != null and _weather.condition == TuningData.Condition.WET
+	var spray := spray_frame(wet, car.speed_kmh, int(_time_s * SPRAY_FPS) + index)
+	if spray >= 0:
+		# na frente do carro (o spray espirra para trás, para a câmera), com o chão do quadro
+		# na linha do chão do carro
+		var sp := PACK_FX.spray(size, spray)
+		_add_pack(sp, mult, x, p.y + (sp.get_height() - PACK_FX.spray_ground(size) - 1) * mult, s.clip_y, ahead_m)
 	if lights or car.braking:
 		for lamp in sheet.lamps_of(yaw, pitch):
 			_add_centered(PACK_FX.lamp(size, car.braking), mult, foot + lamp * e, s.clip_y, ahead_m)
@@ -388,6 +416,13 @@ func _setup_effects(view_size: Vector2i, horizon_y: float, effects_seed: int) ->
 	_view_size = view_size
 	_horizon_y = horizon_y
 	_rng.seed = effects_seed
+	_rain_amounts = Vector3i(_rain.amount, _splash.amount, _splash_far.amount)
+	for pair: Array in [[_rain_impact_mat, SPLASH_FRAMES], [_snow_impact_mat, SNOW_IMPACT_FRAMES]]:
+		var mat: CanvasItemMaterial = pair[0]
+		mat.particles_animation = true
+		mat.particles_anim_h_frames = pair[1]
+		mat.particles_anim_v_frames = 1
+		mat.particles_anim_loop = false
 	_dust.color = road_theme.dust_color
 	_dust.position = Vector2(-8.0, (horizon_y + view_size.y) / 2.0)
 	_dust.emission_rect_extents = Vector2(8.0, (view_size.y - horizon_y) / 2.0)
@@ -461,9 +496,27 @@ func set_weather(weather: WeatherPreset) -> void:
 	_rain.emitting = weather.rain
 	_rain.visible = weather.rain
 	var impacts := weather.rain or weather.snow
-	var sheet: Texture2D = rain_impact_sheet if weather.rain else snow_impact_sheet
-	for node in [_splash, _splash_far]:
-		node.texture = sheet
+	if weather.rain:
+		# respingos em coroa no tamanho deles (sem blocos 2×2); a tempestade é mais densa
+		_splash.texture = rain_near_sheet
+		_splash_far.texture = rain_far_sheet
+		_splash.material = _rain_impact_mat
+		_splash_far.material = _rain_impact_mat
+		_splash.scale_amount_min = 1.0
+		_splash.scale_amount_max = 1.0
+		_set_amount(_rain, roundi(_rain_amounts.x * weather.rain_density))
+		_set_amount(_splash, roundi(_rain_amounts.y * weather.rain_density))
+		_set_amount(_splash_far, roundi(_rain_amounts.z * weather.rain_density))
+	else:
+		for node: CPUParticles2D in [_splash, _splash_far]:
+			node.texture = snow_impact_sheet
+			node.material = _snow_impact_mat
+		_splash.scale_amount_min = 2.0
+		_splash.scale_amount_max = 2.0
+		_set_amount(_rain, _rain_amounts.x)
+		_set_amount(_splash, _rain_amounts.y)
+		_set_amount(_splash_far, _rain_amounts.z)
+	for node: CPUParticles2D in [_splash, _splash_far]:
 		node.emitting = impacts
 		node.visible = impacts
 	_snow.emitting = weather.snow
@@ -475,6 +528,12 @@ func set_weather(weather: WeatherPreset) -> void:
 
 
 ## Linha da tela onde fica o chão a `ahead_m` metros à frente da câmera (com os morros).
+## Muda a quantidade de partículas só quando precisa (mudar reinicia o emissor).
+static func _set_amount(node: CPUParticles2D, amount: int) -> void:
+	if node.amount != maxi(1, amount):
+		node.amount = maxi(1, amount)
+
+
 func ground_y_at(ahead_m: float) -> float:
 	return _projection.ground_y_ahead(track, camera, ahead_m)
 

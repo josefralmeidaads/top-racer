@@ -97,7 +97,12 @@ static func far_sheet(id: StringName) -> Dictionary:
 const FX_LAMP := 0
 const FX_FLAME := 2
 const FX_GLOW := 10
-const FX_PER_SCALE := 18
+const FX_SPRAY := 18
+const FX_PER_SCALE := 22
+## Spray: linha do chão dentro do quadro (no tamanho 1) e meia distância entre as rodas.
+const SPRAY_SIZE := Vector2i(96, 18)
+const SPRAY_GROUND := 12
+const SPRAY_WHEEL_X := 25.0
 
 
 ## Efeitos do carro de longe (iguais aos do carro grande, desenhados em cada FAR_SCALES):
@@ -118,6 +123,8 @@ static func far_effects() -> Dictionary:
 			var glow := nitro_glow(wide, scale)
 			for f in 4:
 				cells.append(_cell(glow, f, 4))
+		for f in 4:
+			cells.append(spray(f, scale))
 		var w := 0
 		var h := 0
 		for c in cells:
@@ -198,6 +205,66 @@ static func flame(frame: int, wide: bool = false, scale: float = 1.0) -> PixelCa
 			for x in w:
 				if absf(x + 0.5 - cx) < half and y >= start:
 					c.set_px(x, y, layer.x)
+	return c
+
+
+## Spray de água dos pneus de trás no asfalto molhado (88×16 no tamanho 1, a linha do chão
+## em SPRAY_GROUND): quadros 0–1 fraco, 2–3 forte. Em cada roda, um leque de névoa que
+## sobe pelos lados e espirra para trás (para a câmera): miolo cinza-claro, borda de gotas
+## brancas e espaçadas (sem pontilhado regular), giro de matiz frio na sombra de baixo.
+## De longe (tamanho pequeno) vira um tufo de 2–3 px por roda.
+static func spray(frame: int, scale: float = 1.0) -> PixelCanvas:
+	var w := maxi(2, roundi(SPRAY_SIZE.x * scale))
+	var h := maxi(2, roundi(SPRAY_SIZE.y * scale))
+	var c := PixelCanvas.new(w, h)
+	var heavy := frame >= 2
+	var g := roundi(SPRAY_GROUND * scale)
+	var rng := PixelCanvas.seeded_rng(7301 + frame * 31)
+	for side: int in [-1, 1]:
+		var cx := w / 2.0 + side * SPRAY_WHEEL_X * scale
+		if scale < 0.3:
+			# de longe: um tufo de 2 px ao lado da roda (nunca na borda do quadro)
+			var px := clampi(floori(cx + side * scale * 4.0), 1, w - 2)
+			var py := clampi(g - 1, 0, h - 1)
+			c.set_px(px, py, Pal.CLOUD)
+			if heavy:
+				c.set_px(px, maxi(0, py - 1), Pal.WHITE)
+			continue
+		var rx := (10.0 + (4.0 if heavy else 0.0) + (frame % 2)) * scale
+		var up := (6.0 + (4.0 if heavy else 0.0)) * scale
+		var down := (3.0 + (2.0 if heavy else 0.0)) * scale
+		var ox := cx + side * 2.0 * scale
+		for y in h:
+			for x in w:
+				# por dentro (embaixo do carro) a névoa acaba logo depois do pneu
+				if side * (x + 0.5 - cx) < -8.0 * scale:
+					continue
+				var dx := (x + 0.5 - ox) / rx
+				var dy := y + 0.5 - g
+				var ry := up if dy < 0.0 else down
+				# a névoa afunila para cima
+				var taper := 1.0 + maxf(0.0, -dy / ry) * 0.6
+				var d := Vector2(dx * taper, dy / ry).length()
+				# fronteira clara/fria serrilhada (alterna entre 3 linhas)
+				var below := dy > float(posmod(x, 3) - 1)
+				if d < 0.62:
+					c.set_px(x, y, Pal.CLOUD_SHADE if below else Pal.CLOUD)
+				elif d < 0.95 and posmod(x + y, 2) == 0:
+					# borda em xadrez que rareia para fora e para cima
+					c.set_px(x, y, Pal.CLOUD_SHADE if below else Pal.CLOUD)
+		# gotas em leque, saindo do pneu para fora e para cima (1×2 na diagonal)
+		var drops := (6 if heavy else 3) if scale >= 0.5 else (2 if heavy else 1)
+		for k in drops:
+			var ang := deg_to_rad(rng.randf_range(20.0, 70.0))
+			var dist := rng.randf_range(1.0, 1.35)
+			var px := floori(ox + side * cos(ang) * rx * dist)
+			var py := floori(g - sin(ang) * up * dist)
+			if px < 1 or px > w - 2 or py < 0 or py >= h - 1:
+				continue
+			c.set_px(px, py, Pal.WHITE)
+			var tail := Vector2i(px - side, py + 1)
+			if tail.x >= 1 and tail.x <= w - 2 and c.get_px(tail.x, tail.y) == PixelCanvas.TRANSPARENT:
+				c.set_px(tail.x, tail.y, Pal.CLOUD)
 	return c
 
 

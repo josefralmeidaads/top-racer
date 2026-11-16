@@ -595,6 +595,54 @@ static func snow_roller(frame: int) -> PixelCanvas:
 
 ## Folha de impacto em 4 quadros de 7×4 (lado a lado): gota batendo e coroa abrindo.
 ## `body`/`rim` = cores da água ou da neve.
+## Respingo de gota de chuva em 6 quadros lado a lado (pistas/03), no tamanho dele (sem
+## escala): gota caindo → batida → coroa subindo dos dois lados → coroa aberta com gotas
+## no alto → anel no chão (borda de trás na luz) → anel se desfazendo. `near` = 11×8 (metade
+## de baixo da tela), senão 7×5 (perto do horizonte). Gotas sempre em pares (sem pixel solto
+## no miolo); luz em cima (borda `rim`), corpo `body`.
+static func rain_splash_sheet(near: bool, body: int, rim: int) -> PixelCanvas:
+	var fw := 11 if near else 7
+	var fh := 8 if near else 5
+	var c := PixelCanvas.new(fw * 6, fh)
+	var g := fh - 1
+	var m := fw / 2
+	var frames: Array = []
+	if near:
+		frames = [
+			# gota caindo, cabeça embaixo, chão ainda vazio
+			[[m, g - 4, body], [m, g - 3, body], [m, g - 2, rim]],
+			# batida: o chão acende e duas gotinhas saltam
+			[[m - 1, g, body], [m, g, rim], [m + 1, g, body], [m - 1, g - 1, rim], [m + 1, g - 1, rim]],
+			# coroa subindo: paredes dos dois lados, miolo do chão vazio (coroa, não copo)
+			[[m - 2, g, body], [m + 2, g, body], [m - 3, g - 1, body], [m + 3, g - 1, body],
+				[m - 2, g - 1, rim], [m + 2, g - 1, rim], [m - 3, g - 2, rim], [m + 3, g - 2, rim]],
+			# coroa aberta: pontas altas presas à base e o jato de rebote no meio
+			[[m - 3, g, body], [m + 3, g, body], [m - 3, g - 1, body], [m + 3, g - 1, body],
+				[m - 4, g - 2, body], [m + 4, g - 2, body], [m - 4, g - 3, body], [m + 4, g - 3, body],
+				[m - 4, g - 4, rim], [m + 4, g - 4, rim], [m, g - 4, rim], [m, g - 3, body]],
+			# anel: arco de longe no corpo, arco de perto aceso no chão, laterais
+			[[m - 2, g - 1, body], [m - 1, g - 1, body], [m, g - 1, body], [m + 1, g - 1, body], [m + 2, g - 1, body],
+				[m - 4, g, body], [m - 3, g, body], [m - 2, g, rim], [m - 1, g, rim], [m, g, rim],
+				[m + 1, g, rim], [m + 2, g, rim], [m + 3, g, body], [m + 4, g, body]],
+			# anel se desfazendo
+			[[m - 5, g, body], [m - 4, g, body], [m + 4, g, body], [m + 5, g, body]],
+		]
+	else:
+		frames = [
+			[[m, g - 2, body], [m, g - 1, rim]],
+			[[m - 1, g, body], [m, g, rim], [m + 1, g, body]],
+			[[m - 1, g, body], [m + 1, g, body], [m - 2, g - 1, rim], [m + 2, g - 1, rim]],
+			[[m - 2, g, body], [m + 2, g, body], [m - 2, g - 1, body], [m + 2, g - 1, body], [m - 2, g - 2, rim], [m + 2, g - 2, rim]],
+			[[m - 1, g - 1, body], [m, g - 1, body], [m + 1, g - 1, body], [m - 3, g, body], [m - 2, g, body],
+				[m - 1, g, rim], [m, g, rim], [m + 1, g, rim], [m + 2, g, body], [m + 3, g, body]],
+			[[m - 2, g, body], [m + 2, g, body]],
+		]
+	for f in frames.size():
+		for p: Array in frames[f]:
+			c.set_px(f * fw + p[0], p[1], p[2])
+	return c
+
+
 static func impact_sheet(body: int, rim: int) -> PixelCanvas:
 	var canvas := PixelCanvas.new(28, 4)
 	# quadro 0: gota no chão

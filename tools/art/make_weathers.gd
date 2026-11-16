@@ -42,7 +42,7 @@ func _init() -> void:
 	_save("escuro", "Pista escura", night, lit, night, lamp, {headlights = true, lamp_pools = true})
 	_save("chuva", "Chuva", rain, rain, rain, rain, {rain = true, wet_glints = true, wind_gusts = true, condition = COND_WET})
 	_save("tempestade", "Tempestade", storm, storm_lit, flash, storm_lamp,
-			{headlights = true, lamp_pools = true, rain = true, lightning = true, wet_glints = true, wind_gusts = true, condition = COND_WET})
+			{headlights = true, lamp_pools = true, rain = true, lightning = true, wet_glints = true, wind_gusts = true, condition = COND_WET, rain_density = 1.7})
 	_save("gelo", "Gelo", ice, ice, ice, ice, {snow = true, roller = snowball, snow_drift = true, condition = COND_ICE})
 	_save("gelo_noite", "Gelo à noite", ice_night, ice_night_lit, ice_night, ice_night_lit,
 			{headlights = true, lamp_pools = true, snow = true, roller = snowball, snow_drift = true, condition = COND_ICE})
