@@ -44,3 +44,8 @@ Noite/escuro do Rio: janelas acesas nos prédios, Cristo iluminado, luzes nos mo
 - Conferido nas duas pistas em todos os climas com luz: Rio (noite, escuro, tempestade) e Las Vegas (noite, escuro, tempestade, gelo à noite). Rio não tem gelo/neve; túnel do Rio terá luzes no teto (ticket 08).
 - Testes: 3 novos em `test_lamp_side.gd` (perspectiva, halo só de perto, raio ≤ meia pista). Total 354 GUT; `smell_check` 0.
 - Vídeos: `previas\pistas\pistas07c_rio_noite_luz_antes_depois.mp4`, `pistas07c_rio_escuro_e_tempestade.mp4`, `pistas07c_las_vegas_noite_antes_depois.mp4`, `pistas07c_las_vegas_tempestade_e_gelo_noite.mp4`; imagem `pistas07c_luz_antes_depois.png`.
+
+### 2026-11-16 — etapa 07d (pedido do usuário: halo fora da lente e "subindo")
+- Causa: a lente estava numa posição fixa do tamanho original (24×64) e era aplicada a qualquer tamanho pronto (12×32, 8×20…): nos tamanhos reduzidos o halo caía ao lado/abaixo da lente. Agora `RoadView.lens_center(texture)` acha o centro dos pixels LAMP **na própria textura** (cache por textura) e o halo (e a luz) saem dali, nos dois lados da pista. Halo só com o poste ≥ 28 px na tela. Iluminação (facho e círculo no chão) sem mudança de regra.
+- Testes: 2 novos em `test_lamp_side.gd` (halo na lente em todos os tamanhos e nos dois lados; lente do poste grande). Total 356 GUT.
+- Vídeos: `previas\pistas\pistas07d_rio_noite_halo_antes_depois.mp4`, `pistas07d_rio_tempestade_halo_antes_depois.mp4`, `pistas07d_las_vegas_noite_halo_antes_depois.mp4`, `pistas07d_las_vegas_escuro_halo_antes_depois.mp4`; imagem `pistas07d_halo_na_lente_antes_depois.png` (ampliada).

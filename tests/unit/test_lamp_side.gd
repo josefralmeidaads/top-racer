@@ -142,3 +142,35 @@ func test_cor_do_halo_e_a_da_lampada() -> void:
 	var lamp := TopRacerPalette.color(TopRacerPalette.LAMP)
 	var c: Color = Color(mat.get_shader_parameter("lamp_glow_color"))
 	assert_true(c.is_equal_approx(Color(lamp.r, lamp.g, lamp.b, 1.0)), "halo na cor LAMP")
+
+
+## Pedido do usuário: o halo fica NA lente amarela do poste (como o halo das lanternas dos
+## carros), em todos os tamanhos prontos, dos dois lados da pista. A lente é achada na própria
+## textura (pixels LAMP), não numa posição fixa do tamanho original.
+func test_halo_fica_na_lente_em_todos_os_tamanhos() -> void:
+	var theme := TrackCatalog.def(&"rio").theme
+	var lamp := TopRacerPalette.color(TopRacerPalette.LAMP)
+	for kind: StringName in [&"street_lamp", &"street_lamp_left"]:
+		var sizes: SpriteSizes = theme.object_sizes[kind]
+		for tex in sizes.textures:
+			var size := Vector2i(tex.get_size())
+			var full := Rect2i(Vector2i(40, 10), size)
+			var luz := RoadView.lamp_light(full, size, Vector2(4.5, 4.0), 6.0, 256, kind == &"street_lamp_left",
+				Vector2(NAN, NAN), RoadView.lens_center(tex))
+			var texel := Vector2(luz[0].x, luz[0].y) - Vector2(full.position)
+			var img := tex.get_image()
+			var perto := false
+			for dy in range(-1, 2):
+				for dx in range(-1, 2):
+					var q := Vector2i(floori(texel.x) + dx, floori(texel.y) + dy)
+					if q.x >= 0 and q.y >= 0 and q.x < size.x and q.y < size.y:
+						var c := img.get_pixelv(q)
+						perto = perto or (c.a > 0.5 and c.is_equal_approx(Color(lamp.r, lamp.g, lamp.b, 1.0)))
+			assert_true(perto, "%s %s: halo em %s, na lente" % [kind, size, texel])
+
+
+func test_lente_do_poste_grande() -> void:
+	var tex: Texture2D = TrackCatalog.def(&"las_vegas").theme.object_sizes[&"street_lamp"].textures[0]
+	var c := RoadView.lens_center(tex)
+	assert_almost_eq(c.x, 5.5, 0.6, "lente de x 2 a 8")
+	assert_almost_eq(c.y, 7.0, 0.6, "nas linhas 6 e 7")

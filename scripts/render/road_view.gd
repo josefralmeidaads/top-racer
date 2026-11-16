@@ -30,7 +30,7 @@ const LAMP_GLOW_MIN_PX := 1.5
 const LAMP_GLOW_MAX_PX := 4.0
 ## Só tem halo o poste desenhado com pelo menos esta altura na tela (a luminária já se vê);
 ## ao longe, sem halo: senão viram "luzes no horizonte" subindo com o poste.
-const LAMP_GLOW_MIN_SPRITE_PX := 24
+const LAMP_GLOW_MIN_SPRITE_PX := 28
 @export var lamp_pool_m := Vector2(4.5, 4.0)
 ## Linhas do pé do poste que a pista da frente pode cobrir sem apagar a luz.
 @export var lamp_hidden_px: int = 3
@@ -244,7 +244,8 @@ func _place_object(obj: RoadsideObject, strip: RoadStrip, depth_m: float) -> voi
 			return
 		# círculo de luz no chão em perspectiva: linhas onde o chão está a ±raio de profundidade
 		var rows := Vector2(ground_y_at(depth_m + lamp_pool_m.y), ground_y_at(maxf(depth_m - lamp_pool_m.y, settings.near_m)))
-		var light := lamp_light(full, Vector2i(texture.get_size()), lamp_pool_m, strip.near_scale, _view_size.x, left, rows)
+		var light := lamp_light(full, Vector2i(texture.get_size()), lamp_pool_m, strip.near_scale, _view_size.x, left, rows,
+			lens_center(texture))
 		if not light.is_empty():
 			# de longe para perto: cheio, sai o mais longe (o de perto fica aceso)
 			if _lamp_heads.size() == MAX_POOLS:
@@ -597,13 +598,18 @@ func _on_flash_changed(on: bool) -> void:
 ## embaixo da luminária, na linha do pé do poste. Vazio se o poste não aparece ou se a
 ## luminária está fora da tela. `mirrored`: o poste da esquerda, com a luminária à direita.
 static func lamp_light(full: Rect2i, tex: Vector2i, pool_m: Vector2, px_per_m: float, view_width: int = 256,
-		mirrored: bool = false, pool_rows: Vector2 = Vector2(NAN, NAN)) -> Array[Vector4]:
+		mirrored: bool = false, pool_rows: Vector2 = Vector2(NAN, NAN), lens: Vector2 = Vector2(NAN, NAN)) -> Array[Vector4]:
 	var out: Array[Vector4] = []
 	if not full.has_area():
 		return out
 	var s := float(full.size.x) / tex.x
-	var head_x := tex.x - LAMP_HEAD_TEXEL.x if mirrored else LAMP_HEAD_TEXEL.x
-	var head := Vector2(full.position.x + head_x * s, full.position.y + LAMP_HEAD_TEXEL.y * s)
+	var head: Vector2
+	if not is_nan(lens.x):
+		# centro da lente achado na própria textura (lens_center): o halo fica nela
+		head = Vector2(full.position) + lens * s
+	else:
+		var head_x := tex.x - LAMP_HEAD_TEXEL.x if mirrored else LAMP_HEAD_TEXEL.x
+		head = Vector2(full.position.x + head_x * s, full.position.y + LAMP_HEAD_TEXEL.y * s)
 	if head.x < 0.0 or head.x >= view_width:
 		return out
 	var glow := 0.0
@@ -616,6 +622,29 @@ static func lamp_light(full: Rect2i, tex: Vector2i, pool_m: Vector2, px_per_m: f
 		# pool_rows = (linha de longe, linha de perto) do círculo no chão
 		out.append(Vector4(head.x, (pool_rows.x + pool_rows.y) / 2.0, pool_m.x * px_per_m,
 			maxf(1.0, (pool_rows.y - pool_rows.x) / 2.0)))
+	return out
+
+
+static var _lenses: Dictionary[Texture2D, Vector2] = {}
+
+
+## Centro da lente (pixels LAMP) de um sprite de poste, em texels da própria textura (cada
+## tamanho pronto tem a lente num lugar). Calculado uma vez por textura. (NAN se não tem lente.)
+static func lens_center(texture: Texture2D) -> Vector2:
+	if _lenses.has(texture):
+		return _lenses[texture]
+	var img := texture.get_image()
+	var lamp := TopRacerPalette.color(TopRacerPalette.LAMP)
+	var sum := Vector2.ZERO
+	var n := 0
+	for y in img.get_height():
+		for x in img.get_width():
+			var c := img.get_pixel(x, y)
+			if c.a > 0.5 and absf(c.r - lamp.r) < 0.02 and absf(c.g - lamp.g) < 0.02 and absf(c.b - lamp.b) < 0.02:
+				sum += Vector2(x + 0.5, y + 0.5)
+				n += 1
+	var out := sum / n if n > 0 else Vector2(NAN, NAN)
+	_lenses[texture] = out
 	return out
 
 
