@@ -50,6 +50,11 @@ Pé de cada camada encostado no horizonte; repetem na horizontal a cada 512 px.
 | `desert_clouds.png` | 512×28 | 0,3 + vento 2 px/s | nuvens achatadas, 8 px acima do horizonte |
 | `desert_far.png` | 512×32 | 0,5 | serra azulada pela névoa e cidade com torres (desenho nosso) |
 | `desert_near.png` | 512×22 | 1,0 | mesas de rocha vermelha e dunas |
+| `rio_clouds.png` | 512×28 | 0,3 + vento 2 px/s | cúmulos de tempo bom (Rio; o céu é o `desert_sky.png`) |
+| `rio_far.png` | 512×32 | **panorama** | serras na névoa, Corcovado com o Cristo, Pão de Açúcar com a Urca e o bondinho |
+| `rio_near.png` | 768×24 | **panorama** | morros com mata, prédios da orla e o mar |
+
+**Panorama** (pistas/05, `BackdropLayer.panorama`, `Panorama`): a camada dá uma volta inteira por volta da pista — a coluna `largura × giro acumulado / giro da volta` fica no meio da tela —, então um marco aparece sempre no mesmo trecho. As colunas dos marcos vêm do traçado (`rio_background.gd`, `anchors()`: Pão de Açúcar em x≈100 da tela no meio da reta da orla, Cristo em x≈112 no alto do morro) e ficam no tema (`BackdropLayer.landmarks`) para os testes e a luz à noite (ticket 07). Mudou o traçado do Rio? Rode o gerador de novo.
 
 ## Chão
 

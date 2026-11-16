@@ -66,6 +66,8 @@ var _view_size := Vector2i(256, 112)
 var _horizon_y: float = 30.0
 var _rng := RandomNumberGenerator.new()
 var _horizon_scroll_px: float = 0.0
+## Giro acumulado das curvas, para as camadas em panorama (Panorama.turns).
+var _turns := PackedFloat32Array()
 var _drift_s: float = 0.0
 var _last_z: float = 0.0
 var _rain_amounts := Vector3i.ZERO
@@ -124,6 +126,7 @@ static func spray_frame(wet: bool, speed_kmh: float, phase: int) -> int:
 
 func setup(track_data: TrackData, view_size: Vector2i, effects_seed: int = 1) -> void:
 	track = track_data
+	_turns = Panorama.turns(track)
 	_projection = RoadProjection.new(settings, view_size)
 	var horizon_y := roundf(_projection.horizon_y())
 	_road.setup(track, settings, road_theme, view_size, horizon_y)
@@ -186,7 +189,10 @@ func _scroll_backdrop(delta: float) -> void:
 	_horizon_scroll_px -= curve * _moved_m * settings.sky_scroll_px_per_m
 	for i in _layers.size():
 		var data := road_theme.backdrops[i]
-		_layers[i].scroll_offset.x = roundf(_horizon_scroll_px * data.scroll_factor - _drift_s * data.drift_px_s)
+		if data.panorama:
+			_layers[i].scroll_offset.x = Panorama.scroll_px(_turns, track, camera.z_m, data.texture.get_width())
+		else:
+			_layers[i].scroll_offset.x = roundf(_horizon_scroll_px * data.scroll_factor - _drift_s * data.drift_px_s)
 
 
 ## Objetos de beira e palha seca, de longe para perto (os de perto ficam por cima),

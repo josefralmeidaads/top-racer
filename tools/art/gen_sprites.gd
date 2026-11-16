@@ -12,6 +12,7 @@ const Props := preload("res://tools/art/desert_props.gd")
 const Car := preload("res://tools/art/car_art.gd")
 const Pit := preload("res://tools/art/pit_art.gd")
 const HudArt := preload("res://tools/art/hud_art.gd")
+const RioBackground := preload("res://tools/art/rio_background.gd")
 
 const SPRITES: String = "res://assets/sprites/"
 const PALETTE_DIR: String = "res://assets/palette/"
@@ -19,6 +20,9 @@ const PREVIEW: String = "res://assets/preview/desert_sheet.png"
 const SEED_CLOUDS: int = 3301
 const SEED_FAR: int = 4127
 const SEED_NEAR: int = 5519
+const SEED_RIO_CLOUDS: int = 2461
+const SEED_RIO_FAR: int = 2462
+const SEED_RIO_NEAR: int = 2463
 ## Tamanhos pré-desenhados de cada objeto de beira (fração do tamanho original), como os
 ## tamanhos prontos dos cartuchos: o jogo escolhe um e desenha em 1:1, sem reamostrar.
 const SIZE_FACTORS: Array[float] = [1.0, 0.875, 0.75, 0.625, 0.5, 0.4375, 0.375, 0.3125, 0.25, 0.1875, 0.125]
@@ -43,6 +47,10 @@ static func sprites() -> Dictionary[String, PixelCanvas]:
 	out["background/desert_clouds.png"] = Background.clouds(SEED_CLOUDS)
 	out["background/desert_far.png"] = Background.far(SEED_FAR)
 	out["background/desert_near.png"] = Background.near(SEED_NEAR)
+	# Rio de Janeiro (pistas/05): nuvens, distância e frente em panorama
+	out["background/rio_clouds.png"] = RioBackground.clouds(SEED_RIO_CLOUDS)
+	out["background/rio_far.png"] = RioBackground.far(SEED_RIO_FAR)
+	out["background/rio_near.png"] = RioBackground.near(SEED_RIO_NEAR)
 	out["roadside/cactus.png"] = Props.saguaro(1201)
 	out["roadside/cactus_small.png"] = Props.cactus_small(1202)
 	out["roadside/cactus_barrel.png"] = Props.cactus_barrel()

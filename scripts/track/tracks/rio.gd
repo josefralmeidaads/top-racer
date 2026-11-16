@@ -24,6 +24,8 @@ extends RefCounted
 ## Trechos nomeados (segmentos, inclusive).
 const SEAFRONT := Vector2i(80, 179)
 const TUNNEL := Vector2i(252, 269)
+## Reta no alto do morro, depois do túnel (o Cristo aparece à frente aqui).
+const HILLTOP := Vector2i(270, 289)
 const PIT := Vector2i(6, 42)
 ## Consumo por metro (TrackData.fuel_burn_scale): o carro que mais gasta faz ~4 voltas com
 ## um tanque; nem o mais econômico fecha as 6 sem parar.

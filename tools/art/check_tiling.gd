@@ -6,6 +6,7 @@ extends SceneTree
 
 const Background := preload("res://tools/art/desert_background.gd")
 const Gen := preload("res://tools/art/gen_sprites.gd")
+const Rio := preload("res://tools/art/rio_background.gd")
 
 
 func _init() -> void:
@@ -15,6 +16,9 @@ func _init() -> void:
 		"clouds": [Background.clouds(Gen.SEED_CLOUDS, 0), Background.clouds(Gen.SEED_CLOUDS, w)],
 		"far": [Background.far(Gen.SEED_FAR, 0), Background.far(Gen.SEED_FAR, w)],
 		"near": [Background.near(Gen.SEED_NEAR, 0), Background.near(Gen.SEED_NEAR, w)],
+		"rio_clouds": [Rio.clouds(Gen.SEED_RIO_CLOUDS, 0), Rio.clouds(Gen.SEED_RIO_CLOUDS, Rio.CLOUDS_WIDTH)],
+		"rio_far": [Rio.far(Gen.SEED_RIO_FAR, 0), Rio.far(Gen.SEED_RIO_FAR, Rio.FAR_WIDTH)],
+		"rio_near": [Rio.near(Gen.SEED_RIO_NEAR, 0), Rio.near(Gen.SEED_RIO_NEAR, Rio.NEAR_WIDTH)],
 	}
 	var failed: int = 0
 	for name: String in layers:

@@ -11,3 +11,10 @@ extends Resource
 @export var drift_px_s: float = 0.0
 ## Pixels acima do horizonte onde fica o pé da camada (nuvens flutuam acima das serras).
 @export var lift_px: int = 0
+## Panorama (pistas/05): em vez de deslizar com as curvas, a camada dá uma volta inteira por
+## volta da pista (Panorama): a coluna da textura no meio da tela é a do giro acumulado até a
+## câmera, e os marcos aparecem sempre no mesmo trecho.
+@export var panorama: bool = false
+## Colunas (na textura) dos marcos desenhados nesta camada, por nome (ex.: &"cristo"). Dados
+## do gerador, para os testes e para a luz dos marcos à noite.
+@export var landmarks: Dictionary[StringName, int] = {}

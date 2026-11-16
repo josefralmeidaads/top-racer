@@ -2,9 +2,9 @@
 
 [ext_resource type="Script" path="res://scripts/render/backdrop_layer.gd" id="1_coc3u"]
 [ext_resource type="Texture2D" path="res://assets/sprites/background/desert_sky.png" id="2_1vpv8"]
-[ext_resource type="Texture2D" path="res://assets/sprites/background/desert_clouds.png" id="3_gvlkt"]
-[ext_resource type="Texture2D" path="res://assets/sprites/background/desert_far.png" id="4_7m38v"]
-[ext_resource type="Texture2D" path="res://assets/sprites/background/desert_near.png" id="5_sfebd"]
+[ext_resource type="Texture2D" path="res://assets/sprites/background/rio_clouds.png" id="3_gvlkt"]
+[ext_resource type="Texture2D" path="res://assets/sprites/background/rio_far.png" id="4_7m38v"]
+[ext_resource type="Texture2D" path="res://assets/sprites/background/rio_near.png" id="5_sfebd"]
 [ext_resource type="Script" path="res://scripts/render/sprite_sizes.gd" id="6_5364y"]
 [ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_casino/100.png" id="7_eisw3"]
 [ext_resource type="Texture2D" path="res://assets/sprites/roadside/billboard_casino/088.png" id="8_ispfs"]
@@ -206,26 +206,37 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/effects/snow_roller_3/031.png" id="204_neatg"]
 [ext_resource type="Texture2D" path="res://assets/sprites/effects/snow_roller_3/025.png" id="205_5t34i"]
 
-[sub_resource type="Resource" id="Resource_34swl"]
+[sub_resource type="Resource" id="Resource_06c6g"]
 script = ExtResource("1_coc3u")
 texture = ExtResource("2_1vpv8")
 scroll_factor = 0.15
 
-[sub_resource type="Resource" id="Resource_2vp76"]
+[sub_resource type="Resource" id="Resource_m4ql1"]
 script = ExtResource("1_coc3u")
 texture = ExtResource("3_gvlkt")
 scroll_factor = 0.3
 drift_px_s = 2.0
 lift_px = 8
 
-[sub_resource type="Resource" id="Resource_t7had"]
+[sub_resource type="Resource" id="Resource_8php8"]
 script = ExtResource("1_coc3u")
 texture = ExtResource("4_7m38v")
-scroll_factor = 0.5
+scroll_factor = 0.0
+panorama = true
+landmarks = Dictionary[StringName, int]({
+&"cristo": 134,
+&"pao_de_acucar": 274
+})
 
-[sub_resource type="Resource" id="Resource_x7p4p"]
+[sub_resource type="Resource" id="Resource_5cor3"]
 script = ExtResource("1_coc3u")
 texture = ExtResource("5_sfebd")
+scroll_factor = 0.0
+panorama = true
+landmarks = Dictionary[StringName, int]({
+&"morro": 161,
+&"orla": 389
+})
 
 [sub_resource type="Resource" id="Resource_rnul6"]
 script = ExtResource("6_5364y")
@@ -318,7 +329,7 @@ rumble_dark = Color(0.90588236, 0.12941177, 0.12941177, 1)
 lane_line = Color(0.9372549, 0.9372549, 0.87058824, 1)
 shadow_color = Color(0.0627451, 0.32156864, 0.16078432, 1)
 shadow_soft_color = Color(0.16078432, 0.5176471, 0.22352941, 1)
-backdrops = Array[ExtResource("1_coc3u")]([SubResource("Resource_34swl"), SubResource("Resource_2vp76"), SubResource("Resource_t7had"), SubResource("Resource_x7p4p")])
+backdrops = Array[ExtResource("1_coc3u")]([SubResource("Resource_06c6g"), SubResource("Resource_m4ql1"), SubResource("Resource_8php8"), SubResource("Resource_5cor3")])
 object_sizes = Dictionary[StringName, ExtResource("6_5364y")]({
 &"billboard_casino": SubResource("Resource_rnul6"),
 &"billboard_cola": SubResource("Resource_opaaq"),
