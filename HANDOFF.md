@@ -1,6 +1,6 @@
 # HANDOFF — TOP_RACER (retomar em outra conta/sessão sem perder nada)
 
-Atualizado em 2026-11-15, 20h15 (**sessão encerrada**). Polimento rodada 1 aprovado; rodada 2 feita e enviada, **aguardando as avaliações do usuário** (ele avalia os vídeos no dia seguinte: ver "Vídeos para avaliar primeiro"). Último commit da main nesta sessão: o deste HANDOFF. **Fonte única** para continuar exatamente daqui. Não repete os outros documentos: aponta para eles. Leia só o necessário (poupa tokens).
+Atualizado em 2026-11-16, 9h (sessão em andamento). **HUD redesenhado em alta fidelidade** (commit `77cafae`), **aguardando o OK do usuário** nos vídeos de `previas\polimento\hud\`. Rodada 2 do polimento ainda sem avaliação. Pedido novo do usuário: depois do HUD, `grill-me` → `to-spec` → `to-tickets` das **pistas novas** (`.scratch/pistas/backlog.md`). **Fonte única** para continuar exatamente daqui. Não repete os outros documentos: aponta para eles. Leia só o necessário (poupa tokens).
 
 ## Permissões (dadas pelo usuário, valem em qualquer conta/sessão)
 
@@ -9,7 +9,7 @@ Permissão **total**, sem perguntar (reconfirmada em 2026-11-15): git (commit, p
 **Começo rápido (sem bugs de git, poupando tokens):**
 0. Branch: trabalhar **só na `main`**. A `experiment/high-fidelity-pixel-art` fica intacta (não alterar nem fazer merge). A pasta local pode estar nela: `git checkout main` antes de atualizar (sem apagar não versionados).
 1. Nuvem: `add_repo` (owner `josefralmeidaads`, repo `top-racer`, acesso **push**) → `git clone --depth 1 https://github.com/josefralmeidaads/top-racer /home/claude/top-racer` (timeout longo) → `register_repo_root`. **Não** ler o repo inteiro: só este arquivo, `CLAUDE.md` e o ticket da vez.
-2. Godot: `curl -sSL -o g.zip https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip && unzip g.zip && ln -sf $PWD/Godot_v4.7.2-stable_linux.x86_64 /usr/local/bin/godot`; depois `godot --headless --path . --import` e `godot --headless --path . -s addons/gut/gut_cmdln.gd -gexit` (279 testes).
+2. Godot: `curl -sSL -o g.zip https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip && unzip g.zip && ln -sf $PWD/Godot_v4.7.2-stable_linux.x86_64 /usr/local/bin/godot`; depois `godot --headless --path . --import` e `godot --headless --path . -s addons/gut/gut_cmdln.gd -gexit` (286 testes).
 3. Pasta do usuário (antes de qualquer git lá): `device_request_delete_permission` **uma vez** em `C:\Users\Jose\Documents\TOP_RACER` (sem isso o git deixa `.lock` e quebra). Conferir com `device_bash`: `cd $HOME/mnt/TOP_RACER && git status --short && ls .git/*.lock` (nada = ok).
 4. Ao fim de cada ticket: commit (`user.name "José Almeida"`, `josefralmeidaads@users.noreply.github.com`) → `git -c push.negotiate=true push origin HEAD:main` → `git bundle create /mnt/user-data/outputs/x.bundle <commit_antigo>..main` → `device_commit_files` para a raiz da pasta → `device_bash`: `git fetch ./x.bundle main:refs/remotes/origin/main && git merge --ff-only origin/main && rm x.bundle`. (A pasta local não tem credenciais do GitHub: `git pull` lá só no PowerShell do usuário; pelo Claude, use o bundle.) Depois de todo merge, conferir e limpar `.lock` sobrando (o git às vezes deixa `.git/gc.log.lock` ao rodar a limpeza automática): `rm -f $HOME/mnt/TOP_RACER/.git/*.lock && git status -sb` (com a permissão de apagar).
 5. Se a pasta tiver mudanças locais do usuário, **não** sobrescrever: avisar e só fazer `--ff-only`.
@@ -33,7 +33,8 @@ Permissão **total**, sem perguntar (reconfirmada em 2026-11-15): git (commit, p
 - **Túnel**: `SegmentData.tunnel`, `TrackData.mark_tunnel`; `race.gd` põe `resources/weather/tunel.tres` na metade cuja câmera está no túnel. Prévia: `--tunnel=a:b`. Las Vegas não tem túnel.
 - **Polimento rodada 1** (2026-11-15, skills `pixel-art-studio` + `game-feel`, **aprovado pelo usuário**: "ótimo polimento, tá top"): objetos de beira (`desert_props.gd`: cilindros com luz/corpo/sombra em postes e metal, cacto com gomos e cúpula ao sol + flores, barril com gomos curvos e espinhos, arbusto com tufos, poste de madeira com veios e isoladores de vidro, poste de luz com brilho especular e flange, placas com bisel e sombra dos chevrons — a da direita não espelha mais a luz —, outdoors com moldura de metal, emendas, texto com sombra e passarela com 3 refletores LAMP que acendem à noite, rochas sem pontilhado com ressaltos e rachaduras contínuas); fundo (`desert_background.gd`: cordilheira distante atrás, torres com recuo e laje ao sol, mesas com encosta ao sol/sombra, ressaltos e ravinas); carros (`car_model.gd`: encostos dos bancos vistos pelo vidro de trás, letras na placa; regras de luz intactas); game feel (`CameraShake` puro + `Camera2D` "Shake" em cada SubViewport: batida em objeto 0,6, entre carros 0,35, nitro 0,18 pelo sinal novo `RaceSimulator.nitro_started`; HUD não treme). Vídeos: `previas\polimento\`.
 - **Polimento rodada 2** (2026-11-15, aguardando o OK do usuário): **chão do deserto** avermelhado (`make_desert_theme.gd`: listras `MESA_LIGHT`/`SAND_DARK`, sombra `MESA_DARK`; antes `SAND`/`SAND_DARK` "parecia praia") e objetos novos **não sólidos** `pebbles` (pedrinhas) e `dry_grass` (capim seco) espalhados a cada segmento (`LasVegasTrack.GROUND_KINDS`, `scatter_mix` próprio, semente `s + 5`: os objetos antigos não mudaram de lugar); palha rolando com arcos contínuos e luz; mesa do nitro do pit com chapa dobrada e rebites; garrafa de nitro com brilho especular. Climas conferidos (noite, chuva, gelo, tempestade). Vídeos: `previas\polimento\polimento2_*`.
-- **Testes:** 279 GUT passando; `smell_check` 0; arte: determinismo, paleta (92 cores), emenda ok.
+- **HUD em alta fidelidade** (2026-11-16, aguardando o OK do usuário): conta-giros em arco com degradê verde→vermelho, inércia e corte piscando; mostrador de 7 segmentos; caixa da marcha com seta de troca (manual); TEMPO e VOLTA (tempo da volta, piscando ao fechar); voltas com bandeira; combustível segmentado na borda direita; garrafas de nitro detalhadas; mini-mapa em relevo; fontes em degradê + fontes pequenas. Detalhes no adendo do ticket 10. Composição estudada no emulador (`hudcap.py`: `new_race` → `wait_go` → acelera e salva quadros; só referência, ADR-0002).
+- **Testes:** 286 GUT passando; `smell_check` 0; arte: determinismo, paleta (98 cores), emenda ok.
 - **Último vídeo aprovado para revisão:** `revisao_sincronizada.mp4` (grade 7 cenários × 4 carros, mesmo quadro, normal + câmera lenta). Como refazer: seção "Vídeo de revisão" abaixo.
 
 ## Skills novas (instaladas em 2026-11-15, commit `c7e0747`, pedido do usuário)
@@ -43,12 +44,14 @@ Em `.agents/skills/` e `.claude/skills/` (o Godot ignora pastas ocultas). Elas e
 - **game-feel**: juice (tremida de câmera por trauma, hit-stop, easing), adaptado ao pseudo-3D (`RoadCamera`; regra só no simulador, ADR-0004).
 - **godot-ui-control**, **godot-shaders**: HUD/Theme e shaders do Godot 4.7.
 
-## Próximo passo (combinado com o usuário em 2026-11-15)
+## Próximo passo (combinado com o usuário em 2026-11-16)
 
-1. **Polimento, rodada 3** (rodadas 1 e 2 em "Onde paramos"; a 2 espera o OK do usuário — se ele preferir o chão mais marrom, a alternativa testada foi `SAND_DARK`/`SAND_SHADOW`). Ideias que sobraram: capim seco (`dry_grass`) ainda simples; cacto alto com braços mais orgânicos; pit: carro visto de cima (`render_top`), tanque do box e equipe; efeitos (partículas de poeira/fumaça); lataria dos carros com reflexo do horizonte na tampa (se o usuário quiser). Game feel já feito (tremida nas batidas e no nitro). Para cada item: vídeo de revisão **antes/depois** (seção "Vídeo de revisão"), `quality_check` + revisor, `generate.sh --verify` (determinismo, paleta, emenda), 279+ testes, e mandar o vídeo para o usuário aprovar antes de seguir. Cuidar das lições do dia (traço 1× com contorno fino; nada de blocos 2×2; nada de Bayer na lataria) e das regras de luz acordadas. Junto, **game-feel**: tremida da câmera nas batidas, resposta do nitro.
+0. **Aprovação do HUD novo** (vídeos acima). Ajustar o que o usuário pedir, com antes/depois.
+0b. **Pistas novas** (pedido de 2026-11-16): `grill-me` → `to-spec` → `to-tickets` em `.scratch/pistas/` (backlog com os pedidos: adendos de sprites por localidade, climas por pista — **perguntar ao usuário quais climas cada pista terá** —, variação nova "tarde", chuva com impacto das gotas, Rio de Janeiro com Cristo Redentor e Pão de Açúcar no parallax). Depois `implement` com `tdd`, arte em alta fidelidade (`pixel-art-studio`), `code-review`; commit + push + HANDOFF + bundle **a cada ticket ou passo aprovado**.
+1. **Polimento, rodada 3** (rodadas 1 e 2 em "Onde paramos"; a 2 espera o OK do usuário — se ele preferir o chão mais marrom, a alternativa testada foi `SAND_DARK`/`SAND_SHADOW`). Ideias que sobraram: capim seco (`dry_grass`) ainda simples; cacto alto com braços mais orgânicos; pit: carro visto de cima (`render_top`), tanque do box e equipe; efeitos (partículas de poeira/fumaça); lataria dos carros com reflexo do horizonte na tampa (se o usuário quiser). Para cada item: vídeo **antes/depois**, `quality_check` + revisor, `generate.sh --verify`, testes, e mandar o vídeo para o usuário aprovar antes de seguir. Cuidar das lições do dia (traço 1× com contorno fino; nada de blocos 2×2; nada de Bayer na lataria) e das regras de luz acordadas.
 2. Depois: **ticket 11** (resultados, pontos e classificação, ligado em `Race.race_over`).
 3. Som do pit (e do resto) entra no ticket 12 (áudio). O túnel usa a luz do túnel em qualquer clima (sem neve dentro): confirmar com o usuário se o gelo deve continuar dentro do túnel.
-4. Pendências do code-review (não bloqueiam): `_single_pipe` por coordenada (podia ser campo da `CarSheet`); `race.gd` gordo (`_follow_car`); linha 1 sem uso em `_car_maps_texture`; cena de pit sem clima/som; entrada do pit lane sem parede de pneus; HUD: barra de rotação em escada (original é curva).
+4. Pendências do code-review (não bloqueiam): `_single_pipe` por coordenada (podia ser campo da `CarSheet`); `race.gd` gordo (`_follow_car`); linha 1 sem uso em `_car_maps_texture`; cena de pit sem clima/som; entrada do pit lane sem parede de pneus; (HUD: a barra em escada virou arco em 2026-11-16.)
 5. A volta de Las Vegas tem ~23 s no piloto automático (original ~45 s): 3 voltas gastam só 30% do tanque. Rever com o usuário quando o traçado ganhar a distância do original.
 
 ## Catálogo do que existe (preservar e só acrescentar detalhes)
@@ -85,12 +88,13 @@ Pedido do usuário (2026-11-14): lembrar **todos** os detalhes, variedades e dis
 
 ## Vídeos para avaliar primeiro (o usuário retoma por aqui)
 
-Na pasta do usuário, `C:\Users\Jose\Documents\TOP_RACER\previas\polimento\` (fora do git; cópias só lá):
-1. `polimento2_chao_antes_depois.mp4` — rodada 2: chão avermelhado com pedrinhas e capim seco × chão claro antigo (dia, lado a lado).
-2. `polimento2_pecas_antes_depois.png` — rodada 2: palha rolando, mesa e garrafa de nitro do pit, pedrinhas e capim, ampliados.
-3. `polimento2_pit.mp4` — rodada 2: o pit com a mesa nova.
-4. (já aprovados, para comparar) `polimento_sprites_antes_depois.png`, `polimento_antes_depois.mp4`, `polimento_batidas_tremida.mp4` — rodada 1.
-Com as avaliações: ajustar o que ele pedir (rodada 3 em "Próximo passo") e mandar o antes/depois de cada ajuste.
+Na pasta do usuário, `C:\Users\Jose\Documents\TOP_RACER\previas\` (fora do git; cópias só lá):
+1. `polimento\hud\hud_antes_depois_dia.mp4` — HUD antigo (em cima) × novo (embaixo), metade de cima a 3×, de dia, com reserva de combustível.
+2. `polimento\hud\hud_antes_depois_noite.mp4` — o mesmo à noite.
+3. `polimento\hud\hud_cambio_manual_corte.mp4` — câmbio manual: arco subindo, corte piscando, seta de troca.
+4. `polimento\hud\hud_tela_inteira_antes_depois.mp4` — tela inteira (as duas metades) lado a lado.
+5. (rodada 2, ainda sem avaliação) `polimento\polimento2_chao_antes_depois.mp4`, `polimento2_pecas_antes_depois.png`, `polimento2_pit.mp4`.
+Como refazer: clipes `-s res://tools/preview_drive.gd -- --fuel=12000 [--weather=noite | --gearbox=manual]` (`--fixed-fps 60 --quit-after 1160`); o "antes" de um commit antigo com `git worktree add /tmp/old <commit>` + `--import`; montagem 3× da metade de cima com um script PIL + ffmpeg (antes em cima, depois embaixo).
 
 ## Vídeos para rever (na pasta do usuário, fora do git)
 
@@ -195,10 +199,11 @@ fetch e pull; baixar e instalar o que precisar (Godot 4.7.2 Linux, JDK, Ghidra, 
 REA, Ghidra, o emulador e as skills do projeto (pixel-art-studio, game-feel, godot-ui-control,
 godot-shaders); apagar arquivos na minha pasta (peça a permissão de apagar uma vez, antes de
 qualquer git nela, para não sobrar .lock). Siga o "Começo rápido" do HANDOFF: clone o repo,
-instale o Godot, rode os testes GUT headless e confirme que os 279 passam. Depois receba minhas
-avaliações dos vídeos da seção "Vídeos para avaliar primeiro" (previas\polimento\) e siga o
-polimento em alta fidelidade (seção "Próximo passo", rodada 3), um item por vez, com vídeo
-antes/depois para eu aprovar; depois o ticket 11 com TDD, simule, me mande prévias em vídeo,
+instale o Godot, rode os testes GUT headless e confirme que os 286 passam. Depois receba minhas
+avaliações dos vídeos da seção "Vídeos para avaliar primeiro" (previas\polimento\hud\ e
+previas\polimento\) e siga o "Próximo passo": ajustes do HUD, grill-me/to-spec/to-tickets das
+pistas novas (.scratch/pistas/backlog.md, me perguntando os climas de cada pista), polimento
+rodada 3 com vídeo antes/depois; depois o ticket 11 com TDD, simule, me mande prévias em vídeo,
 faça code-review, marque como done, faça commit e push, atualize o HANDOFF e minha pasta local
 pelo bundle (nome novo a cada vez), e siga para o próximo ticket.
 ```
