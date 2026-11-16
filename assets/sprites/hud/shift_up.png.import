@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bqtao0bcq8ed8"
-path="res://.godot/imported/fuel_red.png-3af1aa989984f582a7aabd86a44eb79f.ctex"
+uid="uid://bk4me6vjimmpo"
+path="res://.godot/imported/shift_up.png-c6f5def68311e155da00e60782a481cf.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/hud/fuel_red.png"
-dest_files=["res://.godot/imported/fuel_red.png-3af1aa989984f582a7aabd86a44eb79f.ctex"]
+source_file="res://assets/sprites/hud/shift_up.png"
+dest_files=["res://.godot/imported/shift_up.png-c6f5def68311e155da00e60782a481cf.ctex"]
 
 [params]
 

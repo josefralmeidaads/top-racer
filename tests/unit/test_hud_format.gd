@@ -64,3 +64,33 @@ func test_glifos_novos_do_hud() -> void:
 		assert_true(rows.size() == 7 or rows.size() == 9, "%s tem 7 linhas (ou 9 com acento)" % ch)
 		for row: String in rows:
 			assert_eq(row.length(), 5, "%s tem 5 de largura" % ch)
+
+
+func test_conta_giros_com_inercia() -> void:
+	assert_almost_eq(HudFormat.ease_rpm(0.0, 1.0, 0.1), 0.7, 0.001, "sobe 7/s")
+	assert_almost_eq(HudFormat.ease_rpm(1.0, 0.0, 0.1), 0.6, 0.001, "desce 4/s")
+	assert_eq(HudFormat.ease_rpm(0.5, 0.5, 1.0), 0.5)
+	assert_eq(HudFormat.ease_rpm(0.9, 1.4, 1.0), 1.0, "não passa de 1")
+
+
+func test_digitos_do_mostrador() -> void:
+	assert_eq(HudFormat.speed_digits("0"), [-1, -1, 0])
+	assert_eq(HudFormat.speed_digits("87"), [-1, 8, 7])
+	assert_eq(HudFormat.speed_digits("288"), [2, 8, 8])
+	assert_eq(HudFormat.speed_digits("1234"), [9, 9, 9], "satura em 999")
+
+
+func test_texto_das_voltas() -> void:
+	assert_eq(HudFormat.lap_text(0, 3), "1/3")
+	assert_eq(HudFormat.lap_text(2, 3), "3/3")
+	assert_eq(HudFormat.lap_text(3, 3), "3/3", "depois da chegada fica na última")
+
+
+func test_corte_e_seta_de_troca() -> void:
+	assert_false(HudFormat.rpm_flash(0.9, 0.0))
+	assert_true(HudFormat.rpm_flash(1.0, 0.0))
+	assert_false(HudFormat.rpm_flash(1.0, 0.07), "pisca")
+	assert_false(HudFormat.shift_hint(CarState.Gearbox.AUTO, 1.0, 1, 6, 0.0), "no automático não")
+	assert_true(HudFormat.shift_hint(CarState.Gearbox.MANUAL, 0.95, 1, 6, 0.0))
+	assert_false(HudFormat.shift_hint(CarState.Gearbox.MANUAL, 0.95, 6, 6, 0.0), "na última marcha não")
+	assert_false(HudFormat.shift_hint(CarState.Gearbox.MANUAL, 0.8, 1, 6, 0.0))

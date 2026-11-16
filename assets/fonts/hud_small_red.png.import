@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://u2e0ot4c0s3u"
-path="res://.godot/imported/rpm_off.png-9ef6bb630bbed13a1bb03e67b33621f0.ctex"
+uid="uid://cdat8f622o3u5"
+path="res://.godot/imported/hud_small_red.png-47f92d120f2ed7babf0ee057638d6b8c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/hud/rpm_off.png"
-dest_files=["res://.godot/imported/rpm_off.png-9ef6bb630bbed13a1bb03e67b33621f0.ctex"]
+source_file="res://assets/fonts/hud_small_red.png"
+dest_files=["res://.godot/imported/hud_small_red.png-47f92d120f2ed7babf0ee057638d6b8c.ctex"]
 
 [params]
 

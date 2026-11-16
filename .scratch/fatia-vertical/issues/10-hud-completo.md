@@ -59,3 +59,17 @@ HUD da análise §7, com visual próprio, **um por metade da tela dividida (ADR-
 - **Arte** com as regras da skill `pixel-art-studio` (instalada hoje): luz de cima à esquerda, rampas com giro de matiz, sem pixel solto, sem degraus repetidos. `quality_check.py`: tubo e líquidos 100, cada degrau 100 (assimetria de luz 66–85); o aviso de pillow-shading na barra inteira e nos pontos de 5 px é limitação da heurística (contorno de UI, peça pequena). Fonte 5×7 com contorno embutido, glifos novos `' " º × % Ú`.
 - **Testes**: 270 (8 em `test_hud_format.gd`; 10 em `test_hud.gd`, incluindo snapshot de largada, pane seca e último nitro, e layout sem sobreposição; 2 de cena).
 - Pendente: barra de rotação curva como a do original (hoje em escada); nome do rival no HUD de baixo (não há no original).
+
+## Adendo 2026-11-16 — painel em alta fidelidade (pedido do usuário)
+
+Estudado no emulador (stable-retro + ROM do usuário; só composição, ADR-0002) e redesenhado com a skill `pixel-art-studio`, tudo nosso e na paleta (98 cores; +6 do HUD: `LIME`, `AMBER`, `OFF_OLIVE`, `OFF_OLIVE_LIGHT`, `GHOST_RED`, `GHOST_AMBER`):
+- **Conta-giros em arco** (`hud/rpm_arc.png`, 36 segmentos: 14 na curva, 22 na reta), degradê verde → lima → amarelo → âmbar → laranja → vermelho, tons apagados da mesma matiz, contorno vinho na faixa vermelha, segmento da ponta mais aceso, **inércia** (`HudFormat.ease_rpm`: sobe 7/s, desce 4/s) e **corte piscando** (≥ 96%, quadro `RPM_FLASH_FRAME`). Medidas em `scripts/ui/hud_sheet.gd` (`HudSheet`).
+- **Mostrador digital** de 7 segmentos (`lcd_red.png`, fantasma do 8) num painel com bisel de metal e reflexo do vidro; `KM/H`/`MPH` em fonte pequena.
+- **Caixa da marcha** (`gear_box.png` + `lcd_amber.png`) dentro do abraço do arco, `AUTO`/`MAN` embaixo, número que "pula" na troca e **seta de troca** piscando no manual perto do corte (`HudFormat.shift_hint`).
+- **TEMPO** total e **VOLTA** (tempo da volta em curso; ao fechar a volta, o tempo dela fica piscando 2,5 s), contador de voltas com bandeira quadriculada embaixo do mini-mapa.
+- **Combustível**: tubo segmentado (13 segmentos, verde → vermelho de cima para baixo, reserva marcada), na borda direita como no original.
+- **Garrafas de nitro** com manopla, colar cromado, cilindro com brilho especular, rótulo e faixa; vazia em metal fosco.
+- **Mini-mapa** em relevo (miolo branco, borda clara, contorno e sombra) com a chegada quadriculada; pontos com brilho.
+- **Fontes** em degradê vertical (brilho em cima, sombra embaixo) e 3 fontes pequenas para rótulos (`hud_small_*`).
+- Posição "pula" quando você ganha lugar. Aviso do meio desceu para y 52.
+Testes: `test_hud.gd` (layout por pixel dentro do arco, inércia/corte, seta, tempo da volta) e `test_hud_format.gd`. Vídeos: `previas\polimento\hud\`.

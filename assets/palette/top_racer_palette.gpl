@@ -94,3 +94,9 @@ Columns: 8
 189 222 255	car_blue_hi
 165 189 247	glass_hi
 148 148 165	tread_line
+198 239  49	lime
+255 165  16	amber
+ 66  57  16	off_olive
+ 99  90  24	off_olive_light
+ 49   8  16	ghost_red
+ 49  33   8	ghost_amber

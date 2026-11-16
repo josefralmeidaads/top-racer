@@ -1,0 +1,17 @@
+[remap]
+
+importer="font_data_bmfont"
+type="FontFile"
+uid="uid://ctcx6ftcycpvf"
+path="res://.godot/imported/hud_small_yellow.fnt-271fb2d63a2077cfe8bb3cb683a5e147.fontdata"
+
+[deps]
+
+source_file="res://assets/fonts/hud_small_yellow.fnt"
+dest_files=["res://.godot/imported/hud_small_yellow.fnt-271fb2d63a2077cfe8bb3cb683a5e147.fontdata"]
+
+[params]
+
+fallbacks=[]
+compress=true
+scaling_mode=2

@@ -74,7 +74,7 @@ Entrada (InputMap) → **simulador de corrida puro** a 60 Hz (20 carros, combust
 | **1 Fatia vertical (agora)** | Las Vegas jogável: 1 carro, rival + 19 IA, combustível, nitro, pit, HUD, resultados | corrida completa, testes verdes, alvos de tuning batidos |
 | 2 Região EUA | 4 pistas, 4 carros, menus, pontos, ranking, save | região jogável de ponta a ponta |
 | 2b Mundo vivo | hora do dia e luz, faróis, clima (chuva, neve, gelo, tempestade), partículas do carro, túneis, tema montanha japonesa, carros inspirados em arquétipos reais (`.scratch/mundo-vivo/`) | grill-me de cada item; efeitos do carro entram com os tickets 04–06 |
-| 3 Conteúdo | mais 7 regiões (28 pistas), temas, música por região | 32 pistas |
+| 3 Conteúdo | mais 7 regiões (28 pistas), temas, música por região; cada pista com adendos de sprites da localidade e os climas escolhidos pelo usuário (pedidos em `.scratch/pistas/backlog.md`, inclusive o Rio com Cristo Redentor e Pão de Açúcar no parallax) | 32 pistas |
 | 4 Modos e adendos | 2 jogadores humanos, dificuldades, neve, noite | todos os modos jogáveis |
 | 5 Qualidade e build | balanceamento por telemetria, desempenho, export Windows, auditoria REA | — |
 

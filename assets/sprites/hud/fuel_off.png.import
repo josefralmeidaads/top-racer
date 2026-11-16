@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d2qety52aw5eo"
-path="res://.godot/imported/rpm_on.png-f1c443f06ba7303cc00f4f187264eff1.ctex"
+uid="uid://dqrnijx4qscen"
+path="res://.godot/imported/fuel_off.png-b5b8dd380b5e475666661f9734e47f93.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/hud/rpm_on.png"
-dest_files=["res://.godot/imported/rpm_on.png-f1c443f06ba7303cc00f4f187264eff1.ctex"]
+source_file="res://assets/sprites/hud/fuel_off.png"
+dest_files=["res://.godot/imported/fuel_off.png-b5b8dd380b5e475666661f9734e47f93.ctex"]
 
 [params]
 

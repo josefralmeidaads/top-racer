@@ -39,6 +39,11 @@ enum {
 	GLASS_HI,
 	# linha clara da banda de rodagem (desce pelo pneu com o carro andando)
 	TREAD_LINE,
+	# HUD (2026-11-16): degradê do conta-giros (verde → lima → amarelo → âmbar → laranja →
+	# vermelho) e os tons apagados do meio dele
+	LIME, AMBER, OFF_OLIVE, OFF_OLIVE_LIGHT,
+	# fantasmas (segmentos apagados) dos mostradores vermelho e âmbar
+	GHOST_RED, GHOST_AMBER,
 }
 
 const NAMES: Array[String] = [
@@ -70,6 +75,8 @@ const NAMES: Array[String] = [
 	"car_blue_shadow", "car_blue_dark", "car_blue", "car_blue_light", "car_blue_hi",
 	"glass_hi",
 	"tread_line",
+	"lime", "amber", "off_olive", "off_olive_light",
+	"ghost_red", "ghost_amber",
 ]
 
 ## Canais de 5 bits (R, G, B).
@@ -127,6 +134,9 @@ const RGB5: Array[Vector3i] = [
 	Vector3i(20, 23, 30),
 	# linha da banda de rodagem
 	Vector3i(18, 18, 20),
+	# HUD: lima e âmbar acesos; oliva apagado (corpo e luz) do meio do conta-giros
+	Vector3i(24, 29, 6), Vector3i(31, 20, 2), Vector3i(8, 7, 2), Vector3i(12, 11, 3),
+	Vector3i(6, 1, 2), Vector3i(6, 4, 1),
 ]
 
 static var _colors := PackedColorArray()

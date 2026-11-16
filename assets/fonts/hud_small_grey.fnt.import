@@ -1,0 +1,17 @@
+[remap]
+
+importer="font_data_bmfont"
+type="FontFile"
+uid="uid://d1f2v8h3o8j7r"
+path="res://.godot/imported/hud_small_grey.fnt-00a231f91540421a477ba5124dea93fd.fontdata"
+
+[deps]
+
+source_file="res://assets/fonts/hud_small_grey.fnt"
+dest_files=["res://.godot/imported/hud_small_grey.fnt-00a231f91540421a477ba5124dea93fd.fontdata"]
+
+[params]
+
+fallbacks=[]
+compress=true
+scaling_mode=2

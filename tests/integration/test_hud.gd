@@ -5,8 +5,10 @@ extends GutTest
 
 const HUD_SCENE := preload("res://scenes/hud.tscn")
 const HALF := Rect2(0, 0, 256, 112)
-## Elementos que não podem se sobrepor (o Banner tem a sua faixa no meio).
-const PARTS: Array[String] = ["Minimap", "FuelTop", "FuelBar", "FuelBottom", "Clock", "RpmBar", "Speed", "Unit", "Gear", "Nitro", "Position", "Banner"]
+## Elementos que não podem se sobrepor (o Banner tem a sua faixa no meio). O arco do
+## conta-giros abraça o mostrador e a caixa da marcha: ali vale o pixel, não o retângulo.
+const PARTS: Array[String] = ["Minimap", "LapFlag", "Lap", "RpmArc", "SpeedPanel", "GearBox", "GearMode", "ShiftUp", "Clock", "LapTime", "Nitro", "Position", "FuelFrame", "Banner"]
+const INSIDE_ARC: Array[String] = ["SpeedPanel", "GearBox", "Clock", "ClockLabel"]
 
 var tuning: TuningData
 var track: TrackData
@@ -37,6 +39,11 @@ func test_largada() -> void:
 	assert_eq(s.unit, "KM/H")
 	assert_eq(s.clock, "0'00\"00")
 	assert_eq(s.gear, "AUTO:1")
+	assert_eq(s.gear_mode, "AUTO")
+	assert_eq(s.speed_digits, [-1, -1, 0], "zeros à esquerda apagados, o zero sozinho aceso")
+	assert_eq(s.lap, "1/%d" % track.laps)
+	assert_eq(s.lap_time, "0'00\"00")
+	assert_false(s.shift_hint)
 	assert_eq(s.position, "20º", "o jogador larga em último")
 	assert_eq(s.nitro_full, 3, "3 garrafas cheias")
 	assert_eq(s.rpm_lit, 0)
@@ -57,6 +64,7 @@ func test_correndo_mostra_rotacao_velocidade_e_tempo() -> void:
 	var s := hud.snapshot()
 	var car := sim.get_car_state(0)
 	assert_eq(s.speed, str(roundi(car.speed_kmh)))
+	assert_eq(s.rpm_lit, HudFormat.rpm_lit(car.rpm, HudSheet.RPM_SEGMENTS), "em 4 s o arco alcança a rotação")
 	assert_gt(s.rpm_lit, 0)
 	assert_eq(s.clock, RaceFlow.clock(sim.race_time_s()))
 	assert_eq(s.gear, "AUTO:%d" % car.gear)
@@ -135,6 +143,8 @@ func test_tudo_cabe_na_metade_sem_sobrepor() -> void:
 	hud.refresh(0.0)
 	hud.set_banner("2 VOLTAS RESTANTES")
 	(hud.get_node("%Clock") as Label).text = "9'59\"99"
+	(hud.get_node("%LapTime") as Label).text = "9'59\"99"
+	(hud.get_node("%Lap") as Label).text = "9/9"
 	(hud.get_node("%Position") as Label).text = "20º"
 	await wait_process_frames(2)
 	for part in PARTS:
@@ -143,7 +153,22 @@ func test_tudo_cabe_na_metade_sem_sobrepor() -> void:
 		assert_gt(r.get_area(), 0.0, "%s tem tamanho" % part)
 	for i in PARTS.size():
 		for j in range(i + 1, PARTS.size()):
+			if PARTS[i] == "RpmArc" and PARTS[j] in INSIDE_ARC:
+				continue
 			assert_false(_rect(PARTS[i]).intersects(_rect(PARTS[j])), "%s não encosta em %s" % [PARTS[i], PARTS[j]])
+	# dentro do abraço do arco, nenhum pixel do arco cai no mostrador nem na caixa da marcha
+	var arc := hud.get_node("%RpmArc") as TextureRect
+	var img := (arc.texture as AtlasTexture).atlas.get_image()
+	var frame := HudSheet.rpm_region(HudSheet.RPM_FLASH_FRAME)
+	for part in INSIDE_ARC:
+		var r := _rect(part)
+		var hits := 0
+		for y in range(int(r.position.y), int(r.end.y)):
+			for x in range(int(r.position.x), int(r.end.x)):
+				var local := Vector2i(x, y) - Vector2i(arc.get_global_rect().position)
+				if Rect2i(Vector2i.ZERO, frame.size).has_point(local) and img.get_pixelv(frame.position + local).a > 0.0:
+					hits += 1
+		assert_eq(hits, 0, "o arco não pinta dentro de %s" % part)
 
 
 func test_textos_com_a_fonte_do_hud() -> void:
@@ -151,3 +176,50 @@ func test_textos_com_a_fonte_do_hud() -> void:
 	var font := clock.get_theme_font("font")
 	assert_true(font.resource_path.begins_with("res://assets/fonts/hud_"), "fonte própria do HUD")
 	assert_eq(font.get_string_size("0'00\"00", HORIZONTAL_ALIGNMENT_LEFT, -1, clock.get_theme_font_size("font_size")).x, 42.0, "6 px por glifo, sem escala")
+
+
+func test_conta_giros_persegue_a_rotacao_e_pisca_no_corte() -> void:
+	var car := sim.get_car_state(0)
+	car.rpm = 1.0
+	hud.refresh(1.0 / 60.0)
+	var first: int = hud.snapshot().rpm_lit
+	assert_gt(first, 0, "começa a subir no primeiro quadro")
+	assert_lt(first, HudSheet.RPM_SEGMENTS, "mas não pula direto para o fim")
+	var frames := {}
+	for k in 60:
+		hud.refresh(1.0 / 60.0)
+		frames[hud.snapshot().rpm_frame] = true
+	assert_eq(hud.snapshot().rpm_lit, HudSheet.RPM_SEGMENTS, "em 1 s chega ao fim")
+	assert_true(frames.has(HudSheet.RPM_FLASH_FRAME), "no corte, a zona vermelha pisca")
+	assert_true(frames.has(HudSheet.RPM_SEGMENTS), "e volta ao normal entre as piscadas")
+
+
+func test_seta_de_troca_no_manual() -> void:
+	sim.set_gearbox(0, CarState.Gearbox.MANUAL)
+	var car := sim.get_car_state(0)
+	car.rpm = 0.99
+	var seen := {}
+	for k in 30:
+		hud.refresh(1.0 / 30.0)
+		seen[hud.snapshot().shift_hint] = true
+	assert_eq(seen.size(), 2, "perto do corte, a seta pisca")
+	assert_eq(hud.snapshot().gear_mode, "MAN")
+	car.rpm = 0.5
+	hud.refresh(0.0)
+	assert_false(hud.snapshot().shift_hint, "longe do corte, nada")
+
+
+func test_volta_fechada_mostra_o_tempo_dela() -> void:
+	var car := sim.get_car_state(0)
+	car.lap_start_s = 0.0
+	hud.refresh(0.0)
+	# o simulador fecha uma volta: lap_start_s passa a ser a hora da passagem
+	car.laps_done = 1
+	car.lap_start_s = 47.25
+	hud.refresh(0.0)
+	var s := hud.snapshot()
+	assert_eq(s.lap, "2/%d" % track.laps)
+	assert_eq(s.lap_time, RaceFlow.clock(47.25), "o tempo da volta fechada fica no mostrador")
+	for k in 4:
+		hud.refresh(1.0)
+	assert_ne(hud.snapshot().lap_time, RaceFlow.clock(47.25), "depois volta a contar a volta nova")
