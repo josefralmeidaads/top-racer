@@ -1,6 +1,6 @@
 # HANDOFF — TOP_RACER (retomar em outra conta/sessão sem perder nada)
 
-Atualizado em 2026-11-16, 9h (sessão em andamento). **HUD redesenhado em alta fidelidade** (commit `77cafae`), **aprovado pelo usuário** ("ticket atual aprovado", 2026-11-16 9h19). **Grill-me das pistas novas em andamento**: rodada 1 respondida em `docs/grill-me/sessao-02-pistas-novas.md`; a rodada 2 foi enviada ao usuário. Rodada 2 do polimento ainda sem avaliação. Pedido novo do usuário: depois do HUD, `grill-me` → `to-spec` → `to-tickets` das **pistas novas** (`.scratch/pistas/backlog.md`). **Fonte única** para continuar exatamente daqui. Não repete os outros documentos: aponta para eles. Leia só o necessário (poupa tokens).
+Atualizado em 2026-11-16, 9h30 (sessão em andamento). HUD em alta fidelidade **aprovado**. **Grill-me das pistas novas concluído** (`docs/grill-me/sessao-02-pistas-novas.md`): spec `.scratch/pistas/spec.md` e tickets `.scratch/pistas/issues/01–08` (base de várias pistas → tarde → chuva com respingos → Rio: traçado, fundo com Cristo e Pão de Açúcar, chão e objetos, noite, pit e túnel). **Próximo: ticket 01 das pistas.** Rodada 2 do polimento ainda sem avaliação. **Fonte única** para continuar exatamente daqui. Não repete os outros documentos: aponta para eles. Leia só o necessário (poupa tokens).
 
 ## Permissões (dadas pelo usuário, valem em qualquer conta/sessão)
 
@@ -13,6 +13,7 @@ Permissão **total**, sem perguntar (reconfirmada em 2026-11-15): git (commit, p
 3. Pasta do usuário (antes de qualquer git lá): `device_request_delete_permission` **uma vez** em `C:\Users\Jose\Documents\TOP_RACER` (sem isso o git deixa `.lock` e quebra). Conferir com `device_bash`: `cd $HOME/mnt/TOP_RACER && git status --short && ls .git/*.lock` (nada = ok).
 4. Ao fim de cada ticket: commit (`user.name "José Almeida"`, `josefralmeidaads@users.noreply.github.com`) → `git -c push.negotiate=true push origin HEAD:main` → `git bundle create /mnt/user-data/outputs/x.bundle <commit_antigo>..main` → `device_commit_files` para a raiz da pasta → `device_bash`: `git fetch ./x.bundle main:refs/remotes/origin/main && git merge --ff-only origin/main && rm x.bundle`. (A pasta local não tem credenciais do GitHub: `git pull` lá só no PowerShell do usuário; pelo Claude, use o bundle.) Depois de todo merge, conferir e limpar `.lock` sobrando (o git às vezes deixa `.git/gc.log.lock` ao rodar a limpeza automática): `rm -f $HOME/mnt/TOP_RACER/.git/*.lock && git status -sb` (com a permissão de apagar).
 5. Se a pasta tiver mudanças locais do usuário, **não** sobrescrever: avisar e só fazer `--ff-only`.
+6. **Todo HANDOFF** (pedido do usuário, 2026-11-16): atualizar este arquivo, commit + push, pasta local pelo bundle **e imprimir na resposta o "Prompt de retomada" abaixo** num bloco de copiar e colar.
 
 ## Onde paramos (tudo `done`, commitado e enviado)
 
@@ -47,7 +48,7 @@ Em `.agents/skills/` e `.claude/skills/` (o Godot ignora pastas ocultas). Elas e
 ## Próximo passo (combinado com o usuário em 2026-11-16)
 
 0. HUD novo aprovado. Paleta (Q9): continua única em 5 bits, crescendo só no fim da lista quando um lugar pedir; o salto para mais cores fica no épico `.scratch/polimento-final/backlog.md`, depois do conteúdo.
-0b. **Pistas novas** (pedido de 2026-11-16; rodada 1 do grill-me respondida em `docs/grill-me/sessao-02-pistas-novas.md`, continuar pela rodada 2): `grill-me` → `to-spec` → `to-tickets` em `.scratch/pistas/` (backlog com os pedidos: adendos de sprites por localidade, climas por pista — **perguntar ao usuário quais climas cada pista terá** —, variação nova "tarde", chuva com impacto das gotas, Rio de Janeiro com Cristo Redentor e Pão de Açúcar no parallax). Depois `implement` com `tdd`, arte em alta fidelidade (`pixel-art-studio`), `code-review`; commit + push + HANDOFF + bundle **a cada ticket ou passo aprovado**.
+0b. **Pistas novas** (pedido de 2026-11-16; grill-me concluído, spec e tickets prontos em `.scratch/pistas/`; **começar pelo ticket 01**, depois 02…08 na ordem; os tickets 11–14 da fatia vertical ficam para depois das pistas) (backlog com os pedidos: adendos de sprites por localidade, climas por pista — **perguntar ao usuário quais climas cada pista terá** —, variação nova "tarde", chuva com impacto das gotas, Rio de Janeiro com Cristo Redentor e Pão de Açúcar no parallax). Depois `implement` com `tdd`, arte em alta fidelidade (`pixel-art-studio`), `code-review`; commit + push + HANDOFF + bundle **a cada ticket ou passo aprovado**.
 1. **Polimento, rodada 3** (rodadas 1 e 2 em "Onde paramos"; a 2 espera o OK do usuário — se ele preferir o chão mais marrom, a alternativa testada foi `SAND_DARK`/`SAND_SHADOW`). Ideias que sobraram: capim seco (`dry_grass`) ainda simples; cacto alto com braços mais orgânicos; pit: carro visto de cima (`render_top`), tanque do box e equipe; efeitos (partículas de poeira/fumaça); lataria dos carros com reflexo do horizonte na tampa (se o usuário quiser). Para cada item: vídeo **antes/depois**, `quality_check` + revisor, `generate.sh --verify`, testes, e mandar o vídeo para o usuário aprovar antes de seguir. Cuidar das lições do dia (traço 1× com contorno fino; nada de blocos 2×2; nada de Bayer na lataria) e das regras de luz acordadas.
 2. Depois: **ticket 11** (resultados, pontos e classificação, ligado em `Race.race_over`).
 3. Som do pit (e do resto) entra no ticket 12 (áudio). O túnel usa a luz do túnel em qualquer clima (sem neve dentro): confirmar com o usuário se o gelo deve continuar dentro do túnel.
@@ -199,13 +200,14 @@ fetch e pull; baixar e instalar o que precisar (Godot 4.7.2 Linux, JDK, Ghidra, 
 REA, Ghidra, o emulador e as skills do projeto (pixel-art-studio, game-feel, godot-ui-control,
 godot-shaders); apagar arquivos na minha pasta (peça a permissão de apagar uma vez, antes de
 qualquer git nela, para não sobrar .lock). Siga o "Começo rápido" do HANDOFF: clone o repo,
-instale o Godot, rode os testes GUT headless e confirme que os 286 passam. Depois receba minhas
-avaliações dos vídeos da seção "Vídeos para avaliar primeiro" (previas\polimento\hud\ e
-previas\polimento\) e siga o "Próximo passo": ajustes do HUD, grill-me/to-spec/to-tickets das
-pistas novas (.scratch/pistas/backlog.md, me perguntando os climas de cada pista), polimento
-rodada 3 com vídeo antes/depois; depois o ticket 11 com TDD, simule, me mande prévias em vídeo,
-faça code-review, marque como done, faça commit e push, atualize o HANDOFF e minha pasta local
-pelo bundle (nome novo a cada vez), e siga para o próximo ticket.
+instale o Godot, rode os testes GUT headless e confirme que os 286 passam. Depois siga o
+"Próximo passo": tickets das pistas novas em .scratch/pistas/issues/ (01 base de várias pistas,
+02 tarde, 03 chuva com respingos, 04–08 Rio de Janeiro com Cristo e Pão de Açúcar), um por vez,
+com TDD, arte em alta fidelidade (pixel-art-studio + revisor), vídeo antes/depois para eu aprovar,
+code-review, ticket done; a cada ticket ou passo aprovado faça commit e push, atualize o HANDOFF
+e minha pasta local pelo bundle (nome novo a cada vez) e me mostre o prompt de retomada.
+Também quero avaliar a rodada 2 do polimento (previas\polimento\polimento2_*). Depois das
+pistas: ticket 11 da fatia vertical.
 ```
 
 ## Na máquina do usuário (Windows), se for trabalhar localmente

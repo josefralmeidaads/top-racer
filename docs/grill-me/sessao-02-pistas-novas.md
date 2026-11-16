@@ -24,3 +24,21 @@ Decisão (recomendada e registrada):
 - **Durante o conteúdo** (pistas, carros, pits, túneis): a paleta continua **única**, em 5 bits por canal (ADR-0006), e **cresce só acrescentando cores no fim** quando um lugar novo pedir (mar, morros verdes, granito, pôr do sol), como foi com o HUD. Cada peça nova já sai no melhor nível possível dentro dessas regras (pixel-art-studio + revisor + quality_check).
 - **No fim**: épico separado **"polimento final"** (`.scratch/polimento-final/backlog.md`), com o seu próprio `grill-me` → `to-spec` → `to-tickets`. Lá se decide sair dos 16 bits (mais cores, talvez mais resolução/detalhe), num passe global de uma vez só.
 - Por quê: a troca de paleta dos climas, as fontes, o HUD e os testes dependem da paleta única de índices. Mudar a profundidade de cor no meio do conteúdo obrigaria a refazer cada pista duas vezes; no fim, é um passe só sobre tudo pronto.
+
+## Rodada 2 (respondida: "sim a todas")
+
+| # | Decisão | Resposta |
+|---|---|---|
+| Q10 | Traçado do Rio | Nosso, **2,46 km**/volta: reta longa da orla com o mar ao lado, chicane, curvas contornando um morro, túnel no meio da volta, reta dos boxes |
+| Q11 | Monumentos no fundo | Na reta da orla o mar fica à esquerda e o **Pão de Açúcar** à frente; no trecho dos morros, o **Cristo** no alto (o fundo gira com as curvas) |
+| Q12 | Chão da beira | Orla: **calçadão de ondas pretas e brancas** + areia; outros trechos: grama e encosta verde |
+| Q13 | Objetos | Reaproveitados: placas de curva, postes de luz, passarela, estrutura dos outdoors (arte nova). Só de Las Vegas: cactos, barris, rochas, palha. Novos do Rio: coqueiros (alto e baixo), quiosque, guarda-sol, posto de salva-vidas, banca de jornal, mureta da orla, placa de rua azul |
+| Q14 | Noite no Rio | Janelas acesas, Cristo iluminado, luzes nos morros, reflexo no mar; "escuro" = "noite" |
+| Q15 | Combustível | 6 voltas; tanque para ~4 voltas (pit obrigatório) |
+| Q16 | Pit do Rio | Mesma cena de pit, chão no clima do Rio + guarda-sol e coqueiro no box |
+| Q17 | Ordem | 1 base de várias pistas (`--track`, F3) → 2 tarde → 3 chuva com respingos → 4 Rio traçado → 5 Rio fundo → 6 Rio objetos → 7 Rio noite → 8 Rio pit e túnel |
+| Q18 | Fatia vertical 11–14 | Depois das pistas |
+
+Pedido junto (2026-11-16): **todo HANDOFF** sai no padrão, com o **prompt de retomada impresso na resposta** (bloco de copiar e colar) e com commit + push.
+
+Sessão encerrada: spec em `.scratch/pistas/spec.md`, tickets em `.scratch/pistas/issues/`.

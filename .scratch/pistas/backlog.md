@@ -1,6 +1,6 @@
 # Novas pistas — pedidos do usuário (backlog, ainda sem tickets)
 
-Estado: **grill-me em andamento** (rodada 1 respondida: `docs/grill-me/sessao-02-pistas-novas.md`). Sem tickets ainda. As pistas novas são as fases **2 (Região EUA, 4 pistas)** e **3 (Conteúdo, mais 7 regiões / 28 pistas)** do `docs/PLANO_MESTRE.md` §6. A fatia vertical (`.scratch/fatia-vertical/`, tickets 01–14) só tem Las Vegas. Antes de implementar: `grill-me` → `to-spec` → `to-tickets` desta pasta (uma spec por região ou por pista).
+Estado: **grill-me concluído** (`docs/grill-me/sessao-02-pistas-novas.md`); spec em `spec.md` e tickets em `issues/` (01–08, começando pela base de várias pistas e o Rio). As pistas novas são as fases **2 (Região EUA, 4 pistas)** e **3 (Conteúdo, mais 7 regiões / 28 pistas)** do `docs/PLANO_MESTRE.md` §6. A fatia vertical (`.scratch/fatia-vertical/`, tickets 01–14) só tem Las Vegas. Antes de implementar: `grill-me` → `to-spec` → `to-tickets` desta pasta (uma spec por região ou por pista).
 
 Lista oficial das 32 pistas (cidade, país, distância e voltas iguais ao original, traçado nosso): `docs/referencia/analise-top-gear.md` §10 (ADR-0002, nota).
 
