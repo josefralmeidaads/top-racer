@@ -37,18 +37,37 @@ const PIT_SIGN_LEAD := 20
 ## Postes de luz dos dois lados (cidade iluminada), a cada 10 segmentos (50 m).
 const STREET_LAMP_EVERY := 10
 const STREET_LAMP_OFFSET := Vector2(1.45, 1.45)
-## Outdoors (segmento, tipo, posição lateral), fora do pit e do túnel.
+## Outdoors (segmento, tipo, posição lateral), fora do pit, do túnel e da praia.
 const BILLBOARDS: Array[Array] = [
-	[60, &"billboard_cola", 2.6], [212, &"billboard_casino", -2.4],
-	[352, &"billboard_motel", 2.6], [420, &"billboard_cola", -2.4], [470, &"billboard_casino", 2.6],
+	[60, &"billboard_coco", 2.6], [230, &"billboard_radio", -2.6],
+	[352, &"billboard_coco", 2.6], [420, &"billboard_radio", -2.4], [470, &"billboard_coco", 2.6],
 ]
-## Arte provisória (a de Las Vegas, até o ticket 06): vegetação baixa e pedras.
-const NEAR_KINDS: Array[StringName] = [&"bush", &"bush", &"rock"]
-const MID_KINDS: Array[StringName] = [&"bush", &"rock", &"bush"]
-const FAR_KINDS: Array[StringName] = [&"bush", &"rock"]
-const NEAR_OFFSET := Vector2(1.5, 2.2)
-const MID_OFFSET := Vector2(2.4, 3.3)
-const FAR_OFFSET := Vector2(4.0, 6.5)
+## Orla (larguras de pista a partir do centro; o calçadão vai de 1,08 a 2,08 e a areia
+## segue até o mar): coqueiros na beira do calçadão, quiosques e postos de salva-vidas na
+## areia, guarda-sóis espalhados; do lado da cidade, bancas, placas de rua e arbustos.
+const PALM_ROW_OFFSET := -2.25
+const KIOSKS: Array[int] = [90, 120, 150, 174]
+const KIOSK_OFFSET := -2.7
+const LIFEGUARD_POSTS: Array[int] = [103, 161]
+const LIFEGUARD_OFFSET := -4.4
+const PARASOL_KINDS: Array[StringName] = [&"parasol_red", &"parasol_yellow"]
+const PARASOL_OFFSET := Vector2(3.2, 7.5)
+const NEWSSTANDS: Array[int] = [96, 152]
+const STREET_SIGNS: Array[int] = [84, 128, 176]
+## Mureta da beira da baía, depois da orla (o mar continua à esquerda): um bloco por segmento.
+const SEAWALL := Vector2i(182, 219)
+const SEAWALL_OFFSET := -1.35
+## Vegetação do resto: capim rasteiro (denso), arbustos, coqueiros nos morros.
+const GRASS_KINDS: Array[StringName] = [&"tall_grass", &"tall_grass", &"shrub"]
+const NEAR_KINDS: Array[StringName] = [&"shrub", &"tall_grass", &"palm_short"]
+const FAR_KINDS: Array[StringName] = [&"palm_tall", &"palm_short", &"shrub"]
+const GRASS_OFFSET := Vector2(1.25, 2.6)
+## Segunda passada de capim mais longe e bosques de coqueiros ao fundo (a encosta verde).
+const CLUMP_OFFSET := Vector2(2.6, 5.5)
+const GROVE_KINDS: Array[StringName] = [&"palm_tall", &"palm_tall", &"palm_short"]
+const GROVE_OFFSET := Vector2(6.5, 10.0)
+const NEAR_OFFSET := Vector2(1.6, 2.6)
+const FAR_OFFSET := Vector2(3.0, 6.5)
 const SEED := 2460
 
 
@@ -70,18 +89,43 @@ static func build() -> TrackData:
 		.add_curve(8, 14, 8, 2.2) \
 		.add_straight(30) \
 		.mark_pit(PIT.x, PIT.y) \
+		.mark_seafront(SEAFRONT.x, SEAFRONT.y) \
 		.place_curve_signs(CURVE_SIGN_LEADS) \
 		.place_pit_sign(PIT_SIGN_LEAD)
+	var beach := func(i: int) -> bool: return builder.track().segments[i].seafront
+	var inland := func(i: int) -> bool: return not builder.track().segments[i].seafront
 	for side: int in [TrackBuilder.Side.LEFT, TrackBuilder.Side.RIGHT]:
 		var s: int = SEED + 10 * side
 		builder.scatter(RoadsideObject.STREET_LAMP, side, STREET_LAMP_EVERY, 5 if side > 0 else 0, STREET_LAMP_OFFSET, s + 9)
 	for b: Array in BILLBOARDS:
 		builder.add_object(b[0], b[1], b[2])
+	# orla, lado do mar
+	builder.row(RoadsideObject.PALM_TALL, 6, 1, PALM_ROW_OFFSET, beach) \
+		.row(RoadsideObject.PALM_SHORT, 6, 4, PALM_ROW_OFFSET - 0.1, beach)
+	for i: int in KIOSKS:
+		builder.add_object(i, RoadsideObject.KIOSK, KIOSK_OFFSET)
+	for i: int in LIFEGUARD_POSTS:
+		builder.add_object(i, RoadsideObject.LIFEGUARD_POST, LIFEGUARD_OFFSET)
+	builder.scatter_mix(PARASOL_KINDS, TrackBuilder.Side.LEFT, 1, 0, PARASOL_OFFSET, SEED + 31, beach) \
+		.scatter_mix(PARASOL_KINDS, TrackBuilder.Side.LEFT, 2, 1, PARASOL_OFFSET, SEED + 32, beach)
+	# orla, lado da cidade
+	for i: int in NEWSSTANDS:
+		builder.add_object(i, RoadsideObject.NEWSSTAND, 1.75)
+	for i: int in STREET_SIGNS:
+		builder.add_object(i, RoadsideObject.STREET_SIGN, 1.3)
+	# mureta da baía
+	for i in range(SEAWALL.x, SEAWALL.y + 1):
+		if builder.has_room(i, SEAWALL_OFFSET):
+			builder.add_object(i, RoadsideObject.SEAWALL, SEAWALL_OFFSET)
+	# vegetação: do lado do mar só fora da orla; do lado da cidade em toda a volta
 	for side: int in [TrackBuilder.Side.LEFT, TrackBuilder.Side.RIGHT]:
 		var s: int = SEED + 10 * side
-		builder.scatter_mix(NEAR_KINDS, side, 3, 1, NEAR_OFFSET, s + 1) \
-			.scatter_mix(MID_KINDS, side, 4, 2 if side > 0 else 0, MID_OFFSET, s + 2) \
-			.scatter_mix(FAR_KINDS, side, 5, 3, FAR_OFFSET, s + 3)
+		var where: Callable = inland if side < 0 else Callable()
+		builder.scatter_mix(GRASS_KINDS, side, 1, 0, GRASS_OFFSET, s + 1, where) \
+			.scatter_mix(GRASS_KINDS, side, 1, 0, CLUMP_OFFSET, s + 4, where) \
+			.scatter_mix(NEAR_KINDS, side, 2, 1, NEAR_OFFSET, s + 2, where) \
+			.scatter_mix(FAR_KINDS, side, 3, 2 if side > 0 else 0, FAR_OFFSET, s + 3, where) \
+			.scatter_mix(GROVE_KINDS, side, 5, 4 if side > 0 else 1, GROVE_OFFSET, s + 5, where)
 	var track := builder.build()
 	# o túnel atravessa o morro: nada de objeto de beira lá dentro
 	track.mark_tunnel(TUNNEL.x, TUNNEL.y)

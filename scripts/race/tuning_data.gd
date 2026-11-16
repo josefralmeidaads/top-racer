@@ -66,6 +66,9 @@ enum Difficulty { FACIL, NORMAL, DIFICIL }
 	&"cactus": 0.1, &"cactus_small": 0.08, &"cactus_barrel": 0.1, &"rock": 0.16,
 	&"pole": 0.05, &"street_lamp": 0.05, &"curve_sign_left": 0.12, &"curve_sign_right": 0.12,
 	&"pit_sign": 0.14, &"billboard_cola": 0.6, &"billboard_casino": 0.6, &"billboard_motel": 0.6,
+	# Rio (pistas/06)
+	&"palm_tall": 0.08, &"palm_short": 0.08, &"kiosk": 0.5, &"lifeguard_post": 0.34, &"newsstand": 0.4,
+	&"seawall": 0.32, &"street_sign": 0.05, &"billboard_coco": 0.6, &"billboard_radio": 0.6,
 }
 ## Velocidade que sobra ao bater num objeto de beira. Não medido: a análise §6 mediu
 ## 157 → 66 km/h (×0,42) na batida entre carros (ticket 08); como fora da pista o carro

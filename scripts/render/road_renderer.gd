@@ -21,6 +21,11 @@ var _row_cx := PackedFloat32Array()
 var _row_hw := PackedFloat32Array()
 var _row_light: Array[bool] = []
 var _row_pit: Array[bool] = []
+## Orla (pistas/06): a linha tem calçadão e areia à esquerda; metros ao longo da pista
+## nesta linha e quanto ela avança até a de cima.
+var _row_sea: Array[bool] = []
+var _row_z := PackedFloat32Array()
+var _row_dz := PackedFloat32Array()
 
 
 func setup(track: TrackData, settings: RoadViewSettings, theme: RoadTheme, size: Vector2i, horizon_y: float) -> void:
@@ -97,6 +102,8 @@ func _draw() -> void:
 	for y in _size.y:
 		if _row_strip[y] >= 0:
 			_flat(0.0, _size.x, y, _theme.ground_light if _row_light[y] else _theme.ground_dark)
+			if _row_sea[y]:
+				_seafront_row(y)
 	for y in _size.y:
 		if _row_strip[y] < 0:
 			continue
@@ -131,6 +138,9 @@ func _build_rows() -> void:
 		_row_hw.resize(h)
 		_row_light.resize(h)
 		_row_pit.resize(h)
+		_row_sea.resize(h)
+		_row_z.resize(h)
+		_row_dz.resize(h)
 	_row_strip.fill(-1)
 	for k in _count:
 		var s := _strips[k]
@@ -147,6 +157,51 @@ func _build_rows() -> void:
 			var z_m := lerpf(s.near_z_m, s.far_z_m, row.z)
 			_row_light[y] = posmod(floori(z_m / _settings.stripe_length_m), 2) == 0
 			_row_pit[y] = pit
+			_row_sea[y] = _track.segments[s.index].seafront
+			_row_z[y] = z_m
+	# quanto cada linha avança ao longo da pista até a de cima (para o calçadão ao longe)
+	for y in h:
+		if _row_strip[y] < 0:
+			continue
+		var up := y - 1 if y > 0 and _row_strip[y - 1] >= 0 else y + 1
+		_row_dz[y] = absf(_row_z[up] - _row_z[y]) if up < h and _row_strip[up] >= 0 else 0.0
+
+
+## Orla na linha `y`: areia (listras como o chão) da borda esquerda até o calçadão, meio-fio
+## claro e o calçadão de ondas até a zebra, em trechos do mesmo tom (Promenade).
+func _seafront_row(y: int) -> void:
+	var hw := _row_hw[y]
+	var px_per_m := hw / _settings.road_half_width_m
+	var inner := _row_cx[y] - (1.0 + _settings.rumble_width) * hw
+	var outer := inner - Promenade.WIDTH_M * px_per_m
+	_flat(0.0, outer, y, _theme.beach_light if _row_light[y] else _theme.beach_dark)
+	var a := clampi(roundi(outer), 0, _size.x)
+	var b := clampi(roundi(inner), 0, _size.x)
+	if b <= a:
+		return
+	var run_start := a
+	var run_tone := -1
+	for x in range(a, b + 1):
+		var t := -2
+		if x < b:
+			t = Promenade.tone((inner - (x + 0.5)) / px_per_m, _row_z[y], px_per_m, _row_dz[y])
+		if t != run_tone:
+			if run_tone != -1:
+				draw_rect(Rect2(run_start, y, x - run_start, 1), _promenade_color(run_tone))
+			run_start = x
+			run_tone = t
+	# meio-fio entre a areia e o calçadão, quando cabe
+	if px_per_m >= 6.0 and a > 0:
+		draw_rect(Rect2(a - 1, y, 1, 1), _theme.promenade_kerb)
+
+
+func _promenade_color(t: int) -> Color:
+	match t:
+		Promenade.Tone.DARK:
+			return _theme.promenade_dark
+		Promenade.Tone.LIGHT:
+			return _theme.promenade_light
+	return _theme.promenade_mid
 
 
 func _road_color(y: int) -> Color:

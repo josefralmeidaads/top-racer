@@ -16,6 +16,15 @@ extends Resource
 ## Penumbra (ponta e bordas da sombra comprida da tarde), um tom mais claro que a sombra.
 @export var shadow_soft_color: Color = Color8(190, 135, 70)
 
+## Orla (pistas/06, segmentos `seafront`): pedras do calçadão (escura, clara e o tom médio
+## ao longe) e as listras da areia. Sem orla, ficam sem uso.
+@export var promenade_dark: Color = Color(0, 0, 0, 0)
+@export var promenade_light: Color = Color(0, 0, 0, 0)
+@export var promenade_mid: Color = Color(0, 0, 0, 0)
+@export var promenade_kerb: Color = Color(0, 0, 0, 0)
+@export var beach_light: Color = Color(0, 0, 0, 0)
+@export var beach_dark: Color = Color(0, 0, 0, 0)
+
 @export_group("Fundo")
 ## Camadas de trás para a frente (céu primeiro).
 @export var backdrops: Array[BackdropLayer] = []

@@ -109,6 +109,8 @@ Farol (`WeatherPreset.headlights`, cores de `lit_map`): aceso em pista escura, n
 
 ## Objetos de beira (`roadside/<tipo>/<percentual>.png`)
 
+**Rio de Janeiro** (pistas/06, `tools/art/rio_props.gd`, alturas em `tools/art/make_rio_theme.gd`; o tema do Rio só tem estes + poste de luz e placas): `palm_tall` 56×96 (12 m), `palm_short` 44×56 (6,5 m), `tall_grass` 22×18 (0,9 m), `shrub` 28×18 (1,6 m, hibiscos), `kiosk` 48×40 (4,4 m, lâmpadas LAMP), `parasol_red`/`parasol_yellow` 32×28 (2,5 m), `lifeguard_post` 40×56 (6,2 m, luz de dentro WINDOW_WARM), `newsstand` 40×32 (3 m), `seawall` 32×8 (0,9 m), `street_sign` 32×40 (3,4 m), `billboard_coco`/`billboard_radio` 64×48 (7,5 m). Sólidos em `TuningData.solid_objects`; capim, arbusto e guarda-sóis o carro atravessa. Chão da orla (`SegmentData.seafront`): calçadão de ondas (`Promenade`, pintado linha a linha pelo `RoadRenderer`) e areia, cores no tema (`promenade_*`, `beach_*`).
+
 Âncora: base no centro do pé da imagem. Altura no mundo em `tools/art/make_desert_theme.gd`. Tamanhos da tabela = o original (`100.png`).
 
 | Arquivo | Tamanho | Altura no mundo | Tipo (`RoadsideObject`) |

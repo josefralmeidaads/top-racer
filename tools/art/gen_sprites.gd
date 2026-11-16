@@ -13,6 +13,7 @@ const Car := preload("res://tools/art/car_art.gd")
 const Pit := preload("res://tools/art/pit_art.gd")
 const HudArt := preload("res://tools/art/hud_art.gd")
 const RioBackground := preload("res://tools/art/rio_background.gd")
+const RioProps := preload("res://tools/art/rio_props.gd")
 
 const SPRITES: String = "res://assets/sprites/"
 const PALETTE_DIR: String = "res://assets/palette/"
@@ -51,6 +52,20 @@ static func sprites() -> Dictionary[String, PixelCanvas]:
 	out["background/rio_clouds.png"] = RioBackground.clouds(SEED_RIO_CLOUDS)
 	out["background/rio_far.png"] = RioBackground.far(SEED_RIO_FAR)
 	out["background/rio_near.png"] = RioBackground.near(SEED_RIO_NEAR)
+	# Rio de Janeiro (pistas/06): objetos da orla e dos morros
+	out["roadside/palm_tall.png"] = RioProps.palm_tall()
+	out["roadside/palm_short.png"] = RioProps.palm_short()
+	out["roadside/tall_grass.png"] = RioProps.tall_grass(4103)
+	out["roadside/shrub.png"] = RioProps.shrub(4104)
+	out["roadside/kiosk.png"] = RioProps.kiosk()
+	out["roadside/parasol_red.png"] = RioProps.parasol(Pal.RED, Pal.RED_DARK, Pal.WHITE, Pal.GREY_LIGHT)
+	out["roadside/parasol_yellow.png"] = RioProps.parasol(Pal.YELLOW, Pal.YELLOW_DARK, Pal.CYAN, Pal.SKY_HIGH)
+	out["roadside/lifeguard_post.png"] = RioProps.lifeguard_post("5")
+	out["roadside/newsstand.png"] = RioProps.newsstand()
+	out["roadside/seawall.png"] = RioProps.seawall()
+	out["roadside/street_sign.png"] = RioProps.street_sign()
+	out["roadside/billboard_coco.png"] = Props.billboard("COCO", "GELADO", Pal.GREEN, Pal.WHITE, Pal.YELLOW)
+	out["roadside/billboard_radio.png"] = Props.billboard("RADIO", "PRAIA FM", Pal.SKY_ZENITH, Pal.YELLOW, Pal.ORANGE)
 	out["roadside/cactus.png"] = Props.saguaro(1201)
 	out["roadside/cactus_small.png"] = Props.cactus_small(1202)
 	out["roadside/cactus_barrel.png"] = Props.cactus_barrel()

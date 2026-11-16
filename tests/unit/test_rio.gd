@@ -246,3 +246,40 @@ func test_consumo_da_pista_multiplica_o_gasto() -> void:
 		gastos.append(tuning.fuel_tank_units - car.fuel)
 	assert_gt(gastos[0], 0.0)
 	assert_almost_eq(gastos[1] / gastos[0], 2.0, 0.01, "o dobro de consumo, a mesma distância")
+
+
+## Pistas/06: só os objetos do Rio (nada de cacto, pedra ou outdoor de cassino) e os sólidos certos.
+const KINDS_DO_RIO: Array[StringName] = [&"palm_tall", &"palm_short", &"tall_grass", &"shrub", &"kiosk",
+	&"parasol_red", &"parasol_yellow", &"lifeguard_post", &"newsstand", &"seawall", &"street_sign",
+	&"billboard_coco", &"billboard_radio", &"street_lamp", &"curve_sign_left", &"curve_sign_right", &"pit_sign"]
+const SO_DO_DESERTO: Array[StringName] = [&"cactus", &"cactus_small", &"cactus_barrel", &"rock", &"butte",
+	&"bush", &"pebbles", &"dry_grass", &"pole", &"billboard_cola", &"billboard_casino", &"billboard_motel"]
+
+
+func test_so_objetos_do_rio() -> void:
+	var vistos := {}
+	for i in pista.segments.size():
+		for obj in pista.segments[i].objects:
+			vistos[obj.kind] = true
+			assert_false(SO_DO_DESERTO.has(obj.kind), "%s (do deserto) no segmento %d" % [obj.kind, i])
+			assert_true(KINDS_DO_RIO.has(obj.kind), "%s é do Rio" % obj.kind)
+	for k in KINDS_DO_RIO:
+		assert_true(vistos.has(k), "o Rio tem %s" % k)
+
+
+func test_solidos_e_nao_solidos() -> void:
+	var solidos: Array[StringName] = [&"palm_tall", &"palm_short", &"kiosk", &"lifeguard_post", &"newsstand",
+		&"seawall", &"street_sign", &"billboard_coco", &"billboard_radio"]
+	for k in solidos:
+		assert_gt(tuning.solid_objects.get(k, -1.0), 0.0, "%s é obstáculo" % k)
+	for k: StringName in [&"tall_grass", &"shrub", &"parasol_red", &"parasol_yellow"]:
+		assert_false(tuning.solid_objects.has(k), "%s o carro atravessa" % k)
+
+
+func test_praia_na_orla_a_esquerda() -> void:
+	var praia: Array[StringName] = [&"kiosk", &"parasol_red", &"parasol_yellow", &"lifeguard_post"]
+	for i in pista.segments.size():
+		for obj in pista.segments[i].objects:
+			if praia.has(obj.kind):
+				assert_true(pista.segments[i].seafront, "%s só na orla (segmento %d)" % [obj.kind, i])
+				assert_lt(obj.offset, -2.0, "%s na areia, depois do calçadão" % obj.kind)

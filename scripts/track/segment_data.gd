@@ -16,4 +16,6 @@ enum Surface {
 @export var surface: Surface = Surface.ROAD
 ## Trecho coberto (túnel): sem luz do céu, o carro liga farol e lanternas lá dentro.
 @export var tunnel: bool = false
+## Orla à esquerda (pistas/06): calçadão de ondas depois da zebra e areia até o mar.
+@export var seafront: bool = false
 @export var objects: Array[RoadsideObject] = []

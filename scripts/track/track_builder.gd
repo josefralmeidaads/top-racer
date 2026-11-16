@@ -43,6 +43,13 @@ func mark_tunnel(first: int, last: int) -> TrackBuilder:
 	return self
 
 
+## Marca a orla (calçadão e areia à esquerda) do segmento `first` ao `last`, inclusive.
+func mark_seafront(first: int, last: int) -> TrackBuilder:
+	for i in range(first, last + 1):
+		_track.segments[posmod(i, _track.segments.size())].seafront = true
+	return self
+
+
 func add_object(segment_index: int, kind: StringName, offset: float) -> TrackBuilder:
 	_track.segments[segment_index].objects.append(RoadsideObject.create(kind, offset))
 	return self
@@ -80,13 +87,17 @@ func scatter(kind: StringName, side: int, every: int, phase: int, offset_range: 
 ## `phase`, afastados entre `offset_range.x` e `offset_range.y` larguras de pista
 ## (semente fixa: a mesma pista sai sempre igual). Pula o pit lane do lado direito e os
 ## lugares a menos de MIN_LATERAL_GAP de outro objeto do mesmo lado (placas visíveis).
-func scatter_mix(kinds: Array[StringName], side: int, every: int, phase: int, offset_range: Vector2, rng_seed: int) -> TrackBuilder:
+## Com `only`, só nos segmentos em que `only.call(i)` é verdadeiro (ex.: só na orla).
+func scatter_mix(kinds: Array[StringName], side: int, every: int, phase: int, offset_range: Vector2, rng_seed: int,
+		only: Callable = Callable()) -> TrackBuilder:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = rng_seed
 	for i in range(phase, _track.segments.size(), every):
 		var kind := kinds[rng.randi_range(0, kinds.size() - 1)]
 		var offset := side * rng.randf_range(offset_range.x, offset_range.y)
 		if side == Side.RIGHT and _track.segments[i].surface == SegmentData.Surface.PIT:
+			continue
+		if only.is_valid() and not only.call(i):
 			continue
 		if not _has_room(i, offset):
 			continue
@@ -96,10 +107,17 @@ func scatter_mix(kinds: Array[StringName], side: int, every: int, phase: int, of
 
 ## Fila regular de `kind` (postes, por exemplo) a cada `every` segmentos, sempre na
 ## mesma posição lateral `offset`. Chame antes de scatter: a fila não pula lugares.
-func row(kind: StringName, every: int, phase: int, offset: float) -> TrackBuilder:
+func row(kind: StringName, every: int, phase: int, offset: float, only: Callable = Callable()) -> TrackBuilder:
 	for i in range(phase, _track.segments.size(), every):
+		if only.is_valid() and not only.call(i):
+			continue
 		add_object(i, kind, offset)
 	return self
+
+
+## Cabe um objeto em `offset` no segmento (nenhum outro do mesmo lado a menos de MIN_LATERAL_GAP).
+func has_room(segment_index: int, offset: float) -> bool:
+	return _has_room(segment_index, offset)
 
 
 func _has_room(segment_index: int, offset: float) -> bool:
@@ -107,6 +125,11 @@ func _has_room(segment_index: int, offset: float) -> bool:
 		if signf(o.offset) == signf(offset) and absf(o.offset - offset) < MIN_LATERAL_GAP:
 			return false
 	return true
+
+
+## A pista montada até aqui (para filtros que olham os segmentos já marcados).
+func track() -> TrackData:
+	return _track
 
 
 func build() -> TrackData:
