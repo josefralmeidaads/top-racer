@@ -35,6 +35,11 @@ extends Resource
 ## Altura no mundo, em metros, por tipo: define a escala do sprite.
 @export var object_heights_m: Dictionary[StringName, float] = {}
 
+## Desenho usado quando o objeto está à esquerda da pista (offset < 0), por tipo: o poste de
+## luz espelhado, com a luminária virada para a pista (pistas/07). O tipo no traçado e a
+## colisão não mudam; só o sprite.
+@export var left_variants: Dictionary[StringName, StringName] = {}
+
 @export_group("Fora da pista")
 ## O que fica fora do asfalto: decide o que o pneu levanta (areia, grama ou neve).
 enum Ground { SAND, GRASS, SNOW }

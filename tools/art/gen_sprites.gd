@@ -55,6 +55,8 @@ static func sprites() -> Dictionary[String, PixelCanvas]:
 	# Rio de Janeiro (pistas/06): objetos da orla e dos morros
 	out["roadside/palm_tall.png"] = RioProps.palm_tall()
 	out["roadside/palm_short.png"] = RioProps.palm_short()
+	out["roadside/palm_tall_left.png"] = RioProps.palm_tall(1)
+	out["roadside/palm_short_left.png"] = RioProps.palm_short(1)
 	out["roadside/tall_grass.png"] = RioProps.tall_grass(4103)
 	out["roadside/shrub.png"] = RioProps.shrub(4104)
 	out["roadside/kiosk.png"] = RioProps.kiosk()
@@ -77,6 +79,7 @@ static func sprites() -> Dictionary[String, PixelCanvas]:
 	out["roadside/dry_grass.png"] = Props.dry_grass()
 	out["roadside/pole.png"] = Props.pole()
 	out["roadside/street_lamp.png"] = Props.street_lamp()
+	out["roadside/street_lamp_left.png"] = Props.street_lamp(1)
 	out["roadside/sign_curve_left.png"] = Props.curve_sign(-1)
 	out["roadside/sign_curve_right.png"] = Props.curve_sign(1)
 	out["roadside/sign_pits.png"] = Props.pit_sign()

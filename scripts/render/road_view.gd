@@ -20,7 +20,7 @@ const SPRAY_MIN_KMH := 30.0
 const SPRAY_HEAVY_KMH := 120.0
 const SPRAY_FPS := 12.0
 ## Luz dos postes: quantas cabem no shader e o tamanho do círculo de luz no chão (metros).
-const MAX_POOLS := 16
+const MAX_POOLS := 32
 ## Centro da lâmpada no sprite do poste de luz (texels; ver desert_props.street_lamp).
 const LAMP_HEAD_TEXEL := Vector2(6.0, 7.0)
 @export var lamp_pool_m := Vector2(9.0, 3.0)
@@ -213,10 +213,14 @@ func _place_objects(count: int) -> void:
 
 
 func _place_object(obj: RoadsideObject, strip: RoadStrip, depth_m: float) -> void:
-	var sizes: SpriteSizes = road_theme.object_sizes.get(obj.kind)
+	var art := obj.kind
+	var left := obj.offset < 0.0 and road_theme.left_variants.has(obj.kind)
+	if left:
+		art = road_theme.left_variants[obj.kind]
+	var sizes: SpriteSizes = road_theme.object_sizes.get(art)
 	if sizes == null:
 		return
-	var height_m: float = road_theme.object_heights_m.get(obj.kind, 1.0)
+	var height_m: float = road_theme.object_heights_m.get(art, 1.0)
 	var pick := sizes.pick(strip.near_scale * height_m)
 	if pick.x < 0:
 		return
@@ -230,7 +234,7 @@ func _place_object(obj: RoadsideObject, strip: RoadStrip, depth_m: float) -> voi
 		var full := _roadside.last_full_rect()
 		if full.size.y - _roadside.last_drawn_rect().size.y > lamp_hidden_px:
 			return
-		var light := lamp_light(full, Vector2i(texture.get_size()), lamp_pool_m, strip.near_scale, _view_size.x)
+		var light := lamp_light(full, Vector2i(texture.get_size()), lamp_pool_m, strip.near_scale, _view_size.x, left)
 		if not light.is_empty():
 			# de longe para perto: cheio, sai o mais longe (o de perto fica aceso)
 			if _lamp_heads.size() == MAX_POOLS:
@@ -577,13 +581,15 @@ func _on_flash_changed(on: bool) -> void:
 ## Luz de um poste desenhado em `full` (retângulo inteiro na tela, textura de `tex`):
 ## [luminária (x, y, 0, 0), círculo no chão (x, y, raio x, raio y)]. O círculo fica bem
 ## embaixo da luminária, na linha do pé do poste. Vazio se o poste não aparece ou se a
-## luminária está fora da tela.
-static func lamp_light(full: Rect2i, tex: Vector2i, pool_m: Vector2, px_per_m: float, view_width: int = 256) -> Array[Vector4]:
+## luminária está fora da tela. `mirrored`: o poste da esquerda, com a luminária à direita.
+static func lamp_light(full: Rect2i, tex: Vector2i, pool_m: Vector2, px_per_m: float, view_width: int = 256,
+		mirrored: bool = false) -> Array[Vector4]:
 	var out: Array[Vector4] = []
 	if not full.has_area():
 		return out
 	var s := float(full.size.x) / tex.x
-	var head := Vector2(full.position.x + LAMP_HEAD_TEXEL.x * s, full.position.y + LAMP_HEAD_TEXEL.y * s)
+	var head_x := tex.x - LAMP_HEAD_TEXEL.x if mirrored else LAMP_HEAD_TEXEL.x
+	var head := Vector2(full.position.x + head_x * s, full.position.y + LAMP_HEAD_TEXEL.y * s)
 	if head.x < 0.0 or head.x >= view_width:
 		return out
 	out.append(Vector4(head.x, head.y, 0.0, 0.0))

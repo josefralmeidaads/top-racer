@@ -127,6 +127,27 @@ func _has_room(segment_index: int, offset: float) -> bool:
 	return true
 
 
+## Objetos altos e finos (postes, placas): do mesmo lado e quase na mesma linha lateral, a
+## menos de TALL_WINDOW segmentos, eles se empilham num bloco só ao longe (pedido do usuário).
+const TALL_KINDS: Array[StringName] = [&"street_lamp", &"curve_sign_left", &"curve_sign_right", &"pit_sign",
+	&"street_sign", &"pole"]
+const TALL_WINDOW := 6
+const TALL_LATERAL := 0.5
+
+
+## Filtro para scatter/row: o segmento `i` não tem objeto alto (TALL_KINDS) do lado `side`
+## perto de `offset_abs` (menos de TALL_LATERAL) a até TALL_WINDOW segmentos para trás ou para
+## a frente (dando a volta).
+func clear_of_tall(side: int, offset_abs: float) -> Callable:
+	return func(i: int) -> bool:
+		var n := _track.segments.size()
+		for k in range(-TALL_WINDOW, TALL_WINDOW + 1):
+			for o in _track.segments[posmod(i + k, n)].objects:
+				if TALL_KINDS.has(o.kind) and signf(o.offset) == side and absf(absf(o.offset) - offset_abs) < TALL_LATERAL:
+					return false
+		return true
+
+
 ## A pista montada até aqui (para filtros que olham os segmentos já marcados).
 func track() -> TrackData:
 	return _track

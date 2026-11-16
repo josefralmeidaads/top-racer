@@ -19,6 +19,8 @@ const SPRITES := "res://assets/sprites/"
 const OBJECTS: Dictionary[StringName, Array] = {
 	&"palm_tall": ["palm_tall", 12.5],
 	&"palm_short": ["palm_short", 7.0],
+	&"palm_tall_left": ["palm_tall_left", 12.5],
+	&"palm_short_left": ["palm_short_left", 7.0],
 	&"tall_grass": ["tall_grass", 1.0],
 	&"grass_patch": ["grass_patch", 0.32],
 	&"shrub": ["shrub", 1.6],
@@ -32,7 +34,7 @@ const OBJECTS: Dictionary[StringName, Array] = {
 	&"billboard_coco": ["billboard_coco", 7.5],
 	&"billboard_radio": ["billboard_radio", 7.5],
 }
-const SHARED: Array[StringName] = [&"street_lamp", &"curve_sign_left", &"curve_sign_right", &"pit_sign"]
+const SHARED: Array[StringName] = [&"street_lamp", &"street_lamp_left", &"curve_sign_left", &"curve_sign_right", &"pit_sign"]
 
 
 func _init() -> void:
@@ -62,6 +64,9 @@ func _init() -> void:
 		sizes[kind] = _sizes("roadside/" + String(OBJECTS[kind][0]))
 		heights[kind] = OBJECTS[kind][1]
 	theme.object_sizes = sizes
+	# coqueiros pendem para a pista dos dois lados (o poste da esquerda vem do tema do deserto)
+	theme.left_variants[&"palm_tall"] = &"palm_tall_left"
+	theme.left_variants[&"palm_short"] = &"palm_short_left"
 	theme.object_heights_m = heights
 	var marks: Dictionary = RioBackground.anchors()
 	var sky: BackdropLayer = theme.backdrops[0].duplicate()

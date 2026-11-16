@@ -30,7 +30,7 @@ uniform vec4 car_beam_sizes[MAX_CAR_BEAMS];
 // Luz dos postes visíveis: para cada um, a luminária (x, y) e o círculo no chão
 // (x, y do centro; raios x, y). O facho desce da luminária, alargando, até o círculo.
 // Bordas pontilhadas, sem degradê.
-const int MAX_POOLS = 16;
+const int MAX_POOLS = 32;
 uniform bool lamp_pools = false;
 uniform int pool_count = 0;
 uniform vec4 lamp_heads[MAX_POOLS];

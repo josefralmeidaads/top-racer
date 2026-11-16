@@ -1,4 +1,4 @@
-Status: ready-for-agent
+Status: in-progress
 Type: feature
 Blocked by: 05, 06
 Spec: ../spec.md
@@ -22,3 +22,13 @@ Noite/escuro do Rio: janelas acesas nos prédios, Cristo iluminado, luzes nos mo
 - Vídeo noite/escuro/tempestade; aprovação.
 
 ## Comments
+
+### 2026-11-16 — etapa 07a feita (pedido do usuário, TDD + revisão)
+- **Poste à esquerda da pista espelhado**: `RoadTheme.left_variants` (tipo → desenho quando `offset < 0`; o tipo no traçado e a colisão não mudam). `street_lamp_left` (`desert_props.street_lamp(1)`): braço e luminária para a direita (para a pista), coluna/base/luminária repintadas com a luz de cima à esquerda; o de Las Vegas idêntico byte a byte. A luz do poste sai da luminária espelhada (`RoadView.lamp_light(..., mirrored)`).
+- **Coqueiros pendem para a pista** dos dois lados (`palm_tall_left`, `palm_short_left`, mesma luz).
+- **Nada de poste "em cima do outro"**: postes e placas do mesmo lado e quase na mesma linha lateral se empilhavam ao longe. `TrackBuilder.clear_of_tall(side, offset)` (6 segmentos / 0,5 largura) filtra os postes de Las Vegas e do Rio; placas de rua do Rio mais para fora (2,0). Teste nas duas pistas.
+- **Postes acesos até longe**: `MAX_POOLS` 16 → 32 (Rio tem postes dos dois lados; os de longe ficavam sem luz no chão). Lente LAMP presente em todos os tamanhos prontos (conferido).
+- Revisão de direção de todos os sprites: placas de curva já têm um tipo por lado (chevron aponta a curva); placa PITS só à direita; outdoors, quiosque, banca, posto, guarda-sóis, mureta e vegetação não têm "frente" que precise apontar para a pista; sombras já tratam os dois lados (`RoadsideRenderer.clip_off_road`, sombra comprida da tarde a partir do ponto de fuga).
+- Testes: `tests/unit/test_lamp_side.gd` (4). Total 350 GUT; `smell_check` 0; `generate.sh --verify` ok.
+- Imagem `previas\pistas\pistas07a_postes_coqueiros_climas.png` (dia, tarde e noite; largada, começo e meio da orla).
+- **Falta no 07**: janelas acesas nos prédios do fundo, Cristo com refletor na cor da campanha do mês (decisões acima), luzes nos morros e reflexo no mar.

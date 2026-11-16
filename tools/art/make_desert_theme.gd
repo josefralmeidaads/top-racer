@@ -21,6 +21,7 @@ const OBJECTS: Dictionary[StringName, Array] = {
 	&"dry_grass": ["dry_grass.png", 0.7],
 	&"pole": ["pole.png", 9.0],
 	&"street_lamp": ["street_lamp.png", 8.0],
+	&"street_lamp_left": ["street_lamp_left.png", 8.0],
 	&"curve_sign_left": ["sign_curve_left.png", 3.0],
 	&"curve_sign_right": ["sign_curve_right.png", 3.0],
 	&"pit_sign": ["sign_pits.png", 3.5],
@@ -67,6 +68,8 @@ func _init() -> void:
 	for kind: StringName in OBJECTS:
 		theme.object_sizes[kind] = _sizes("roadside/" + String(OBJECTS[kind][0]).get_basename())
 		theme.object_heights_m[kind] = OBJECTS[kind][1]
+	# poste à esquerda da pista: o espelho, com a luminária virada para a pista (pistas/07)
+	theme.left_variants = {&"street_lamp": &"street_lamp_left"}
 	var err := ResourceSaver.save(theme, OUT)
 	print("tema do deserto salvo em %s (%s)" % [OUT, error_string(err)])
 	quit(0 if err == OK else 1)

@@ -165,12 +165,14 @@ static func _dead_frond(canvas: PixelCanvas, root: Vector2, side: int, length: f
 			canvas.set_px(x + side, y, Pal.OLIVE if side < 0 else Pal.BROWN_DARK)
 
 
-static func palm_tall() -> PixelCanvas:
-	return palm(Vector2i(60, 100), 8, 8, 4101)
+## Coqueiros pendem para a pista: `facing` -1 = à direita da pista (copa para a esquerda),
+## +1 = à esquerda da pista (copa para a direita). A luz continua de cima à esquerda.
+static func palm_tall(facing: int = -1) -> PixelCanvas:
+	return palm(Vector2i(60, 100), 8 * facing, 8, 4101)
 
 
-static func palm_short() -> PixelCanvas:
-	return palm(Vector2i(48, 60), -5, 7, 4102)
+static func palm_short(facing: int = -1) -> PixelCanvas:
+	return palm(Vector2i(48, 60), 5 * facing, 7, 4102)
 
 
 # ------------------------------------------------------------------ capim e grama

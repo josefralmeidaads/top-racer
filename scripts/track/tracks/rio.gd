@@ -54,6 +54,8 @@ const PARASOL_KINDS: Array[StringName] = [&"parasol_red", &"parasol_yellow"]
 const PARASOL_OFFSET := Vector2(3.2, 7.5)
 const NEWSSTANDS: Array[int] = [96, 152]
 const STREET_SIGNS: Array[int] = [84, 128, 176]
+## Mais para fora que os postes (1,45) e as placas de curva (1,30): não se empilham ao longe.
+const STREET_SIGN_OFFSET := 2.0
 ## Mureta da beira da baía, depois da orla (o mar continua à esquerda): um bloco por segmento.
 const SEAWALL := Vector2i(182, 219)
 const SEAWALL_OFFSET := -1.35
@@ -94,11 +96,15 @@ static func build() -> TrackData:
 		.place_pit_sign(PIT_SIGN_LEAD)
 	var beach := func(i: int) -> bool: return builder.track().segments[i].seafront
 	var inland := func(i: int) -> bool: return not builder.track().segments[i].seafront
-	for side: int in [TrackBuilder.Side.LEFT, TrackBuilder.Side.RIGHT]:
-		var s: int = SEED + 10 * side
-		builder.scatter(RoadsideObject.STREET_LAMP, side, STREET_LAMP_EVERY, 5 if side > 0 else 0, STREET_LAMP_OFFSET, s + 9)
 	for b: Array in BILLBOARDS:
 		builder.add_object(b[0], b[1], b[2])
+	# placas de rua antes dos postes: os postes desviam delas (nada empilhado ao longe)
+	for i: int in STREET_SIGNS:
+		builder.add_object(i, RoadsideObject.STREET_SIGN, STREET_SIGN_OFFSET)
+	for side: int in [TrackBuilder.Side.LEFT, TrackBuilder.Side.RIGHT]:
+		var s: int = SEED + 10 * side
+		builder.scatter_mix([RoadsideObject.STREET_LAMP], side, STREET_LAMP_EVERY, 5 if side > 0 else 0, STREET_LAMP_OFFSET,
+			s + 9, builder.clear_of_tall(side, STREET_LAMP_OFFSET.x))
 	# orla, lado do mar
 	builder.row(RoadsideObject.PALM_TALL, 6, 1, PALM_ROW_OFFSET, beach) \
 		.row(RoadsideObject.PALM_SHORT, 6, 4, PALM_ROW_OFFSET - 0.1, beach)
@@ -111,8 +117,6 @@ static func build() -> TrackData:
 	# orla, lado da cidade
 	for i: int in NEWSSTANDS:
 		builder.add_object(i, RoadsideObject.NEWSSTAND, 1.75)
-	for i: int in STREET_SIGNS:
-		builder.add_object(i, RoadsideObject.STREET_SIGN, 1.3)
 	# mureta da baía
 	for i in range(SEAWALL.x, SEAWALL.y + 1):
 		if builder.has_room(i, SEAWALL_OFFSET):

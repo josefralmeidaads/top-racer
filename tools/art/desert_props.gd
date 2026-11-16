@@ -218,7 +218,36 @@ static func pole() -> PixelCanvas:
 ## 24×64 poste de luz: coluna de metal cilíndrica com brilho especular, braço curvo para
 ## a esquerda (a pista), luminária com bisel e base com flange.
 ## A lâmpada usa a cor LAMP: o clima a deixa apagada de dia e acesa à noite.
-static func street_lamp() -> PixelCanvas:
+## `facing` +1 (pistas/07, poste à esquerda da pista): o braço e a luminária apontam para a
+## direita (para a pista); a luz do sol continua vindo da esquerda (coluna e base repintadas).
+static func street_lamp(facing: int = -1) -> PixelCanvas:
+	if facing > 0:
+		return _street_lamp_right()
+	return _street_lamp_left()
+
+
+## O poste espelhado, com a luz de cima à esquerda refeita na coluna, na base e na luminária.
+static func _street_lamp_right() -> PixelCanvas:
+	var canvas := _street_lamp_left().mirrored()
+	# coluna: x 17–19 vira 4–6; luz à esquerda de novo
+	_cylinder(canvas, 4, 8, 58, [METAL[0], METAL[1], METAL[2]])
+	canvas.vline(4, 20, 24, Pal.WHITE)
+	canvas.set_px(6, 7, METAL[0])
+	canvas.set_px(5, 7, METAL[1])
+	canvas.set_px(7, 6, METAL[0])
+	# base com flange (x 2–8): topo ao sol, lateral da sombra à direita
+	canvas.fill_rect(Rect2i(2, 59, 7, 4), METAL[1])
+	canvas.hline(2, 8, 59, METAL[0])
+	canvas.vline(8, 60, 62, METAL[2])
+	canvas.hline(2, 8, 63, METAL[3])
+	# luminária (x 14–22): bisel claro à esquerda e em cima, sombra embaixo e à direita
+	canvas.hline(14, 21, 3, METAL[0])
+	canvas.set_px(14, 4, METAL[0])
+	canvas.set_px(22, 4, METAL[1])
+	return canvas
+
+
+static func _street_lamp_left() -> PixelCanvas:
 	var canvas := PixelCanvas.new(24, 64)
 	_cylinder(canvas, 17, 8, 63, [METAL[0], METAL[1], METAL[2]])
 	# brilho especular do metal (2 px, não solto: encostado na luz)
