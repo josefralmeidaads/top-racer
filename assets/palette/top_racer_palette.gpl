@@ -100,3 +100,11 @@ Columns: 8
  99  90  24	off_olive_light
  49   8  16	ghost_red
  49  33   8	ghost_amber
+ 49  41 123	sunset_top
+107  66 165	sunset_violet
+206  99 140	sunset_rose
+255 148  66	sunset_orange
+255 214 132	sunset_glow
+123  74 140	sunset_haze
+173  99 140	sunset_haze_light
+222 132  74	sunset_sand

@@ -44,6 +44,9 @@ enum {
 	LIME, AMBER, OFF_OLIVE, OFF_OLIVE_LIGHT,
 	# fantasmas (segmentos apagados) dos mostradores vermelho e âmbar
 	GHOST_RED, GHOST_AMBER,
+	# tarde (pistas/02): céu do pôr do sol (do alto ao horizonte) e serras ao longe arroxeadas
+	SUNSET_TOP, SUNSET_VIOLET, SUNSET_ROSE, SUNSET_ORANGE, SUNSET_GLOW, SUNSET_HAZE, SUNSET_HAZE_LIGHT,
+	SUNSET_SAND,
 }
 
 const NAMES: Array[String] = [
@@ -77,6 +80,8 @@ const NAMES: Array[String] = [
 	"tread_line",
 	"lime", "amber", "off_olive", "off_olive_light",
 	"ghost_red", "ghost_amber",
+	"sunset_top", "sunset_violet", "sunset_rose", "sunset_orange", "sunset_glow", "sunset_haze", "sunset_haze_light",
+	"sunset_sand",
 ]
 
 ## Canais de 5 bits (R, G, B).
@@ -137,6 +142,11 @@ const RGB5: Array[Vector3i] = [
 	# HUD: lima e âmbar acesos; oliva apagado (corpo e luz) do meio do conta-giros
 	Vector3i(24, 29, 6), Vector3i(31, 20, 2), Vector3i(8, 7, 2), Vector3i(12, 11, 3),
 	Vector3i(6, 1, 2), Vector3i(6, 4, 1),
+	# tarde: violeta no alto, rosa, laranja e brilho de pêssego no horizonte; serras arroxeadas
+	Vector3i(6, 5, 15), Vector3i(13, 8, 20), Vector3i(25, 12, 17), Vector3i(31, 18, 8), Vector3i(31, 26, 16),
+	Vector3i(15, 9, 17), Vector3i(21, 12, 17),
+	# chão na luz rasante: a listra escura, um tom só abaixo da clara (sem faixas fortes)
+	Vector3i(27, 16, 9),
 ]
 
 static var _colors := PackedColorArray()

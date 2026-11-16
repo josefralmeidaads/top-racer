@@ -27,6 +27,8 @@ enum Roller { NONE, TUMBLEWEED, SNOW }
 ## Asfalto (seco, molhado ou gelo): muda a aderência no simulador.
 @export var condition: TuningData.Condition = TuningData.Condition.DRY
 
+## Comprimento das sombras dos objetos (1 = sol alto; a tarde, de sol baixo, estica).
+@export var shadow_stretch: float = 1.0
 @export_group("Efeitos")
 @export var roller: Roller = Roller.NONE
 @export var dust: bool = false

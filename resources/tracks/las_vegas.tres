@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="TrackDef" load_steps=12 format=3]
+[gd_resource type="Resource" script_class="TrackDef" load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/track/track_def.gd" id="1_def"]
 [ext_resource type="Script" path="res://scripts/track/tracks/las_vegas.gd" id="2_builder"]
@@ -11,6 +11,7 @@
 [ext_resource type="Resource" path="res://resources/weather/gelo.tres" id="9_w6"]
 [ext_resource type="Resource" path="res://resources/weather/gelo_noite.tres" id="10_w7"]
 [ext_resource type="Resource" path="res://resources/weather/tunel.tres" id="11_tunnel"]
+[ext_resource type="Resource" path="res://resources/weather/tarde.tres" id="12_dusk"]
 
 [resource]
 script = ExtResource("1_def")
@@ -19,5 +20,5 @@ display_name = "Las Vegas"
 country = "EUA"
 builder = ExtResource("2_builder")
 theme = ExtResource("3_theme")
-weathers = Array[Resource]([ExtResource("4_w1"), ExtResource("5_w2"), ExtResource("6_w3"), ExtResource("7_w4"), ExtResource("8_w5"), ExtResource("9_w6"), ExtResource("10_w7")])
+weathers = Array[Resource]([ExtResource("4_w1"), ExtResource("12_dusk"), ExtResource("5_w2"), ExtResource("6_w3"), ExtResource("7_w4"), ExtResource("8_w5"), ExtResource("9_w6"), ExtResource("10_w7")])
 tunnel_lighting = ExtResource("11_tunnel")

@@ -2,7 +2,7 @@ extends GutTest
 ## Pistas 01: ficha por pista (TrackDef) e catálogo. Las Vegas vira a primeira ficha sem
 ## mudar nada: mesmo traçado, mesmo tema, mesmos climas na mesma ordem.
 
-const LV_WEATHERS: Array[String] = ["arido", "noite", "escuro", "chuva", "tempestade", "gelo", "gelo_noite"]
+const LV_WEATHERS: Array[String] = ["arido", "tarde", "noite", "escuro", "chuva", "tempestade", "gelo", "gelo_noite"]
 
 
 func test_las_vegas_e_a_primeira_ficha() -> void:
@@ -49,3 +49,8 @@ func _objects(t: TrackData) -> int:
 	for seg in t.segments:
 		n += seg.objects.size()
 	return n
+
+
+func test_tarde_vem_logo_depois_do_dia() -> void:
+	var def := TrackCatalog.def(&"las_vegas")
+	assert_eq(def.weathers[1].resource_path, "res://resources/weather/tarde.tres", "F2: dia, tarde, noite...")

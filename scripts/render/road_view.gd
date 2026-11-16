@@ -427,6 +427,7 @@ func _setup_effects(view_size: Vector2i, horizon_y: float, effects_seed: int) ->
 
 ## Troca o clima desta metade: cores (troca de paleta) e efeitos ligados.
 func set_weather(weather: WeatherPreset) -> void:
+	_roadside.shadow_stretch = weather.shadow_stretch
 	_weather = weather
 	var mat := _weather_rect.material as ShaderMaterial
 	var maps := _maps_texture(weather)

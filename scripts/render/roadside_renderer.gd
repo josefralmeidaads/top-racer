@@ -9,6 +9,8 @@ extends Node2D
 
 ## Cor da sombra no chão.
 var shadow_color: Color = Color.BLACK
+## Comprimento da sombra (1 = sol alto; a tarde estica).
+var shadow_stretch: float = 1.0
 
 var _items: Array[Item] = []
 var _count: int = 0
@@ -59,15 +61,17 @@ static func source_rect(tex: Vector2i, full: Rect2i, drawn: Rect2i) -> Rect2:
 
 
 ## Sombra elíptica sob o pé (`foot` = primeira e última coluna da textura que tocam o
-## chão), deslocada para a direita, colada na base de `full`.
-static func shadow_rect(full: Rect2i, tex: Vector2i, foot: Vector2i) -> Rect2i:
+## chão), deslocada para a direita, colada na base de `full`. `stretch` > 1 estica a
+## sombra só para a direita (sol baixo da tarde), com a mesma altura.
+static func shadow_rect(full: Rect2i, tex: Vector2i, foot: Vector2i, stretch: float = 1.0) -> Rect2i:
 	var s := float(full.size.x) / tex.x
 	var x0 := full.position.x + foot.x * s
 	var x1 := full.position.x + (foot.y + 1) * s
 	var w := maxi(4, roundi((x1 - x0) * 1.6) + 2)
 	var h := clampi(roundi(w * 0.22), 2, 12)
 	var cx := (x0 + x1) / 2.0 + w * 0.2
-	return Rect2i(roundi(cx - w / 2.0), full.end.y + 1 - h, w, h)
+	var left := roundi(cx - w / 2.0)
+	return Rect2i(left, full.end.y + 1 - h, maxi(w, roundi(w * stretch)), h)
 
 
 func clear() -> void:
@@ -89,7 +93,7 @@ func add(texture: Texture2D, scale: float, x: float, ground_y: float, clip_y: fl
 	item.texture = texture
 	item.dest = drawn
 	item.src = source_rect(tex, full, drawn)
-	item.shadow = shadow_rect(full, tex, _foot(texture)) if with_shadow else Rect2i()
+	item.shadow = shadow_rect(full, tex, _foot(texture), shadow_stretch) if with_shadow else Rect2i()
 	item.clip_y = floori(clip_y)
 	item.depth_m = depth_m
 	_count += 1

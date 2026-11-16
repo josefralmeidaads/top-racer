@@ -124,7 +124,8 @@ func test_farois_saem_da_frente_do_carro_e_viram_com_ele() -> void:
 	var ev := InputEventAction.new()
 	ev.action = "weather_next"
 	ev.pressed = true
-	race._unhandled_input(ev)
+	for i in race._index_of("noite"):
+		race._unhandled_input(ev)
 	var view: RoadView = race.get_node("TopView/SubViewport/RoadView")
 	assert_true(view.weather().headlights, "noite")
 	var player: Node2D = view.get_node("CarLayer/PlayerCar")
@@ -177,7 +178,7 @@ func test_troca_de_clima_nas_duas_metades() -> void:
 	var ev := InputEventAction.new()
 	ev.action = "weather_next"
 	ev.pressed = true
-	for i in 3:
+	for i in race._index_of("chuva"):
 		race._unhandled_input(ev)
 	assert_eq(top.weather().resource_path.get_file(), "chuva.tres")
 	assert_eq(bottom.weather(), top.weather(), "as duas metades com o mesmo clima")
@@ -285,7 +286,7 @@ func test_tunel_na_chuva_liga_o_farol_e_a_saida_volta_a_chuva() -> void:
 	var ev := InputEventAction.new()
 	ev.action = "weather_next"
 	ev.pressed = true
-	for i in 3:
+	for i in race._index_of("chuva"):
 		race._unhandled_input(ev)
 	var top: RoadView = race.get_node("TopView/SubViewport/RoadView")
 	var car: CarState = race.simulator().get_car_state(RaceSimulator.PLAYER_INDEX)

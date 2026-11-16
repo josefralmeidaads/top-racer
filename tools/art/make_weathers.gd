@@ -35,6 +35,9 @@ func _init() -> void:
 	var ice_night := _map(NIGHT.merged(ICE_NIGHT, true))
 	var ice_night_lit := _map(ICE.merged(NIGHT_SKY_ONLY, true).merged(LAMP_ON, true))
 	_save("arido", "Árido", day, day, day, day, {roller = tumble, dust = true, heat_haze = true})
+	# tarde (pistas/02): pôr do sol, chão dourado, luzes apagadas como de dia, sombras longas
+	var dusk := _map(DUSK)
+	_save("tarde", "Tarde", dusk, dusk, dusk, dusk, {roller = tumble, dust = true, shadow_stretch = 2.2})
 	_save("noite", "Noite com iluminação", night, lit, night, lamp, {headlights = true, lamp_pools = true})
 	_save("escuro", "Pista escura", night, lit, night, lamp, {headlights = true, lamp_pools = true})
 	_save("chuva", "Chuva", rain, rain, rain, rain, {rain = true, wet_glints = true, wind_gusts = true, condition = COND_WET})
@@ -108,6 +111,24 @@ func _car_map(weather: PackedInt32Array, shade: int, lights_on: bool) -> PackedI
 	m[P.TAIL_LIGHT] = P.TAIL_LIGHT if lights_on else P.CAR_RED_LIGHT
 	return m
 
+
+## Tarde: céu do pôr do sol (violeta no alto → rosa → laranja → pêssego no horizonte),
+## nuvens acesas por baixo, serras e cidade ao longe arroxeadas, rochas e areia douradas
+## (a luz rasante esquenta tudo um tom), sombras puxando para o violeta, cactos mais
+## quentes, faixas e brancos tingidos de pêssego; janelas refletem o sol.
+const DUSK := {
+	P.SKY_ZENITH: P.SUNSET_TOP, P.SKY_HIGH: P.SUNSET_VIOLET, P.SKY_MID: P.SUNSET_ROSE,
+	P.SKY_LOW: P.SUNSET_ORANGE, P.SKY_HAZE: P.SUNSET_GLOW,
+	P.CLOUD_SHADE: P.SUNSET_ROSE, P.CLOUD: P.SUNSET_GLOW, P.SUN: P.WHITE,
+	P.HAZE_DARK: P.SUNSET_VIOLET, P.HAZE: P.SUNSET_HAZE, P.HAZE_LIGHT: P.SUNSET_HAZE_LIGHT,
+	P.MESA_SHADOW: P.SUNSET_VIOLET, P.MESA_DARK: P.MESA_SHADOW, P.MESA: P.MESA_DARK,
+	P.SAND_LIGHT: P.SUNSET_GLOW, P.SAND: P.MESA_LIGHT, P.SAND_DARK: P.SUNSET_SAND, P.SAND_SHADOW: P.SUNSET_HAZE,
+	P.ASPHALT_LIGHT: P.ASPHALT, P.ASPHALT: P.ASPHALT_DARK,
+	P.GREEN_HI: P.OLIVE_LIGHT, P.GREEN_LIGHT: P.GREEN, P.GREEN: P.GREEN_DARK,
+	P.BROWN_LIGHT: P.BROWN, P.BROWN: P.BROWN_DARK,
+	P.BONE: P.SUNSET_GLOW, P.WHITE: P.SUN, P.GREY_LIGHT: P.SUNSET_HAZE_LIGHT,
+	P.WINDOW_WARM: P.SUNSET_GLOW, P.WINDOW_ORANGE: P.SUNSET_ORANGE,
+}
 
 const NIGHT := {
 	P.SKY_ZENITH: P.NIGHT_SKY_TOP, P.SKY_HIGH: P.NIGHT_SKY_TOP, P.SKY_MID: P.NIGHT_SKY,
