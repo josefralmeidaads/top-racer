@@ -177,38 +177,26 @@ func test_vista_de_cima_com_os_16_estados_de_pneus() -> void:
 		assert_true(absf(w.x) < 30.0 and absf(w.y) < 20.0, "roda dentro do quadro: %s" % w)
 
 
-func test_ficha_f40_igual_a_do_vermelho_e_no_f5() -> void:
+## 2026-11-17: o usuário tirou a F40 do jogo ("retire do jogo mas deixe os arquivos"). Os
+## desenhos, a folha e o script ficam (e continuam gerados); só não entram na lista de carros.
+func test_jogo_usa_so_os_4_carros_originais() -> void:
 	var tuning: TuningData = load("res://resources/tuning_padrao.tres")
-	var f40: CarSpec = null
-	var red: CarSpec = null
+	var ids: Array[StringName] = []
 	for c in tuning.cars:
-		if c.id == &"f40":
-			f40 = c
-		if c.id == &"vermelho":
-			red = c
-	assert_not_null(f40, "ficha f40 no tuning")
-	assert_eq(f40.top_speed_kmh, red.top_speed_kmh)
-	assert_eq(f40.accel_scale, red.accel_scale)
-	assert_eq(f40.fuel_per_s_fast, red.fuel_per_s_fast)
-	var seen_f40 := false
+		ids.append(c.id)
+	assert_eq(ids, [&"vermelho", &"branco", &"roxo", &"azul"] as Array[StringName], "só os originais")
 	var id := tuning.cars[0].id
-	for k in tuning.cars.size():
+	for k in tuning.cars.size() + 1:
 		id = RaceScene.next_car_id(tuning, id)
-		seen_f40 = seen_f40 or id == &"f40"
-	assert_true(seen_f40, "o F5 passa pela F40")
+		assert_ne(id, &"f40", "o F5 não passa pela F40")
 
 
-func test_corrida_inteira_roda_com_a_f40_jogador_e_pelotao() -> void:
+func test_pedir_a_f40_corre_com_o_vermelho_e_sem_f40_no_pelotao() -> void:
 	var race: RaceScene = load("res://scenes/race.tscn").instantiate()
 	race.car_id = &"f40"
 	add_child_autofree(race)
 	await wait_process_frames(3)
 	var sim := race.simulator()
-	assert_eq(sim.get_car_state(RaceSimulator.PLAYER_INDEX).spec.id, &"f40", "o jogador corre de F40")
-	var player: PlayerCarView = race.get_node("TopView/SubViewport/RoadView/CarLayer/PlayerCar")
-	assert_eq(player.sheet.resource_path, "res://resources/cars/f40.tres", "com o desenho da F40")
-	var in_pack := 0
-	for i in range(2, sim.car_count()):
-		if sim.get_car_state(i).spec.id == &"f40":
-			in_pack += 1
-	assert_gt(in_pack, 0, "e há F40 no pelotão (folha de longe)")
+	assert_eq(sim.get_car_state(RaceSimulator.PLAYER_INDEX).spec.id, &"vermelho", "--car=f40 cai no vermelho")
+	for i in sim.car_count():
+		assert_ne(sim.get_car_state(i).spec.id, &"f40", "nenhuma F40 no pelotão (carro %d)" % i)

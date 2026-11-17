@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="TuningData" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="TuningData" load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/race/tuning_data.gd" id="1_tuning"]
 [ext_resource type="Script" path="res://scripts/race/car_spec.gd" id="2_car"]
@@ -7,18 +7,6 @@
 script = ExtResource("2_car")
 id = &"vermelho"
 display_name = "Vermelho"
-top_speed_kmh = 220.0
-accel_scale = 1.0
-grip = 0.9
-brake_scale = 1.0
-nitro_scale = 1.0
-manual_gear_top_kmh = PackedFloat32Array(64, 100, 132, 174)
-fuel_per_s_fast = 210.0
-
-[sub_resource type="Resource" id="car_f40"]
-script = ExtResource("2_car")
-id = &"f40"
-display_name = "F40"
 top_speed_kmh = 220.0
 accel_scale = 1.0
 grip = 0.9
@@ -65,5 +53,5 @@ fuel_per_s_fast = 164.0
 
 [resource]
 script = ExtResource("1_tuning")
-cars = Array[ExtResource("2_car")]([SubResource("car_vermelho"), SubResource("car_branco"), SubResource("car_roxo"), SubResource("car_azul"), SubResource("car_f40")])
+cars = Array[ExtResource("2_car")]([SubResource("car_vermelho"), SubResource("car_branco"), SubResource("car_roxo"), SubResource("car_azul")])
 reference_car_index = 0

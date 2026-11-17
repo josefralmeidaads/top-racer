@@ -5,7 +5,7 @@ extends Node2D
 ## pilotos IA); cada metade (RaceHalf) segue o seu carro com a câmera e desenha os outros
 ## na pista (RoadView.set_cars).
 ## Linha de comando: `-- --weather=chuva` começa num clima, `--car=branco` escolhe o
-## carro (vermelho, branco, roxo, azul, f40 — a do teste do Pixel Engine), `--gearbox=manual` usa o
+## carro (vermelho, branco, roxo, azul; a F40 do teste do Pixel Engine saiu do jogo), `--gearbox=manual` usa o
 ## câmbio MANUAL e `--autopilot` dirige sozinho com o piloto da IA (clipes de revisão); `--autopilot=-1.6`
 ## dirige sozinho nessa linha lateral (fora da pista, para rever areia e batidas);
 ## `--tunnel=40:80` cobre esses segmentos com um túnel (prévia das luzes no túnel);

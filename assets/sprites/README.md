@@ -135,6 +135,8 @@ Fonte da verdade: `scripts/art/top_racer_palette.gd`. Exportada para `assets/pal
 
 ## F40 (teste do Pixel Engine, ticket carro-f40/01)
 
+**Fora do jogo desde 2026-11-17** (decisão do usuário): as folhas continuam geradas, mas a F40 não está na lista de carros (`resources/tuning_padrao.tres`).
+
 `cars/f40_rear.png`, `cars/f40_far.png`, `pit/car_top_f40.png` e `pit/car_shadow_f40.png` têm o mesmo
 formato dos carros do modelo (`cars/<id>_*`), mas vêm de `tools/art/f40_art.gd`: o desenho é o das
 imagens geradas pelo Pixel Engine em `tools/art/source/` (ver o README de lá), levado por script à

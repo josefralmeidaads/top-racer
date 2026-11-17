@@ -3,7 +3,7 @@
 Exceção em teste ao ADR-0006 (arte gerada por script): estes PNGs foram gerados pelo Pixel Engine
 (pixelengine.ai) em 2026-11-17, a pedido do usuário. O jogo não os usa direto: `tools/art/f40_art.gd`
 (determinístico, rodado pelo `gen_sprites.gd` e pelo `make_car_sheet.gd`) leva o desenho à paleta e
-a todos os estados de um carro. Se o usuário aprovar a F40, registrar a exceção num ADR novo.
+a todos os estados de um carro. A F40 saiu do jogo em 2026-11-17 (decisão do usuário; arquivos mantidos), então não há exceção ao ADR-0006 registrada.
 
 | Arquivo | Origem | Uso |
 |---|---|---|

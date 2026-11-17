@@ -1,4 +1,4 @@
-Status: done (aguardando o OK do usuário)
+Status: done (retirada do jogo pelo usuário em 2026-11-17; arquivos mantidos)
 Type: feature
 Blocked by: —
 
@@ -50,3 +50,14 @@ totalmente jogável no jogo atual."
 - Testes: `tests/unit/test_f40.gd` (11). `generate.sh --verify`: determinismo ok (506 arquivos).
 - Limite conhecido: na vista de cima (pit, 60×40) a F40 perde detalhe (a arte gerada tem ~200 px).
   Para manter a qualidade seria preciso um carro maior no pit (decisão do usuário).
+
+## Decisão do usuário (2026-11-17): retirada do jogo, arquivos mantidos
+"A Ferrari F40 retire do jogo mas deixe os arquivos [...] vamos utilizar os carros originais."
+- Saiu só da lista de carros (`resources/tuning_padrao.tres`): o jogo volta aos 4 originais
+  (vermelho, branco, roxo, azul); o F5 não passa por ela, o pelotão não a usa e `--car=f40` cai
+  no vermelho (testes em `tests/unit/test_f40.gd`).
+- Ficam no repositório e continuam gerados: `tools/art/f40_art.gd`, as fontes em
+  `tools/art/source/`, `resources/cars/f40.tres` e as folhas em `assets/sprites/` (traseira, longe,
+  vista de cima e sombra). Para voltar, basta pôr de novo a ficha `car_f40` na lista.
+- Como a F40 não fica no jogo, a exceção ao ADR-0006 **não** é registrada.
+- Prova: `previas\carro-f40\f5_sem_f40_4_originais.mp4` e `f5_quadros.png`.
