@@ -39,6 +39,7 @@ Jogo de corrida 2D em pixel art, feito em **Godot 4.7.2** (GDScript, renderer Co
 
 1. `grill-me` para decidir → 2. `to-spec` → 3. `to-tickets` → 4. `implement` de cada ticket desbloqueado, com `tdd` (vermelho → verde → refatorar) → 5. `code-review` → commit por ticket, com status do ticket `done`.
 6. **Regra fixa de fim de etapa** (pedido do usuário, 2026-11-14, ampliada em 2026-11-17; vale sem ele pedir): ao terminar **qualquer** etapa, pedido, correção, polimento, ticket ou afins, sempre, nesta ordem:
+   0. **Pixel art sempre com as skills** (pedido do usuário, 2026-11-17): todo desenho novo ou mudado carrega a skill `pixel-art-studio` antes de desenhar, segue as regras dela, passa pelo `quality_check.py` e pelo agente `pixel-art-reviewer` antes de ir ao usuário (nota e veredito na resposta).
    1. **Vídeos como evidência**: gravar o que mudou (jogo: `bash tools/wsl/clipe.sh`; original: emulador em `tools/analise-original/`), abrir quadros para conferir, copiar com `bash tools/wsl/copiar-previa.sh <arq> <subpasta>` e **mostrar o caminho no Windows** (`C:\Users\Jose\Documents\TOP_RACER\previas\...`) na resposta. Sem mudança visual, dizer que não há vídeo e por quê.
    2. **Testes** (`bash tools/wsl/testar.sh`) quando houver código do jogo.
    3. **Commit e push** na `main` (nunca na `experiment/high-fidelity-pixel-art`).
