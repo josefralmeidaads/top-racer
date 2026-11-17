@@ -156,6 +156,10 @@ export JAVA_HOME="$JDK_DIR"
 case ":\$PATH:" in *":\$JAVA_HOME/bin:"*) ;; *) export PATH="\$JAVA_HOME/bin:\$PATH" ;; esac
 EOF
   export JAVA_HOME="$JDK_DIR"
+  # checkpoints do Ghidra: a REA guarda ali as anotações (nomes, comentários) entre sessões
+  CKPT="$HOME/.local/share/rea/ghidra-checkpoints"
+  mkdir -p "$CKPT" && chmod 700 "$CKPT" "$(dirname "$CKPT")"
+  grep -q REA_GHIDRA_CHECKPOINT_DIR "$ENV_FILE" || echo "export REA_GHIDRA_CHECKPOINT_DIR=\"$CKPT\"" >> "$ENV_FILE"
   ok "$("$JDK_DIR/bin/java" -version 2>&1 | head -1)"
   export NVM_DIR="$HOME/.nvm"
   if [[ ! -s "$NVM_DIR/nvm.sh" ]]; then
