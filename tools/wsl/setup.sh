@@ -4,7 +4,7 @@
 #
 # Uso (no terminal WSL do VS Code, na raiz do clone ~/top-racer):
 #   bash tools/wsl/setup.sh          # essencial (uns 5 min na primeira vez)
-#   bash tools/wsl/setup.sh --rea    # + Node 24.22.1 (nvm), JDK 21 e Ghidra 12.2 para a REA
+#   bash tools/wsl/setup.sh --rea    # + Node 24.22.1 (nvm), JDK 25 (Temurin) e Ghidra 12.2 para a REA
 #   wsl -u root ... setup.sh --pacotes [--rea]   # só o apt, como root (sem pedir senha do sudo);
 #                                                 # usado por tools/wsl/primeira-vez.ps1
 #
@@ -16,6 +16,11 @@ NODE_VERSION="$(cat "$(dirname "$0")/../../.nvmrc" 2>/dev/null || echo 24.22.1)"
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 ENV_FILE="$HOME/.config/top-racer/env"
 OPT="$HOME/.local/opt"
+# JDK da REA: o Ghidra 12.2 pela REA exige JDK 25+ (o openjdk-21 do apt não serve). Temurin portátil,
+# mesma versão de tools/jdk-25.0.5+8 no Windows, conferido pelo sha256; fica em $OPT, sem root.
+JDK_VERSION="25.0.5+8"
+JDK_URL="https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5%2B8/OpenJDK25U-jdk_x64_linux_hotspot_25.0.5_8.tar.gz"
+JDK_SHA256="68982529869257d0ee6b824ec5aa270ff8b118bb438670da0b97ebdab178d7fb"
 BIN="$HOME/.local/bin"
 VENV="$HOME/.venv-topracer"
 SUDO=""; [[ "$(id -u)" -ne 0 ]] && SUDO="sudo"
@@ -42,7 +47,6 @@ asound="libasound2t64"; apt-cache show "$asound" >/dev/null 2>&1 || asound="liba
 pkgs=(git curl unzip ca-certificates python3 python3-venv python3-pip python3-pil python3-numpy
   ffmpeg xvfb xauth libgl1 libgl1-mesa-dri libglx-mesa0 libx11-6 libxcursor1 libxinerama1 libxrandr2
   libxi6 libxext6 libxrender1 libxkbcommon0 libfontconfig1 "$asound" libpulse0)
-[[ "$WITH_REA" -eq 1 ]] && pkgs+=(openjdk-21-jdk-headless)
 if dpkg -s "${pkgs[@]}" >/dev/null 2>&1; then
   ok "já instalados"
 else
@@ -138,8 +142,21 @@ fi
 
 # --- 6. REA (opcional) ------------------------------------------------------------------------
 if [[ "$WITH_REA" -eq 1 ]]; then
-  etapa "6/7 REA: Node $NODE_VERSION (nvm), JDK 21 e Ghidra 12.2"
-  ok "$(java -version 2>&1 | head -1)"
+  etapa "6/7 REA: Node $NODE_VERSION (nvm), JDK 25 e Ghidra 12.2"
+  JDK_DIR="$OPT/jdk-$JDK_VERSION"
+  if [[ ! -x "$JDK_DIR/bin/java" ]]; then
+    mkdir -p "$OPT"; tmp="$(mktemp -d)"
+    curl -fsSL -o "$tmp/jdk.tar.gz" "$JDK_URL"
+    echo "$JDK_SHA256  $tmp/jdk.tar.gz" | sha256sum -c --quiet -
+    tar -xzf "$tmp/jdk.tar.gz" -C "$OPT"; rm -rf "$tmp"
+  fi
+  grep -q JAVA_HOME "$ENV_FILE" || cat >> "$ENV_FILE" <<EOF
+# JDK 25 portátil (Temurin): a REA/Ghidra 12.2 exige JDK 25+
+export JAVA_HOME="$JDK_DIR"
+case ":\$PATH:" in *":\$JAVA_HOME/bin:"*) ;; *) export PATH="\$JAVA_HOME/bin:\$PATH" ;; esac
+EOF
+  export JAVA_HOME="$JDK_DIR"
+  ok "$("$JDK_DIR/bin/java" -version 2>&1 | head -1)"
   export NVM_DIR="$HOME/.nvm"
   if [[ ! -s "$NVM_DIR/nvm.sh" ]]; then
     # roda fora do repo: com o .nvmrc na pasta, o instalador tenta "nvm use" e sai com erro
@@ -152,6 +169,9 @@ if [[ "$WITH_REA" -eq 1 ]]; then
   . "$NVM_DIR/nvm.sh" --no-use
   if nvm install "$NODE_VERSION" >/dev/null && nvm alias default "$NODE_VERSION" >/dev/null; then
     ok "node $(node -v)"
+    # rea global: o registro do MCP aponta para ele; pelo npx apontaria para o cache do npm, que some
+    if npm i -g rea-agents@latest >/dev/null 2>&1; then ok "rea $(rea --version 2>/dev/null | tail -1)"
+    else aviso "npm não instalou o rea-agents; rode depois: npm i -g rea-agents@latest"; fi
   else
     aviso "nvm não instalou o Node $NODE_VERSION (veja as mensagens acima); siga sem ele e rode de novo depois"
   fi
@@ -171,7 +191,10 @@ if [[ "$WITH_REA" -eq 1 ]]; then
     grep -q GHIDRA_INSTALL_DIR "$ENV_FILE" || echo "export GHIDRA_INSTALL_DIR=\"$GHIDRA_DIR\"" >> "$ENV_FILE"
     ok "GHIDRA_INSTALL_DIR=$GHIDRA_DIR"
   fi
-  echo "    Falta só um passo interativo: npx -y rea-agents@latest setup  (marque Claude Code e VS Code)"
+  echo "    Falta registrar a REA nos clientes (num terminal novo, sem Claude Desktop):"
+  echo "      rea setup --client claude_code --client vscode --client copilot_cli --yes && rea doctor"
+  echo "    Se ele responder needs_human por um registro \"rea\" antigo (do npx), apague essa entrada"
+  echo "    em ~/.claude.json, ~/.config/Code/User/mcp.json e ~/.copilot/mcp-config.json e rode de novo."
   echo "    Lembrete: a REA/Ghidra não lê o processador do SNES (65816); o original é estudado pelo emulador."
 else
   etapa "6/7 REA: pulada (rode com --rea se precisar)"

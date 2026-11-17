@@ -78,5 +78,5 @@ if ($code) {
 } else {
     Write-Host '    No Ubuntu: cd ~/top-racer && code .'
 }
-if ($Rea) { Write-Host "`n    REA: falta so o passo interativo, no terminal do WSL: npx -y rea-agents@latest setup" }
+if ($Rea) { Write-Host "`n    REA: falta registrar nos clientes, num terminal novo do WSL: rea setup --client claude_code --client vscode --client copilot_cli --yes" }
 Write-Host "`nPronto." -ForegroundColor Green
