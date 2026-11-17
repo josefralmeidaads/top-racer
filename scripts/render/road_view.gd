@@ -63,6 +63,9 @@ var _strips: Array[RoadStrip] = []
 var _layers: Array[Parallax2D] = []
 var _tumbleweeds: Array[Tumbleweed] = []
 var _weather: WeatherPreset
+## Clima da pista lá fora (pistas/08): dentro do túnel `_weather` é a luz do túnel, e a saída
+## mostra o lado de fora com estas cores.
+var _outside_weather: WeatherPreset
 ## Quadros do rolador do clima atual (palha ou tufo de neve); vazio = nada rola.
 var _roller_frames: Array[SpriteSizes] = []
 ## Luz dos postes deste quadro, por lâmpada visível: luminária (x, y) e círculo no chão
@@ -107,6 +110,7 @@ var _camera_speed_ms: float = 50.0
 
 @onready var _backdrop: Node2D = %Backdrop
 @onready var _road: RoadRenderer = %Road
+@onready var _tunnel: TunnelRenderer = %Tunnel
 @onready var _roadside: RoadsideRenderer = %Roadside
 @onready var _dust: CPUParticles2D = %Dust
 @onready var _heat: ColorRect = %HeatHaze
@@ -146,6 +150,7 @@ func setup(track_data: TrackData, view_size: Vector2i, effects_seed: int = 1) ->
 	_projection = RoadProjection.new(settings, view_size)
 	var horizon_y := roundf(_projection.horizon_y())
 	_road.setup(track, settings, road_theme, view_size, horizon_y)
+	_tunnel.setup(track, settings, road_theme, view_size, _projection, camera)
 	_roadside.shadow_color = road_theme.shadow_color
 	_roadside.shadow_soft_color = road_theme.shadow_soft_color
 	_roadside.road = _road
@@ -160,6 +165,8 @@ func _process(delta: float) -> void:
 	_scroll_backdrop(delta)
 	var count := _projection.build_strips(track, camera, _strips)
 	_road.show_strips(_strips, count)
+	_tunnel.show_strips(_strips, count, fposmod(camera.z_m, track.length_m()))
+	_update_exit_window()
 	_move_tumbleweeds(delta)
 	_place_objects(count)
 	_place_cars(count)
@@ -248,6 +255,9 @@ func _update_landmark_light() -> void:
 	var sprite_top: float = (_layers[_landmark_layer].get_child(0) as Sprite2D).position.y
 	_landmark_light.position = Vector2(x - road_theme.landmark_light_anchor.x,
 		sprite_top + data.landmark_rows[key] - road_theme.landmark_light_anchor.y)
+	# atrás da encosta de um túnel, o Cristo aceso (desenhado por cima de tudo) some
+	if _tunnel != null and _tunnel.covers(Vector2(x, sprite_top + data.landmark_rows[key])):
+		_landmark_light.visible = false
 
 
 ## O fundo desliza para o lado de fora da curva, proporcional ao quanto a câmera andou;
@@ -284,6 +294,14 @@ func _place_objects(count: int) -> void:
 			if t.ahead_m >= strip.near_z_m - cam_z and t.ahead_m < strip.far_z_m - cam_z:
 				_place_tumbleweed(t, strip, cam_z)
 	_roadside.commit()
+	if _weather != null and _weather.lamp_pools:
+		# luminárias do teto dos túneis (pistas/08), as mais perto primeiro, depois dos postes: a
+		# lista cheia não tira a luminária de perto
+		for light: Array in _tunnel.lamp_lights():
+			if _pools.size() == MAX_POOLS:
+				break
+			_lamp_heads.append(light[0])
+			_pools.append(light[1])
 
 
 func _place_object(obj: RoadsideObject, strip: RoadStrip, depth_m: float) -> void:
@@ -302,6 +320,8 @@ func _place_object(obj: RoadsideObject, strip: RoadStrip, depth_m: float) -> voi
 	var texture := sizes.textures[pick.x]
 	if not _roadside.add(texture, pick.y, x, strip.near.y, strip.clip_y, true, depth_m):
 		return
+	if not _clip_to_tunnel(_roadside, depth_m):
+		return
 	if obj.kind == RoadsideObject.STREET_LAMP:
 		# Acende o poste que aparece quase inteiro (o facho sai da luminária desenhada); um
 		# morro na frente que corta só o pé (arredondamento da pista) não o apaga.
@@ -319,6 +339,25 @@ func _place_object(obj: RoadsideObject, strip: RoadStrip, depth_m: float) -> voi
 				_pools.remove_at(0)
 			_lamp_heads.append(light[0])
 			_pools.append(light[1])
+
+
+## Dentro do túnel, o vão da saída usa as cores do clima de fora (pistas/08).
+func _update_exit_window() -> void:
+	var mat := _weather_rect.material as ShaderMaterial
+	var r := _tunnel.nearest_window()
+	if _outside_weather == _weather or not r.has_area() or not track.is_tunnel_at(camera.z_m):
+		mat.set_shader_parameter("window_rect", Vector4.ZERO)
+		return
+	mat.set_shader_parameter("window_rect", Vector4(r.position.x, r.position.y, r.end.x, r.end.y))
+	mat.set_shader_parameter("window_chamfer", TunnelRenderer.window_chamfer(r))
+
+
+## Depois da boca de um túnel, o último sprite só aparece pelo vão (pistas/08). False se ele
+## ficou todo atrás da encosta ou das paredes.
+func _clip_to_tunnel(renderer: RoadsideRenderer, depth_m: float) -> bool:
+	if not _tunnel.clips(depth_m):
+		return true
+	return renderer.clip_last(_tunnel.window_for(depth_m))
 
 
 # --- o pelotão -----------------------------------------------------------------------
@@ -429,7 +468,7 @@ func _place_car(index: int, s: RoadStrip, ahead_m: float, cam_z: float, count: i
 
 
 func _add_pack(texture: Texture2D, mult: int, x: float, bottom_y: float, clip_y: float, depth_m: float) -> void:
-	if _opponents.add(texture, mult, x, bottom_y, clip_y, false, depth_m) and pack_occlusion:
+	if _opponents.add(texture, mult, x, bottom_y, clip_y, false, depth_m) and _clip_to_tunnel(_opponents, depth_m) and pack_occlusion:
 		# atrás de um objeto de beira mais perto: recortado por ele (ordem de desenho)
 		_opponents.cut_last(_roadside.occluders_of(_opponents.last_drawn_rect(), depth_m))
 
@@ -549,11 +588,16 @@ func _setup_effects(view_size: Vector2i, horizon_y: float, effects_seed: int) ->
 		set_weather(_weather)
 
 
-## Troca o clima desta metade: cores (troca de paleta) e efeitos ligados.
-func set_weather(weather: WeatherPreset) -> void:
+## Troca o clima desta metade: cores (troca de paleta) e efeitos ligados. `outside` = o clima
+## da pista quando `weather` é a luz de um túnel (a saída fica com as cores de fora).
+func set_weather(weather: WeatherPreset, outside: WeatherPreset = null) -> void:
 	_roadside.shadow_stretch = weather.shadow_stretch
 	_weather = weather
+	_outside_weather = outside if outside != null else weather
 	var mat := _weather_rect.material as ShaderMaterial
+	mat.set_shader_parameter("window_maps", _maps_texture(_outside_weather) if _outside_weather != weather else null)
+	mat.set_shader_parameter("window_lamps", _outside_weather.lamp_pools)
+	mat.set_shader_parameter("window_rect", Vector4.ZERO)
 	var maps := _maps_texture(weather)
 	mat.set_shader_parameter("maps", maps)
 	var car_mat := _car_layer.material as ShaderMaterial
@@ -805,4 +849,5 @@ func _place_tumbleweed(t: Tumbleweed, s: RoadStrip, cam_z: float) -> void:
 	if pick.x < 0:
 		return
 	var hop := absf(sin(t.phase)) * 0.6 * px_per_m
-	_roadside.add(sizes.textures[pick.x], pick.y, p.x + t.x * hw, ground_y - hop, s.clip_y, hop < 1.0, t.ahead_m)
+	if _roadside.add(sizes.textures[pick.x], pick.y, p.x + t.x * hw, ground_y - hop, s.clip_y, hop < 1.0, t.ahead_m):
+		_clip_to_tunnel(_roadside, t.ahead_m)

@@ -11,6 +11,14 @@ uniform sampler2D lookup : filter_nearest;
 // Cores de destino por índice: linha 0 = clima, 1 = faróis, 2 = clarão, 3 = luz de poste.
 uniform sampler2D maps : filter_nearest;
 uniform bool flash = false;
+// Janela com as cores de fora (pistas/08): dentro do túnel a tela usa a luz do túnel, mas pela
+// saída o lado de fora fica com a luz do clima da pista. Retângulo (x0, y0, x1, y1) em px,
+// cantos de cima chanfrados em `window_chamfer` px (a forma do vão); vazio = sem janela.
+uniform vec4 window_rect = vec4(0.0);
+uniform float window_chamfer = 0.0;
+uniform sampler2D window_maps : filter_nearest;
+// os postes lá fora acendem (halo, facho e luz no chão) só se o clima de fora os acende
+uniform bool window_lamps = false;
 uniform bool headlights = false;
 // Facho dos faróis (px), como a luz do poste invertida: nasce na frente do carro
 // (`beam_origin`, meia largura `beam_half.x`), abre até o alcance (`beam_far`, meia
@@ -29,7 +37,8 @@ uniform vec4 car_beam_ends[MAX_CAR_BEAMS];
 uniform vec4 car_beam_sizes[MAX_CAR_BEAMS];
 // Luz dos postes visíveis: para cada um, a luminária (x, y) e o círculo no chão
 // (x, y do centro; raios x, y). O facho desce da luminária, alargando, até o círculo.
-// Bordas pontilhadas, sem degradê.
+// Bordas pontilhadas, sem degradê. lamp_heads[k].w = meia largura do facho na lente (as
+// luminárias do teto do túnel); 0 = o poste (o facho nasce com 1 px, como sempre foi).
 const int MAX_POOLS = 32;
 uniform bool lamp_pools = false;
 uniform int pool_count = 0;
@@ -50,8 +59,17 @@ int index_of(vec3 c) {
 	return int(round(v * 255.0)) - 1;
 }
 
-vec3 mapped(int i, int row) {
-	return texelFetch(maps, ivec2(i, row), 0).rgb;
+bool in_window(vec2 px) {
+	vec2 p = px + 0.5;
+	if (p.x < window_rect.x || p.x >= window_rect.z || p.y < window_rect.y || p.y >= window_rect.w) {
+		return false;
+	}
+	float c = window_chamfer;
+	return (p.x - window_rect.x) + (p.y - window_rect.y) >= c && (window_rect.z - p.x) + (p.y - window_rect.y) >= c;
+}
+
+vec3 mapped(int i, int row, bool outside) {
+	return outside ? texelFetch(window_maps, ivec2(i, row), 0).rgb : texelFetch(maps, ivec2(i, row), 0).rgb;
 }
 
 bool in_beam(vec2 px, vec2 origin, vec2 far, vec2 half, float cap) {
@@ -120,7 +138,7 @@ bool in_lamp(vec2 px) {
 		vec2 h = lamp_heads[k].xy;
 		if (px.y > h.y && px.y < p.y) {
 			float t = (px.y - h.y) / max(p.y - h.y, 1.0);
-			float half_w = mix(1.0, p.z * 0.7, t);
+			float half_w = mix(max(lamp_heads[k].w, 1.0), p.z * 0.7, t);
 			float dx = abs(px.x + 0.5 - h.x);
 			if (dx < half_w - 1.0 || (dx < half_w && odd)) {
 				return true;
@@ -138,20 +156,21 @@ void fragment() {
 	vec2 px = floor(SCREEN_UV / SCREEN_PIXEL_SIZE);
 	vec3 c = texture(screen_tex, SCREEN_UV).rgb;
 	int i = index_of(c);
+	bool outside = window_rect.z > window_rect.x && in_window(px);
 	if (i < 0) {
 		COLOR = vec4(c, 1.0);
 	} else if (flash) {
-		COLOR = vec4(mapped(i, 2), 1.0);
-	} else if (lamp_pools && lamp_glow(px) > 0) {
+		COLOR = vec4(mapped(i, 2, outside), 1.0);
+	} else if ((outside ? window_lamps : lamp_pools) && lamp_glow(px) > 0) {
 		COLOR = vec4(lamp_glow(px) == 1 ? lamp_glow_color : lamp_glow_rim, 1.0);
 	} else if (headlights && in_cone(px)) {
-		COLOR = vec4(mapped(i, 1), 1.0);
-	} else if (lamp_pools && in_lamp(px)) {
-		COLOR = vec4(mapped(i, 3), 1.0);
+		COLOR = vec4(mapped(i, 1, outside), 1.0);
+	} else if ((outside ? window_lamps : lamp_pools) && in_lamp(px)) {
+		COLOR = vec4(mapped(i, 3, outside), 1.0);
 	} else if (wet_glints && (i == asphalt_indices.x || i == asphalt_indices.y || i == asphalt_indices.z)
 			&& hash(vec2(floor(px.x / 2.0), px.y) + floor(TIME * 9.0)) < 0.012) {
 		COLOR = vec4(glint_color, 1.0);
 	} else {
-		COLOR = vec4(mapped(i, 0), 1.0);
+		COLOR = vec4(mapped(i, 0, outside), 1.0);
 	}
 }

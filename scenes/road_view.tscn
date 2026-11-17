@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://scripts/render/road_view.gd" id="1_view"]
 [ext_resource type="Script" path="res://scripts/render/road_renderer.gd" id="2_road"]
@@ -15,6 +15,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/particles/snow_impact_sheet.png" id="13_snow_sheet"]
 [ext_resource type="Texture2D" path="res://assets/sprites/particles/snow_drift.png" id="14_drift"]
 [ext_resource type="Shader" path="res://shaders/palette_swap_sprite.gdshader" id="15_car_swap"]
+[ext_resource type="Script" path="res://scripts/render/tunnel_renderer.gd" id="16_tunnel"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_heat"]
 resource_local_to_scene = true
@@ -52,6 +53,10 @@ script = ExtResource("7_lightning")
 [node name="Road" type="Node2D" parent="."]
 unique_name_in_owner = true
 script = ExtResource("2_road")
+
+[node name="Tunnel" type="Node2D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("16_tunnel")
 
 [node name="HeatHaze" type="ColorRect" parent="."]
 unique_name_in_owner = true

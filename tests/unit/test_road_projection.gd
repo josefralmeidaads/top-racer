@@ -161,3 +161,22 @@ func test_camera_medida_do_chao_sob_o_carro_mantem_o_carro_no_asfalto_nos_morros
 	var sem_ref := RoadCamera.new()
 	sem_ref.z_m = 200.0
 	assert_ne(snappedf(p.ground_y_ahead(pista, sem_ref, 3.8), 0.1), snappedf(linhas[0], 0.1), "medindo do chão sob a câmera, a descida o tiraria do lugar")
+
+
+func test_ponto_a_frente_casa_com_as_bordas_das_faixas_na_curva_e_no_morro() -> void:
+	# pistas/08: a boca do túnel atrás da crista é projetada por point_ahead; nas faixas
+	# visíveis ela tem de cair exatamente onde a pista é desenhada
+	var pista := RioTrack.build()
+	var camera := RoadCamera.new()
+	camera.z_m = 225 * TrackData.SEGMENT_LENGTH_M + 2.0
+	camera.x = 0.3
+	var projecao := _projecao()
+	var faixas: Array[RoadStrip] = []
+	var n := projecao.build_strips(pista, camera, faixas)
+	var cam_z := fposmod(camera.z_m, pista.length_m())
+	for k in range(1, mini(n, 12)):
+		var s := faixas[k]
+		var p := projecao.point_ahead(pista, camera, s.near_z_m - cam_z)
+		assert_almost_eq(p.x, s.near.x, 0.01, "x da faixa %d" % k)
+		assert_almost_eq(p.y, s.near.y, 0.01, "linha da faixa %d" % k)
+		assert_almost_eq(p.z, s.near.z, 0.01, "meia largura da faixa %d" % k)

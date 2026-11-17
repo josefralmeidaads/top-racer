@@ -460,7 +460,7 @@ func _update_tunnels() -> void:
 
 func _light(h: RaceHalf) -> void:
 	var w := _lighting(h.in_tunnel)
-	h.view.set_weather(w)
+	h.view.set_weather(w, weathers[_weather_index])
 	h.car_view.set_lights(w.car_lights)
 	if h.pit_view != null:
 		h.pit_view.set_weather(w)

@@ -24,6 +24,8 @@ var _row_pit: Array[bool] = []
 ## Orla (pistas/06): a linha tem calçadão e areia à esquerda; metros ao longo da pista
 ## nesta linha e quanto ela avança até a de cima.
 var _row_sea: Array[bool] = []
+## Linha de chão dentro de um túnel (pistas/08): calçada no lugar da grama, sem orla.
+var _row_tunnel: Array[bool] = []
 var _row_z := PackedFloat32Array()
 var _row_dz := PackedFloat32Array()
 
@@ -54,6 +56,11 @@ func edge_span(y: int) -> Vector2:
 	if _row_pit[y]:
 		right += maxi(1, roundi(_settings.pit_lane_width * _row_hw[y])) + (e[3] - e[2])
 	return Vector2(e[0], right)
+
+
+## A linha `y` é chão de túnel.
+func tunnel_row(y: int) -> bool:
+	return y >= 0 and y < _row_strip.size() and _row_strip[y] >= 0 and _row_tunnel[y]
 
 
 ## Centro da pista na linha `y` (NAN se a linha não tem pista).
@@ -102,6 +109,9 @@ func _draw() -> void:
 	var rw := _settings.rumble_width
 	for y in _size.y:
 		if _row_strip[y] >= 0:
+			if _row_tunnel[y] and _theme.has_tunnel():
+				_flat(0.0, _size.x, y, _theme.tunnel_floor[0] if _row_light[y] else _theme.tunnel_floor[1])
+				continue
 			_flat(0.0, _size.x, y, _theme.ground_light if _row_light[y] else _theme.ground_dark)
 			if _row_sea[y]:
 				_seafront_row(y)
@@ -160,6 +170,7 @@ func _build_rows() -> void:
 		_row_light.resize(h)
 		_row_pit.resize(h)
 		_row_sea.resize(h)
+		_row_tunnel.resize(h)
 		_row_z.resize(h)
 		_row_dz.resize(h)
 	_row_strip.fill(-1)
@@ -179,6 +190,7 @@ func _build_rows() -> void:
 			_row_light[y] = posmod(floori(z_m / _settings.stripe_length_m), 2) == 0
 			_row_pit[y] = pit
 			_row_sea[y] = _track.segments[s.index].seafront
+			_row_tunnel[y] = _track.segments[s.index].tunnel
 			_row_z[y] = z_m
 	# quanto cada linha avança ao longo da pista até a de cima (para o calçadão ao longe)
 	for y in h:

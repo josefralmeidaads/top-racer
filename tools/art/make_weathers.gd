@@ -18,7 +18,7 @@ func _init() -> void:
 	var night := _map(NIGHT)
 	var tunnel := _map(NIGHT.merged(TUNNEL, true))
 	var tunnel_lit := _map(LIT.merged(TUNNEL, true))
-	var tunnel_lamp := _map(LAMP_LIGHT.merged(TUNNEL, true))
+	var tunnel_lamp := _map(LAMP_LIGHT.merged(TUNNEL, true).merged(TUNNEL_LAMP, true))
 	var lit := _map(LIT)
 	var rain := _map(RAIN)
 	# na tempestade os postes ficam acesos (lâmpada e luz no chão), como o farol
@@ -215,13 +215,22 @@ const LAMP_ON := {
 	P.LAMP: P.LAMP, P.WINDOW_WARM: P.LAMP, P.WINDOW_ORANGE: P.ORANGE,
 }
 
-## Túnel (até o ticket 05 desenhar teto e paredes): a noite sem céu e sem janelas; o
-## farol, os postes e o nitro iluminam.
+## Túnel (pistas/08): dentro, a noite (o farol, as luminárias do teto e o nitro iluminam). As
+## paredes e o teto desenhados escondem o céu; pela saída o lado de fora fica com a luz do
+## clima da pista (a janela do shader, RoadView.set_weather), então este céu quase não aparece.
 const TUNNEL := {
 	P.SKY_ZENITH: P.INK, P.SKY_HIGH: P.INK, P.SKY_MID: P.INK, P.SKY_LOW: P.NIGHT_SKY_TOP,
 	P.SKY_HAZE: P.NIGHT_SKY_TOP, P.CLOUD_SHADE: P.INK, P.CLOUD: P.INK, P.SUN: P.INK,
 	P.HAZE_DARK: P.INK, P.HAZE: P.NIGHT_SKY_TOP, P.HAZE_LIGHT: P.NIGHT_SKY_TOP,
 	P.WINDOW_WARM: P.NIGHT_SILHOUETTE, P.WINDOW_ORANGE: P.NIGHT_SILHOUETTE,
+}
+
+## Sob uma luminária do teto do túnel (pistas/08): os tons escuros do fundo viram a luz quente da
+## lâmpada amarela (marrom-noite), para o feixe aparecer inteiro da lente ao chão, como luz no ar;
+## os cinzas das paredes e do chão já clareiam pelo mapa da luz de poste. Só na luz do túnel: os
+## postes não mudam.
+const TUNNEL_LAMP := {
+	P.INK: P.NIGHT_GROUND_DARK, P.NIGHT_ROAD_DARK: P.NIGHT_GROUND, P.NIGHT_ROAD: P.NIGHT_GROUND,
 }
 
 ## Sob os faróis na tempestade: o chão molhado volta um tom para o dia (o asfalto brilha).

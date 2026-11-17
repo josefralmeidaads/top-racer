@@ -89,6 +89,34 @@ func build_strips(track: TrackData, camera: RoadCamera, out: Array[RoadStrip]) -
 	return count
 
 
+## Ponto da pista `ahead_m` metros à frente da câmera, mesmo escondido atrás de um morro
+## (pistas/08: a boca do túnel atrás da crista): (centro x, linha do chão, meia largura em px),
+## com a curva acumulada exatamente como em build_strips.
+func point_ahead(track: TrackData, camera: RoadCamera, ahead_m: float) -> Vector3:
+	var segments := track.segments
+	var n := segments.size()
+	var seg_len := TrackData.SEGMENT_LENGTH_M
+	var cam_z := fposmod(camera.z_m, track.length_m())
+	var base := floori(cam_z / seg_len)
+	var frac := cam_z / seg_len - base
+	var cam_y := ground_height_at(track, cam_z + camera.height_ref_ahead_m) + settings.camera_height_m
+	var cam_x := camera.x * settings.road_half_width_m
+	var k := settings.curve_m_per_unit
+	var x := segments[base].curve * k * frac * frac
+	var dx := -segments[base].curve * k * frac
+	for step in n:
+		var i := (base + step) % n
+		var z1 := (base + step) * seg_len - cam_z
+		if ahead_m < z1 + seg_len:
+			var t := clampf((ahead_m - z1) / seg_len, 0.0, 1.0)
+			var px := lerpf(x - cam_x, x + dx - cam_x, t)
+			var p := project(px, ground_height_at(track, cam_z + ahead_m) - cam_y, ahead_m)
+			return Vector3(p.x, p.y, p.z * settings.road_half_width_m)
+		x += dx
+		dx += segments[i].curve * k
+	return Vector3.ZERO
+
+
 ## Linha da tela do chão `ahead_m` metros à frente da `camera`, seguindo os morros (o pé
 ## do carro do jogador fica aqui; com `height_ref_ahead_m` no carro, a linha é fixa).
 func ground_y_ahead(track: TrackData, camera: RoadCamera, ahead_m: float) -> float:

@@ -183,6 +183,31 @@ func test_ficha_do_rio_no_catalogo() -> void:
 	assert_eq(def.build().segments.size(), pista.segments.size())
 
 
+func test_tunel_do_rio_montado_pela_ficha() -> void:
+	# pistas/08: o túnel desenhado vem da ficha (tema do Rio): rampas completas, só cores da
+	# paleta; boca de granito com mata e friso verde, e a luz do túnel com o céu claro na saída
+	var tema := TrackCatalog.def(&"rio").theme
+	for nome in ["tunnel_kerb", "tunnel_tile", "tunnel_stripe", "tunnel_concrete", "tunnel_ceiling",
+			"portal_rock", "portal_green", "portal_concrete"]:
+		var rampa: PackedColorArray = tema.get(nome)
+		assert_eq(rampa.size(), TunnelShape.TONES, "%s com %d tons" % [nome, TunnelShape.TONES])
+		for cor in rampa:
+			assert_gte(TopRacerPalette.index_of(cor), 0, "%s na paleta" % nome)
+	assert_eq(tema.tunnel_floor.size(), 2, "calçada clara e escura")
+	for cor in [tema.tunnel_lamp, tema.tunnel_lamp_housing] + Array(tema.tunnel_floor):
+		assert_gte(TopRacerPalette.index_of(cor), 0, "cor do túnel na paleta")
+	assert_eq(TopRacerPalette.index_of(tema.portal_rock[2]), TopRacerPalette.GRANITE, "boca no granito do morro")
+	assert_eq(TopRacerPalette.index_of(tema.portal_green[2]), TopRacerPalette.GREEN, "mata em bolotas")
+	assert_eq(TopRacerPalette.index_of(tema.tunnel_stripe[1]), TopRacerPalette.GREEN, "friso verde nos azulejos")
+	# o feixe das luminárias aparece também sobre o fundo escuro do túnel (pedido de 2026-11-17)
+	var luz: WeatherPreset = TrackCatalog.def(&"rio").tunnel_lighting
+	for escuro in [TopRacerPalette.INK, TopRacerPalette.NIGHT_ROAD_DARK]:
+		assert_ne(luz.lamp_map[escuro], escuro, "sob a luminária o tom %s clareia (o feixe aparece)" % TopRacerPalette.NAMES[escuro])
+	assert_eq(luz.palette_map[TopRacerPalette.INK], TopRacerPalette.INK, "fora do feixe o fundo continua escuro")
+	var noite: WeatherPreset = load("res://resources/weather/noite.tres")
+	assert_eq(noite.lamp_map[TopRacerPalette.INK], TopRacerPalette.INK, "a luz dos postes não muda")
+
+
 ## O piloto automático (sozinho na pista) completa uma volta sem ficar preso.
 func test_piloto_automatico_completa_a_volta() -> void:
 	var sim := RaceSimulator.new(tuning, 0, pista)

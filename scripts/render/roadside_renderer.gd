@@ -196,6 +196,40 @@ func last_drawn_rect() -> Rect2i:
 	return _items[_count - 1].dest if _count > 0 else Rect2i()
 
 
+## Recorta o último sprite aceito por add() ao retângulo `rect` (o vão de um túnel na frente
+## dele, pistas/08): a textura acompanha o corte e a sombra também. Fora do vão por inteiro, o
+## sprite sai e a função devolve false.
+func clip_last(rect: Rect2i) -> bool:
+	if _count == 0:
+		return false
+	var item := _items[_count - 1]
+	var d := item.dest.intersection(rect)
+	if not d.has_area():
+		_count -= 1
+		return false
+	if d != item.dest:
+		var k := item.src.size / Vector2(item.dest.size)
+		item.src = Rect2(item.src.position + Vector2(d.position - item.dest.position) * k, Vector2(d.size) * k)
+		item.dest = d
+	var rows := PackedInt32Array()
+	var r := item.shadow_rows
+	for i in range(0, r.size(), 4):
+		var a := maxi(r[i + 1], rect.position.x)
+		var b := mini(r[i + 2], rect.end.x)
+		if r[i] >= rect.position.y and r[i] < rect.end.y and b > a:
+			rows.append_array([r[i], a, b, r[i + 3]])
+	item.shadow_rows = rows
+	return true
+
+
+## Retângulos de tela dos sprites deste quadro (testes e prévias).
+func item_rects() -> Array[Rect2i]:
+	var out: Array[Rect2i] = []
+	for i in _count:
+		out.append(_items[i].dest)
+	return out
+
+
 ## Os sprites já aceitos que estão mais perto que `depth_m` e cobrem parte de `rect`.
 func occluders_of(rect: Rect2i, depth_m: float) -> Array[Item]:
 	var out: Array[Item] = []

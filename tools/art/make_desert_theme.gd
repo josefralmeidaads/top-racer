@@ -70,6 +70,7 @@ func _init() -> void:
 		theme.object_heights_m[kind] = OBJECTS[kind][1]
 	# poste à esquerda da pista: o espelho, com a luminária virada para a pista (pistas/07)
 	theme.left_variants = {&"street_lamp": &"street_lamp_left"}
+	_tunnel(theme)
 	var err := ResourceSaver.save(theme, OUT)
 	print("tema do deserto salvo em %s (%s)" % [OUT, error_string(err)])
 	quit(0 if err == OK else 1)
@@ -88,3 +89,30 @@ func _sizes(dir: String) -> SpriteSizes:
 	for f in pngs:
 		sizes.textures.append(load(SPRITES + dir + "/" + f))
 	return sizes
+
+
+## Túnel desenhado (pistas/08): rampas da mais clara (perto) à mais escura (fundo), com giro de
+## matiz no concreto (creme quente na luz, violeta frio na sombra); a boca do deserto é de
+## arenito (mesa) com moita seca. O Rio troca rocha, mata e friso (make_rio_theme).
+static func _tunnel(theme: RoadTheme) -> void:
+	# azulejo, concreto, rodapé e teto em degraus da rampa cinza que continuam diferentes na luz
+	# do túnel (a noite desce um tom cada: cinza-claro→cinza, cinza→cinza-escuro), sob o farol e
+	# sob as luminárias (sem o creme, que o farol deixava como mancha)
+	theme.tunnel_kerb = _ramp([Pal.GREY_DARK, Pal.NIGHT_ROAD_DARK, Pal.INK, Pal.INK, Pal.INK])
+	theme.tunnel_tile = _ramp([Pal.GREY_LIGHT, Pal.GREY, Pal.GREY_DARK, Pal.NIGHT_ROAD_DARK, Pal.INK])
+	theme.tunnel_stripe = _ramp([Pal.RED, Pal.RED_DARK, Pal.BROWN_DARK, Pal.NIGHT_ROAD_DARK, Pal.INK])
+	theme.tunnel_concrete = _ramp([Pal.GREY, Pal.GREY_DARK, Pal.NIGHT_ROAD_DARK, Pal.INK, Pal.INK])
+	theme.tunnel_ceiling = _ramp([Pal.GREY_DARK, Pal.NIGHT_ROAD_DARK, Pal.INK, Pal.INK, Pal.INK])
+	theme.tunnel_floor = _ramp([Pal.GREY, Pal.GREY_DARK])
+	theme.tunnel_lamp = Pal.color(Pal.LAMP)
+	theme.tunnel_lamp_housing = Pal.color(Pal.GREY_DARK)
+	theme.portal_rock = _ramp([Pal.MESA_LIGHT, Pal.MESA, Pal.MESA_DARK, Pal.MESA_SHADOW, Pal.BROWN_DARK])
+	theme.portal_green = _ramp([Pal.OLIVE_LIGHT, Pal.OLIVE_LIGHT, Pal.OLIVE, Pal.GREEN_DARK, Pal.GREEN_DARK])
+	theme.portal_concrete = _ramp([Pal.BONE, Pal.GREY_LIGHT, Pal.GREY, Pal.GREY_DARK, Pal.MESA_SHADOW])
+
+
+static func _ramp(indices: Array[int]) -> PackedColorArray:
+	var out := PackedColorArray()
+	for i in indices:
+		out.append(Pal.color(i))
+	return out

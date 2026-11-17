@@ -64,3 +64,26 @@ enum Ground { SAND, GRASS, SNOW }
 @export var dust_color: Color = Color(0, 0, 0, 0)
 ## O tema tem tremor de calor no horizonte.
 @export var heat_haze: bool = false
+
+@export_group("Túnel")
+## Túnel desenhado (pistas/08, TunnelRenderer): rampas de TunnelShape.TONES cores, da mais clara
+## (perto da câmera) à mais escura (lá no fundo), todas da paleta. Vazio = túnel sem desenho.
+## Parede: rodapé, azulejo, friso no tom da pista e concreto; teto; calçada (claro e escuro,
+## em listras como o chão); luminária e a caixa dela.
+@export var tunnel_kerb: PackedColorArray = PackedColorArray()
+@export var tunnel_tile: PackedColorArray = PackedColorArray()
+@export var tunnel_stripe: PackedColorArray = PackedColorArray()
+@export var tunnel_concrete: PackedColorArray = PackedColorArray()
+@export var tunnel_ceiling: PackedColorArray = PackedColorArray()
+@export var tunnel_floor: PackedColorArray = PackedColorArray()
+@export var tunnel_lamp: Color = Color(0, 0, 0, 0)
+@export var tunnel_lamp_housing: Color = Color(0, 0, 0, 0)
+## Boca na encosta: rocha, mata e concreto (5 tons cada, luz do alto à esquerda: 0 = luz).
+@export var portal_rock: PackedColorArray = PackedColorArray()
+@export var portal_green: PackedColorArray = PackedColorArray()
+@export var portal_concrete: PackedColorArray = PackedColorArray()
+
+
+## O tema tem o túnel desenhado (rampas completas).
+func has_tunnel() -> bool:
+	return tunnel_concrete.size() == TunnelShape.TONES and tunnel_floor.size() >= 2

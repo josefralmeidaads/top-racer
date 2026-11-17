@@ -18,3 +18,6 @@ O ticket 14 porta e adapta esse pipeline: 4 carros vistos de trás em vários ta
 
 ## Nota (2026-11-13)
 Pipeline portado e em uso: paleta `TopRacerPalette` (44 cores em 5 bits por canal, o limite do SNES), `PixelCanvas` e `PixelFont` em `scripts/art/`, painters e verificadores em `tools/art/`. Fidelidade ao clima do original vem da **composição** (horizonte, largura da pista, densidade da beira, medidos nos quadros gravados) e da restrição de hardware; desenhos e cores continuam nossos.
+
+## Nota (2026-11-17, pistas/08): túnel desenhado por geometria
+O túnel do Rio (paredes, teto, luminárias e a boca na encosta) é desenhado em tempo de execução por polígonos medidos em metros (`TunnelShape`, `TunnelRenderer`), e não por PNGs prontos: a boca tem de casar pixel a pixel com o interior na mesma projeção da pista, e os tamanhos prontos dos sprites (escolha do menor tamanho e multiplicação inteira) desalinhariam o vão em até ~15%. Continua dentro do espírito deste ADR: forma determinística (gerador com semente fixa), só cores da paleta (rampas no `RoadTheme`, geradas por `make_*_theme.gd`), peças minúsculas descartadas (nada de pixel solto), e a arte passa pelo `quality_check.py` e pelo agente `pixel-art-reviewer` (boca 84, interior 82 em 2026-11-17).

@@ -13,6 +13,7 @@ const DESERT := "res://resources/themes/desert.tres"
 const OUT := "res://resources/themes/rio.tres"
 const BG := "res://assets/sprites/background/"
 const RioBackground := preload("res://tools/art/rio_background.gd")
+const DesertTheme := preload("res://tools/art/make_desert_theme.gd")
 const SPRITES := "res://assets/sprites/"
 ## Objetos do Rio (pistas/06): tipo -> [pasta em roadside/, altura no mundo em metros]. Os
 ## compartilhados (poste de luz, placas) vêm do tema do deserto; os do deserto saem.
@@ -81,6 +82,12 @@ func _init() -> void:
 	theme.landmark_light_anchor = RioBackground.CRISTO_LIT_ANCHOR
 	for cor: String in RioBackground.CRISTO_RAMPS:
 		theme.landmark_lights[StringName(cor)] = load(SPRITES + "background/cristo_lit_%s.png" % cor)
+	# túnel do Rio (pistas/08): boca no morro de granito rosado com mata em bolotas (como o
+	# Corcovado do fundo) e friso verde nos azulejos; o resto vem do tema do deserto
+	theme.portal_rock = DesertTheme._ramp([Pal.GRANITE_HI, Pal.GRANITE_LIGHT, Pal.GRANITE, Pal.GRANITE_DARK, Pal.GRANITE_SHADOW])
+	theme.portal_green = DesertTheme._ramp([Pal.GREEN_HI, Pal.GREEN_LIGHT, Pal.GREEN, Pal.GREEN_DARK, Pal.GREEN_DARK])
+	theme.portal_concrete = DesertTheme._ramp([Pal.BONE, Pal.GREY_LIGHT, Pal.GREY, Pal.GREY_DARK, Pal.GRANITE_SHADOW])
+	theme.tunnel_stripe = DesertTheme._ramp([Pal.GREEN_LIGHT, Pal.GREEN, Pal.GREEN_DARK, Pal.NIGHT_ROAD_DARK, Pal.INK])
 	var err := ResourceSaver.save(theme, OUT)
 	print("tema do Rio salvo em %s (%s)" % [OUT, error_string(err)])
 	quit(0 if err == OK else 1)
@@ -126,3 +133,4 @@ func _far_layer(marks: Dictionary) -> BackdropLayer:
 	# os bondinhos andam nos cabos do Pão de Açúcar (pistas/07i)
 	layer.cableways = RioBackground.cableways(marks[&"pao_de_acucar"])
 	return layer
+
