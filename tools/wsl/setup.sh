@@ -5,6 +5,8 @@
 # Uso (no terminal WSL do VS Code, na raiz do clone ~/top-racer):
 #   bash tools/wsl/setup.sh          # essencial (uns 5 min na primeira vez)
 #   bash tools/wsl/setup.sh --rea    # + Node 24.22.1 (nvm), JDK 21 e Ghidra 12.2 para a REA
+#   wsl -u root ... setup.sh --pacotes [--rea]   # só o apt, como root (sem pedir senha do sudo);
+#                                                 # usado por tools/wsl/primeira-vez.ps1
 #
 # Pode rodar de novo quando quiser: só instala o que faltar. Guia completo: docs/ambiente-wsl.md
 set -euo pipefail
@@ -18,12 +20,13 @@ BIN="$HOME/.local/bin"
 VENV="$HOME/.venv-topracer"
 SUDO=""; [[ "$(id -u)" -ne 0 ]] && SUDO="sudo"
 
-WITH_REA=0
+WITH_REA=0; ONLY_PKGS=0
 for a in "$@"; do
   case "$a" in
     --rea) WITH_REA=1 ;;
-    -h|--help) sed -n 2,9p "$0"; exit 0 ;;
-    *) echo "Opção desconhecida: $a (use --rea ou --help)"; exit 2 ;;
+    --pacotes) ONLY_PKGS=1 ;;
+    -h|--help) sed -n 2,11p "$0"; exit 0 ;;
+    *) echo "Opção desconhecida: $a (use --rea, --pacotes ou --help)"; exit 2 ;;
   esac
 done
 
@@ -35,14 +38,19 @@ is_wsl() { grep -qi microsoft /proc/version 2>/dev/null; }
 
 # --- 1. Pacotes ------------------------------------------------------------------------------
 etapa "1/7 Pacotes do sistema (apt)"
-$SUDO apt-get update -qq
 asound="libasound2t64"; apt-cache show "$asound" >/dev/null 2>&1 || asound="libasound2"
-$SUDO env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
-  git curl unzip ca-certificates python3 python3-venv python3-pip python3-pil python3-numpy \
-  ffmpeg xvfb xauth \
-  libgl1 libgl1-mesa-dri libglx-mesa0 libx11-6 libxcursor1 libxinerama1 libxrandr2 libxi6 \
-  libxext6 libxrender1 libxkbcommon0 libfontconfig1 "$asound" libpulse0 >/dev/null
-ok "git, python3 (+Pillow, numpy), ffmpeg, xvfb e bibliotecas do Godot"
+pkgs=(git curl unzip ca-certificates python3 python3-venv python3-pip python3-pil python3-numpy
+  ffmpeg xvfb xauth libgl1 libgl1-mesa-dri libglx-mesa0 libx11-6 libxcursor1 libxinerama1 libxrandr2
+  libxi6 libxext6 libxrender1 libxkbcommon0 libfontconfig1 "$asound" libpulse0)
+[[ "$WITH_REA" -eq 1 ]] && pkgs+=(openjdk-21-jdk-headless)
+if dpkg -s "${pkgs[@]}" >/dev/null 2>&1; then
+  ok "já instalados"
+else
+  $SUDO apt-get update -qq
+  $SUDO env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq "${pkgs[@]}" >/dev/null
+  ok "git, python3 (+Pillow, numpy), ffmpeg, xvfb e bibliotecas do Godot"
+fi
+if [[ "$ONLY_PKGS" -eq 1 ]]; then echo "Pacotes prontos (--pacotes)."; exit 0; fi
 
 # --- 2. Godot ---------------------------------------------------------------------------------
 etapa "2/7 Godot $GODOT_VERSION (Linux)"
@@ -73,8 +81,8 @@ fi
 etapa "4/7 Variáveis (pasta do Windows, ROM, Godot) em $ENV_FILE"
 mkdir -p "$(dirname "$ENV_FILE")"
 if [[ ! -f "$ENV_FILE" ]]; then
-  win_dir=""
-  if is_wsl && command -v cmd.exe >/dev/null 2>&1; then
+  win_dir="${TOPRACER_WIN:-}"
+  if [[ -z "$win_dir" ]] && is_wsl && command -v cmd.exe >/dev/null 2>&1; then
     win_home="$(cd /mnt/c 2>/dev/null && cmd.exe /c 'echo %USERPROFILE%' 2>/dev/null | tr -d '\r' || true)"
     [[ -n "$win_home" ]] && win_dir="$(wslpath "$win_home")/Documents/TOP_RACER"
   fi
@@ -91,8 +99,11 @@ export TOPRACER_VENV="$VENV"
 case ":\$PATH:" in *":$BIN:"*) ;; *) export PATH="$BIN:\$PATH" ;; esac
 EOF
 fi
-grep -q 'top-racer/env' "$HOME/.bashrc" 2>/dev/null || \
-  printf '\n# TOP_RACER\n[ -f "%s" ] && . "%s"\n' "$ENV_FILE" "$ENV_FILE" >> "$HOME/.bashrc"
+# .bashrc (terminais) e .profile (bash -lc, usado pelo wsl.exe e por agentes sem terminal)
+for rc in "$HOME/.bashrc" "$HOME/.profile"; do
+  grep -q 'top-racer/env' "$rc" 2>/dev/null || \
+    printf '\n# TOP_RACER\n[ -f "%s" ] && . "%s"\n' "$ENV_FILE" "$ENV_FILE" >> "$rc"
+done
 # shellcheck disable=SC1090
 . "$ENV_FILE"
 ok "TOPRACER_WIN=$TOPRACER_WIN"
@@ -124,7 +135,6 @@ fi
 # --- 6. REA (opcional) ------------------------------------------------------------------------
 if [[ "$WITH_REA" -eq 1 ]]; then
   etapa "6/7 REA: Node $NODE_VERSION (nvm), JDK 21 e Ghidra 12.2"
-  $SUDO env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq openjdk-21-jdk-headless >/dev/null
   ok "$(java -version 2>&1 | head -1)"
   export NVM_DIR="$HOME/.nvm"
   if [[ ! -s "$NVM_DIR/nvm.sh" ]]; then

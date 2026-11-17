@@ -1,6 +1,6 @@
 # Ambiente local: Windows + WSL + VS Code + Claude Code
 
-O mesmo fluxo que o Claude usa na nuvem (Linux), rodando no seu PC. No WSL (Ubuntu dentro do Windows), funcionam do mesmo jeito: Godot 4.7.2 Linux, testes GUT headless, clipes com `xvfb` + `ffmpeg`, emulador `stable-retro` e git com push. Testado em Ubuntu 24.04 (o padrão do `wsl --install`) em 2026-11-17: setup completo, **389 testes passando**, `smell_check` 0 e clipe gravado.
+O mesmo fluxo que o Claude usa na nuvem (Linux), rodando no seu PC. No WSL (Ubuntu dentro do Windows), funcionam do mesmo jeito: Godot 4.7.2 Linux, testes GUT headless, clipes com `xvfb` + `ffmpeg`, emulador `stable-retro` e git com push. Testado em Ubuntu 24.04 (o padrão do `wsl --install`) em 2026-11-17: `setup.sh --pacotes` como root, `primeira-vez.sh` (clone + setup + testes), **389 testes passando**, `smell_check` 0 e clipe gravado; o `primeira-vez.ps1` foi validado pelo parser do PowerShell 7 (os passos que só existem no Windows — `wsl.exe`, `code`, `git.exe`, WSLg — rodam pela primeira vez no seu PC).
 
 ## Como fica a divisão
 
@@ -13,23 +13,45 @@ Não edite código nas duas pastas ao mesmo tempo. Se mexer na do Windows, faça
 
 ## Instalação (uma vez)
 
-1. **WSL** — PowerShell como Administrador, depois reinicie o PC e crie o usuário do Ubuntu:
+1. **WSL** (só se ainda não tiver). No PowerShell como Administrador, rode o comando abaixo, reinicie o PC, abra **Ubuntu** no menu Iniciar e crie o usuário e a senha:
    ```powershell
    wsl --install -d Ubuntu
    ```
-   No Windows 11, o WSLg já mostra janelas de programas Linux (o jogo e o editor do Godot).
-2. **VS Code** com a extensão **WSL** (`ms-vscode-remote.remote-wsl`). O **Git for Windows** você já tem: as credenciais dele servem no WSL.
-3. **Clone no WSL** — abra o **Ubuntu** (menu Iniciar) e rode:
-   ```bash
-   git config --global credential.helper "/mnt/c/Program\ Files/Git/mingw64/bin/git-credential-manager.exe"
-   git clone https://github.com/josefralmeidaads/top-racer.git ~/top-racer
-   cd ~/top-racer
-   bash tools/wsl/setup.sh
+   No Windows 11, o WSLg mostra as janelas de programas Linux (o jogo e o editor do Godot).
+2. **Um comando faz o resto.** No PowerShell ou no terminal do VS Code, na pasta do Windows:
+   ```powershell
+   cd C:\Users\Jose\Documents\TOP_RACER
+   git checkout main
+   git pull --ff-only origin main
+   powershell -ExecutionPolicy Bypass -File .\tools\wsl\primeira-vez.ps1        # -Rea: + Node, JDK e Ghidra
    ```
-   O setup instala os pacotes, o Godot 4.7.2 Linux (`~/.local/bin/godot`), o venv do emulador (`~/.venv-topracer`), configura o git (autor José Almeida, LF, `push.negotiate`) e grava `~/.config/top-racer/env` (`TOPRACER_WIN`, `TG_ROM`, `GODOT`). Pode rodar de novo quando quiser.
-4. **Abrir no VS Code** (ainda no Ubuntu): `code .`. Aceite as extensões recomendadas (`.vscode/extensions.json`): **Claude Code**, godot-tools, Python e ShellCheck. Quando o VS Code oferecer, clique em **Install in WSL**. Faça login no Claude Code.
-5. **Conferir**: no terminal do VS Code (é o Ubuntu), rode `bash tools/wsl/testar.sh`. Deve terminar com `OK: 389 testes passando.` Também dá pelo menu **Terminal > Run Task… > TOP_RACER: testes GUT + smell_check**.
-6. **REA/Ghidra (opcional)**: `bash tools/wsl/setup.sh --rea` instala o Node do `.nvmrc` (nvm), o JDK 21 e o Ghidra 12.2. Depois rode `npx -y rea-agents@latest setup`, que é interativo: marque Claude Code e VS Code. A REA não lê o 65816 do SNES; o original é estudado pelo emulador.
+   O `primeira-vez.ps1` faz, em ordem:
+   - confere o WSL e o usuário do Ubuntu;
+   - instala as extensões do VS Code (WSL, Claude Code, godot-tools e Python);
+   - instala os pacotes do Ubuntu **como root, sem pedir senha** (`setup.sh --pacotes`);
+   - roda `tools/wsl/primeira-vez.sh`, que configura as credenciais do git pelo Git for Windows, clona `~/top-racer` (ou dá `pull`), roda o `setup.sh` (Godot 4.7.2 Linux em `~/.local/bin/godot`, venv do emulador `~/.venv-topracer`, git com autor José Almeida, LF e `push.negotiate`, e o arquivo `~/.config/top-racer/env` com `TOPRACER_WIN`, `TG_ROM` e `GODOT`) e roda os **389 testes**;
+   - abre o VS Code no WSL.
+
+   Pode rodar de novo quando quiser: ele só faz o que faltar.
+3. **Na janela do VS Code no WSL** (o canto inferior esquerdo mostra "WSL: Ubuntu"), aceite as extensões recomendadas (`.vscode/extensions.json`) e instale o **Claude Code** com "Install in WSL". Faça login e cole o prompt de retomada local do `HANDOFF.md`.
+4. **Conferir quando quiser**: rode `bash tools/wsl/testar.sh` no terminal do VS Code, ou **Terminal > Run Task… > TOP_RACER: testes GUT + smell_check**. Deve terminar com `OK: 389 testes passando.`
+5. **REA/Ghidra (opcional)**: use `-Rea` no passo 2, ou `bash tools/wsl/setup.sh --rea` no WSL. Isso instala o Node do `.nvmrc` (nvm), o JDK 21 e o Ghidra 12.2. O pacote `openjdk-21` exige root: rode antes `wsl -u root --cd C:\Users\Jose\Documents\TOP_RACER -- bash tools/wsl/setup.sh --pacotes --rea`. Depois, falta só o passo interativo `npx -y rea-agents@latest setup` (marque Claude Code e VS Code). A REA não lê o 65816 do SNES; o original é estudado pelo emulador.
+
+Para fazer tudo à mão, no Ubuntu: `git config --global credential.helper "/mnt/c/Program\ Files/Git/mingw64/bin/git-credential-manager.exe"`, `git clone https://github.com/josefralmeidaads/top-racer.git ~/top-racer`, `cd ~/top-racer && bash tools/wsl/setup.sh && code .`.
+
+### Comandos no PowerShell (sem abrir o WSL)
+
+```powershell
+# atualizar a sua pasta do Windows (jogar no Godot do Windows com F5)
+cd C:\Users\Jose\Documents\TOP_RACER; git checkout main; git pull --ff-only origin main
+# testes e clipe no WSL
+wsl -d Ubuntu -- bash -lc "cd ~/top-racer && git pull --ff-only && bash tools/wsl/testar.sh"
+wsl -d Ubuntu -- bash -lc "cd ~/top-racer && bash tools/wsl/clipe.sh /tmp/rio.mp4 600 -- --track=rio --autopilot --weather=noite && bash tools/wsl/copiar-previa.sh /tmp/rio.mp4 teste"
+# emulador (com a ROM na pasta do Windows)
+wsl -d Ubuntu -- bash -lc "cd ~/top-racer/tools/analise-original && ~/.venv-topracer/bin/python emu.py"
+# abrir o VS Code no WSL
+wsl -d Ubuntu -- bash -lc "cd ~/top-racer && code ."
+```
 
 ## Dia a dia
 

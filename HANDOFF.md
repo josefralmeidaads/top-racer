@@ -2,7 +2,7 @@
 
 > **Idioma: responder SEMPRE em português do Brasil (pt-BR)** — mensagens, perguntas, resumos, commits e documentos (pedido do usuário, reforçado em 2026-11-16).
 
-**2026-11-17 — ambiente local pronto (pedido do usuário):** o mesmo fluxo da nuvem agora roda no PC dele, no **VS Code + Claude Code pelo WSL** (Ubuntu), no clone `~/top-racer`: `tools/wsl/setup.sh` (Godot 4.7.2 Linux, xvfb, ffmpeg, venv do emulador, git; `--rea` = Node/JDK/Ghidra), `tools/wsl/testar.sh` (389 GUT + smell_check), `tools/wsl/clipe.sh`, `tools/wsl/copiar-previa.sh` (→ `previas\`), `tools/wsl/atualizar-windows.sh` (pasta do Windows só `--ff-only`, no lugar do bundle), `.vscode/` (extensões e tarefas). Guia: `docs/ambiente-wsl.md`. Testado num Ubuntu 24.04: setup ok, 389 testes, clipe gravado. Faltam só os passos que dependem do PC dele (instalar o WSL, `git.exe`/credenciais, ROM, janela pelo WSLg). Use o **prompt de retomada local** (abaixo); o da nuvem continua valendo.
+**2026-11-17 — ambiente local pronto (pedido do usuário):** o mesmo fluxo da nuvem agora roda no PC dele, no **VS Code + Claude Code pelo WSL** (Ubuntu), no clone `~/top-racer`: `tools/wsl/setup.sh` (Godot 4.7.2 Linux, xvfb, ffmpeg, venv do emulador, git; `--rea` = Node/JDK/Ghidra), `tools/wsl/testar.sh` (389 GUT + smell_check), `tools/wsl/clipe.sh`, `tools/wsl/copiar-previa.sh` (→ `previas\`), `tools/wsl/atualizar-windows.sh` (pasta do Windows só `--ff-only`, no lugar do bundle), `.vscode/` (extensões e tarefas). Guia: `docs/ambiente-wsl.md`. Testado num Ubuntu 24.04: setup ok, 389 testes, clipe gravado. Faltam só os passos que dependem do PC dele (instalar o WSL, `git.exe`/credenciais, ROM, janela pelo WSLg). **Primeira vez no PC:** cole o prompt **"0. Primeira vez no Windows"** (abaixo) no Claude Code do VS Code aberto em `C:\Users\Jose\Documents\TOP_RACER`: ele faz o `git pull`, roda `tools/wsl/primeira-vez.ps1` (extensões do VS Code, pacotes do Ubuntu como root sem senha, clone `~/top-racer`, setup, 389 testes, abre o VS Code no WSL) e testa clipe, prévias, emulador e a atualização da pasta do Windows. Depois, no dia a dia, use o **prompt de retomada local**; o da nuvem continua valendo.
 
 Atualizado em 2026-11-16, 18h (sessão em andamento). **Ticket 07 `done`** com a etapa **07h** (referências de pixel art do usuário): Cristo de 14 px como monumento no cume em agulha do **Corcovado de granito rosado com mata em bolotas**, Pão de Açúcar no mesmo granito, Cristo aceso com a mesma silhueta do apagado (luz do pé como refletor, auréola na cabeça, base sem brilho), prédios/morros/mar/bondinho iluminados à noite e na tempestade; e a etapa **07i**: **bondinhos do Pão de Açúcar andando** (Praia Vermelha → Urca → Pão, dois por trecho, sobem e descem e param nas estações; `CablewayView`). Vídeos `previas\pistas\pistas07i_*` (volta completa do Rio nos 6 climas, Pão ampliado, cores do Cristo) e `pistas07h_*` **aguardando a aprovação do usuário antes de seguir para o 08**. **Próximo: 08 (pit e túnel desenhado com luz no teto), depois 09 (revisão) e 10 (menu do mês).** **Tickets 04 (traçado), 05 (fundo em panorama com Cristo e Pão de Açúcar) e 06 (calçadão de ondas, areia e objetos do Rio) `done`**: vídeos `previas\pistas\pistas04_*`, `pistas05_*` e `pistas06_*` aguardando o OK (o usuário já elogiou o fundo e a tarde). Ticket 07: etapas 07a–07h feitas (**Cristo com refletor na cor do mês: `--month=N` e F4**; **pista lisa jogando: render interpolado entre os passos do simulador e curva ancorada na câmera**, comparado com o original no emulador; **F3 troca a pista no jogo**, **zebra sem tremer nas curvas**, halo **na lente** em todos os tamanhos, poste da esquerda espelhado com a luminária para a pista, coqueiros pendendo para a pista, postes e placas sem empilhar, 32 postes acesos, lâmpada com halo só com o poste visível, **luz no chão em perspectiva embaixo da luminária**, conferido nas duas pistas em todos os climas com luz). HUD em alta fidelidade **aprovado**. **Grill-me das pistas novas concluído** (`docs/grill-me/sessao-02-pistas-novas.md`): spec `.scratch/pistas/spec.md` e tickets `.scratch/pistas/issues/01–08` (base de várias pistas → tarde → chuva com respingos → Rio: traçado, fundo com Cristo e Pão de Açúcar, chão e objetos, noite, pit e túnel). **Ticket 01 das pistas `done`** (base de várias pistas: `TrackDef`, `TrackCatalog`, `resources/tracks/las_vegas.tres`, `--track=`, F3). **Ticket 02 (clima tarde) `done`**; a sombra foi refeita a pedido do usuário (deita vindo para a câmera, fora da pista, sem tremer): vídeos `previas\pistas\pistas02_sombra_*.mp4` aguardando aprovação. **Ticket 03 (chuva com respingos em coroa, tempestade mais densa, spray do pelotão, e — a pedido do usuário — o mesmo spray no seu carro e no rival) `done`**, vídeos `previas\pistas\pistas03_*.mp4` aguardando aprovação. Rodada 2 do polimento ainda sem avaliação. **Fonte única** para continuar exatamente daqui. Não repete os outros documentos: aponta para eles. Leia só o necessário (poupa tokens).
 
@@ -236,6 +236,44 @@ Comando base: `xvfb-run -a -s "-screen 0 1280x1024x24" godot --path . --renderin
 
 ## Prompt de retomada (cole na nova sessão)
 
+### 0. Primeira vez no Windows (Claude Code no VS Code, pasta C:\Users\Jose\Documents\TOP_RACER)
+
+Antes de colar, só se a pasta ainda não tiver `tools\wsl\`, rode no PowerShell: `cd C:\Users\Jose\Documents\TOP_RACER; git checkout main; git pull --ff-only origin main`.
+
+```
+Estou no VS Code com o Claude Code no Windows, na pasta C:\Users\Jose\Documents\TOP_RACER (projeto
+TOP_RACER). Responda sempre em português do Brasil. Quero passar a trabalhar como na nuvem, pelo
+WSL. Você tem permissão total nesta máquina e no git, sem perguntar (commit, push, branch, merge,
+fetch, git pull, instalar o que precisar, apagar .lock sobrando nesta pasta). Faça nesta ordem:
+1. PowerShell, nesta pasta: git status -sb. Se estiver na branch experiment/high-fidelity-pixel-art,
+   git checkout main (sem apagar não versionados; a branch experimental fica intacta, não a altere
+   nem faça merge dela). Depois: git pull --ff-only origin main. Não sobrescreva minhas mudanças
+   locais (project.godot e .import do editor); se o --ff-only falhar, pare e me mostre o git status.
+2. Leia só o topo do HANDOFF.md e docs/ambiente-wsl.md (poupe tokens).
+3. Rode: powershell -ExecutionPolicy Bypass -File .\tools\wsl\primeira-vez.ps1 -Rea
+   Ele confere o WSL/Ubuntu; instala as extensões do VS Code (WSL, Claude Code, godot-tools,
+   Python); instala os pacotes do Ubuntu como root, sem senha; clona ~/top-racer no WSL; instala o
+   Godot 4.7.2 Linux, o emulador (stable-retro), Node 24.22.1, JDK 21 e Ghidra 12.2; configura o git
+   com as credenciais do Git for Windows; roda os 389 testes GUT; e abre o VS Code no WSL.
+   Se ele disser que falta o WSL ou o usuário do Ubuntu, pare e me passe os passos (precisa de
+   Administrador e reinício: wsl --install -d Ubuntu). Se algo falhar, leia a mensagem, corrija
+   e rode de novo: o script é seguro para repetir. Se o Ghidra não baixar, siga sem ele.
+4. Teste o fluxo inteiro, cada comando no PowerShell:
+   wsl -d Ubuntu -- bash -lc "cd ~/top-racer && bash tools/wsl/testar.sh"
+     (deve terminar com "OK: 389 testes passando")
+   wsl -d Ubuntu -- bash -lc "cd ~/top-racer && bash tools/wsl/clipe.sh /tmp/teste_rio_noite.mp4 600 -- --track=rio --autopilot --weather=noite && bash tools/wsl/copiar-previa.sh /tmp/teste_rio_noite.mp4 teste"
+     (abra um quadro do clipe e confira; o MP4 vai para previas\teste\)
+   wsl -d Ubuntu -- bash -lc "cd ~/top-racer/tools/analise-original && ~/.venv-topracer/bin/python emu.py"
+     (só se Top_Gear_(USA).sfc estiver nesta pasta; cria os estados de menu e out/check_options.png)
+   wsl -d Ubuntu -- bash -lc "cd ~/top-racer && git fetch && git status -sb && bash tools/wsl/atualizar-windows.sh"
+     (o push vai sair do WSL com as minhas credenciais; a pasta do Windows só avança com --ff-only)
+5. Se você corrigiu algum script para funcionar aqui: commit no ~/top-racer (José Almeida,
+   josefralmeidaads@users.noreply.github.com), push na main, atualize o HANDOFF e rode o
+   atualizar-windows.sh. Depois me diga o que passou e o que falhou e me mostre o prompt de
+   retomada local do HANDOFF ("Local: VS Code + Claude Code no WSL") num bloco de copiar e colar,
+   para eu colar na janela do VS Code que abriu no WSL (canto inferior esquerdo: "WSL: Ubuntu").
+```
+
 ### Local: VS Code + Claude Code no WSL (Windows) — o principal a partir de 2026-11-17
 
 ```
@@ -302,6 +340,7 @@ rodada 2 do polimento (previas\polimento\polimento2_*). Depois das pistas: ticke
 
 - **Jeito recomendado (2026-11-17): VS Code + Claude Code pelo WSL**, clone `~/top-racer`. Instalação e dia a dia: `docs/ambiente-wsl.md`. A pasta do Windows vira só a de jogar/prévias, atualizada por `bash tools/wsl/atualizar-windows.sh`.
 
+- **Atualizar a pasta no PowerShell:** `cd C:\Users\Jose\Documents\TOP_RACER; git checkout main; git pull --ff-only origin main` (não apaga não versionados; se falhar por mudanças locais, nada é sobrescrito: veja `git status`). Pelo WSL: `bash tools/wsl/atualizar-windows.sh`. Mais comandos do PowerShell: `docs/ambiente-wsl.md`, "Comandos no PowerShell".
 - Pasta: `C:\Users\Jose\Documents\TOP_RACER`; `git pull` atualiza (no PowerShell do usuário, que tem as credenciais). Rodar o jogo: `. .\tools\godot-path.ps1; & $GodotBin --path .` (F2 troca o clima).
 - Node da REA: `nvm use 24.22.1` (não trocar para 22). REA numa conta nova: `npx rea-agents setup` (Claude Code, VS Code, Copilot CLI; **sem** Claude Desktop) e `npx rea-agents doctor`.
 - Skills no Claude Code local: `New-Item -ItemType Directory -Force .claude\skills; Copy-Item -Recurse -Force .agents\skills\* .claude\skills\`.
