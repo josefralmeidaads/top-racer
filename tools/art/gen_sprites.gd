@@ -10,6 +10,7 @@ const Pal := preload("res://scripts/art/top_racer_palette.gd")
 const Background := preload("res://tools/art/desert_background.gd")
 const Props := preload("res://tools/art/desert_props.gd")
 const Car := preload("res://tools/art/car_art.gd")
+const F40 := preload("res://tools/art/f40_art.gd")
 const Pit := preload("res://tools/art/pit_art.gd")
 const HudArt := preload("res://tools/art/hud_art.gd")
 const RioBackground := preload("res://tools/art/rio_background.gd")
@@ -123,6 +124,12 @@ static func sprites() -> Dictionary[String, PixelCanvas]:
 		sized["cars/%s_far.png" % id] = Car.far_sheet(id).canvas
 		sized["pit/car_top_%s.png" % id] = Car.top_sheet(id)
 		sized["pit/car_shadow_%s.png" % id] = Car.top_shadow(id)
+	# F40 do teste do Pixel Engine (ticket carro-f40/01): o desenho gerado, levado aos estados
+	var f40 := F40.rear_frames()
+	sized["cars/f40_rear.png"] = F40.rear_sheet(f40)
+	sized["cars/f40_far.png"] = F40.far_sheet(f40).canvas
+	sized["pit/car_top_f40.png"] = F40.top_sheet()
+	sized["pit/car_shadow_f40.png"] = F40.top_shadow()
 	sized["pit/pit_ground.png"] = Pit.ground()
 	sized["pit/fuel_gauge.png"] = Pit.gauge_under()
 	sized["pit/fuel_gauge_fill.png"] = Pit.gauge_fill(false)

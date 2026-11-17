@@ -5,6 +5,7 @@ extends SceneTree
 
 const Car := preload("res://tools/art/car_art.gd")
 const Model := preload("res://tools/art/car_model.gd")
+const F40 := preload("res://tools/art/f40_art.gd")
 const OUT_DIR := "res://resources/cars/"
 
 
@@ -15,6 +16,9 @@ func _init() -> void:
 		var err := ResourceSaver.save(_sheet(id), OUT_DIR + "%s.tres" % id)
 		print("folha do carro %s: %s" % [id, error_string(err)])
 		failed = failed or err != OK
+	var f40_err := ResourceSaver.save(_f40_sheet(), OUT_DIR + "f40.tres")
+	print("folha do carro f40 (Pixel Engine): %s" % error_string(f40_err))
+	failed = failed or f40_err != OK
 	var fx := FarCarEffects.new()
 	fx.texture = load("res://assets/sprites/cars/far_effects.png")
 	fx.scales = PackedFloat32Array(Car.FAR_SCALES)
@@ -55,6 +59,41 @@ func _sheet(id: StringName) -> CarSheet:
 	sheet.top_shadow = load("res://assets/sprites/pit/car_shadow_%s.png" % id)
 	sheet.top_frame_size = Model.TOP_FRAME
 	var top: Dictionary = Car.top_anchors(id)
+	sheet.top_wheels = top.wheels
+	sheet.top_front = top.front
+	return sheet
+
+
+## F40 do teste do Pixel Engine (ticket carro-f40/01): mesmo formato, pontos achados no desenho.
+func _f40_sheet() -> CarSheet:
+	var sheet := CarSheet.new()
+	sheet.texture = load("res://assets/sprites/cars/f40_rear.png")
+	sheet.frame_size = Model.FRAME
+	sheet.origin = Model.ANCHOR
+	sheet.yaw_count = Car.YAWS_DEG.size()
+	sheet.pitch_count = Car.PITCHES_DEG.size()
+	sheet.variant_count = Car.VARIANTS
+	sheet.phase_count = Car.PHASES
+	sheet.paired_exhausts = true
+	var frames := F40.rear_frames()
+	for f in frames:
+		for p: Vector2 in f.exhausts:
+			sheet.exhausts.append(p - Model.ANCHOR)
+		for p: Vector2 in f.rear_tires:
+			sheet.rear_tires.append(p - Model.ANCHOR)
+		for p: Vector2 in f.lamps:
+			sheet.lamps.append(p - Model.ANCHOR)
+		sheet.fronts.append(f.front - Model.ANCHOR)
+	sheet.far_texture = load("res://assets/sprites/cars/f40_far.png")
+	sheet.far_scales = PackedFloat32Array(Car.FAR_SCALES)
+	sheet.far_variants = Car.FAR_VARIANTS
+	var rects: Array[Rect2i] = []
+	rects.assign(F40.far_sheet(frames).rects)
+	sheet.far_rects = rects
+	sheet.top_texture = load("res://assets/sprites/pit/car_top_f40.png")
+	sheet.top_shadow = load("res://assets/sprites/pit/car_shadow_f40.png")
+	sheet.top_frame_size = Model.TOP_FRAME
+	var top: Dictionary = F40.top_anchors()
 	sheet.top_wheels = top.wheels
 	sheet.top_front = top.front
 	return sheet
