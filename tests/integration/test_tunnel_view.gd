@@ -335,3 +335,87 @@ func test_pela_saida_o_cristo_fica_apagado_de_dia() -> void:
 	var seen: Array = await _rio_dentro_perto_da_saida("arido")
 	for s: Array in seen:
 		assert_false(s[0], "de dia o Cristo não acende")
+
+
+## Luminária desenhada pela skill pixel-art-studio (aprovada pelo usuário em 2026-11-17, nota 79
+## × 68 do script): lente em faixas, luz de cima à esquerda (difusor, miolo branco e creme, amarelo,
+## base dourada) numa caixa INK; o halo contorna a caixa em vez de cobrir a lente.
+func _near_lens(view: RoadView) -> Array:
+	view.set_weather(load("res://resources/weather/tunel.tres"), load("res://resources/weather/arido.tres"))
+	var best: Array = []
+	for z in range(0, 60):
+		view.camera.z_m = (ENTRY + 3) * SEG + z * 0.5
+		await wait_process_frames(1)
+		for l: Array in _tunnel(view).lamp_lights():
+			var r: Vector4 = l[2]
+			if r.w - r.y >= 5.0 and (best.is_empty() or r.z - r.x > best[0].z - best[0].x):
+				best = [r, _tunnel(view).lens_parts()]
+		if not best.is_empty():
+			return best
+	return best
+
+
+func test_luminaria_perto_tem_lente_em_faixas_da_skill() -> void:
+	var view := _view()
+	var found: Array = await _near_lens(view)
+	if found.is_empty():
+		fail_test("sem luminária perto com a caixa de 5 px ou mais de altura")
+		return
+	var box: Vector4 = found[0]
+	var tones := {}
+	var hot := Vector2.INF
+	var deep := Vector2.INF
+	for p: Array in found[1]:
+		var r: Rect2 = p[0]
+		if not Rect2(box.x, box.y, box.z - box.x, box.w - box.y).encloses(r):
+			continue
+		var i := TopRacerPalette.index_of(p[1])
+		tones[i] = true
+		if i == TopRacerPalette.WHITE:
+			hot = r.get_center()
+		if i == TopRacerPalette.YELLOW_DARK:
+			deep = r.get_center()
+	assert_gte(tones.size(), 5, "ao menos branco, creme, lâmpada, amarelo e dourado")
+	assert_eq(TopRacerPalette.index_of(RIO_THEME.tunnel_lamp_housing), TopRacerPalette.INK, "caixa INK, mais escura que a lente")
+	assert_false(tones.has(TopRacerPalette.SUN), "SUN vira INK no túnel: a lente usa o creme")
+	assert_true(hot.x < deep.x and hot.y < deep.y, "luz de cima à esquerda: branco em cima à esquerda, dourado embaixo à direita")
+
+
+func test_halo_e_feixe_da_luminaria_contornam_a_caixa() -> void:
+	var view := _view()
+	var found: Array = await _near_lens(view)
+	if found.is_empty():
+		fail_test("sem luminária perto")
+		return
+	var mat := _shader(view)
+	var n: int = mat.get_shader_parameter("pool_count")
+	var heads: PackedVector4Array = mat.get_shader_parameter("lamp_heads")
+	var lens: PackedVector4Array = mat.get_shader_parameter("lamp_lens")
+	assert_eq(lens.size(), heads.size(), "uma caixa por luz (0 = poste ou luminária sem caixa)")
+	var hit := false
+	for k in n:
+		if lens[k] == found[0]:
+			hit = true
+			assert_true(heads[k].x > lens[k].x and heads[k].x < lens[k].z, "o halo fica em volta da caixa")
+	assert_true(hit, "a caixa da luminária perto vai para o shader")
+
+
+func test_postes_vao_ao_shader_sem_caixa_halo_e_feixe_como_sempre() -> void:
+	# a iluminação dos postes não muda (pedido do usuário): eles não têm caixa de luminária
+	var objs: Array = []
+	for i in range(20, 60, 4):
+		objs.append([i, RoadsideObject.STREET_LAMP, 1.6])
+	var view := _view(objs)
+	view.set_weather(load("res://resources/weather/noite.tres"))
+	view.camera.z_m = 10 * SEG
+	await wait_process_frames(2)
+	var mat := _shader(view)
+	var n: int = mat.get_shader_parameter("pool_count")
+	var heads: PackedVector4Array = mat.get_shader_parameter("lamp_heads")
+	var lens: PackedVector4Array = mat.get_shader_parameter("lamp_lens")
+	var posts := 0
+	for k in n:
+		if heads[k].w == 0.0:
+			posts += 1
+			assert_eq(lens[k], Vector4.ZERO, "poste sem caixa: halo redondo e feixe de sempre")
+	assert_gte(posts, 1, "postes acesos à noite")

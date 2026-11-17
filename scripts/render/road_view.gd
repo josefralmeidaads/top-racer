@@ -71,6 +71,9 @@ var _roller_frames: Array[SpriteSizes] = []
 ## Luz dos postes deste quadro, por lâmpada visível: luminária (x, y) e círculo no chão
 ## (x, y, raio x, raio y).
 var _lamp_heads := PackedVector4Array()
+## Caixa na tela de cada luz (x0, y0, x1, y1): a luminária do túnel com a lente desenhada; zero no
+## poste e na luminária ao longe. O halo contorna a caixa e o feixe nasce embaixo dela.
+var _lamp_lens := PackedVector4Array()
 var _pools := PackedVector4Array()
 var _time_s: float = 0.0
 var _view_size := Vector2i(256, 112)
@@ -180,6 +183,7 @@ func _process(delta: float) -> void:
 		(_weather_rect.material as ShaderMaterial).set_shader_parameter("pool_count", _pools.size())
 		(_weather_rect.material as ShaderMaterial).set_shader_parameter("pools", _pools)
 		(_weather_rect.material as ShaderMaterial).set_shader_parameter("lamp_heads", _lamp_heads)
+		(_weather_rect.material as ShaderMaterial).set_shader_parameter("lamp_lens", _lamp_lens)
 
 
 ## Uma Parallax2D por camada do tema, criadas uma vez (o tema decide quantas são).
@@ -307,6 +311,7 @@ func _place_objects(count: int) -> void:
 	_roadside.clear()
 	_pools.clear()
 	_lamp_heads.clear()
+	_lamp_lens.clear()
 	var cam_z := fposmod(camera.z_m, track.length_m())
 	for k in range(count - 1, -1, -1):
 		var strip := _strips[k]
@@ -324,6 +329,7 @@ func _place_objects(count: int) -> void:
 				break
 			_lamp_heads.append(light[0])
 			_pools.append(light[1])
+			_lamp_lens.append(light[2])
 
 
 func _place_object(obj: RoadsideObject, strip: RoadStrip, depth_m: float) -> void:
@@ -370,8 +376,10 @@ func _place_object(obj: RoadsideObject, strip: RoadStrip, depth_m: float) -> voi
 			if _lamp_heads.size() == MAX_POOLS:
 				_lamp_heads.remove_at(0)
 				_pools.remove_at(0)
+				_lamp_lens.remove_at(0)
 			_lamp_heads.append(light[0])
 			_pools.append(light[1])
+			_lamp_lens.append(Vector4.ZERO)
 
 
 ## Dentro do túnel, o vão da saída usa as cores do clima de fora (pistas/08).

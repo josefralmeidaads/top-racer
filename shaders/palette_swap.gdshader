@@ -46,6 +46,10 @@ uniform bool lamp_pools = false;
 uniform int pool_count = 0;
 uniform vec4 lamp_heads[MAX_POOLS];
 uniform vec4 pools[MAX_POOLS];
+// caixa na tela (x0, y0, x1, y1) da luminária do túnel com a lente desenhada (skill pixel-art-studio,
+// 2026-11-17); zero = poste ou luminária ao longe. O halo contorna a caixa (anel claro cheio e
+// borda pontilhada na cor da lâmpada, como o desenho) sem cobrir a lente, e o feixe nasce embaixo.
+uniform vec4 lamp_lens[MAX_POOLS];
 // halo da lâmpada acesa (raio em lamp_heads[k].z): miolo na cor da lâmpada, borda pontilhada
 uniform vec3 lamp_glow_color = vec3(1.0, 0.9, 0.45);
 uniform vec3 lamp_glow_rim = vec3(1.0, 1.0, 0.8);
@@ -109,23 +113,55 @@ bool in_cone(vec2 px) {
 	return false;
 }
 
-// 0 = fora, 1 = miolo do halo, 2 = borda (pontilhada, sem misturar cores)
+// Resultado de lamp_glow: fora; miolo (cor da lâmpada); borda (pontilhada, sem misturar cores);
+// dentro da caixa de uma luminária do túnel (a lente aparece, nenhum halo por cima).
+const int GLOW_NONE = 0;
+const int GLOW_CORE = 1;
+const int GLOW_RIM = 2;
+const int GLOW_BOX = 3;
+
+bool has_box(int k) {
+	return lamp_lens[k].z > lamp_lens[k].x;
+}
+
 int lamp_glow(vec2 px) {
 	bool odd = mod(px.x + px.y, 2.0) < 1.0;
+	vec2 c = px + 0.5;
+	// nenhuma luz pinta sobre a lente de uma luminária, nem o halo da vizinha
+	for (int k = 0; k < pool_count; k++) {
+		vec4 b = lamp_lens[k];
+		if (has_box(k) && c.x > b.x && c.x < b.z && c.y > b.y && c.y < b.w) {
+			return GLOW_BOX;
+		}
+	}
 	for (int k = 0; k < pool_count; k++) {
 		vec4 h = lamp_heads[k];
 		if (h.z <= 0.0) {
 			continue;
 		}
-		float d = length(px + 0.5 - h.xy);
+		if (has_box(k)) {
+			// luminária do túnel: o halo contorna a caixa, como o desenho — anel claro cheio
+			// (cor da borda) e, por fora, o pontilhado na cor da lâmpada; o mesmo alcance (halo
+			// forte, h.z de 2,5 a 4 px), medido da caixa
+			vec4 b = lamp_lens[k];
+			float e = length(max(max(b.xy - c, c - b.zw), vec2(0.0)));
+			if (e < h.z * 0.5) {
+				return GLOW_RIM;
+			}
+			if (e < h.z && odd) {
+				return GLOW_CORE;
+			}
+			continue;
+		}
+		float d = length(c - h.xy);
 		if (d < h.z * 0.5) {
-			return 1;
+			return GLOW_CORE;
 		}
 		if (d < h.z && odd) {
-			return 2;
+			return GLOW_RIM;
 		}
 	}
-	return 0;
+	return GLOW_NONE;
 }
 
 bool in_lamp(vec2 px, bool tunnel) {
@@ -141,6 +177,10 @@ bool in_lamp(vec2 px, bool tunnel) {
 			return true;
 		}
 		vec2 h = lamp_heads[k].xy;
+		if (has_box(k)) {
+			// o feixe nasce embaixo da caixa da luminária, não por cima da lente
+			h.y = max(h.y, lamp_lens[k].w);
+		}
 		if (px.y > h.y && px.y < p.y) {
 			float t = (px.y - h.y) / max(p.y - h.y, 1.0);
 			float half_w = mix(max(lamp_heads[k].w, 1.0), p.z * 0.7, t);
@@ -164,12 +204,15 @@ void fragment() {
 	vec3 c = texture(screen_tex, SCREEN_UV).rgb;
 	int i = index_of(c);
 	bool outside = window_rect.z > window_rect.x && in_window(px);
+	int glow = (outside ? window_lamps : lamp_pools) ? lamp_glow(px) : GLOW_NONE;
 	if (i < 0) {
 		COLOR = vec4(c, 1.0);
 	} else if (flash) {
 		COLOR = vec4(mapped(i, 2, outside), 1.0);
-	} else if ((outside ? window_lamps : lamp_pools) && lamp_glow(px) > 0) {
-		COLOR = vec4(lamp_glow(px) == 1 ? lamp_glow_color : lamp_glow_rim, 1.0);
+	} else if (glow == GLOW_CORE || glow == GLOW_RIM) {
+		COLOR = vec4(glow == GLOW_CORE ? lamp_glow_color : lamp_glow_rim, 1.0);
+	} else if (glow == GLOW_BOX && !outside) {
+		COLOR = vec4(mapped(i, 0, outside), 1.0);
 	} else if (!outside && lamp_pools && in_lamp(px, true)) {
 		COLOR = vec4(mapped(i, 3, outside), 1.0);
 	} else if (headlights && in_cone(px)) {

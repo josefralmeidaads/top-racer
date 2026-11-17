@@ -78,6 +78,11 @@ enum Ground { SAND, GRASS, SNOW }
 @export var tunnel_floor: PackedColorArray = PackedColorArray()
 @export var tunnel_lamp: Color = Color(0, 0, 0, 0)
 @export var tunnel_lamp_housing: Color = Color(0, 0, 0, 0)
+## Lente da luminária desenhada pela skill pixel-art-studio (aprovada em 2026-11-17): 4 faixas ×
+## 3 colunas, linha a linha, da borda de perto (em cima na tela) à de longe, da esquerda à direita;
+## luz de cima à esquerda. Sem as 12 cores, a luminária deitada no teto com a lente de uma cor
+## (tunnel_lamp).
+@export var tunnel_lens: PackedColorArray = PackedColorArray()
 ## Boca na encosta: rocha, mata e concreto (5 tons cada, luz do alto à esquerda: 0 = luz).
 @export var portal_rock: PackedColorArray = PackedColorArray()
 @export var portal_green: PackedColorArray = PackedColorArray()

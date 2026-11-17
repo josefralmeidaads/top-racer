@@ -105,7 +105,19 @@ static func _tunnel(theme: RoadTheme) -> void:
 	theme.tunnel_ceiling = _ramp([Pal.GREY_DARK, Pal.NIGHT_ROAD_DARK, Pal.INK, Pal.INK, Pal.INK])
 	theme.tunnel_floor = _ramp([Pal.GREY, Pal.GREY_DARK])
 	theme.tunnel_lamp = Pal.color(Pal.LAMP)
-	theme.tunnel_lamp_housing = Pal.color(Pal.GREY_DARK)
+	# luminária da skill pixel-art-studio (nota 79 × 68 do script, aprovada em 2026-11-17): caixa
+	# INK (contorno mais escuro que a lente) e a lente em faixas com luz de cima à esquerda —
+	# difusor prateado, miolo branco → creme → lâmpada, amarelo, base dourada (matiz girando do
+	# branco frio ao ouro). Só cores que a luz do túnel não troca: o SUN do desenho vira INK lá
+	# dentro, então o creme é CAR_WHITE_HI; o prateado é CAR_WHITE e o canto, GREY_LIGHT (cinza
+	# no túnel, como o canto do desenho).
+	theme.tunnel_lamp_housing = Pal.color(Pal.INK)
+	theme.tunnel_lens = _ramp([
+		Pal.CAR_WHITE, Pal.CAR_WHITE, Pal.GREY_LIGHT,
+		Pal.WHITE, Pal.CAR_WHITE_HI, Pal.LAMP,
+		Pal.LAMP, Pal.YELLOW, Pal.YELLOW,
+		Pal.YELLOW, Pal.YELLOW_DARK, Pal.YELLOW_DARK,
+	])
 	theme.portal_rock = _ramp([Pal.MESA_LIGHT, Pal.MESA, Pal.MESA_DARK, Pal.MESA_SHADOW, Pal.BROWN_DARK])
 	theme.portal_green = _ramp([Pal.OLIVE_LIGHT, Pal.OLIVE_LIGHT, Pal.OLIVE, Pal.GREEN_DARK, Pal.GREEN_DARK])
 	theme.portal_concrete = _ramp([Pal.BONE, Pal.GREY_LIGHT, Pal.GREY, Pal.GREY_DARK, Pal.MESA_SHADOW])

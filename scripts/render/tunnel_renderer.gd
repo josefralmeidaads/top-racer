@@ -22,6 +22,14 @@ const SEAM_MIN_PX := 8.0
 const LAMP_GLOW_PER_PX := 0.5
 ## Halo da lente: forte como o dos postes (RoadView.LAMP_GLOW_MAX_PX).
 const LAMP_GLOW_MIN_PX := 2.5
+## Lente em faixas (tunnel_lens): 4 faixas × 3 colunas; com menos altura na tela, as faixas que
+## ficam (miolo e base primeiro; o difusor de cima só com 4 px).
+const LENS_ROWS := 4
+const LENS_COLS := 3
+const LENS_ROW_PICK := [[1], [1, 3], [1, 2, 3], [0, 1, 2, 3]]
+## Altura da lente na face da frente (m) e a moldura INK em volta dela (~1 px perto, como o desenho).
+const LENS_FACE_M := 0.5
+const LENS_RIM_M := 0.12
 ## Juntas do azulejo quando a faixa tem ao menos tantos px de altura.
 const TILE_JOINT_MIN_PX := 5.0
 
@@ -40,8 +48,11 @@ var _seam_colors := PackedColorArray()
 ## [distância (m), Rect2i] dos vãos à vista, do mais perto ao mais longe.
 var _windows: Array[Array] = []
 var _face_drawn := false
-## Luminárias deste quadro: [distância, luminária (x, y, halo, 0), círculo no chão (x, y, rx, ry)].
+## Luminárias deste quadro: [distância, luminária (x, y, halo, 0), círculo no chão (x, y, rx, ry),
+## caixa na tela (x0, y0, x1, y1; zero = desenhada como traço)].
 var _lamps: Array[Array] = []
+## Peças da lente em faixas deste quadro: [retângulo na tela, cor] (testes e prévias).
+var _lens_parts: Array[Array] = []
 var _face: Array[Array] = []
 var _projection: RoadProjection
 var _camera: RoadCamera
@@ -78,6 +89,7 @@ func show_strips(strips: Array[RoadStrip], count: int, cam_z: float) -> void:
 	_seam_colors.clear()
 	_windows.clear()
 	_lamps.clear()
+	_lens_parts.clear()
 	_face_drawn = false
 	_cam_z = cam_z
 	if _track == null or not _has_art():
@@ -150,14 +162,20 @@ func covers(point: Vector2) -> bool:
 	return false
 
 
-## Luminárias deste quadro, da mais perto à mais longe: [luminária, círculo no chão].
+## Luminárias deste quadro, da mais perto à mais longe: [luminária, círculo no chão, caixa na tela
+## (x0, y0, x1, y1; zero = traço ao longe)]. O halo do shader contorna a caixa.
 func lamp_lights() -> Array[Array]:
 	var out: Array[Array] = []
 	var sorted := _lamps.duplicate()
 	sorted.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 	for l: Array in sorted:
-		out.append([l[1], l[2]])
+		out.append([l[1], l[2], l[3]])
 	return out
+
+
+## Peças da lente em faixas deste quadro: [Rect2 na tela, cor] (testes e prévias).
+func lens_parts() -> Array[Array]:
+	return _lens_parts
 
 
 ## Luminárias deste quadro (testes e prévias).
@@ -254,13 +272,18 @@ func _lamp(s: RoadStrip, depth: float) -> void:
 	var head := _at(mid, 0.0, h)
 	var ppm := _ppm(mid)
 	var lamp_px := r.size.x * ppm
-	if lamp_px >= LAMP_POLY_PX:
+	var box := Vector4.ZERO
+	if lamp_px >= LAMP_POLY_PX and _theme.tunnel_lens.size() == LENS_ROWS * LENS_COLS:
+		# luminária de contrafluxo: face virada para o carro, pendurada no teto, com a lente
+		# desenhada de frente (como o desenho da skill); deitada no teto ela teria 1–2 px
+		box = _lens_face(TunnelShape.strip_point(s, (r.position.y - hm) / seg), r, h, s.clip_y)
+	elif lamp_px >= LAMP_POLY_PX:
 		var near := TunnelShape.strip_point(s, (r.position.y - hm) / seg)
 		var far := TunnelShape.strip_point(s, (r.end.y + hm) / seg)
 		var n0 := TunnelShape.strip_point(s, r.position.y / seg)
 		var f0 := TunnelShape.strip_point(s, r.end.y / seg)
-		_add(PackedVector2Array([_at(near, r.position.x - hm, h), _at(near, r.end.x + hm, h), _at(far, r.end.x + hm, h),
-			_at(far, r.position.x - hm, h)]), _theme.tunnel_lamp_housing, s.clip_y, 0.5, false)
+		_add(PackedVector2Array([_at(near, r.position.x - hm, h), _at(near, r.end.x + hm, h),
+			_at(far, r.end.x + hm, h), _at(far, r.position.x - hm, h)]), _theme.tunnel_lamp_housing, s.clip_y, 0.5, false)
 		_add(PackedVector2Array([_at(n0, r.position.x, h), _at(n0, r.end.x, h), _at(f0, r.end.x, h), _at(f0, r.position.x, h)]),
 			_theme.tunnel_lamp, s.clip_y, 0.5, false)
 	elif head.y < s.clip_y:
@@ -284,17 +307,67 @@ func _lamp(s: RoadStrip, depth: float) -> void:
 	var pool := Vector4(mid.x, (far_row + near_row) / 2.0, rx, maxf(1.0, (near_row - far_row) / 2.0))
 	if ahead <= _settings.near_m:
 		# luminária já atrás da câmera: só o resto da luz no chão, sem feixe
-		_lamps.append([depth, Vector4(head.x, pool.y, 0.0, -1.0), pool])
+		_lamps.append([depth, Vector4(head.x, pool.y, 0.0, -1.0), pool, Vector4.ZERO])
 		return
 	if lamp_px >= LAMP_POLY_PX and head.y >= 0.0:
 		# lente na tela: feixe inteiro dela até o chão e halo forte. Quando a lente sai pela borda
 		# de cima o feixe ainda é pequeno (a luminária está a ~35 m): sai sem salto de brilho; com a
 		# lente fora da tela, o feixe cresceria até cobrir a tela e sumiria de uma vez ao passar
 		var glow := clampf(LAMP_GLOW_PER_PX * lamp_px, LAMP_GLOW_MIN_PX, RoadView.LAMP_GLOW_MAX_PX)
-		_lamps.append([depth, Vector4(head.x, head.y + 1.0, glow, lamp_px / 2.0), pool])
+		_lamps.append([depth, Vector4(head.x, head.y + 1.0, glow, lamp_px / 2.0), pool, box])
 	else:
 		# ao longe a lente é um traço: só a luz no chão (w = -1: luminária, desenhada antes do farol)
-		_lamps.append([depth, Vector4(head.x, pool.y, 0.0, -1.0), pool])
+		_lamps.append([depth, Vector4(head.x, pool.y, 0.0, -1.0), pool, Vector4.ZERO])
+
+
+## Face da luminária desenhada pela skill pixel-art-studio (tunnel_lens): vertical e de frente para
+## a câmera, ela é um retângulo reto na tela; desenhada em pixels inteiros, centrada e simétrica
+## (lente com moldura INK de ≥ 1 px). Faixas de cima para baixo e colunas da esquerda à direita,
+## quantas couberem com 1 px cada (4 × 3 perto; menos ao longe, mantendo o miolo e a base; com 2
+## colunas, as das pontas). Devolve a caixa na tela (x0, y0, x1, y1): o halo a contorna.
+func _lens_face(face: Vector3, r: Rect2, h: float, clip_y: float) -> Vector4:
+	var ppm := _ppm(face)
+	var cx := roundi(face.x + r.get_center().x * ppm)
+	var half := maxi(1, roundi(r.size.x * ppm / 2.0))
+	var rim := maxi(1, roundi(LENS_RIM_M * ppm))
+	var tall := maxi(1, roundi(LENS_FACE_M * ppm))
+	var top := roundi(_at(face, 0.0, h).y)
+	var box := Vector4(cx - half - rim, top, cx + half + rim, top + tall + 2 * rim)
+	_rect(Rect2(box.x, box.y, box.z - box.x, box.w - box.y), _theme.tunnel_lamp_housing, clip_y)
+	var rows: Array = LENS_ROW_PICK[mini(tall, LENS_ROWS) - 1]
+	var wide := 2 * half
+	var cols: Array = range(LENS_COLS) if wide >= 5 else ([0, LENS_COLS - 1] if wide >= 2 else [1])
+	var widths := _col_widths(wide, cols.size())
+	var y := top + rim
+	for a in rows.size():
+		var row_h := floori(tall * (a + 1) / float(rows.size())) - floori(tall * a / float(rows.size()))
+		var col_x := cx - half
+		for b in cols.size():
+			var color := _theme.tunnel_lens[int(rows[a]) * LENS_COLS + int(cols[b])]
+			var part := Rect2(col_x, y, widths[b], row_h)
+			if part.has_area():
+				_rect(part, color, clip_y)
+				_lens_parts.append([part, color])
+			col_x += widths[b]
+		y += row_h
+	return box
+
+
+## Larguras das colunas da lente, simétricas: as das pontas iguais, a sobra no meio.
+static func _col_widths(wide: int, count: int) -> PackedInt32Array:
+	if count == 3:
+		var side := roundi(wide / 3.0)
+		return PackedInt32Array([side, wide - 2 * side, side])
+	if count == 2:
+		var left := floori(wide / 2.0)
+		return PackedInt32Array([left, wide - left])
+	return PackedInt32Array([wide])
+
+
+## Retângulo em pixels inteiros (lente e caixa da luminária), cortado em clip_y.
+func _rect(r: Rect2, color: Color, clip_y: float) -> void:
+	_add(PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]),
+		color, clip_y, 0.5, false)
 
 
 ## A encosta com a boca na borda `edge` (x, linha do chão, meia largura), cortada acima de
