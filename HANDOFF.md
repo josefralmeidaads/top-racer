@@ -4,6 +4,8 @@
 
 **2026-11-17 — ambiente local pronto (pedido do usuário):** o mesmo fluxo da nuvem agora roda no PC dele, no **VS Code + Claude Code pelo WSL** (Ubuntu), no clone `~/top-racer`: `tools/wsl/setup.sh` (Godot 4.7.2 Linux, xvfb, ffmpeg, venv do emulador, git; `--rea` = Node/JDK/Ghidra), `tools/wsl/testar.sh` (389 GUT + smell_check), `tools/wsl/clipe.sh`, `tools/wsl/copiar-previa.sh` (→ `previas\`), `tools/wsl/atualizar-windows.sh` (pasta do Windows só `--ff-only`, no lugar do bundle), `.vscode/` (extensões e tarefas). Guia: `docs/ambiente-wsl.md`. Testado num Ubuntu 24.04: setup ok, 389 testes, clipe gravado. Faltam só os passos que dependem do PC dele (instalar o WSL, `git.exe`/credenciais, ROM, janela pelo WSLg). **Primeira vez no PC:** cole o prompt **"0. Primeira vez no Windows"** (abaixo) no Claude Code do VS Code aberto em `C:\Users\Jose\Documents\TOP_RACER`: ele faz o `git pull`, roda `tools/wsl/primeira-vez.ps1` (extensões do VS Code, pacotes do Ubuntu como root sem senha, clone `~/top-racer`, setup, 389 testes, abre o VS Code no WSL) e testa clipe, prévias, emulador e a atualização da pasta do Windows. Depois, no dia a dia, use o **prompt de retomada local**; o da nuvem continua valendo.
 
+**2026-11-17 — pistas/08a: túnel do Rio desenhado (commits `4652ef9` regras, `6bf4c48` túnel; 413 testes):** `TunnelShape` + `TunnelRenderer` desenham paredes (rodapé, azulejo com fiadas, friso verde, concreto), teto chanfrado com luminárias e a boca na encosta (morro de granito com mata em bolotas, muros com juntas, moldura); dentro do túnel o céu e o Cristo somem; objetos/carros depois de uma boca só aparecem pelo vão; a boca atrás da crista aparece por cima dela. Pedidos do usuário atendidos: feixe quente inteiro da lente ao chão com luz no piso e halo (postes intocados); pela saída o lado de fora fica com a luz do clima da pista (janela no shader, `RoadView.set_weather(luz, clima_de_fora)`). Revisor de pixel art: boca 84, interior 82 (PASS); code-review de padrões e de spec aplicados. Prévia: `tools/preview_tunnel.gd -- --track=rio --autopilot [--weather=x] [--before=220]`. **Teste skill × script (guarda-sol, às cegas):** script 84 × skill (JSON pixel a pixel) 58 — `previas\pistas\comparacao_skill_x_script_guarda_sol.png`. **find-skills:** nenhuma skill melhor que a nossa; a única que vale testar é `omer-metin/pixel-art-sprites` (3,3 mil instalações, só técnica), não instalada. Regra nova: pixel art sempre com a skill + `quality_check.py` + `pixel-art-reviewer` (CLAUDE.md 6.0); prévias abertas no VS Code com `bash tools/wsl/mostrar.sh <arq>... <subpasta>`.
+
 **2026-11-17 — regra fixa de fim de etapa (pedido do usuário):** gravada em `CLAUDE.md` ("Fluxo de trabalho", item 6) e neste arquivo ("Permissões", itens 6 e 7, e a seção nova "Agentes em execução"): vídeos como evidência com o caminho no Windows, testes, commit e push, agentes parados e registrados para reiniciar, HANDOFF, pasta do Windows e prompt de retomada, **sempre, sem ele pedir**. Os dois prompts de retomada (local WSL, o mais recente e principal; e nuvem) foram atualizados com isso.
 
 **2026-11-17 — teste completo local do original (pedido do usuário):** emulador (`catalog.py 0 1`, Las Vegas, 14,6 s, volta do rival 23,0 s = tabela; vídeo em `previas\teste\original_t00_las_vegas.mp4`), REA (entropia/hash = análise) e **Ghidra direto com a extensão `ghidra-snes`** (agora instalada no WSL pelo `setup.sh --rea`, copiada da pasta do Windows). Scripts da semeadura recriados e versionados em `tools/analise-original/ghidra/` (o `Seed2.java` da nuvem não estava no repo): 7.473 instruções, 47 funções, DMA em `FUN_80c230`/`FUN_8fa21a`, HDMA em `FUN_80b631`, igual à nuvem. `TG_ROM` agora prefere `~/top-racer/Top_Gear_(USA).sfc` (raiz do clone, no `.gitignore`). Recomendação registrada: código da ROM → Ghidra direto; comportamento → emulador; arquivo/executáveis comuns → REA. O `REA_GHIDRA_CHECKPOINT_DIR` no MCP faz a REA recusar `raw-binary`; como a ROM vai pelo Ghidra direto, ficou ligado.
@@ -75,6 +77,8 @@ Em `.agents/skills/` e `.claude/skills/` (o Godot ignora pastas ocultas). Elas e
 
 ## Próximo passo (combinado com o usuário em 2026-11-16)
 
+**Agora (pedido de 2026-11-17):** (1) o usuário avalia os vídeos `pistas08a_*`; (2) **teste pesado de pixel art** pedido por ele: uma cena grande e cheia de detalhe, a mesma, gerada pelos dois caminhos — a skill `pixel-art-studio` (com todas as regras e memórias do projeto passadas a ela) e o nosso script GDScript (`PixelCanvas`) —, os dois livres da regra do projeto (paleta e tamanho) para medir o potencial; `quality_check.py` nos dois e `pixel-art-reviewer` às cegas (A/B), imagens lado a lado abertas com `mostrar.sh`; (3) **08b**: pit do Rio (chão no clima do Rio, guarda-sol e coqueiro no box), vídeo do pit (jogador e rival), ticket 08 `done`; depois 09 e 10. Pendências pequenas da 08a (não bloqueiam): o rival visto pela saída usa as cores do túnel (`CarLayer`), a chuva lá fora não aparece pelo vão, `point_ahead` repete o laço do `build_strips`, tuplas `Array[Array]` no túnel (janelas, luminárias, peças da boca) podiam virar tipos.
+
 0. HUD novo aprovado. Paleta (Q9): continua única em 5 bits, crescendo só no fim da lista quando um lugar pedir; o salto para mais cores fica no épico `.scratch/polimento-final/backlog.md`, depois do conteúdo.
 0b. **Pistas novas** (pedido de 2026-11-16; grill-me concluído, spec e tickets prontos em `.scratch/pistas/`; 01 a 07 `done`; **seguir pelo 08** (pit e túnel desenhado que esconde o fundo) e 09 (revisão completa das duas pistas em todos os climas); o usuário pediu **capricho máximo no pixel** ("detalhes absurdos") e melhorar o que já foi feito; os tickets 11–14 da fatia vertical ficam para depois das pistas) (backlog com os pedidos: adendos de sprites por localidade, climas por pista — **perguntar ao usuário quais climas cada pista terá** —, variação nova "tarde", chuva com impacto das gotas, Rio de Janeiro com Cristo Redentor e Pão de Açúcar no parallax). Depois `implement` com `tdd`, arte em alta fidelidade (`pixel-art-studio`), `code-review`; commit + push + HANDOFF + bundle **a cada ticket ou passo aprovado**.
 1. **Polimento, rodada 3** (rodadas 1 e 2 em "Onde paramos"; a 2 espera o OK do usuário — se ele preferir o chão mais marrom, a alternativa testada foi `SAND_DARK`/`SAND_SHADOW`). Ideias que sobraram: capim seco (`dry_grass`) ainda simples; cacto alto com braços mais orgânicos; pit: carro visto de cima (`render_top`), tanque do box e equipe; efeitos (partículas de poeira/fumaça); lataria dos carros com reflexo do horizonte na tampa (se o usuário quiser). Para cada item: vídeo **antes/depois**, `quality_check` + revisor, `generate.sh --verify`, testes, e mandar o vídeo para o usuário aprovar antes de seguir. Cuidar das lições do dia (traço 1× com contorno fino; nada de blocos 2×2; nada de Bayer na lataria) e das regras de luz acordadas.
@@ -137,6 +141,7 @@ Como refazer um clipe: `xvfb-run -a -s "-screen 0 1280x1024x24" godot --path . -
 ## Vídeos para avaliar primeiro (o usuário retoma por aqui)
 
 Na pasta do usuário, `C:\Users\Jose\Documents\TOP_RACER\previas\` (fora do git; cópias só lá):
+0000000. **(novo, 2026-11-17)** `pistas\pistas08a_tunel_6_climas.png` (boca, dentro com os feixes, saída com a luz de fora, nos 6 climas) e `pistas\pistas08a_tunel_<clima>_antes_depois.mp4` (arido, tarde, noite, escuro, chuva, tempestade; antes = o túnel que só escurecia); `pistas\comparacao_skill_x_script_guarda_sol.png`.
 000000. `pistas\pistas07b_postes_noite_antes_depois.mp4` (postes acesos com halo e virados para a pista), `pistas07a_postes_escuro_e_tempestade.mp4`, `pistas07a_dia_x_tarde.mp4`, `pistas07a_postes_acesos_noite_escuro_tempestade.png`, `pistas07b_las_vegas_noite_antes_depois.png`.
 00000. `pistas\pistas07a_postes_coqueiros_climas.png` — postes da esquerda espelhados (luminária para a pista), coqueiros pendendo para a pista, dia/tarde/noite.
 0000. `pistas\pistas06b_calcadao_e_polimento_antes_depois.mp4` (calçadão visível até o horizonte, coqueiros/capim/grama/outdoors polidos), `pistas06b_calcadao_antes_depois.png`, `pistas06b_pecas_polidas.png`.
@@ -308,15 +313,17 @@ Ghidra com a extensão ghidra-snes (tools/analise-original/ghidra/), arquivo e e
 Minha pasta C:\Users\Jose\Documents\TOP_RACER é atualizada só por bash tools/wsl/atualizar-windows.sh
 (troca para a main sem apagar não versionados nem a branch experimental, só --ff-only, não
 sobrescreve minhas mudanças locais de project.godot e .import); não edite código nela.
-Eu aprovei (ou comentei) os vídeos previas\pistas\pistas07i_rio_volta_completa_6_climas.mp4,
-pistas07i_bondinhos_pao_ampliado.mp4 e pistas07h_*: aplique primeiro os meus comentários, se houver.
-Depois siga o "Próximo passo": tickets das pistas em .scratch/pistas/issues/ (01 a 07 done) pelo 08
-(pit do Rio e túnel desenhado com luzes no teto, sem postes, que esconde o fundo), depois 09
-(revisão completa das duas pistas em todos os climas) e 10 (menu do mês automático/manual), um
-por vez, com TDD, arte em alta fidelidade (pixel-art-studio + revisor), vídeos antes/depois de
-todas as variações (climas, com e sem iluminação) gravados com bash tools/wsl/clipe.sh e copiados
-com bash tools/wsl/copiar-previa.sh para previas\pistas\ para eu aprovar, code-review, ticket
-done. Não mexa na iluminação dos postes. Também quero avaliar a rodada 2 do polimento
+Eu aprovei (ou comentei) os vídeos previas\pistas\pistas08a_tunel_6_climas.png e
+pistas08a_tunel_<clima>_antes_depois.mp4 (túnel do Rio): aplique primeiro os meus comentários, se
+houver. Depois siga o "Próximo passo" do HANDOFF: o teste pesado de pixel art (skill pixel-art-studio
+com todas as nossas regras e memórias × nosso script GDScript, a mesma cena grande, livres da regra
+do projeto, quality_check + pixel-art-reviewer às cegas, lado a lado); depois a 08b (pit do Rio) e
+os tickets 09 (revisão completa das duas pistas em todos os climas) e 10 (menu do mês
+automático/manual) em .scratch/pistas/issues/, um por vez, com TDD, pixel art sempre com a skill
+pixel-art-studio + quality_check + pixel-art-reviewer, vídeos antes/depois de todas as variações
+(climas, com e sem iluminação) gravados com bash tools/wsl/clipe.sh e abertos com
+bash tools/wsl/mostrar.sh <arquivos> pistas (copia para previas\pistas\ e abre no VS Code) para
+eu aprovar, code-review, ticket done. Não mexa na iluminação dos postes. Também quero avaliar a rodada 2 do polimento
 (previas\polimento\polimento2_*). Depois das pistas: ticket 11 da fatia vertical.
 Regra fixa (CLAUDE.md, item 6), sem eu pedir, ao fim de toda etapa, pedido, correção, polimento
 ou ticket: vídeos como evidência, com o caminho no Windows na resposta; testes; commit e push;
@@ -346,13 +353,13 @@ comportamento pelo emulador (tools/analise-original, TG_ROM com a ROM que eu ane
 ROM pelo Ghidra com a extensão ghidra-snes copiada da minha pasta (tools/analise-original/ghidra/),
 arquivo e executáveis pela REA. Siga o "Começo rápido" do HANDOFF: clone o repo, instale o Godot,
 rode os testes GUT headless e confirme que os 389 passam.
-Eu aprovei (ou comentei) os vídeos previas\pistas\pistas07i_rio_volta_completa_6_climas.mp4,
-pistas07i_bondinhos_pao_ampliado.mp4 e pistas07h_*: aplique primeiro os meus comentários, se houver.
-Depois siga o "Próximo passo": tickets das pistas em .scratch/pistas/issues/ (01 a 07 done) pelo 08
-(pit do Rio e túnel desenhado com luzes no teto, sem postes, que esconde o fundo), depois 09
-(revisão completa das duas pistas em todos os climas) e 10 (menu do mês automático/manual), um
-por vez, com TDD, arte em alta fidelidade (pixel-art-studio + revisor), vídeos antes/depois de
-todas as variações (climas, com e sem iluminação) para eu aprovar, code-review, ticket done. Não
+Eu aprovei (ou comentei) os vídeos previas\pistas\pistas08a_tunel_6_climas.png e
+pistas08a_tunel_<clima>_antes_depois.mp4 (túnel do Rio): aplique primeiro os meus comentários, se
+houver. Depois siga o "Próximo passo" do HANDOFF: o teste pesado de pixel art (skill pixel-art-studio
+× nosso script, a mesma cena grande, quality_check + pixel-art-reviewer às cegas); depois a 08b (pit
+do Rio) e os tickets 09 e 10 em .scratch/pistas/issues/, um por vez, com TDD, pixel art sempre com a
+skill pixel-art-studio + quality_check + pixel-art-reviewer, vídeos antes/depois de todas as
+variações (climas, com e sem iluminação) para eu aprovar, code-review, ticket done. Não
 mexa na iluminação dos postes. Também quero avaliar a rodada 2 do polimento
 (previas\polimento\polimento2_*). Depois das pistas: ticket 11 da fatia vertical.
 Regra fixa (CLAUDE.md, item 6), sem eu pedir, ao fim de toda etapa, pedido, correção, polimento
