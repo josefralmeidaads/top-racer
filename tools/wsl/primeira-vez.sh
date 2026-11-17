@@ -13,10 +13,15 @@ export TOPRACER_WIN="${TOPRACER_WIN:-$WIN_DIR}"
 etapa() { printf '\n\033[1;35m### %s\033[0m\n' "$*"; }
 
 etapa "Credenciais do git (Git Credential Manager do Windows)"
+# Valor antigo entre aspas ("/mnt/c/Program Files/...") o git lê como "git credential-\"...\"": refaz.
+if [[ "$(git config --global credential.helper || true)" == \"* ]]; then
+  git config --global --unset-all credential.helper
+fi
 if [[ -z "$(git config --global credential.helper || true)" ]]; then
   for c in "/mnt/c/Program Files/Git/mingw64/bin/git-credential-manager.exe" \
            "/mnt/c/Program Files/Git/mingw64/libexec/git-core/git-credential-manager.exe"; do
-    if [[ -f "$c" ]]; then git config --global credential.helper "\"$c\""; echo "ok: $c"; break; fi
+    # caminho absoluto: o git roda pelo shell, então o espaço vai escapado (Program\ Files)
+    if [[ -f "$c" ]]; then git config --global credential.helper "${c// /\\ }"; echo "ok: $c"; break; fi
   done
 fi
 git config --global credential.helper >/dev/null || echo "aviso: sem credential.helper; o push vai pedir login (gh auth login resolve)"

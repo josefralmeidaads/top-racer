@@ -116,6 +116,10 @@ git -C "$REPO" config user.name "José Almeida"
 git -C "$REPO" config user.email "josefralmeidaads@users.noreply.github.com"
 git -C "$REPO" config core.autocrlf false
 git -C "$REPO" config push.negotiate true
+# Valor antigo entre aspas o git lê como "git credential-\"...\"": refaz com o espaço escapado.
+if [[ "$(git config --global credential.helper || true)" == \"* ]]; then
+  git config --global --unset-all credential.helper
+fi
 if [[ -z "$(git config --global credential.helper || true)" ]]; then
   gcm=""
   for c in "/mnt/c/Program Files/Git/mingw64/bin/git-credential-manager.exe" \
@@ -123,7 +127,7 @@ if [[ -z "$(git config --global credential.helper || true)" ]]; then
     [[ -f "$c" ]] && gcm="$c" && break
   done
   if [[ -n "$gcm" ]]; then
-    git config --global credential.helper "\"$gcm\""
+    git config --global credential.helper "${gcm// /\\ }"   # o git roda pelo shell: espaço escapado
     ok "credenciais pelo Git Credential Manager do Windows (mesmo login do PowerShell)"
   else
     aviso "sem Git Credential Manager do Windows: rode 'gh auth login' ou instale o Git for Windows"
@@ -138,12 +142,20 @@ if [[ "$WITH_REA" -eq 1 ]]; then
   ok "$(java -version 2>&1 | head -1)"
   export NVM_DIR="$HOME/.nvm"
   if [[ ! -s "$NVM_DIR/nvm.sh" ]]; then
-    curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash >/dev/null
+    # roda fora do repo: com o .nvmrc na pasta, o instalador tenta "nvm use" e sai com erro
+    (cd "$HOME" && curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash >/dev/null)
   fi
+  # --no-use: sem ele, o nvm.sh lê o .nvmrc daqui e sai com 3 (versão ainda não instalada), e o set -e
+  # encerrava o setup calado. O nvm também não aguenta set -u: desliga só aqui.
+  set +eu
   # shellcheck disable=SC1091
-  . "$NVM_DIR/nvm.sh"
-  nvm install "$NODE_VERSION" >/dev/null && nvm alias default "$NODE_VERSION" >/dev/null
-  ok "node $(node -v)"
+  . "$NVM_DIR/nvm.sh" --no-use
+  if nvm install "$NODE_VERSION" >/dev/null && nvm alias default "$NODE_VERSION" >/dev/null; then
+    ok "node $(node -v)"
+  else
+    aviso "nvm não instalou o Node $NODE_VERSION (veja as mensagens acima); siga sem ele e rode de novo depois"
+  fi
+  set -eu
   GHIDRA_DIR="$(ls -d "$OPT"/ghidra_12.2*_PUBLIC 2>/dev/null | head -1 || true)"
   if [[ -z "$GHIDRA_DIR" ]]; then
     url="${GHIDRA_ZIP_URL:-$(curl -fsSL https://api.github.com/repos/NationalSecurityAgency/ghidra/releases/tags/Ghidra_12.2_build \
