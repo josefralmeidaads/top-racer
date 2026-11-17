@@ -196,12 +196,22 @@ EOF
   if [[ -n "$GHIDRA_DIR" ]]; then
     grep -q GHIDRA_INSTALL_DIR "$ENV_FILE" || echo "export GHIDRA_INSTALL_DIR=\"$GHIDRA_DIR\"" >> "$ENV_FILE"
     ok "GHIDRA_INSTALL_DIR=$GHIDRA_DIR"
+    # extensão ghidra-snes (processador 65816 + loader LoROM): vem do Ghidra da pasta do Windows
+    snes_ext="$(ls -d "${TOPRACER_WIN:-/nonexistent}"/tools/ghidra_12.2_PUBLIC/Ghidra/Extensions/ghidra-snes-* 2>/dev/null | head -1 || true)"
+    if [[ -d "$GHIDRA_DIR/Ghidra/Extensions/$(basename "${snes_ext:-x}")" ]]; then
+      ok "extensão $(basename "$snes_ext") já instalada"
+    elif [[ -n "$snes_ext" ]]; then
+      cp -r "$snes_ext" "$GHIDRA_DIR/Ghidra/Extensions/" && rm -f "$GHIDRA_DIR/Ghidra/Extensions/$(basename "$snes_ext")"/data/languages/*.lock
+      ok "extensão $(basename "$snes_ext") instalada (ROM do SNES no Ghidra: tools/analise-original/ghidra/)"
+    else
+      aviso "extensão ghidra-snes não encontrada em \$TOPRACER_WIN/tools/ghidra_12.2_PUBLIC/Ghidra/Extensions (só faz falta para ler a ROM no Ghidra)"
+    fi
   fi
   echo "    Falta registrar a REA nos clientes (num terminal novo, sem Claude Desktop):"
   echo "      rea setup --client claude_code --client vscode --client copilot_cli --yes && rea doctor"
   echo "    Se ele responder needs_human por um registro \"rea\" antigo (do npx), apague essa entrada"
   echo "    em ~/.claude.json, ~/.config/Code/User/mcp.json e ~/.copilot/mcp-config.json e rode de novo."
-  echo "    Lembrete: a REA/Ghidra não lê o processador do SNES (65816); o original é estudado pelo emulador."
+  echo "    Lembrete: a REA não lê o 65816 do SNES; o código da ROM vai pelo Ghidra direto (tools/analise-original/ghidra/)."
 else
   etapa "6/7 REA: pulada (rode com --rea se precisar)"
 fi

@@ -1,6 +1,6 @@
 # Ferramentas de análise do jogo original (privado, educacional)
 
-Scripts Python que mediram o Top Gear (SNES) por **emulação** em 2026-11-13. Os números estão em `docs/referencia/analise-top-gear.md`. **Nenhum resultado entra no jogo** (ADR-0002). A REA não lê o código do SNES (processador 65816); por isso a medição é feita assim: jogando no emulador e lendo a RAM.
+Scripts Python que mediram o Top Gear (SNES) por **emulação** em 2026-11-13. Os números estão em `docs/referencia/analise-top-gear.md`. **Nenhum resultado entra no jogo** (ADR-0002). A REA não lê o código do SNES (processador 65816); por isso a medição é feita assim: jogando no emulador e lendo a RAM. O código da ROM é lido pelo **Ghidra direto** com a extensão `ghidra-snes` (ver "Ghidra" abaixo).
 
 ## Rodar no Windows (VS Code + Claude Code) — pelo WSL
 
@@ -30,6 +30,21 @@ Do PowerShell, sem abrir o VS Code: `wsl -d Ubuntu bash -lc "cd ~/top-racer/tool
 | `campaign.py` | Largada → corrida (vídeo+áudio+log) → resultados |
 | `catalog.py` | Pula para a pista N via `$7E1F06` e grava a corrida inteira |
 | `cars.py` | Mede 0–100, trocas de marcha e consumo dos 4 carros |
+| `ghidra/SeedTopGear.java`, `ghidra/ReportTopGear.java` | Semeadura e relatório do Ghidra (ver "Ghidra" acima) |
 | `setup_wsl.sh` | Atalho para `tools/wsl/setup.sh` (ambiente WSL completo, com este venv) |
+
+## Ghidra (código 65816 da ROM)
+
+Precisa do `setup.sh --rea` (Ghidra 12.2 + JDK 25) e da extensão `ghidra-snes-1.3.0`, que o setup copia da pasta do Windows (`tools/ghidra_12.2_PUBLIC/Ghidra/Extensions`). Uns 30 s:
+
+```bash
+cd ~/top-racer && . ~/.config/top-racer/env
+P=/tmp/tg-ghidra; rm -rf $P; mkdir -p $P tools/analise-original/out/ghidra
+"$GHIDRA_INSTALL_DIR/support/analyzeHeadless" $P tg -import "$TG_ROM" -loader SnesRomLoader \
+  -scriptPath tools/analise-original/ghidra -preScript SeedTopGear.java -postScript ReportTopGear.java \
+  -deleteProject 2>&1 | grep "TG " > tools/analise-original/out/ghidra/relatorio.txt
+```
+
+`SeedTopGear.java` semeia o reset (`80:8000`, modo emulação) e o NMI real (`8F:8000`; o vetor aponta para a RAM, onde o jogo grava `JML $0F:8000`). `ReportTopGear.java` conta instruções/funções, lista quem escreve em DMA/HDMA/VRAM/OAM/CGRAM (lendo o operando: `STA !$420b` não gera referência, porque o banco vem do DBR) e mostra o reset decompilado. Resultado de 2026-11-17: 7.473 instruções, 47 funções, igual à nuvem. Sem `-deleteProject`, o projeto em `$P` abre no Ghidra com janela.
 
 Mapa de RAM: ver a análise, §11. Botões (controle tipo A): X acelera, Y freia, A nitro, R/L marcha.
