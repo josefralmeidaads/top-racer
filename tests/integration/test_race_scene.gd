@@ -298,9 +298,13 @@ func test_tunel_na_chuva_liga_o_farol_e_a_saida_volta_a_chuva() -> void:
 	assert_true(top.weather().headlights, "farol no túnel mesmo com chuva lá fora")
 	assert_false(top.get_node("Rain").emitting, "não chove dentro do túnel")
 	assert_eq(race.simulator().condition(), TuningData.Condition.WET, "o simulador segue o clima")
+	# pedido de 2026-11-17: dentro do túnel o chão está seco, sem spray de água nos carros
+	var car_view: PlayerCarView = race.get_node("TopView/SubViewport/RoadView/CarLayer/PlayerCar")
+	assert_eq(car_view.condition(), TuningData.Condition.DRY, "sem spray de água no túnel")
 	car.track_z_m = 100 * TrackData.SEGMENT_LENGTH_M
 	await wait_process_frames(2)
 	assert_eq(top.weather().resource_path.get_file(), "chuva.tres", "saiu: chuva de novo")
+	assert_eq(car_view.condition(), TuningData.Condition.WET, "saiu: o spray volta")
 
 
 func test_pane_seca_para_o_carro_na_cena() -> void:

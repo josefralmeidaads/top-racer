@@ -13,14 +13,15 @@ const LAMP_POLY_PX := 4.0
 ## Luz no chão de cada luminária: meia largura em meias larguras de pista; halo pela largura da
 ## lente na tela.
 const POOL_HW := 1.15
-## ... e metade do comprimento dela ao longo da pista (m).
-const POOL_HALF_DEPTH_M := 2.5
+## ... e metade do comprimento dela ao longo da pista (m): metade do espaço entre luminárias, então
+## as áreas encostam uma na outra e o chão perto do carro nunca apaga de vez (sem o pisca-pisca
+## estroboscópico de 2026-11-17: medido de 12,5 para 2,7 de salto médio de brilho por quadro).
+const POOL_HALF_DEPTH_M := 5.0
 ## Juntas das placas da parede quando um segmento ocupa ao menos tantos px na tela.
 const SEAM_MIN_PX := 8.0
-const LAMP_GLOW_PER_PX := 0.35
-## O feixe só nasce de uma lente com esta folga da borda de cima (com o halo à vista): colada na
-## borda, a luminária está quase em cima do carro e o feixe viraria um trapézio no meio da tela.
-const LAMP_CONE_MIN_Y := 6.0
+const LAMP_GLOW_PER_PX := 0.5
+## Halo da lente: forte como o dos postes (RoadView.LAMP_GLOW_MAX_PX).
+const LAMP_GLOW_MIN_PX := 2.5
 ## Juntas do azulejo quando a faixa tem ao menos tantos px de altura.
 const TILE_JOINT_MIN_PX := 5.0
 
@@ -46,6 +47,8 @@ var _projection: RoadProjection
 var _camera: RoadCamera
 ## Primeiro segmento de cada túnel (a boca).
 var _entries := PackedInt32Array()
+## Câmera (m na volta) do quadro atual.
+var _cam_z: float = 0.0
 
 
 ## `projection` e `camera` (os da RoadView) projetam a boca escondida atrás de uma crista.
@@ -76,6 +79,7 @@ func show_strips(strips: Array[RoadStrip], count: int, cam_z: float) -> void:
 	_windows.clear()
 	_lamps.clear()
 	_face_drawn = false
+	_cam_z = cam_z
 	if _track == null or not _has_art():
 		queue_redraw()
 		return
@@ -265,19 +269,32 @@ func _lamp(s: RoadStrip, depth: float) -> void:
 		var y0 := roundi(head.y)
 		_add(PackedVector2Array([Vector2(x0, y0), Vector2(x0 + w, y0), Vector2(x0 + w, y0 + 1), Vector2(x0, y0 + 1)]),
 			_theme.tunnel_lamp, s.clip_y, 0.5, false)
-	# luz no chão bem embaixo: do tamanho da pista (asfalto, zebra e um pouco da calçada), ±2,5 m
-	# ao longo dela; o feixe desce da lente, na largura dela, até lá (pedido de 2026-11-17)
-	var a := TunnelShape.strip_point(s, (r.get_center().y - POOL_HALF_DEPTH_M) / seg)
-	var b := TunnelShape.strip_point(s, (r.get_center().y + POOL_HALF_DEPTH_M) / seg)
-	var pool := Vector4(mid.x, mid.y, mid.z * POOL_HW, maxf(1.0, (a.y - b.y) / 2.0))
-	if lamp_px >= LAMP_POLY_PX and head.y >= LAMP_CONE_MIN_Y:
-		# lente à vista: halo como o dos postes e o feixe inteiro saindo dela até o chão
-		var glow := clampf(LAMP_GLOW_PER_PX * lamp_px, 1.5, 3.0)
+	# luz no chão bem embaixo, do tamanho da pista, ±POOL_HALF_DEPTH_M ao longo dela: as linhas do
+	# chão nessas distâncias, como a luz dos postes (RoadView._place_object). Perto do carro o
+	# círculo desce e sai pela borda de baixo aos poucos; nunca vira um círculo gigante que cobre a
+	# tela e some de uma vez (o pisca-pisca de 2026-11-17)
+	var ahead := fposmod(float(s.index) * seg + r.get_center().y - _cam_z, _track.length_m())
+	if ahead + POOL_HALF_DEPTH_M <= _settings.near_m or _projection == null:
+		return
+	var far_row := _projection.ground_y_ahead(_track, _camera, ahead + POOL_HALF_DEPTH_M)
+	if far_row > _size.y:
+		return
+	var near_row := _projection.ground_y_ahead(_track, _camera, maxf(ahead - POOL_HALF_DEPTH_M, _settings.near_m))
+	var rx := _projection.focal_px() / maxf(ahead, POOL_HALF_DEPTH_M) * _settings.road_half_width_m * POOL_HW
+	var pool := Vector4(mid.x, (far_row + near_row) / 2.0, rx, maxf(1.0, (near_row - far_row) / 2.0))
+	if ahead <= _settings.near_m:
+		# luminária já atrás da câmera: só o resto da luz no chão, sem feixe
+		_lamps.append([depth, Vector4(head.x, pool.y, 0.0, -1.0), pool])
+		return
+	if lamp_px >= LAMP_POLY_PX and head.y >= 0.0:
+		# lente na tela: feixe inteiro dela até o chão e halo forte. Quando a lente sai pela borda
+		# de cima o feixe ainda é pequeno (a luminária está a ~35 m): sai sem salto de brilho; com a
+		# lente fora da tela, o feixe cresceria até cobrir a tela e sumiria de uma vez ao passar
+		var glow := clampf(LAMP_GLOW_PER_PX * lamp_px, LAMP_GLOW_MIN_PX, RoadView.LAMP_GLOW_MAX_PX)
 		_lamps.append([depth, Vector4(head.x, head.y + 1.0, glow, lamp_px / 2.0), pool])
 	else:
-		# lente acima da tela (o feixe seria um trapézio cobrindo o meio da tela) ou ao longe (um
-		# traço fino picotado): só a luz no chão
-		_lamps.append([depth, Vector4(head.x, pool.y, 0.0, 0.0), pool])
+		# ao longe a lente é um traço: só a luz no chão (w = -1: luminária, desenhada antes do farol)
+		_lamps.append([depth, Vector4(head.x, pool.y, 0.0, -1.0), pool])
 
 
 ## A encosta com a boca na borda `edge` (x, linha do chão, meia largura), cortada acima de

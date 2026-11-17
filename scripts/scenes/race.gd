@@ -442,7 +442,6 @@ func _apply_weather() -> void:
 	var w := weathers[_weather_index]
 	_sim.set_condition(w.condition)
 	for h in _halves:
-		h.car_view.set_condition(w.condition)
 		_light(h)
 	if _bottom_half == null:
 		_bottom.set_weather(w)
@@ -461,6 +460,8 @@ func _update_tunnels() -> void:
 func _light(h: RaceHalf) -> void:
 	var w := _lighting(h.in_tunnel)
 	h.view.set_weather(w, weathers[_weather_index])
+	# dentro do túnel o chão está seco: sem spray de água (pedido de 2026-11-17); na saída volta
+	h.car_view.set_condition(TuningData.Condition.DRY if h.in_tunnel else weathers[_weather_index].condition)
 	h.car_view.set_lights(w.car_lights)
 	if h.pit_view != null:
 		h.pit_view.set_weather(w)

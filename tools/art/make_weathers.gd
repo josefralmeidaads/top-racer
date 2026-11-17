@@ -225,12 +225,15 @@ const TUNNEL := {
 	P.WINDOW_WARM: P.NIGHT_SILHOUETTE, P.WINDOW_ORANGE: P.NIGHT_SILHOUETTE,
 }
 
-## Sob uma luminária do teto do túnel (pistas/08): os tons escuros do fundo viram a luz quente da
-## lâmpada amarela (marrom-noite), para o feixe aparecer inteiro da lente ao chão, como luz no ar;
-## os cinzas das paredes e do chão já clareiam pelo mapa da luz de poste. Só na luz do túnel: os
-## postes não mudam.
+## Sob uma luminária do teto do túnel (pistas/08): os tons escuros do fundo sobem para cinzas
+## neutros (sem o marrom, que em bloco parecia uma caixa), para o feixe em névoa aparecer da lente
+## ao chão. Só na luz do túnel: os postes não mudam.
+## O asfalto e os cinzas sob a luminária ficam mais claros que sob o farol (a luz dela aparece
+## por cima do farol, pedido de 2026-11-17), subindo até o creme quente da lâmpada.
 const TUNNEL_LAMP := {
-	P.INK: P.NIGHT_GROUND_DARK, P.NIGHT_ROAD_DARK: P.NIGHT_GROUND, P.NIGHT_ROAD: P.NIGHT_GROUND,
+	P.INK: P.NIGHT_ROAD, P.NIGHT_ROAD_DARK: P.GREY_DARK, P.NIGHT_ROAD: P.GREY_DARK,
+	P.ASPHALT_DARK: P.ASPHALT, P.ASPHALT: P.ASPHALT_LIGHT, P.ASPHALT_LIGHT: P.GREY_LIGHT,
+	P.GREY_DARK: P.GREY, P.GREY: P.GREY_LIGHT, P.GREY_LIGHT: P.BONE,
 }
 
 ## Sob os faróis na tempestade: o chão molhado volta um tom para o dia (o asfalto brilha).

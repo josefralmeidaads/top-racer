@@ -147,6 +147,11 @@ func set_condition(condition: TuningData.Condition) -> void:
 	_ramps_stale = true
 
 
+## Condição do asfalto que o carro está mostrando (spray de água no molhado).
+func condition() -> TuningData.Condition:
+	return _condition
+
+
 ## Batida: faíscas, fumaça dos pneus e uma tremida.
 func on_collision() -> void:
 	_sparks.restart()

@@ -38,7 +38,9 @@ uniform vec4 car_beam_sizes[MAX_CAR_BEAMS];
 // Luz dos postes visíveis: para cada um, a luminária (x, y) e o círculo no chão
 // (x, y do centro; raios x, y). O facho desce da luminária, alargando, até o círculo.
 // Bordas pontilhadas, sem degradê. lamp_heads[k].w = meia largura do facho na lente (as
-// luminárias do teto do túnel); 0 = o poste (o facho nasce com 1 px, como sempre foi).
+// luminárias do teto do túnel; -1 = luminária sem facho); 0 = o poste (o facho nasce com 1 px,
+// como sempre foi). As luminárias (w != 0) são desenhadas antes do farol: a luz delas aparece por
+// cima dele; os postes continuam depois.
 const int MAX_POOLS = 32;
 uniform bool lamp_pools = false;
 uniform int pool_count = 0;
@@ -126,9 +128,12 @@ int lamp_glow(vec2 px) {
 	return 0;
 }
 
-bool in_lamp(vec2 px) {
+bool in_lamp(vec2 px, bool tunnel) {
 	bool odd = mod(px.x + px.y, 2.0) < 1.0;
 	for (int k = 0; k < pool_count; k++) {
+		if ((lamp_heads[k].w != 0.0) != tunnel) {
+			continue;
+		}
 		vec4 p = pools[k];
 		vec2 d = (px + 0.5 - p.xy) / max(p.zw, vec2(1.0));
 		float r = dot(d, d);
@@ -140,7 +145,9 @@ bool in_lamp(vec2 px) {
 			float t = (px.y - h.y) / max(p.y - h.y, 1.0);
 			float half_w = mix(max(lamp_heads[k].w, 1.0), p.z * 0.7, t);
 			float dx = abs(px.x + 0.5 - h.x);
-			if (dx < half_w - 1.0 || (dx < half_w && odd)) {
+			// luminária do túnel: o feixe é névoa de luz em xadrez 50% (a transparência dos 16 bits),
+			// leve e sem bloco; o poste continua com o facho cheio e a borda pontilhada
+			if (tunnel ? (dx < half_w && odd) : (dx < half_w - 1.0 || (dx < half_w && odd))) {
 				return true;
 			}
 		}
@@ -163,9 +170,11 @@ void fragment() {
 		COLOR = vec4(mapped(i, 2, outside), 1.0);
 	} else if ((outside ? window_lamps : lamp_pools) && lamp_glow(px) > 0) {
 		COLOR = vec4(lamp_glow(px) == 1 ? lamp_glow_color : lamp_glow_rim, 1.0);
+	} else if (!outside && lamp_pools && in_lamp(px, true)) {
+		COLOR = vec4(mapped(i, 3, outside), 1.0);
 	} else if (headlights && in_cone(px)) {
 		COLOR = vec4(mapped(i, 1, outside), 1.0);
-	} else if ((outside ? window_lamps : lamp_pools) && in_lamp(px)) {
+	} else if ((outside ? window_lamps : lamp_pools) && in_lamp(px, false)) {
 		COLOR = vec4(mapped(i, 3, outside), 1.0);
 	} else if (wet_glints && (i == asphalt_indices.x || i == asphalt_indices.y || i == asphalt_indices.z)
 			&& hash(vec2(floor(px.x / 2.0), px.y) + floor(TIME * 9.0)) < 0.012) {

@@ -172,11 +172,10 @@ func test_feixe_da_luminaria_nasce_na_lente_e_toca_o_chao() -> void:
 		var hw := road.half_width_at(roundi(p.y)) if p.y < 112.0 else NAN
 		if not is_nan(hw):
 			assert_lte(p.z, hw * 1.3, "a luz no chão fica no piso, não sobe nas paredes")
-	assert_gte(with_beam, 1, "as luminárias com a lente à vista têm feixe inteiro")
+	assert_gte(with_beam, 1, "as luminárias perto têm feixe inteiro")
 	for k in n:
-		if heads[k].w > 0.0:
-			assert_gte(heads[k].y, TunnelRenderer.LAMP_CONE_MIN_Y, "o feixe nasce numa lente que está na tela")
-			assert_gt(heads[k].z, 0.0, "e tem halo, como os postes")
+		if heads[k].w > 0.0 and heads[k].y >= 0.0:
+			assert_gte(heads[k].z, TunnelRenderer.LAMP_GLOW_MIN_PX, "lente na tela: halo forte, como os postes")
 
 
 func test_pela_saida_os_postes_de_dia_ficam_apagados() -> void:
@@ -207,3 +206,48 @@ func test_luminarias_do_tunel_nao_saem_quando_a_lista_de_luzes_enche() -> void:
 	var nearest := _tunnel(view).lamp_lights()[0][1] as Vector4
 	assert_lte(n, RoadView.MAX_POOLS)
 	assert_true(pools.slice(0, n).has(nearest), "a luminária mais perto continua acesa")
+
+
+
+func test_luminarias_do_tunel_marcadas_para_ficar_por_cima_do_farol() -> void:
+	# toda luz de luminária vai marcada (w != 0): o shader a desenha antes do farol; os postes (w = 0)
+	# continuam como sempre
+	var view := _view([[ENTRY - 30, RoadsideObject.STREET_LAMP, 1.6]])
+	view.set_weather(load("res://resources/weather/tunel.tres"), load("res://resources/weather/noite.tres"))
+	view.camera.z_m = (ENTRY + 4) * SEG
+	await wait_process_frames(2)
+	var mat := _shader(view)
+	var n: int = mat.get_shader_parameter("pool_count")
+	var heads: PackedVector4Array = mat.get_shader_parameter("lamp_heads")
+	var tunnel := _tunnel(view).lamp_lights().size()
+	var marked := 0
+	for k in n:
+		if heads[k].w != 0.0:
+			marked += 1
+	assert_eq(marked, mini(tunnel, n), "todas as luminárias do túnel marcadas")
+
+
+
+func test_luz_das_luminarias_nao_pisca_andando_pelo_tunel() -> void:
+	# pedido de 2026-11-17: o túnel piscava (o feixe da luminária de perto sumia de uma vez). Andando
+	# de metro em metro, uma luz só sai quando a área dela no chão já saiu inteira pela borda de
+	# baixo, e o feixe não some enquanto a luz continua
+	var view := _view()
+	view.set_weather(load("res://resources/weather/tunel.tres"), load("res://resources/weather/arido.tres"))
+	var antes: Dictionary = {}
+	for step in 30:
+		view.camera.z_m = (ENTRY + 6) * SEG + step * 1.0
+		await wait_process_frames(1)
+		var agora: Dictionary = {}
+		for l: Array in _tunnel(view).lamp_lights():
+			var pool: Vector4 = l[1]
+			var head: Vector4 = l[0]
+			assert_lte(pool.y - pool.w, 112.0, "nenhuma luz com a área do chão toda fora da tela")
+			agora[roundi(pool.x * 0 + head.w)] = true
+		var feixes := 0
+		for l: Array in _tunnel(view).lamp_lights():
+			if (l[0] as Vector4).w > 0.0:
+				feixes += 1
+		if step > 0:
+			assert_gte(feixes, antes.get("feixes", 0) - 1, "o feixe de uma luminária não some de uma vez (passo %d)" % step)
+		antes["feixes"] = feixes

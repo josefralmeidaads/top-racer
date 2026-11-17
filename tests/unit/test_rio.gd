@@ -206,6 +206,12 @@ func test_tunel_do_rio_montado_pela_ficha() -> void:
 	assert_eq(luz.palette_map[TopRacerPalette.INK], TopRacerPalette.INK, "fora do feixe o fundo continua escuro")
 	var noite: WeatherPreset = load("res://resources/weather/noite.tres")
 	assert_eq(noite.lamp_map[TopRacerPalette.INK], TopRacerPalette.INK, "a luz dos postes não muda")
+	# a luz da luminária no chão aparece por cima do farol (pedido de 2026-11-17): no asfalto e nos
+	# cinzas do túnel ela é mais clara que a luz do farol
+	for cor in [TopRacerPalette.ASPHALT_DARK, TopRacerPalette.ASPHALT, TopRacerPalette.GREY_DARK, TopRacerPalette.GREY]:
+		var sob_luminaria := TopRacerPalette.color(luz.lamp_map[cor]).get_luminance()
+		var sob_farol := TopRacerPalette.color(luz.lit_map[cor]).get_luminance()
+		assert_gt(sob_luminaria, sob_farol, "%s: a luminária clareia mais que o farol" % TopRacerPalette.NAMES[cor])
 
 
 ## O piloto automático (sozinho na pista) completa uma volta sem ficar preso.
