@@ -97,7 +97,9 @@ export TOPRACER_REPO="$REPO"
 # Pasta do Windows onde o Godot do Windows abre o jogo e onde ficam previas/, a ROM e o Ghidra
 export TOPRACER_WIN="\${TOPRACER_WIN:-$win_dir}"
 # ROM: só referência local (ADR-0002); nunca copiar para o repositório
-export TG_ROM="\${TG_ROM:-\$TOPRACER_WIN/Top_Gear_(USA).sfc}"
+# usa a cópia da raiz do clone (disco do Linux, mais rápido); senão, a da pasta do Windows
+if [ -f "\$TOPRACER_REPO/Top_Gear_(USA).sfc" ]; then _rom="\$TOPRACER_REPO/Top_Gear_(USA).sfc"; else _rom="\$TOPRACER_WIN/Top_Gear_(USA).sfc"; fi
+export TG_ROM="\${TG_ROM:-\$_rom}"; unset _rom
 export GODOT="\${GODOT:-$BIN/godot}"
 export TOPRACER_VENV="$VENV"
 case ":\$PATH:" in *":$BIN:"*) ;; *) export PATH="$BIN:\$PATH" ;; esac

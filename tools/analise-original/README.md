@@ -14,7 +14,7 @@ $PY catalog.py 0 1    # pista 0: vídeo + áudio + telemetria em out/cat/
 $PY cars.py           # 0–100, trocas de marcha e consumo dos 4 carros
 ```
 
-A ROM vem de `TG_ROM` (o setup aponta para `Top_Gear_(USA).sfc` na pasta do Windows, `$TOPRACER_WIN`); sem a variável, o padrão é `../../Top_Gear_(USA).sfc`. As saídas vão para `tools/analise-original/out/`, ignorada pelo git. Uma corrida leva cerca de 15–30 s.
+A ROM vem de `TG_ROM`: o setup usa `Top_Gear_(USA).sfc` na raiz do clone (`~/top-racer`, disco do Linux, mais rápido) se ela existir, senão a da pasta do Windows (`$TOPRACER_WIN`); sem a variável, o padrão é `../../Top_Gear_(USA).sfc`. A ROM e o `Top_Gear.zip` estão no `.gitignore` e nunca vão para o git (ADR-0002). As saídas vão para `tools/analise-original/out/`, ignorada pelo git. Uma corrida leva cerca de 15–30 s.
 
 Do PowerShell, sem abrir o VS Code: `wsl -d Ubuntu bash -lc "cd ~/top-racer/tools/analise-original && ~/.venv-topracer/bin/python cars.py"`.
 
