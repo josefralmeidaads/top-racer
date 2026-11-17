@@ -1,0 +1,164 @@
+#!/usr/bin/env bash
+# Prepara o Ubuntu do WSL para trabalhar no TOP_RACER do mesmo jeito que o Claude trabalha na nuvem:
+# Godot 4.7.2 Linux, testes GUT headless, clipes com xvfb + ffmpeg, emulador (stable-retro) e git.
+#
+# Uso (no terminal WSL do VS Code, na raiz do clone ~/top-racer):
+#   bash tools/wsl/setup.sh          # essencial (uns 5 min na primeira vez)
+#   bash tools/wsl/setup.sh --rea    # + Node 24.22.1 (nvm), JDK 21 e Ghidra 12.2 para a REA
+#
+# Pode rodar de novo quando quiser: só instala o que faltar. Guia completo: docs/ambiente-wsl.md
+set -euo pipefail
+
+GODOT_VERSION="4.7.2"
+NODE_VERSION="$(cat "$(dirname "$0")/../../.nvmrc" 2>/dev/null || echo 24.22.1)"
+REPO="$(cd "$(dirname "$0")/../.." && pwd)"
+ENV_FILE="$HOME/.config/top-racer/env"
+OPT="$HOME/.local/opt"
+BIN="$HOME/.local/bin"
+VENV="$HOME/.venv-topracer"
+SUDO=""; [[ "$(id -u)" -ne 0 ]] && SUDO="sudo"
+
+WITH_REA=0
+for a in "$@"; do
+  case "$a" in
+    --rea) WITH_REA=1 ;;
+    -h|--help) sed -n 2,9p "$0"; exit 0 ;;
+    *) echo "Opção desconhecida: $a (use --rea ou --help)"; exit 2 ;;
+  esac
+done
+
+etapa() { printf '\n\033[1;36m==> %s\033[0m\n' "$*"; }
+ok()    { printf '\033[1;32m    ok:\033[0m %s\n' "$*"; }
+aviso() { printf '\033[1;33m    aviso:\033[0m %s\n' "$*"; }
+
+is_wsl() { grep -qi microsoft /proc/version 2>/dev/null; }
+
+# --- 1. Pacotes ------------------------------------------------------------------------------
+etapa "1/7 Pacotes do sistema (apt)"
+$SUDO apt-get update -qq
+asound="libasound2t64"; apt-cache show "$asound" >/dev/null 2>&1 || asound="libasound2"
+$SUDO env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
+  git curl unzip ca-certificates python3 python3-venv python3-pip python3-pil python3-numpy \
+  ffmpeg xvfb xauth \
+  libgl1 libgl1-mesa-dri libglx-mesa0 libx11-6 libxcursor1 libxinerama1 libxrandr2 libxi6 \
+  libxext6 libxrender1 libxkbcommon0 libfontconfig1 "$asound" libpulse0 >/dev/null
+ok "git, python3 (+Pillow, numpy), ffmpeg, xvfb e bibliotecas do Godot"
+
+# --- 2. Godot ---------------------------------------------------------------------------------
+etapa "2/7 Godot $GODOT_VERSION (Linux)"
+mkdir -p "$OPT" "$BIN"
+GODOT_BIN="$OPT/godot-$GODOT_VERSION/Godot_v${GODOT_VERSION}-stable_linux.x86_64"
+if [[ ! -x "$GODOT_BIN" ]]; then
+  tmp="$(mktemp -d)"
+  curl -fsSL -o "$tmp/godot.zip" \
+    "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+  unzip -oq "$tmp/godot.zip" -d "$OPT/godot-$GODOT_VERSION"
+  rm -rf "$tmp"
+fi
+ln -sf "$GODOT_BIN" "$BIN/godot"
+ok "$("$GODOT_BIN" --version 2>/dev/null | tail -1) em $BIN/godot"
+
+# --- 3. Emulador (análise do original) --------------------------------------------------------
+etapa "3/7 Emulador: venv $VENV com stable-retro, numpy e pillow"
+[[ -x "$VENV/bin/python" ]] || python3 -m venv "$VENV"
+"$VENV/bin/pip" install -q --upgrade pip
+if "$VENV/bin/pip" install -q stable-retro numpy pillow; then
+  ok "$("$VENV/bin/python" -c 'import stable_retro, numpy, PIL; print("stable-retro", stable_retro.__version__ if hasattr(stable_retro, "__version__") else "instalado")' 2>/dev/null || echo 'instalado')"
+else
+  aviso "pip não instalou o stable-retro. Veja 'PyPI bloqueado' em docs/ambiente-wsl.md (compilar só o núcleo snes)."
+fi
+# O mesmo venv roda o quality_check.py da skill pixel-art-studio e o tools/video_antes_depois.py.
+
+# --- 4. Variáveis do projeto ------------------------------------------------------------------
+etapa "4/7 Variáveis (pasta do Windows, ROM, Godot) em $ENV_FILE"
+mkdir -p "$(dirname "$ENV_FILE")"
+if [[ ! -f "$ENV_FILE" ]]; then
+  win_dir=""
+  if is_wsl && command -v cmd.exe >/dev/null 2>&1; then
+    win_home="$(cd /mnt/c 2>/dev/null && cmd.exe /c 'echo %USERPROFILE%' 2>/dev/null | tr -d '\r' || true)"
+    [[ -n "$win_home" ]] && win_dir="$(wslpath "$win_home")/Documents/TOP_RACER"
+  fi
+  [[ -n "$win_dir" ]] || win_dir="/mnt/c/Users/Jose/Documents/TOP_RACER"
+  cat > "$ENV_FILE" <<EOF
+# TOP_RACER no WSL (gerado por tools/wsl/setup.sh; pode editar)
+export TOPRACER_REPO="$REPO"
+# Pasta do Windows onde o Godot do Windows abre o jogo e onde ficam previas/, a ROM e o Ghidra
+export TOPRACER_WIN="\${TOPRACER_WIN:-$win_dir}"
+# ROM: só referência local (ADR-0002); nunca copiar para o repositório
+export TG_ROM="\${TG_ROM:-\$TOPRACER_WIN/Top_Gear_(USA).sfc}"
+export GODOT="\${GODOT:-$BIN/godot}"
+export TOPRACER_VENV="$VENV"
+case ":\$PATH:" in *":$BIN:"*) ;; *) export PATH="$BIN:\$PATH" ;; esac
+EOF
+fi
+grep -q 'top-racer/env' "$HOME/.bashrc" 2>/dev/null || \
+  printf '\n# TOP_RACER\n[ -f "%s" ] && . "%s"\n' "$ENV_FILE" "$ENV_FILE" >> "$HOME/.bashrc"
+# shellcheck disable=SC1090
+. "$ENV_FILE"
+ok "TOPRACER_WIN=$TOPRACER_WIN"
+if [[ -d "$TOPRACER_WIN" ]]; then ok "pasta do Windows encontrada"; else aviso "pasta do Windows não encontrada: ajuste TOPRACER_WIN em $ENV_FILE"; fi
+if [[ -f "$TG_ROM" ]]; then ok "ROM encontrada"; else aviso "ROM não encontrada em \$TG_ROM (só faz falta para o emulador)"; fi
+
+# --- 5. Git -----------------------------------------------------------------------------------
+etapa "5/7 Git (autor, fim de linha e credenciais)"
+git -C "$REPO" config user.name "José Almeida"
+git -C "$REPO" config user.email "josefralmeidaads@users.noreply.github.com"
+git -C "$REPO" config core.autocrlf false
+git -C "$REPO" config push.negotiate true
+if [[ -z "$(git config --global credential.helper || true)" ]]; then
+  gcm=""
+  for c in "/mnt/c/Program Files/Git/mingw64/bin/git-credential-manager.exe" \
+           "/mnt/c/Program Files/Git/mingw64/libexec/git-core/git-credential-manager.exe"; do
+    [[ -f "$c" ]] && gcm="$c" && break
+  done
+  if [[ -n "$gcm" ]]; then
+    git config --global credential.helper "\"$gcm\""
+    ok "credenciais pelo Git Credential Manager do Windows (mesmo login do PowerShell)"
+  else
+    aviso "sem Git Credential Manager do Windows: rode 'gh auth login' ou instale o Git for Windows"
+  fi
+else
+  ok "credential.helper já configurado: $(git config --global credential.helper)"
+fi
+
+# --- 6. REA (opcional) ------------------------------------------------------------------------
+if [[ "$WITH_REA" -eq 1 ]]; then
+  etapa "6/7 REA: Node $NODE_VERSION (nvm), JDK 21 e Ghidra 12.2"
+  $SUDO env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq openjdk-21-jdk-headless >/dev/null
+  ok "$(java -version 2>&1 | head -1)"
+  export NVM_DIR="$HOME/.nvm"
+  if [[ ! -s "$NVM_DIR/nvm.sh" ]]; then
+    curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash >/dev/null
+  fi
+  # shellcheck disable=SC1091
+  . "$NVM_DIR/nvm.sh"
+  nvm install "$NODE_VERSION" >/dev/null && nvm alias default "$NODE_VERSION" >/dev/null
+  ok "node $(node -v)"
+  GHIDRA_DIR="$(ls -d "$OPT"/ghidra_12.2*_PUBLIC 2>/dev/null | head -1 || true)"
+  if [[ -z "$GHIDRA_DIR" ]]; then
+    url="${GHIDRA_ZIP_URL:-$(curl -fsSL https://api.github.com/repos/NationalSecurityAgency/ghidra/releases/tags/Ghidra_12.2_build \
+      | grep -o '"browser_download_url": *"[^"]*\.zip"' | head -1 | cut -d'"' -f4)}"
+    if [[ -n "$url" ]]; then
+      tmp="$(mktemp -d)"; curl -fsSL -o "$tmp/ghidra.zip" "$url"; unzip -oq "$tmp/ghidra.zip" -d "$OPT"; rm -rf "$tmp"
+      GHIDRA_DIR="$(ls -d "$OPT"/ghidra_12.2*_PUBLIC | head -1)"
+    else
+      aviso "não achei o zip do Ghidra 12.2; rode de novo com GHIDRA_ZIP_URL=<link do zip>"
+    fi
+  fi
+  if [[ -n "$GHIDRA_DIR" ]]; then
+    grep -q GHIDRA_INSTALL_DIR "$ENV_FILE" || echo "export GHIDRA_INSTALL_DIR=\"$GHIDRA_DIR\"" >> "$ENV_FILE"
+    ok "GHIDRA_INSTALL_DIR=$GHIDRA_DIR"
+  fi
+  echo "    Falta só um passo interativo: npx -y rea-agents@latest setup  (marque Claude Code e VS Code)"
+  echo "    Lembrete: a REA/Ghidra não lê o processador do SNES (65816); o original é estudado pelo emulador."
+else
+  etapa "6/7 REA: pulada (rode com --rea se precisar)"
+fi
+
+# --- 7. Projeto -------------------------------------------------------------------------------
+etapa "7/7 Importando o projeto no Godot (headless)"
+"$GODOT" --headless --path "$REPO" --import >/dev/null 2>&1 || true
+ok "importado"
+
+printf '\n\033[1;32mPronto.\033[0m Abra um terminal novo (ou rode: . %s) e confira tudo com:\n' "$ENV_FILE"
+echo "    bash tools/wsl/testar.sh"

@@ -1,0 +1,11 @@
+{
+  // Abra o projeto pelo WSL (code . no terminal do Ubuntu, em ~/top-racer).
+  // O VS Code oferece instalar estas extensões; as que rodam no Linux vão "Install in WSL".
+  "recommendations": [
+    "ms-vscode-remote.remote-wsl",
+    "anthropic.claude-code",
+    "geequlim.godot-tools",
+    "ms-python.python",
+    "timonwong.shellcheck"
+  ]
+}

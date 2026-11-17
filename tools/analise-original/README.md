@@ -2,33 +2,23 @@
 
 Scripts Python que mediram o Top Gear (SNES) por **emulação** em 2026-11-13. Os números estão em `docs/referencia/analise-top-gear.md`. **Nenhum resultado entra no jogo** (ADR-0002). A REA não lê o código do SNES (processador 65816); por isso a medição é feita assim: jogando no emulador e lendo a RAM.
 
-## Rodar no Windows (VS Code / Claude Code) — via WSL
+## Rodar no Windows (VS Code + Claude Code) — pelo WSL
 
-O emulador (`stable-retro` com o núcleo snes9x) roda em Linux. No Windows, use o **WSL**.
+O emulador (`stable-retro` com o núcleo snes9x) roda em Linux. No Windows, trabalhe no **clone do WSL** (`~/top-racer`), aberto no VS Code pelo WSL: o passo a passo está em `docs/ambiente-wsl.md`. Depois do `bash tools/wsl/setup.sh`, no terminal do VS Code (que já é o Ubuntu):
 
-1. **Instalar o WSL** (uma vez, PowerShell como Administrador, depois reinicie):
-   ```powershell
-   wsl --install -d Ubuntu
-   ```
-2. **Preparar o ambiente** (uma vez, no PowerShell, na raiz do TOP_RACER):
-   ```powershell
-   wsl -d Ubuntu bash tools/analise-original/setup_wsl.sh
-   ```
-3. **Criar os estados de menu** (uma vez; gera `out/st_menu.bin` e `out/st_opts_ready.bin`):
-   ```powershell
-   wsl -d Ubuntu bash -lc "cd tools/analise-original && ~/.venv-topracer/bin/python emu.py"
-   ```
-4. **Medir**. Exemplos:
-   ```powershell
-   # catálogo de pistas (índice inicial, índice final exclusivo): vídeo + áudio + telemetria em out/cat/
-   wsl -d Ubuntu bash -lc "cd tools/analise-original && ~/.venv-topracer/bin/python catalog.py 0 1"
-   # 0–100, trocas de marcha e consumo dos 4 carros
-   wsl -d Ubuntu bash -lc "cd tools/analise-original && ~/.venv-topracer/bin/python cars.py"
-   ```
+```bash
+cd ~/top-racer/tools/analise-original
+PY=~/.venv-topracer/bin/python
+$PY emu.py            # uma vez: cria out/st_menu.bin e out/st_opts_ready.bin
+$PY catalog.py 0 1    # pista 0: vídeo + áudio + telemetria em out/cat/
+$PY cars.py           # 0–100, trocas de marcha e consumo dos 4 carros
+```
 
-A ROM é lida de `Top_Gear_(USA).sfc` na raiz do projeto (variável `TG_ROM` muda o caminho). As saídas vão para `tools/analise-original/out/`, ignorada pelo git. Uma corrida leva cerca de 15–30 s.
+A ROM vem de `TG_ROM` (o setup aponta para `Top_Gear_(USA).sfc` na pasta do Windows, `$TOPRACER_WIN`); sem a variável, o padrão é `../../Top_Gear_(USA).sfc`. As saídas vão para `tools/analise-original/out/`, ignorada pelo git. Uma corrida leva cerca de 15–30 s.
 
-**No Claude Code:** peça, por exemplo, *"rode no WSL `catalog.py 0 1` como no README de tools/analise-original e me mostre o resumo"*. O agente usa os mesmos comandos `wsl -d Ubuntu bash -lc ...`.
+Do PowerShell, sem abrir o VS Code: `wsl -d Ubuntu bash -lc "cd ~/top-racer/tools/analise-original && ~/.venv-topracer/bin/python cars.py"`.
+
+**No Claude Code:** peça, por exemplo, *"rode `catalog.py 0 1` como no README de tools/analise-original e me mostre o resumo"*. O agente roda os mesmos comandos no terminal do WSL e abre os PNG para comparar.
 
 ## Arquivos
 
@@ -40,6 +30,6 @@ A ROM é lida de `Top_Gear_(USA).sfc` na raiz do projeto (variável `TG_ROM` mud
 | `campaign.py` | Largada → corrida (vídeo+áudio+log) → resultados |
 | `catalog.py` | Pula para a pista N via `$7E1F06` e grava a corrida inteira |
 | `cars.py` | Mede 0–100, trocas de marcha e consumo dos 4 carros |
-| `setup_wsl.sh` | Instala Python, ffmpeg e `stable-retro` num venv do WSL |
+| `setup_wsl.sh` | Atalho para `tools/wsl/setup.sh` (ambiente WSL completo, com este venv) |
 
 Mapa de RAM: ver a análise, §11. Botões (controle tipo A): X acelera, Y freia, A nitro, R/L marcha.

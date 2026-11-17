@@ -2,13 +2,18 @@
 
 > **Idioma: responder SEMPRE em português do Brasil (pt-BR)** — mensagens, perguntas, resumos, commits e documentos (pedido do usuário, reforçado em 2026-11-16).
 
+**2026-11-17 — ambiente local pronto (pedido do usuário):** o mesmo fluxo da nuvem agora roda no PC dele, no **VS Code + Claude Code pelo WSL** (Ubuntu), no clone `~/top-racer`: `tools/wsl/setup.sh` (Godot 4.7.2 Linux, xvfb, ffmpeg, venv do emulador, git; `--rea` = Node/JDK/Ghidra), `tools/wsl/testar.sh` (389 GUT + smell_check), `tools/wsl/clipe.sh`, `tools/wsl/copiar-previa.sh` (→ `previas\`), `tools/wsl/atualizar-windows.sh` (pasta do Windows só `--ff-only`, no lugar do bundle), `.vscode/` (extensões e tarefas). Guia: `docs/ambiente-wsl.md`. Testado num Ubuntu 24.04: setup ok, 389 testes, clipe gravado. Faltam só os passos que dependem do PC dele (instalar o WSL, `git.exe`/credenciais, ROM, janela pelo WSLg). Use o **prompt de retomada local** (abaixo); o da nuvem continua valendo.
+
 Atualizado em 2026-11-16, 18h (sessão em andamento). **Ticket 07 `done`** com a etapa **07h** (referências de pixel art do usuário): Cristo de 14 px como monumento no cume em agulha do **Corcovado de granito rosado com mata em bolotas**, Pão de Açúcar no mesmo granito, Cristo aceso com a mesma silhueta do apagado (luz do pé como refletor, auréola na cabeça, base sem brilho), prédios/morros/mar/bondinho iluminados à noite e na tempestade; e a etapa **07i**: **bondinhos do Pão de Açúcar andando** (Praia Vermelha → Urca → Pão, dois por trecho, sobem e descem e param nas estações; `CablewayView`). Vídeos `previas\pistas\pistas07i_*` (volta completa do Rio nos 6 climas, Pão ampliado, cores do Cristo) e `pistas07h_*` **aguardando a aprovação do usuário antes de seguir para o 08**. **Próximo: 08 (pit e túnel desenhado com luz no teto), depois 09 (revisão) e 10 (menu do mês).** **Tickets 04 (traçado), 05 (fundo em panorama com Cristo e Pão de Açúcar) e 06 (calçadão de ondas, areia e objetos do Rio) `done`**: vídeos `previas\pistas\pistas04_*`, `pistas05_*` e `pistas06_*` aguardando o OK (o usuário já elogiou o fundo e a tarde). Ticket 07: etapas 07a–07h feitas (**Cristo com refletor na cor do mês: `--month=N` e F4**; **pista lisa jogando: render interpolado entre os passos do simulador e curva ancorada na câmera**, comparado com o original no emulador; **F3 troca a pista no jogo**, **zebra sem tremer nas curvas**, halo **na lente** em todos os tamanhos, poste da esquerda espelhado com a luminária para a pista, coqueiros pendendo para a pista, postes e placas sem empilhar, 32 postes acesos, lâmpada com halo só com o poste visível, **luz no chão em perspectiva embaixo da luminária**, conferido nas duas pistas em todos os climas com luz). HUD em alta fidelidade **aprovado**. **Grill-me das pistas novas concluído** (`docs/grill-me/sessao-02-pistas-novas.md`): spec `.scratch/pistas/spec.md` e tickets `.scratch/pistas/issues/01–08` (base de várias pistas → tarde → chuva com respingos → Rio: traçado, fundo com Cristo e Pão de Açúcar, chão e objetos, noite, pit e túnel). **Ticket 01 das pistas `done`** (base de várias pistas: `TrackDef`, `TrackCatalog`, `resources/tracks/las_vegas.tres`, `--track=`, F3). **Ticket 02 (clima tarde) `done`**; a sombra foi refeita a pedido do usuário (deita vindo para a câmera, fora da pista, sem tremer): vídeos `previas\pistas\pistas02_sombra_*.mp4` aguardando aprovação. **Ticket 03 (chuva com respingos em coroa, tempestade mais densa, spray do pelotão, e — a pedido do usuário — o mesmo spray no seu carro e no rival) `done`**, vídeos `previas\pistas\pistas03_*.mp4` aguardando aprovação. Rodada 2 do polimento ainda sem avaliação. **Fonte única** para continuar exatamente daqui. Não repete os outros documentos: aponta para eles. Leia só o necessário (poupa tokens).
 
 ## Permissões (dadas pelo usuário, valem em qualquer conta/sessão)
 
-Permissão **total**, sem perguntar (reconfirmada em 2026-11-15 e 2026-11-16: "eu dou permissão total para usar qualquer coisa"), nesta máquina e no git: git (commit, push, branch, merge, fetch, **pull**); baixar e instalar o que precisar (Godot 4.7.2 Linux, pip, ffmpeg, JDK, Ghidra etc.); usar REA, Ghidra e o emulador; apagar arquivos na pasta `C:\Users\Jose\Documents\TOP_RACER`; usar as skills do projeto (`.claude/skills/`, inclusive as novas: pixel-art-studio, game-feel, godot-ui-control, godot-shaders, e o agente pixel-art-reviewer). Responder sempre em **português do Brasil**. Poupar tokens: ler só o necessário (este arquivo, `CLAUDE.md`, o ticket da vez).
+Permissão **total**, sem perguntar (reconfirmada em 2026-11-15 e 2026-11-16: "eu dou permissão total para usar qualquer coisa"), nesta máquina e no git: git (commit, push, branch, merge, fetch, **pull**); baixar e instalar o que precisar (Godot 4.7.2 Linux, pip, ffmpeg, JDK, Ghidra etc.); usar REA, Ghidra e o emulador; apagar arquivos na pasta `C:\Users\Jose\Documents\TOP_RACER`; usar as skills do projeto (`.claude/skills/`, inclusive as novas: pixel-art-studio, game-feel, godot-ui-control, godot-shaders, e o agente pixel-art-reviewer). No **WSL** do usuário (VS Code local) a permissão é a mesma: `apt`/`sudo`, `~/top-racer`, `git push`, e apagar `.lock` sobrando na pasta do Windows (o `atualizar-windows.sh` faz isso só sem git rodando). Responder sempre em **português do Brasil**. Poupar tokens: ler só o necessário (este arquivo, `CLAUDE.md`, o ticket da vez).
 
 **Começo rápido (sem bugs de git, poupando tokens):**
+**Local (VS Code + Claude Code no WSL; `pwd` = `~/top-racer`)** — pule os itens 1–4 abaixo e use: `git checkout main && git pull --ff-only` → `bash tools/wsl/testar.sh` (389) → trabalho → clipes com `bash tools/wsl/clipe.sh` e `bash tools/wsl/copiar-previa.sh <arq> pistas` → commit + `git push origin HEAD:main` → `bash tools/wsl/atualizar-windows.sh`. Faltou algo (Godot, venv, git): `bash tools/wsl/setup.sh`. Detalhes: `docs/ambiente-wsl.md`.
+
+**Nuvem:**
 0. Branch: trabalhar **só na `main`**. A `experiment/high-fidelity-pixel-art` fica intacta (não alterar nem fazer merge). A pasta local pode estar nela: `git checkout main` antes de atualizar (sem apagar não versionados).
 1. Nuvem: `add_repo` (owner `josefralmeidaads`, repo `top-racer`, acesso **push**) → `git clone --depth 1 https://github.com/josefralmeidaads/top-racer /home/claude/top-racer` (timeout longo) → `register_repo_root`. **Não** ler o repo inteiro: só este arquivo, `CLAUDE.md` e o ticket da vez.
 2. Godot: `curl -sSL -o g.zip https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip && unzip g.zip && ln -sf $PWD/Godot_v4.7.2-stable_linux.x86_64 /usr/local/bin/godot`; depois `godot --headless --path . --import` e `godot --headless --path . -s addons/gut/gut_cmdln.gd -gexit` (389 testes).
@@ -231,6 +236,41 @@ Comando base: `xvfb-run -a -s "-screen 0 1280x1024x24" godot --path . --renderin
 
 ## Prompt de retomada (cole na nova sessão)
 
+### Local: VS Code + Claude Code no WSL (Windows) — o principal a partir de 2026-11-17
+
+```
+Estou no VS Code com o Claude Code no WSL (Ubuntu), no clone ~/top-racer do TOP_RACER.
+Leia HANDOFF.md e CLAUDE.md da branch main e siga-os, lendo só o necessário para poupar tokens
+(ambiente local: docs/ambiente-wsl.md). Responda sempre em português do Brasil.
+Trabalhe SÓ na branch main; a branch experiment/high-fidelity-pixel-art fica intacta, não a altere
+nem faça merge dela. Comece com: cd ~/top-racer && git checkout main && git pull --ff-only
+(se faltar Godot, venv ou git configurado, rode bash tools/wsl/setup.sh) e depois
+bash tools/wsl/testar.sh, e confirme que os 389 testes GUT passam.
+Você tem permissão total no WSL e no git, sem perguntar: commit, push, branch, merge, fetch e
+git pull; instalar o que precisar (apt/sudo, pip, ffmpeg, Godot 4.7.2 Linux; JDK, Node e Ghidra
+com bash tools/wsl/setup.sh --rea); usar REA, Ghidra, o emulador (TG_ROM já aponta para a ROM da
+minha pasta do Windows) e as skills do projeto (pixel-art-studio + agente pixel-art-reviewer,
+game-feel, godot-ui-control, godot-shaders); apagar .lock sobrando na minha pasta do Windows.
+Minha pasta C:\Users\Jose\Documents\TOP_RACER é atualizada só por bash tools/wsl/atualizar-windows.sh
+(troca para a main sem apagar não versionados nem a branch experimental, só --ff-only, não
+sobrescreve minhas mudanças locais de project.godot e .import); não edite código nela.
+Eu aprovei (ou comentei) os vídeos previas\pistas\pistas07i_rio_volta_completa_6_climas.mp4,
+pistas07i_bondinhos_pao_ampliado.mp4 e pistas07h_*: aplique primeiro os meus comentários, se houver.
+Depois siga o "Próximo passo": tickets das pistas em .scratch/pistas/issues/ (01 a 07 done) pelo 08
+(pit do Rio e túnel desenhado com luzes no teto, sem postes, que esconde o fundo), depois 09
+(revisão completa das duas pistas em todos os climas) e 10 (menu do mês automático/manual), um
+por vez, com TDD, arte em alta fidelidade (pixel-art-studio + revisor), vídeos antes/depois de
+todas as variações (climas, com e sem iluminação) gravados com bash tools/wsl/clipe.sh e copiados
+com bash tools/wsl/copiar-previa.sh para previas\pistas\ para eu aprovar, code-review, ticket
+done. Não mexa na iluminação dos postes. A cada pedido, ticket ou etapa: commit e push, HANDOFF
+atualizado (com as referências dos vídeos e as permissões), minha pasta do Windows atualizada com
+bash tools/wsl/atualizar-windows.sh, e me mostre este prompt de retomada num bloco de copiar e
+colar. Também quero avaliar a rodada 2 do polimento (previas\polimento\polimento2_*).
+Depois das pistas: ticket 11 da fatia vertical.
+```
+
+### Nuvem (claude.ai, sem o PC ligado)
+
 ```
 Leia HANDOFF.md e CLAUDE.md do TOP_RACER na branch main (pasta C:\Users\Jose\Documents\TOP_RACER)
 e siga-os, lendo só o necessário para poupar tokens. Responda sempre em português do Brasil.
@@ -259,6 +299,8 @@ rodada 2 do polimento (previas\polimento\polimento2_*). Depois das pistas: ticke
 ```
 
 ## Na máquina do usuário (Windows), se for trabalhar localmente
+
+- **Jeito recomendado (2026-11-17): VS Code + Claude Code pelo WSL**, clone `~/top-racer`. Instalação e dia a dia: `docs/ambiente-wsl.md`. A pasta do Windows vira só a de jogar/prévias, atualizada por `bash tools/wsl/atualizar-windows.sh`.
 
 - Pasta: `C:\Users\Jose\Documents\TOP_RACER`; `git pull` atualiza (no PowerShell do usuário, que tem as credenciais). Rodar o jogo: `. .\tools\godot-path.ps1; & $GodotBin --path .` (F2 troca o clima).
 - Node da REA: `nvm use 24.22.1` (não trocar para 22). REA numa conta nova: `npx rea-agents setup` (Claude Code, VS Code, Copilot CLI; **sem** Claude Desktop) e `npx rea-agents doctor`.

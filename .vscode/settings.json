@@ -1,0 +1,18 @@
+{
+  // Mesmas regras do repositório (.editorconfig / .gitattributes): LF e UTF-8.
+  "files.eol": "\n",
+  "files.encoding": "utf8",
+  "files.insertFinalNewline": true,
+  // godot-tools: o Godot Linux instalado por tools/wsl/setup.sh (link em ~/.local/bin/godot).
+  "godotTools.editorPath.godot4": "godot",
+  // Python do emulador e das ferramentas de arte (venv criado pelo setup).
+  "python.defaultInterpreterPath": "${userHome}/.venv-topracer/bin/python",
+  "files.watcherExclude": {
+    "**/.godot/**": true,
+    "**/tools/analise-original/out/**": true
+  },
+  "search.exclude": {
+    "**/.godot": true,
+    "**/addons/gut": true
+  }
+}

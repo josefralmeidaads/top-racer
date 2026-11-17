@@ -1,0 +1,44 @@
+{
+  // Terminal > Run Task... (rodam no WSL). Ver docs/ambiente-wsl.md.
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "TOP_RACER: preparar o WSL (uma vez)",
+      "type": "shell",
+      "command": "bash tools/wsl/setup.sh",
+      "problemMatcher": []
+    },
+    {
+      "label": "TOP_RACER: testes GUT + smell_check",
+      "type": "shell",
+      "command": "bash tools/wsl/testar.sh",
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "TOP_RACER: jogar (Godot Linux, janela pelo WSLg)",
+      "type": "shell",
+      "command": "godot --path .",
+      "problemMatcher": []
+    },
+    {
+      "label": "TOP_RACER: abrir o editor do Godot (WSLg)",
+      "type": "shell",
+      "command": "godot --path . --editor",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "TOP_RACER: regerar a arte e verificar",
+      "type": "shell",
+      "command": "bash tools/art/generate.sh --verify",
+      "problemMatcher": []
+    },
+    {
+      "label": "TOP_RACER: atualizar a pasta do Windows (git pull --ff-only)",
+      "type": "shell",
+      "command": "bash tools/wsl/atualizar-windows.sh",
+      "problemMatcher": []
+    }
+  ]
+}

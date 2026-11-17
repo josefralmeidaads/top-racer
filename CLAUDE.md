@@ -11,6 +11,7 @@ Jogo de corrida 2D em pixel art, feito em **Godot 4.7.2** (GDScript, renderer Co
   - `. .\tools\godot-path.ps1` define `$GodotBin`
   - `& $GodotBin --headless --path . --quit` checa o projeto sem janela
   - `& $GodotBin --path .` roda o jogo
+- No WSL (Linux, VS Code local), em `~/top-racer`: `bash tools/wsl/testar.sh` (testes GUT + smell_check), `godot --path .` (jogo), `bash tools/wsl/clipe.sh` (clipe), `bash tools/wsl/copiar-previa.sh` (prévias para a pasta do Windows), `bash tools/wsl/atualizar-windows.sh` (pasta do Windows, só `--ff-only`). Guia: `docs/ambiente-wsl.md`.
 - `tools/` tem `.gdignore`: o Godot não importa nada dali.
 
 ## Ferramentas locais
