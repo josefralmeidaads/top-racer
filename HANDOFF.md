@@ -4,6 +4,8 @@
 
 **2026-11-17 — ambiente local pronto (pedido do usuário):** o mesmo fluxo da nuvem agora roda no PC dele, no **VS Code + Claude Code pelo WSL** (Ubuntu), no clone `~/top-racer`: `tools/wsl/setup.sh` (Godot 4.7.2 Linux, xvfb, ffmpeg, venv do emulador, git; `--rea` = Node/JDK/Ghidra), `tools/wsl/testar.sh` (389 GUT + smell_check), `tools/wsl/clipe.sh`, `tools/wsl/copiar-previa.sh` (→ `previas\`), `tools/wsl/atualizar-windows.sh` (pasta do Windows só `--ff-only`, no lugar do bundle), `.vscode/` (extensões e tarefas). Guia: `docs/ambiente-wsl.md`. Testado num Ubuntu 24.04: setup ok, 389 testes, clipe gravado. Faltam só os passos que dependem do PC dele (instalar o WSL, `git.exe`/credenciais, ROM, janela pelo WSLg). **Primeira vez no PC:** cole o prompt **"0. Primeira vez no Windows"** (abaixo) no Claude Code do VS Code aberto em `C:\Users\Jose\Documents\TOP_RACER`: ele faz o `git pull`, roda `tools/wsl/primeira-vez.ps1` (extensões do VS Code, pacotes do Ubuntu como root sem senha, clone `~/top-racer`, setup, 389 testes, abre o VS Code no WSL) e testa clipe, prévias, emulador e a atualização da pasta do Windows. Depois, no dia a dia, use o **prompt de retomada local**; o da nuvem continua valendo.
 
+**2026-11-17 — regra fixa de fim de etapa (pedido do usuário):** gravada em `CLAUDE.md` ("Fluxo de trabalho", item 6) e neste arquivo ("Permissões", itens 6 e 7, e a seção nova "Agentes em execução"): vídeos como evidência com o caminho no Windows, testes, commit e push, agentes parados e registrados para reiniciar, HANDOFF, pasta do Windows e prompt de retomada, **sempre, sem ele pedir**. Os dois prompts de retomada (local WSL, o mais recente e principal; e nuvem) foram atualizados com isso.
+
 **2026-11-17 — teste completo local do original (pedido do usuário):** emulador (`catalog.py 0 1`, Las Vegas, 14,6 s, volta do rival 23,0 s = tabela; vídeo em `previas\teste\original_t00_las_vegas.mp4`), REA (entropia/hash = análise) e **Ghidra direto com a extensão `ghidra-snes`** (agora instalada no WSL pelo `setup.sh --rea`, copiada da pasta do Windows). Scripts da semeadura recriados e versionados em `tools/analise-original/ghidra/` (o `Seed2.java` da nuvem não estava no repo): 7.473 instruções, 47 funções, DMA em `FUN_80c230`/`FUN_8fa21a`, HDMA em `FUN_80b631`, igual à nuvem. `TG_ROM` agora prefere `~/top-racer/Top_Gear_(USA).sfc` (raiz do clone, no `.gitignore`). Recomendação registrada: código da ROM → Ghidra direto; comportamento → emulador; arquivo/executáveis comuns → REA. O `REA_GHIDRA_CHECKPOINT_DIR` no MCP faz a REA recusar `raw-binary`; como a ROM vai pelo Ghidra direto, ficou ligado.
 
 **2026-11-17 — REA no WSL funcionando (pedido do usuário):** `rea doctor` saudável, com o Ghidra disponível. O `setup.sh --rea` instalava o `openjdk-21`, mas a REA exige JDK 25+; agora ele baixa o Temurin 25.0.5+8 portátil para `~/.local/opt` (sha256 conferido, sem root), grava o `JAVA_HOME` em `~/.config/top-racer/env` e instala o `rea` global. Os registros feitos pelo `npx` (Claude Code, VS Code, Copilot CLI) apontavam para o cache do npm e foram trocados pelo `rea` global, com `JAVA_HOME` e `REA_GHIDRA_CHECKPOINT_DIR` (`~/.local/share/rea/ghidra-checkpoints`, modo 700: anotações do Ghidra persistem entre sessões) no env do MCP. O passo de registro não pede mais nada interativo: `rea setup --client claude_code --client vscode --client copilot_cli --yes`.
@@ -14,7 +16,7 @@ Atualizado em 2026-11-16, 18h (sessão em andamento). **Ticket 07 `done`** com a
 
 ## Permissões (dadas pelo usuário, valem em qualquer conta/sessão)
 
-Permissão **total**, sem perguntar (reconfirmada em 2026-11-15 e 2026-11-16: "eu dou permissão total para usar qualquer coisa"), nesta máquina e no git: git (commit, push, branch, merge, fetch, **pull**); baixar e instalar o que precisar (Godot 4.7.2 Linux, pip, ffmpeg, JDK, Ghidra etc.); usar REA, Ghidra e o emulador; apagar arquivos na pasta `C:\Users\Jose\Documents\TOP_RACER`; usar as skills do projeto (`.claude/skills/`, inclusive as novas: pixel-art-studio, game-feel, godot-ui-control, godot-shaders, e o agente pixel-art-reviewer). No **WSL** do usuário (VS Code local) a permissão é a mesma: `apt`/`sudo`, `~/top-racer`, `git push`, e apagar `.lock` sobrando na pasta do Windows (o `atualizar-windows.sh` faz isso só sem git rodando). Responder sempre em **português do Brasil**. Poupar tokens: ler só o necessário (este arquivo, `CLAUDE.md`, o ticket da vez).
+Permissão **total**, sem perguntar (reconfirmada em 2026-11-15 e 2026-11-16: "eu dou permissão total para usar qualquer coisa"), nesta máquina e no git: git (commit, push, branch, merge, fetch, **pull**); baixar e instalar o que precisar (Godot 4.7.2 Linux, pip, ffmpeg, JDK, Ghidra etc.); usar REA, Ghidra e o emulador; apagar arquivos na pasta `C:\Users\Jose\Documents\TOP_RACER`; usar as skills do projeto (`.claude/skills/`, inclusive as novas: pixel-art-studio, game-feel, godot-ui-control, godot-shaders, e o agente pixel-art-reviewer). Em 2026-11-17 o usuário reforçou: **permissão total nesta máquina, no WSL e no git, inclusive `git pull`**, para instalar ou corrigir o que faltar. No **WSL** do usuário (VS Code local) a permissão é a mesma: `apt`/`sudo`, `~/top-racer`, `git push`, e apagar `.lock` sobrando na pasta do Windows (o `atualizar-windows.sh` faz isso só sem git rodando). Responder sempre em **português do Brasil**. Poupar tokens: ler só o necessário (este arquivo, `CLAUDE.md`, o ticket da vez).
 
 **Começo rápido (sem bugs de git, poupando tokens):**
 **Local (VS Code + Claude Code no WSL; `pwd` = `~/top-racer`)** — pule os itens 1–4 abaixo e use: `git checkout main && git pull --ff-only` → `bash tools/wsl/testar.sh` (389) → trabalho → clipes com `bash tools/wsl/clipe.sh` e `bash tools/wsl/copiar-previa.sh <arq> pistas` → commit + `git push origin HEAD:main` → `bash tools/wsl/atualizar-windows.sh`. Faltou algo (Godot, venv, git): `bash tools/wsl/setup.sh`. Detalhes: `docs/ambiente-wsl.md`.
@@ -26,8 +28,12 @@ Permissão **total**, sem perguntar (reconfirmada em 2026-11-15 e 2026-11-16: "e
 3. Pasta do usuário (antes de qualquer git lá): `device_request_delete_permission` **uma vez** em `C:\Users\Jose\Documents\TOP_RACER` (sem isso o git deixa `.lock` e quebra). Conferir com `device_bash`: `cd $HOME/mnt/TOP_RACER && git status --short && ls .git/*.lock` (nada = ok).
 4. Ao fim de cada ticket: commit (`user.name "José Almeida"`, `josefralmeidaads@users.noreply.github.com`) → `git -c push.negotiate=true push origin HEAD:main` → `git bundle create /mnt/user-data/outputs/x.bundle <commit_antigo>..main` → `device_commit_files` para a raiz da pasta → `device_bash`: `git fetch ./x.bundle main:refs/remotes/origin/main && git merge --ff-only origin/main && rm x.bundle`. (A pasta local não tem credenciais do GitHub: `git pull` lá só no PowerShell do usuário; pelo Claude, use o bundle.) Depois de todo merge, conferir e limpar `.lock` sobrando (o git às vezes deixa `.git/gc.log.lock` ao rodar a limpeza automática): `rm -f $HOME/mnt/TOP_RACER/.git/*.lock && git status -sb` (com a permissão de apagar).
 5. Se a pasta tiver mudanças locais do usuário, **não** sobrescrever: avisar e só fazer `--ff-only`.
-6. **Padrão fixo** (pedido do usuário, reforçado em 2026-11-16): ao terminar **cada pedido, ticket ou etapa**, sempre commit + push, HANDOFF atualizado (com todas as permissões: máquina e git, inclusive `git pull` e instalações) e o prompt de retomada impresso na resposta num bloco de copiar e colar, para seguir de outra conta.
-7. **Todo HANDOFF** (pedido do usuário, 2026-11-16): atualizar este arquivo, commit + push, pasta local pelo bundle **e imprimir na resposta o "Prompt de retomada" abaixo** num bloco de copiar e colar.
+6. **Regra fixa de fim de etapa** (pedido do usuário, 2026-11-14, ampliada em 2026-11-17; **vale sem ele pedir**; texto completo em `CLAUDE.md`, "Fluxo de trabalho", item 6). Ao terminar **qualquer** etapa, pedido, correção, polimento ou ticket: (1) **vídeos como evidência**, com quadros conferidos e o **caminho no Windows** (`previas\...`) na resposta; (2) testes; (3) commit e push na `main`; (4) agentes em segundo plano **parados num ponto seguro** (terminado e commitado, ou desfeito) e registrados em "Agentes em execução", abaixo, para a outra conta reiniciar; (5) este HANDOFF atualizado; (6) pasta do Windows (`atualizar-windows.sh`; nuvem: bundle); (7) o **prompt de retomada** impresso num bloco de copiar e colar.
+7. **REA, Ghidra e emulador como na nuvem** (conferido localmente em 2026-11-17, mesmos números): comportamento pelo **emulador** (`tools/analise-original/`, vídeos em `previas\teste\` ou `referencia\original\videos\`); código 65816 da ROM pelo **Ghidra** com a extensão `ghidra-snes` (`tools/analise-original/ghidra/`, comando no README de lá); arquivo e executáveis comuns pela **REA** (MCP `rea`).
+
+## Agentes em execução (reiniciar na outra conta)
+
+Nenhum em 2026-11-17. Formato quando houver: `- <nome/tipo> — o que fazia; prompt resumido; ponto seguro em que parou (commit); o que falta`. A sessão nova confere `git status` (nada pela metade) e reinicia cada agente listado do ponto registrado, antes de seguir o "Próximo passo".
 
 ## Onde paramos (tudo `done`, commitado e enviado)
 
@@ -215,7 +221,7 @@ Comando base: `xvfb-run -a -s "-screen 0 1280x1024x24" godot --path . --renderin
 - **Vídeo de revisão completo**: `tools/preview_review.gd` (`--fixed-fps 60 --quit-after 1260`, `--tunnel=70:125`, `--ground=grass` para simular grama). Linha do tempo no cabeçalho do script.
 - **Rever o original no emulador** (só comportamento e proporção; a REA **não** aceita 65816, só 6502; o código vai pelo Ghidra direto: `tools/analise-original/ghidra/`). Se o PyPI estiver bloqueado (como em 2026-11-14): `git clone --depth 1 https://github.com/Farama-Foundation/stable-retro /tmp/stable-retro`, comentar no `CMakeLists.txt` todos os `add_core(...)` menos o `snes`, `cmake -S . -B build -DBUILD_TESTS=OFF -DBUILD_FBNEO=OFF -DBUILD_N64=OFF && make -C build -j2 stable_retro`, copiar `build/stable_retro/_retro.so` e `build/stable_retro/cores/*` para `stable_retro/`, envolver o `import RetroEnv` do `__init__.py` num try (sem gymnasium) e rodar com `PYTHONPATH=/tmp/stable-retro`. Senão: `pip install stable-retro numpy pillow`, copiar `tools/analise-original/{emu,vis,vis2,race}.py` para uma pasta à parte e rodar com `TG_ROM=<rom anexada>` (`new_race`, depois `campaign.wait_go(E)` para esperar a largada, depois `E.step(['X',...])` acelera e `E.screen()`; velocidade em `0x1E5A` ≈ km/h × 38). Rodar com `PYTHONPATH=<pasta dos scripts>`.
 - **Atualizar o PC do usuário** (pasta `C:\Users\Jose\Documents\TOP_RACER`, git local **sem credenciais** no ambiente do Claude): `git bundle create <saída>.bundle <commit_antigo>..main` → `device_commit_files` para a **raiz** da pasta (não dá para gravar em `.git`) → no `device_bash`: `git fetch ./x.bundle main:refs/remotes/origin/main && git merge --ff-only origin/main && rm x.bundle`. Para o git não deixar `.lock`, pedir **uma vez por sessão** a permissão de apagar na pasta (`device_request_delete_permission`). O usuário também pode só rodar `git pull` no PowerShell.
-- **Referência do original**: só **composição** (proporções, escala, densidade), nunca pixels/cores/sprites (ADR-0002/0006; recusado com explicação ao usuário). Emulação: `pip install stable-retro numpy pillow`, scripts de `tools/analise-original/` com `TG_ROM` apontando para a ROM que o usuário anexar. A REA/Ghidra **não lê** o 65816 do SNES.
+- **Referência do original**: só **composição** (proporções, escala, densidade), nunca pixels/cores/sprites (ADR-0002/0006; recusado com explicação ao usuário). Emulação: `pip install stable-retro numpy pillow`, scripts de `tools/analise-original/` com `TG_ROM` apontando para a ROM (no WSL: `~/top-racer/Top_Gear_(USA).sfc`; na nuvem: a que o usuário anexar). A REA não lê o 65816 do SNES; o código vai pelo Ghidra com a extensão `ghidra-snes` (`tools/analise-original/ghidra/`).
 
 ## Lições do dia (evitar repetir)
 
@@ -288,13 +294,17 @@ Leia HANDOFF.md e CLAUDE.md da branch main e siga-os, lendo só o necessário pa
 (ambiente local: docs/ambiente-wsl.md). Responda sempre em português do Brasil.
 Trabalhe SÓ na branch main; a branch experiment/high-fidelity-pixel-art fica intacta, não a altere
 nem faça merge dela. Comece com: cd ~/top-racer && git checkout main && git pull --ff-only
-(se faltar Godot, venv ou git configurado, rode bash tools/wsl/setup.sh) e depois
+(se faltar Godot, venv, git, JDK, rea ou Ghidra, rode bash tools/wsl/setup.sh --rea) e depois
 bash tools/wsl/testar.sh, e confirme que os 389 testes GUT passam.
-Você tem permissão total no WSL e no git, sem perguntar: commit, push, branch, merge, fetch e
-git pull; instalar o que precisar (apt/sudo, pip, ffmpeg, Godot 4.7.2 Linux; JDK, Node e Ghidra
-com bash tools/wsl/setup.sh --rea); usar REA, Ghidra, o emulador (TG_ROM já aponta para a ROM da
-minha pasta do Windows) e as skills do projeto (pixel-art-studio + agente pixel-art-reviewer,
-game-feel, godot-ui-control, godot-shaders); apagar .lock sobrando na minha pasta do Windows.
+Se o HANDOFF listar algo em "Agentes em execução", confira git status (nada pela metade) e
+reinicie esses agentes do ponto registrado antes de seguir.
+Você tem permissão total nesta máquina, no WSL e no git, sem perguntar: commit, push, branch,
+merge, fetch e git pull; instalar ou corrigir o que faltar (apt/sudo, pip, ffmpeg, Godot 4.7.2
+Linux, JDK, Node, rea, Ghidra); usar as skills do projeto (pixel-art-studio + agente
+pixel-art-reviewer, game-feel, godot-ui-control, godot-shaders); apagar .lock sobrando na minha
+pasta do Windows. REA, Ghidra e emulador como na nuvem: comportamento pelo emulador
+(tools/analise-original; TG_ROM aponta para ~/top-racer/Top_Gear_(USA).sfc), código da ROM pelo
+Ghidra com a extensão ghidra-snes (tools/analise-original/ghidra/), arquivo e executáveis pela REA.
 Minha pasta C:\Users\Jose\Documents\TOP_RACER é atualizada só por bash tools/wsl/atualizar-windows.sh
 (troca para a main sem apagar não versionados nem a branch experimental, só --ff-only, não
 sobrescreve minhas mudanças locais de project.godot e .import); não edite código nela.
@@ -306,11 +316,13 @@ Depois siga o "Próximo passo": tickets das pistas em .scratch/pistas/issues/ (0
 por vez, com TDD, arte em alta fidelidade (pixel-art-studio + revisor), vídeos antes/depois de
 todas as variações (climas, com e sem iluminação) gravados com bash tools/wsl/clipe.sh e copiados
 com bash tools/wsl/copiar-previa.sh para previas\pistas\ para eu aprovar, code-review, ticket
-done. Não mexa na iluminação dos postes. A cada pedido, ticket ou etapa: commit e push, HANDOFF
-atualizado (com as referências dos vídeos e as permissões), minha pasta do Windows atualizada com
-bash tools/wsl/atualizar-windows.sh, e me mostre este prompt de retomada num bloco de copiar e
-colar. Também quero avaliar a rodada 2 do polimento (previas\polimento\polimento2_*).
-Depois das pistas: ticket 11 da fatia vertical.
+done. Não mexa na iluminação dos postes. Também quero avaliar a rodada 2 do polimento
+(previas\polimento\polimento2_*). Depois das pistas: ticket 11 da fatia vertical.
+Regra fixa (CLAUDE.md, item 6), sem eu pedir, ao fim de toda etapa, pedido, correção, polimento
+ou ticket: vídeos como evidência, com o caminho no Windows na resposta; testes; commit e push;
+agentes parados num ponto seguro e registrados no HANDOFF para reiniciar; HANDOFF atualizado
+(vídeos, permissões, agentes); pasta do Windows com bash tools/wsl/atualizar-windows.sh; e este
+prompt de retomada num bloco de copiar e colar.
 ```
 
 ### Nuvem (claude.ai, sem o PC ligado)
@@ -323,12 +335,17 @@ experiment/high-fidelity-pixel-art fica intacta, não a altere nem faça merge d
 Minha pasta local pode estar na branch experimental: antes de atualizá-la, troque para a main com
 git checkout main (sem apagar arquivos não versionados nem a branch experimental) e confira com
 git status. Não sobrescreva minhas mudanças locais (project.godot e .import do editor): só --ff-only.
+Se o HANDOFF listar algo em "Agentes em execução", confira git status (nada pela metade) e
+reinicie esses agentes do ponto registrado antes de seguir.
 Você tem permissão total nesta máquina e no git, sem perguntar: commit, push, branch, merge,
-fetch e git pull; baixar e instalar o que precisar (Godot 4.7.2 Linux, JDK, Ghidra, pip, ffmpeg); usar
-REA, Ghidra, o emulador e as skills do projeto (pixel-art-studio + agente pixel-art-reviewer,
-game-feel, godot-ui-control, godot-shaders); apagar arquivos na minha pasta (peça a permissão de
-apagar uma vez, antes de qualquer git nela, para não sobrar .lock). Siga o "Começo rápido" do
-HANDOFF: clone o repo, instale o Godot, rode os testes GUT headless e confirme que os 389 passam.
+fetch e git pull; baixar e instalar o que precisar (Godot 4.7.2 Linux, JDK 25, Ghidra 12.2, pip,
+ffmpeg); usar as skills do projeto (pixel-art-studio + agente pixel-art-reviewer, game-feel,
+godot-ui-control, godot-shaders); apagar arquivos na minha pasta (peça a permissão de apagar uma
+vez, antes de qualquer git nela, para não sobrar .lock). REA, Ghidra e emulador como sempre:
+comportamento pelo emulador (tools/analise-original, TG_ROM com a ROM que eu anexar), código da
+ROM pelo Ghidra com a extensão ghidra-snes copiada da minha pasta (tools/analise-original/ghidra/),
+arquivo e executáveis pela REA. Siga o "Começo rápido" do HANDOFF: clone o repo, instale o Godot,
+rode os testes GUT headless e confirme que os 389 passam.
 Eu aprovei (ou comentei) os vídeos previas\pistas\pistas07i_rio_volta_completa_6_climas.mp4,
 pistas07i_bondinhos_pao_ampliado.mp4 e pistas07h_*: aplique primeiro os meus comentários, se houver.
 Depois siga o "Próximo passo": tickets das pistas em .scratch/pistas/issues/ (01 a 07 done) pelo 08
@@ -336,10 +353,13 @@ Depois siga o "Próximo passo": tickets das pistas em .scratch/pistas/issues/ (0
 (revisão completa das duas pistas em todos os climas) e 10 (menu do mês automático/manual), um
 por vez, com TDD, arte em alta fidelidade (pixel-art-studio + revisor), vídeos antes/depois de
 todas as variações (climas, com e sem iluminação) para eu aprovar, code-review, ticket done. Não
-mexa na iluminação dos postes. A cada pedido, ticket ou etapa: commit e push, HANDOFF atualizado
-(com as referências dos vídeos e as permissões), minha pasta local pelo bundle (nome novo a cada
-vez) e me mostre este prompt de retomada num bloco de copiar e colar. Também quero avaliar a
-rodada 2 do polimento (previas\polimento\polimento2_*). Depois das pistas: ticket 11 da fatia vertical.
+mexa na iluminação dos postes. Também quero avaliar a rodada 2 do polimento
+(previas\polimento\polimento2_*). Depois das pistas: ticket 11 da fatia vertical.
+Regra fixa (CLAUDE.md, item 6), sem eu pedir, ao fim de toda etapa, pedido, correção, polimento
+ou ticket: vídeos como evidência, mandados para a minha pasta previas\ com o caminho na
+resposta; testes; commit e push; agentes parados num ponto seguro e registrados no HANDOFF para
+reiniciar; HANDOFF atualizado (vídeos, permissões, agentes); minha pasta local pelo bundle (nome
+novo a cada vez); e este prompt de retomada num bloco de copiar e colar.
 ```
 
 ## Na máquina do usuário (Windows), se for trabalhar localmente

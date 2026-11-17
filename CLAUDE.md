@@ -38,7 +38,15 @@ Jogo de corrida 2D em pixel art, feito em **Godot 4.7.2** (GDScript, renderer Co
 ## Fluxo de trabalho
 
 1. `grill-me` para decidir → 2. `to-spec` → 3. `to-tickets` → 4. `implement` de cada ticket desbloqueado, com `tdd` (vermelho → verde → refatorar) → 5. `code-review` → commit por ticket, com status do ticket `done`.
-6. **Ao terminar cada ticket, sempre** (pedido do usuário, 2026-11-14): commit, **push**, `HANDOFF.md` atualizado (estado, próximo passo, prompt de retomada) para continuar de outra conta, e a pasta local do usuário atualizada pelo bundle. Depois, seguir para o próximo ticket.
+6. **Regra fixa de fim de etapa** (pedido do usuário, 2026-11-14, ampliada em 2026-11-17; vale sem ele pedir): ao terminar **qualquer** etapa, pedido, correção, polimento, ticket ou afins, sempre, nesta ordem:
+   1. **Vídeos como evidência**: gravar o que mudou (jogo: `bash tools/wsl/clipe.sh`; original: emulador em `tools/analise-original/`), abrir quadros para conferir, copiar com `bash tools/wsl/copiar-previa.sh <arq> <subpasta>` e **mostrar o caminho no Windows** (`C:\Users\Jose\Documents\TOP_RACER\previas\...`) na resposta. Sem mudança visual, dizer que não há vídeo e por quê.
+   2. **Testes** (`bash tools/wsl/testar.sh`) quando houver código do jogo.
+   3. **Commit e push** na `main` (nunca na `experiment/high-fidelity-pixel-art`).
+   4. **Agentes**: se houver agente/tarefa em segundo plano rodando, parar (deixando o trabalho num ponto seguro: terminado e commitado, ou desfeito, nunca pela metade) e registrar no `HANDOFF.md`, em "Agentes em execução", o que fazia, o prompt e o que falta, para a outra conta **reiniciar** e continuar de onde parou.
+   5. **`HANDOFF.md`** atualizado (estado, próximo passo, vídeos, permissões, agentes) para continuar de outra conta poupando tokens, exatamente de onde parou.
+   6. **Pasta do Windows** atualizada (`bash tools/wsl/atualizar-windows.sh`; na nuvem, pelo bundle).
+   7. **Prompt de retomada** do `HANDOFF.md` impresso no fim da resposta, num bloco de copiar e colar.
+   Análise do original como na nuvem: comportamento pelo **emulador**, código da ROM pelo **Ghidra** com a extensão `ghidra-snes` (`tools/analise-original/ghidra/`), arquivo/executáveis pela **REA**. Permissão total nesta máquina, no WSL e no git (inclusive `git pull`) para instalar ou corrigir o que faltar.
 
 ## Notas sobre as skills
 
