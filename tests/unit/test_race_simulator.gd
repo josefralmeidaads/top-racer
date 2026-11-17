@@ -894,6 +894,29 @@ func test_saindo_antes_da_troca_nao_recarrega() -> void:
 	assert_eq(carro.nitro_refills_left, tuning.nitro_refills)
 
 
+func test_tanque_quase_cheio_espera_a_troca_da_garrafa() -> void:
+	# pedido do usuário (2026-11-17): "o pit não está recarregando o nitro". Com o tanque
+	# quase cheio, a bomba terminava antes da equipe trocar a garrafa (2,1 s) e o carro saía
+	# sem nitro: agora ele só sai quando as duas coisas terminam (ou se o piloto sair antes)
+	var sim := _no_pit_lane(185.0, tuning.fuel_tank_units * 0.95)
+	var carro := sim.get_car_state(RaceSimulator.PLAYER_INDEX)
+	_usar_nitros(sim, 3)
+	_ate_a_fase(sim, _acelerando(), CarState.Pit.REFUELING, 5.0)
+	_ate_a_fase(sim, _acelerando(), CarState.Pit.NONE, 20.0)
+	assert_eq(carro.pit, CarState.Pit.NONE, "voltou à pista")
+	assert_eq(carro.nitros_left, tuning.nitro_count, "saiu com os nitros cheios")
+	assert_eq(carro.nitro_refills_left, tuning.nitro_refills - 1)
+
+
+func test_tres_garrafas_e_tres_recargas_na_corrida() -> void:
+	# pedido do usuário (2026-11-17): 3 garrafas e no máximo 3 recargas
+	assert_eq(tuning.nitro_count, 3)
+	assert_eq(tuning.nitro_refills, 3)
+	var sim := _no_pit_lane(185.0, 20000.0)
+	var carro := sim.get_car_state(RaceSimulator.PLAYER_INDEX)
+	assert_eq(carro.nitro_refills_left, 3)
+
+
 func test_cada_parada_troca_no_maximo_uma_garrafa() -> void:
 	var sim := _no_pit_lane(185.0, 0.0)
 	var carro := sim.get_car_state(RaceSimulator.PLAYER_INDEX)

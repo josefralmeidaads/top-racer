@@ -307,6 +307,37 @@ func test_tunel_na_chuva_liga_o_farol_e_a_saida_volta_a_chuva() -> void:
 	assert_eq(car_view.condition(), TuningData.Condition.WET, "saiu: o spray volta")
 
 
+func test_spray_do_pelotao_depende_de_cada_carro_estar_no_tunel() -> void:
+	# pedido do usuário (2026-11-17): o spray de cada carro some quando ELE entra no túnel e
+	# volta quando ELE sai, não quando o carro da câmera entra ou sai
+	var race: Node = RACE_SCENE.instantiate()
+	race.tunnel_segments = Vector2i(40, 80)
+	add_child_autofree(race)
+	await wait_process_frames(1)
+	var ev := InputEventAction.new()
+	ev.action = "weather_next"
+	ev.pressed = true
+	for i in race._index_of("chuva"):
+		race._unhandled_input(ev)
+	var top: RoadView = race.get_node("TopView/SubViewport/RoadView")
+	var sim: RaceSimulator = race.simulator()
+	var me := sim.get_car_state(RaceSimulator.PLAYER_INDEX)
+	var rival := sim.get_car_state(RaceSimulator.RIVAL_INDEX)
+	# eu no túnel, o rival já fora dele (na chuva): o spray dele continua
+	me.track_z_m = 60 * TrackData.SEGMENT_LENGTH_M
+	rival.track_z_m = 82 * TrackData.SEGMENT_LENGTH_M
+	await wait_process_frames(2)
+	assert_true(top.car_wet(RaceSimulator.RIVAL_INDEX), "rival fora do túnel: com spray")
+	# eu fora (antes do túnel), o rival dentro: o spray dele some
+	me.track_z_m = 30 * TrackData.SEGMENT_LENGTH_M
+	rival.track_z_m = 45 * TrackData.SEGMENT_LENGTH_M
+	await wait_process_frames(2)
+	assert_false(top.car_wet(RaceSimulator.RIVAL_INDEX), "rival no túnel: sem spray")
+	rival.track_z_m = 36 * TrackData.SEGMENT_LENGTH_M
+	await wait_process_frames(2)
+	assert_true(top.car_wet(RaceSimulator.RIVAL_INDEX), "os dois fora: com spray")
+
+
 func test_pane_seca_para_o_carro_na_cena() -> void:
 	# ticket 05: a cena pode começar com pouco combustível (prévias); o carro morre e para
 	var race: Node = RACE_SCENE.instantiate()

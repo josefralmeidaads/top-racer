@@ -167,6 +167,7 @@ func _process(delta: float) -> void:
 	_road.show_strips(_strips, count)
 	_tunnel.show_strips(_strips, count, fposmod(camera.z_m, track.length_m()))
 	_update_exit_window()
+	_update_landmark_light()
 	_move_tumbleweeds(delta)
 	_place_objects(count)
 	_place_cars(count)
@@ -234,16 +235,26 @@ func set_month(month: int) -> void:
 	_update_landmark_light()
 
 
-## O Cristo acende onde a luz dos postes acende (noite, escuro, tempestade), fora do túnel.
+## O Cristo acende onde a luz dos postes acende (noite, escuro, tempestade): pelo clima de
+## fora, também visto de dentro de um túnel, pela saída (pedido do usuário, 2026-11-17).
 func landmark_light_visible() -> bool:
 	return _landmark_light != null and _landmark_light.visible
+
+
+## Onde o Cristo aceso está desenhado na tela (vazio se apagado).
+func landmark_light_rect() -> Rect2:
+	if not landmark_light_visible() or _landmark_light.texture == null:
+		return Rect2()
+	var size := _landmark_light.region_rect.size if _landmark_light.region_enabled else _landmark_light.texture.get_size()
+	return Rect2(_landmark_light.position, size)
 
 
 func _update_landmark_light() -> void:
 	if _landmark_light == null:
 		return
-	var on := _weather != null and _weather.lamp_pools and _weather.resource_path.get_file() != "tunel.tres"
+	var on := _outside_weather != null and _outside_weather.lamp_pools and _landmark_light.texture != null
 	_landmark_light.visible = on
+	_landmark_light.region_enabled = false
 	if not on or _landmark_layer >= _layers.size():
 		return
 	var data := road_theme.backdrops[_landmark_layer]
@@ -255,8 +266,20 @@ func _update_landmark_light() -> void:
 	var sprite_top: float = (_layers[_landmark_layer].get_child(0) as Sprite2D).position.y
 	_landmark_light.position = Vector2(x - road_theme.landmark_light_anchor.x,
 		sprite_top + data.landmark_rows[key] - road_theme.landmark_light_anchor.y)
-	# atrás da encosta de um túnel, o Cristo aceso (desenhado por cima de tudo) some
-	if _tunnel != null and _tunnel.covers(Vector2(x, sprite_top + data.landmark_rows[key])):
+	if _tunnel == null:
+		return
+	if track.is_tunnel_at(camera.z_m):
+		# de dentro do túnel: só a parte que aparece pela saída (o resto é parede e teto)
+		var rect := Rect2i(Vector2i(_landmark_light.position.round()), Vector2i(_landmark_light.texture.get_size()))
+		var shown := rect.intersection(_tunnel.nearest_window())
+		if not shown.has_area():
+			_landmark_light.visible = false
+		elif shown != rect:
+			_landmark_light.region_enabled = true
+			_landmark_light.region_rect = Rect2(shown.position - rect.position, shown.size)
+			_landmark_light.position = shown.position
+	elif _tunnel.covers(Vector2(x, sprite_top + data.landmark_rows[key])):
+		# atrás da encosta de um túnel, o Cristo aceso (desenhado por cima de tudo) some
 		_landmark_light.visible = false
 
 
@@ -276,7 +299,6 @@ func _scroll_backdrop(delta: float) -> void:
 			_layers[i].scroll_offset.x = Panorama.scroll_px(_turns, track, camera.z_m, data.texture.get_width())
 		else:
 			_layers[i].scroll_offset.x = roundf(_horizon_scroll_px * data.scroll_factor - _drift_s * data.drift_px_s)
-	_update_landmark_light()
 
 
 ## Objetos de beira e palha seca, de longe para perto (os de perto ficam por cima),
@@ -320,18 +342,29 @@ func _place_object(obj: RoadsideObject, strip: RoadStrip, depth_m: float) -> voi
 	var texture := sizes.textures[pick.x]
 	if not _roadside.add(texture, pick.y, x, strip.near.y, strip.clip_y, true, depth_m):
 		return
+	# o que o morro deixou à mostra, antes do recorte pelo vão de um túnel
+	var shown := _roadside.last_drawn_rect()
 	if not _clip_to_tunnel(_roadside, depth_m):
 		return
 	if obj.kind == RoadsideObject.STREET_LAMP:
 		# Acende o poste que aparece quase inteiro (o facho sai da luminária desenhada); um
-		# morro na frente que corta só o pé (arredondamento da pista) não o apaga.
+		# morro na frente que corta só o pé (arredondamento da pista) não o apaga. O vão de um
+		# túnel cortando o poste não o apaga: visto de dentro, ele acende com a luz de fora.
 		var full := _roadside.last_full_rect()
-		if full.size.y - _roadside.last_drawn_rect().size.y > lamp_hidden_px:
+		if full.size.y - shown.size.y > lamp_hidden_px:
+			return
+		var through: bool = _tunnel.clips(depth_m)
+		if through and not _outside_weather.lamp_pools:
 			return
 		# círculo de luz no chão em perspectiva: linhas onde o chão está a ±raio de profundidade
 		var rows := Vector2(ground_y_at(depth_m + lamp_pool_m.y), ground_y_at(maxf(depth_m - lamp_pool_m.y, settings.near_m)))
 		var light := lamp_light(full, Vector2i(texture.get_size()), lamp_pool_m, strip.near_scale, _view_size.x, left, rows,
 			lens_center(texture))
+		if through and not light.is_empty():
+			var window := Rect2(_tunnel.window_for(depth_m))
+			if not window.has_point(Vector2(light[0].x, light[0].y)):  # godot-ok: vão do túnel projetado na tela, não clique
+				# a lente ficou atrás da parede ou do teto do túnel: só a luz no chão, pelo vão
+				light[0] = Vector4(light[0].x, light[0].y, 0.0, 0.0)
 		if not light.is_empty():
 			# de longe para perto: cheio, sai o mais longe (o de perto fica aceso)
 			if _lamp_heads.size() == MAX_POOLS:
@@ -445,8 +478,7 @@ func _place_car(index: int, s: RoadStrip, ahead_m: float, cam_z: float, count: i
 			var g := PACK_FX.glow(size, wide, phase + i * 2)
 			_add_centered(g, mult, foot + Vector2(pipes[i].x * e, pack_nitro_glow_y * e), s.clip_y, ahead_m)
 	_add_pack(body, mult, x, p.y, s.clip_y, ahead_m)
-	var wet := _weather != null and _weather.condition == TuningData.Condition.WET
-	var spray := spray_frame(wet, car.speed_kmh, int(_time_s * SPRAY_FPS) + index)
+	var spray := spray_frame(car_wet(index), car.speed_kmh, int(_time_s * SPRAY_FPS) + index)
 	if spray >= 0:
 		# na frente do carro (o spray espirra para trás, para a câmera), com o chão do quadro
 		# na linha do chão do carro
@@ -465,6 +497,15 @@ func _place_car(index: int, s: RoadStrip, ahead_m: float, cam_z: float, count: i
 			_pack_lights.z += 1
 	if _weather != null and _weather.headlights:
 		_queue_beam(car, sheet, yaw, foot, e, ahead_m, cam_z, count)
+
+
+## O carro `index` levanta água: chove lá fora e ele não está num túnel (pedido do usuário,
+## 2026-11-17: cada carro some e volta com o spray quando ELE entra e sai do túnel, não
+## quando o carro desta metade entra).
+func car_wet(index: int) -> bool:
+	if _outside_weather == null or _outside_weather.condition != TuningData.Condition.WET:
+		return false
+	return not track.is_tunnel_at(_cars[index].z_at(render_alpha))
 
 
 func _add_pack(texture: Texture2D, mult: int, x: float, bottom_y: float, clip_y: float, depth_m: float) -> void:

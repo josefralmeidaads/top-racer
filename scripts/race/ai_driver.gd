@@ -12,6 +12,10 @@ var noise_hz: float = 0.1
 var noise_phase: float = 0.0
 ## Só queima nitro acima disto (km/h).
 var nitro_min_kmh: float = 150.0
+## Carros lado a lado à esquerda e à direita (o x deles; NAN = ninguém), que o simulador
+## preenche antes de cada comando: o piloto não esterça para cima deles (pedido do usuário,
+## 2026-11-17: as IAs raspavam a lateral umas das outras voltando para a linha).
+var alongside := Vector2(NAN, NAN)
 ## Coluna do grid: na largada o piloto segura a coluna e só aos poucos vai para a linha dele
 ## (sem cruzar o pelotão).
 var start_x: float = 0.0
@@ -68,6 +72,11 @@ func drive(car: CarState, ahead: CarState, gap_m: float, time_s: float) -> CarIn
 		brake = lift and gap_m < _tuning.ai_brake_gap_m
 	if not pitting:
 		target = clampf(target, -_tuning.ai_max_x, _tuning.ai_max_x)
+		var room := 2.0 * _tuning.car_half_width + _tuning.ai_side_margin
+		if not is_nan(alongside.y) and alongside.y > car.x:
+			target = minf(target, maxf(car.x, alongside.y - room))
+		if not is_nan(alongside.x) and alongside.x < car.x:
+			target = maxf(target, minf(car.x, alongside.x + room))
 	_pilot.target_x = target
 	var input := _pilot.drive(car)
 	if lift or brake:

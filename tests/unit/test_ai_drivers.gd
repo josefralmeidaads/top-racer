@@ -169,15 +169,14 @@ func test_batida_entre_carros_tira_velocidade_e_empurra_para_os_lados() -> void:
 	player.track_z_m = 300.0
 	player.x = -0.05
 	player.speed_kmh = 157.0
-	rival.track_z_m = 302.0
+	rival.track_z_m = 300.0 + tuning.car_length_m - 0.1
 	rival.x = 0.05
 	rival.speed_kmh = 60.0
 	sim.step(DT, CarInput.new())
 	assert_signal_emitted_with_parameters(sim, "collision", [RaceSimulator.PLAYER_INDEX, &"car"], 0)
 	assert_signal_emitted_with_parameters(sim, "collision", [RaceSimulator.RIVAL_INDEX, &"car"], 1)
 	# análise §6: 157 → 66 km/h
-	assert_almost_eq(player.speed_kmh, 157.0 * tuning.car_hit_speed_factor, 3.0, "quem bate perde velocidade")
-	assert_almost_eq(tuning.car_hit_speed_factor, 66.0 / 157.0, 0.02)
+	assert_almost_eq(player.speed_kmh, 66.0, 4.0, "quem bate perde velocidade")
 	assert_lt(player.push, 0.0, "o de trás vai para a esquerda")
 	assert_gt(rival.push, 0.0, "o da frente vai para a direita")
 	assert_lt(player.track_z_m, rival.track_z_m, "não atravessa o outro")

@@ -251,3 +251,87 @@ func test_luz_das_luminarias_nao_pisca_andando_pelo_tunel() -> void:
 		if step > 0:
 			assert_gte(feixes, antes.get("feixes", 0) - 1, "o feixe de uma luminária não some de uma vez (passo %d)" % step)
 		antes["feixes"] = feixes
+
+
+# --- pedido do usuário (2026-11-17): de dentro do túnel, o lado de fora visto pela saída tem a
+# luz do clima de fora: com iluminação (noite, escuro, tempestade, gelo à noite) os postes e o
+# Cristo já aparecem acesos pelo vão; sem iluminação (dia, tarde, chuva, gelo), apagados.
+
+func _pool_count(view: RoadView) -> int:
+	return _shader(view).get_shader_parameter("pool_count")
+
+
+func _pools_pela_saida(outside: String, with_lamp: bool) -> int:
+	var objs: Array = [[EXIT + 3, RoadsideObject.STREET_LAMP, 1.45]] if with_lamp else []
+	var view := _view(objs)
+	view.set_weather(load("res://resources/weather/tunel.tres"), load("res://resources/weather/%s.tres" % outside))
+	view.camera.z_m = (EXIT - 6) * SEG
+	await wait_process_frames(2)
+	return _pool_count(view)
+
+
+func test_pela_saida_o_poste_la_fora_acende_a_noite() -> void:
+	var sem: int = await _pools_pela_saida("noite", false)
+	var com: int = await _pools_pela_saida("noite", true)
+	assert_gt(com, sem, "o poste depois da saída acende pelo vão (mesmo com a luminária cortada pelo vão)")
+
+
+func test_pela_saida_o_poste_la_fora_fica_apagado_de_dia() -> void:
+	var sem: int = await _pools_pela_saida("arido", false)
+	var com: int = await _pools_pela_saida("arido", true)
+	assert_eq(com, sem, "de dia o poste lá fora não acende o chão")
+
+
+func test_halo_do_poste_cortado_pelo_vao_nao_aparece_no_teto() -> void:
+	# chegando à saída, o vão corta a luminária do poste lá fora: a luz no chão continua, mas
+	# o halo da lente (atrás do teto) não pode ser desenhado por cima do túnel
+	var view := _view([[EXIT + 3, RoadsideObject.STREET_LAMP, 1.45]])
+	view.set_weather(load("res://resources/weather/tunel.tres"), load("res://resources/weather/noite.tres"))
+	var outside_pools := 0
+	for seg in range(EXIT - 10, EXIT):
+		view.camera.z_m = seg * SEG
+		await wait_process_frames(2)
+		var exit: Rect2i = _tunnel(view).windows()[0][1]
+		var heads: PackedVector4Array = _shader(view).get_shader_parameter("lamp_heads")
+		var n := _pool_count(view) - _tunnel(view).lamp_lights().size()
+		outside_pools += n
+		for k in n:
+			var h := heads[k]
+			if h.z > 0.0:
+				assert_true(Rect2(exit).has_point(Vector2(h.x, h.y)), "halo lá fora só dentro do vão: %s fora de %s" % [h, exit])
+	assert_gt(outside_pools, 0, "o poste lá fora acendeu o chão pelo vão")
+
+
+## Rio de verdade (o Cristo fica num trecho do panorama): câmera nos últimos segmentos do túnel.
+func _rio_dentro_perto_da_saida(outside: String) -> Array:
+	var def := TrackCatalog.def(&"rio")
+	var view: RoadView = ROAD_VIEW.instantiate()
+	view.road_theme = def.theme
+	add_child_autofree(view)
+	view.setup(def.build(), Vector2i(256, 112))
+	view.set_weather(load("res://resources/weather/tunel.tres"), load("res://resources/weather/%s.tres" % outside))
+	view.set_month(10)
+	var seen := []
+	for seg in range(RioTrack.TUNNEL.y - 12, RioTrack.TUNNEL.y - 1):
+		view.camera.z_m = seg * SEG
+		await wait_process_frames(2)
+		var exit: Rect2i = _tunnel(view).nearest_window()
+		seen.append([view.landmark_light_visible(), view.landmark_light_rect(), exit])
+	return seen
+
+
+func test_pela_saida_o_cristo_aparece_aceso_a_noite_so_dentro_do_vao() -> void:
+	var seen: Array = await _rio_dentro_perto_da_saida("noite")
+	var lit := 0
+	for s: Array in seen:
+		if s[0]:
+			lit += 1
+			var r: Rect2 = s[1]
+			assert_true(Rect2(s[2]).grow(0.5).encloses(r), "o Cristo aceso fica dentro do vão: %s em %s" % [r, s[2]])
+	assert_gt(lit, 0, "de dentro do túnel, à noite, o Cristo aparece aceso pela saída")
+
+
+func test_pela_saida_o_cristo_fica_apagado_de_dia() -> void:
+	var seen: Array = await _rio_dentro_perto_da_saida("arido")
+	for s: Array in seen:
+		assert_false(s[0], "de dia o Cristo não acende")

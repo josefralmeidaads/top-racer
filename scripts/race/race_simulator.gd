@@ -41,6 +41,8 @@ var _grip: float = 1.0
 var _condition: TuningData.Condition = TuningData.Condition.DRY
 ## Tempo que falta do empurrão de cada carro (enquanto dura, não bate de novo).
 var _push_left_s: PackedFloat32Array = PackedFloat32Array()
+## Força inicial do empurrão de cada carro (o empurrão cai dela até zero).
+var _push_peak := PackedFloat32Array()
 ## Botões do câmbio no passo anterior, por carro: troca só na borda (apertou).
 var _gear_up_was: Array[bool] = []
 var _gear_down_was: Array[bool] = []
@@ -113,6 +115,7 @@ func _add_car(spec: CarSpec, driver_name: String, pace: float, driver: AiDriver)
 	_drivers.append(driver)
 	_ai_on.append(driver != null)
 	_push_left_s.append(0.0)
+	_push_peak.append(0.0)
 	_gear_up_was.append(false)
 	_gear_down_was.append(false)
 	_nitro_was.append(false)
@@ -313,6 +316,7 @@ func _input_for(index: int, player_input: CarInput) -> CarInput:
 	if _ai_on[index]:
 		var ahead := _car_ahead(index)
 		var gap := _gap_m(_cars[index], _cars[ahead]) if ahead >= 0 else INF
+		_drivers[index].alongside = alongside_of(index)
 		return _drivers[index].drive(_cars[index], _cars[ahead] if ahead >= 0 else null, gap, _time_s)
 	return player_input if index == PLAYER_INDEX else _idle
 
@@ -332,6 +336,28 @@ func _car_ahead(index: int) -> int:
 		if other.pit == CarState.Pit.NONE and absf(other.x - car.x) < _tuning.ai_avoid_width:
 			return j
 	return -1
+
+
+## O x do carro mais perto lado a lado à esquerda e à direita de `index` (NAN = ninguém): a
+## menos de `car_length_m + ai_side_window_m` para a frente ou para trás. Quem está no pit
+## não conta.
+func alongside_of(index: int) -> Vector2:
+	var car := _cars[index]
+	var sides := Vector2(NAN, NAN)
+	var window := _tuning.car_length_m + _tuning.ai_side_window_m
+	var lap := _track.length_m() if _track != null else INF
+	for j in _cars.size():
+		var other := _cars[j]
+		if j == index or other.pit != CarState.Pit.NONE:
+			continue
+		var g := _gap_m(car, other)
+		if minf(absf(g), absf(lap - g)) >= window:
+			continue
+		if other.x < car.x and (is_nan(sides.x) or other.x > sides.x):
+			sides.x = other.x
+		elif other.x >= car.x and (is_nan(sides.y) or other.x < sides.y):
+			sides.y = other.x
+	return sides
 
 
 ## Distância de `a` até `b` andando para a frente (dando a volta na pista).
@@ -372,16 +398,22 @@ func _rubber_band() -> void:
 	_cars[RIVAL_INDEX].pace = _tuning.rival_pace + clampf(gap / _tuning.rival_band_m, -1.0, 1.0) * _tuning.rival_band_max
 
 
-## Batidas entre carros: quem vem atrás, mais rápido, na mesma linha, perde velocidade
-## (análise §6: 157 → 66) e os dois se empurram para os lados (o empurrão se desfaz como
-## o dos objetos). Fora quem está no pit.
+## Batidas entre carros (pedido do usuário, 2026-11-17): só quando as caixas dos dois se
+## tocam (`car_length_m` eixo a eixo, `2 × car_half_width` de lado). Pela face em que entraram
+## menos: por trás (a traseira do da frente) quem vem mais rápido fica na velocidade do da
+## frente mais um resto (`car_hit_keep`; análise §6: 157 → 66) e os dois se empurram na
+## medida da batida; de lado (lado a lado), os dois perdem pouco e se empurram para fora.
+## Nunca um atravessa o outro: encostam (por trás, o de trás fica colado; de lado, cada um
+## volta metade). Enquanto o empurrão de quem vem atrás dura, encostar não conta como outra
+## batida (sem perder nem tremer de novo). Vale para todos os carros; fora quem está no pit.
 func _collide_cars() -> void:
 	var n := _ring.size()
 	_sort_ring()
+	var width := 2.0 * _tuning.car_half_width
 	for k in n:
 		var rear_i := _ring[k]
 		var rear := _cars[rear_i]
-		if rear.pit != CarState.Pit.NONE or _push_left_s[rear_i] > 0.0:
+		if rear.pit != CarState.Pit.NONE:
 			continue
 		for m in range(1, mini(4, n)):
 			var front_i := _ring[(k + m) % n]
@@ -389,21 +421,59 @@ func _collide_cars() -> void:
 			var dz := _gap_m(rear, front)
 			if dz < 0.0 or dz >= _tuning.car_length_m:
 				break
-			if front.pit != CarState.Pit.NONE or absf(rear.x - front.x) >= 2.0 * _tuning.car_half_width:
+			var dx := absf(rear.x - front.x)
+			if front.pit != CarState.Pit.NONE or dx >= width:
 				continue
-			if rear.speed_kmh <= front.speed_kmh:
-				continue
-			rear.speed_kmh *= _tuning.car_hit_speed_factor
 			var away := signf(rear.x - front.x)
 			if away == 0.0:
 				away = -1.0 if rear.x > 0.0 else 1.0
-			rear.push = away * _tuning.push_speed
-			front.push = -away * _tuning.push_speed
-			_push_left_s[rear_i] = _tuning.push_time_s
-			_push_left_s[front_i] = _tuning.push_time_s
+			var counts := _push_left_s[rear_i] <= 0.0
+			var from_behind := _hit_from_behind(rear, front, dz, dx, width)
+			if from_behind:
+				var closing := rear.speed_kmh - front.speed_kmh
+				if closing <= 0.0:
+					continue
+				rear.track_z_m -= _tuning.car_length_m - dz
+				if not counts:
+					rear.speed_kmh = front.speed_kmh
+					continue
+				rear.speed_kmh = front.speed_kmh + closing * _tuning.car_hit_keep
+				var push := _tuning.push_speed * clampf(closing / _tuning.car_hit_push_ref_kmh, _tuning.car_hit_push_min, 1.0)
+				_start_push(rear_i, away * push)
+				_start_push(front_i, -away * push)
+			else:
+				var half := (width - dx) / 2.0
+				rear.x += away * half
+				front.x -= away * half
+				if not counts:
+					continue
+				rear.speed_kmh *= _tuning.car_side_speed_factor
+				front.speed_kmh *= _tuning.car_side_speed_factor
+				_start_push(rear_i, away * _tuning.car_side_push_speed)
+				_start_push(front_i, -away * _tuning.car_side_push_speed)
 			collision.emit(rear_i, CAR_HIT)
 			collision.emit(front_i, CAR_HIT)
 			break
+
+
+## Por qual face o de trás entrou na caixa do da frente: pela posição de antes do passo (já
+## estavam lado a lado de frente = entrou por trás; já estavam emparelhados = entrou de lado).
+## Entrando na diagonal, decide a face em que entrou menos. Só as frações erravam numa batida
+## forte de quina: com 140 km/h de diferença o carro entra ~0,65 m num passo.
+func _hit_from_behind(rear: CarState, front: CarState, dz: float, dx: float, width: float) -> bool:
+	var was_in_line := absf(rear.prev_x - front.prev_x) < width
+	var was_alongside := front.prev_track_z_m - rear.prev_track_z_m < _tuning.car_length_m
+	if was_in_line != was_alongside:
+		return was_in_line
+	return (_tuning.car_length_m - dz) / _tuning.car_length_m < (width - dx) / width
+
+
+## Começa um empurrão para o lado (`speed` em meias-pistas/s, com sinal) que se desfaz em
+## `push_time_s`; enquanto dura, o carro não bate de novo.
+func _start_push(index: int, speed: float) -> void:
+	_cars[index].push = speed
+	_push_peak[index] = absf(speed)
+	_push_left_s[index] = _tuning.push_time_s
 
 
 func _tick(index: int, input: CarInput) -> void:
@@ -546,7 +616,9 @@ func _pit_stop(index: int, car: CarState, input: CarInput) -> void:
 			_pit_stopped_s[index] += _tick_s
 			_swap_nitro(index, car)
 			car.fuel = minf(_tuning.fuel_tank_units, car.fuel + _tuning.pit_refuel_per_s * _tick_s)
-			if car.fuel >= _tuning.fuel_tank_units or pressed:
+			# sai com o tanque cheio e a garrafa trocada (se havia troca), ou se o piloto
+			# soltar e apertar o acelerador antes
+			if (car.fuel >= _tuning.fuel_tank_units and not _nitro_swap_pending(car)) or pressed:
 				car.pit = CarState.Pit.LEAVING
 		CarState.Pit.LEAVING:
 			car.speed_kmh = minf(_tuning.pit_exit_kmh, car.speed_kmh + _tuning.pit_exit_accel_kmh_s * _tick_s)
@@ -567,10 +639,15 @@ func _pit_stop(index: int, car: CarState, input: CarInput) -> void:
 	car.tire_squeal = car.pit == CarState.Pit.ENTERING
 
 
+## A equipe ainda vai trocar a garrafa nesta parada (falta nitro e sobra garrafa na mesa).
+func _nitro_swap_pending(car: CarState) -> bool:
+	return not car.pit_nitro_swapped and car.nitro_refills_left > 0 and car.nitros_left < _tuning.nitro_count
+
+
 ## A equipe troca a garrafa de nitro (uma por parada) se faltar nitro e sobrar garrafa na
 ## mesa; vale quando a troca termina, com o carro ainda parado.
 func _swap_nitro(index: int, car: CarState) -> void:
-	if car.pit_nitro_swapped or car.nitro_refills_left <= 0 or car.nitros_left >= _tuning.nitro_count:
+	if not _nitro_swap_pending(car):
 		return
 	if _pit_stopped_s[index] >= _tuning.pit_nitro_swap_s:
 		car.nitros_left = _tuning.nitro_count
@@ -618,8 +695,7 @@ func _collide(index: int, car: CarState) -> void:
 		car.speed_kmh *= _tuning.object_hit_speed_factor
 		# para longe do objeto; de frente (quase no mesmo x), para dentro da pista
 		var away := signf(dx) if absf(dx) > _tuning.head_on_tolerance else -signf(obj.offset)
-		car.push = away * _tuning.push_speed
-		_push_left_s[index] = _tuning.push_time_s
+		_start_push(index, away * _tuning.push_speed)
 		collision.emit(index, obj.kind)
 		return
 
@@ -629,7 +705,7 @@ func _update_push(index: int, car: CarState) -> void:
 	if _push_left_s[index] <= 0.0:
 		return
 	_push_left_s[index] = maxf(0.0, _push_left_s[index] - _tick_s)
-	car.push = signf(car.push) * _tuning.push_speed * _push_left_s[index] / _tuning.push_time_s
+	car.push = signf(car.push) * _push_peak[index] * _push_left_s[index] / _tuning.push_time_s
 
 
 func _squeals(car: CarState, input: CarInput, drift: float) -> bool:

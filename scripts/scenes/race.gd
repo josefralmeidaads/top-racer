@@ -12,7 +12,7 @@ extends Node2D
 ## `--fuel=500` começa com esse combustível (prévia da pane seca); `--field=1` corre
 ## sozinho (sem rival nem IA); `--difficulty=facil|normal|dificil` (câmbio do rival).
 ## Prévia de clima: a ação `weather_next` (F2) troca o clima nas duas metades, entre os
-## climas da pista.
+## climas da pista. A ação `car_next` (F5) recomeça a corrida com o próximo carro.
 ## Pistas (pistas/01): a ficha da pista (TrackDef, TrackCatalog) dá o traçado, o tema e os
 ## climas; `--track=rio` escolhe a pista e a ação `track_next` (F3, prévia) passa para a
 ## próxima do catálogo (recarrega a corrida).
@@ -81,6 +81,12 @@ const TRAUMA_NITRO := 0.18
 
 ## Pista pedida pelo F3 para a próxima carga da cena (sobrevive ao recarregar).
 static var _pending_track: StringName = &""
+## Troca de carro (F5, pedido do usuário, 2026-11-17): a próxima corrida usa este carro, este
+## clima e este mês do refletor, e mostra o nome do carro. Vazio/-1 = o normal.
+static var _pending_car: StringName = &""
+static var _pending_weather: int = -1
+static var _pending_month: int = -1
+static var _pending_show_car := false
 
 var _weather_index: int = 0
 var _def: TrackDef
@@ -135,7 +141,9 @@ func _ready() -> void:
 	if tunnel_segments.x >= 0:
 		track.mark_tunnel(tunnel_segments.x, tunnel_segments.y)
 	_top.lightning().struck.connect(_thunder.rumble_after)
-	if not _arg("car").is_empty():
+	if not _pending_car.is_empty():
+		car_id = _pending_car
+	elif not _arg("car").is_empty():
 		car_id = StringName(_arg("car"))
 	# carro desconhecido: o de referência, com a ficha e o desenho dele
 	car_id = tuning.cars[_car_index(car_id)].id
@@ -169,7 +177,10 @@ func _ready() -> void:
 		# no meio do pelotão: o mesmo piloto da IA, que desvia de quem está à frente
 		_sim.drive_with_ai(RaceSimulator.PLAYER_INDEX)
 	ensure_month_action()
-	if _arg("month").is_valid_int():
+	ensure_car_action()
+	if _pending_month >= 0:
+		_month = _pending_month
+	elif _arg("month").is_valid_int():
 		_month = _arg("month").to_int()
 	_top.set_month(_month)
 	_bottom.set_month(_month)
@@ -204,7 +215,14 @@ func _ready() -> void:
 		_huds[k].bind(_sim, _halves[k].index, track, tuning)
 	_huds[1].visible = _bottom_half != null
 	_weather_index = maxi(0, _index_of(_arg("weather")))
+	if _pending_weather >= 0:
+		_weather_index = _pending_weather % weathers.size()
 	_apply_weather()
+	if _pending_show_car:
+		_weather_label.text = "CARRO: %s  [F5]" % tuning.cars[_car_index(car_id)].display_name.to_upper()
+		_weather_label.visible = true
+		_weather_label_s = WEATHER_LABEL_S
+	clear_pending()
 	if OS.get_cmdline_user_args().has("--intro"):
 		intro = true
 	_flow = RaceFlow.new(intro, intro_speed)
@@ -261,6 +279,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("track_next") and switches_track_in(get_tree().current_scene.scene_file_path):
 		_pending_track = TrackCatalog.next_id(track_id)
 		get_tree().reload_current_scene()
+	elif event.is_action_pressed(CAR_NEXT_ACTION) and switches_track_in(get_tree().current_scene.scene_file_path):
+		queue_restart(track_id, next_car_id(tuning, car_id), _weather_index, _month, true)
+		get_tree().reload_current_scene()
 
 
 ## A troca de pista (F3) recarrega a cena principal: só nas cenas do jogo (main.tscn, que tem
@@ -274,13 +295,53 @@ const TRACK_SWITCH_SCENES: Array[String] = ["res://scenes/main.tscn", "res://sce
 const MONTH_NEXT_ACTION := &"month_next"
 
 
-static func ensure_month_action() -> void:
-	if InputMap.has_action(MONTH_NEXT_ACTION):
+## Troca de carro (F5): criada pelo jogo ao iniciar, como a do F4 (sem mexer no project.godot).
+const CAR_NEXT_ACTION := &"car_next"
+
+
+static func ensure_car_action() -> void:
+	_ensure_key_action(CAR_NEXT_ACTION, KEY_F5)
+
+
+## Cria a ação de prévia `action` na tecla `key`, se ainda não existe (F4, F5).
+static func _ensure_key_action(action: StringName, key_code: Key) -> void:
+	if InputMap.has_action(action):
 		return
-	InputMap.add_action(MONTH_NEXT_ACTION)
+	InputMap.add_action(action)
 	var key := InputEventKey.new()
-	key.physical_keycode = KEY_F4
-	InputMap.action_add_event(MONTH_NEXT_ACTION, key)
+	key.physical_keycode = key_code
+	InputMap.action_add_event(action, key)
+
+
+## O carro depois de `id` na ficha (dá a volta); desconhecido = o depois do de referência.
+static func next_car_id(t: TuningData, id: StringName) -> StringName:
+	var at := t.reference_car_index
+	for i in t.cars.size():
+		if t.cars[i].id == id:
+			at = i
+	return t.cars[(at + 1) % t.cars.size()].id
+
+
+## A próxima corrida (depois de recarregar a cena) começa nesta pista, com este carro, este
+## clima (índice na lista da pista) e este mês; `show_car` mostra o nome do carro.
+static func queue_restart(track: StringName, car: StringName, weather_index: int, month: int, show_car := false) -> void:
+	_pending_track = track
+	_pending_car = car
+	_pending_weather = weather_index
+	_pending_month = month
+	_pending_show_car = show_car
+
+
+static func clear_pending() -> void:
+	_pending_track = &""
+	_pending_car = &""
+	_pending_weather = -1
+	_pending_month = -1
+	_pending_show_car = false
+
+
+static func ensure_month_action() -> void:
+	_ensure_key_action(MONTH_NEXT_ACTION, KEY_F4)
 
 
 static func switches_track_in(scene_path: String) -> bool:

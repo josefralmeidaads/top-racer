@@ -107,7 +107,7 @@ enum Difficulty { FACIL, NORMAL, DIFICIL }
 @export var nitro_squeal_s: float = 0.6
 ## Garrafas extras da corrida (decisão do usuário, 2026-11-14): cada uma recarrega os nitros
 ## numa parada no pit; ficam na mesa do box (cheias) até serem usadas.
-@export var nitro_refills: int = 2
+@export var nitro_refills: int = 3
 
 @export_group("Combustível")
 ## Tanque cheio, igual nos 4 carros (análise §5).
@@ -172,10 +172,21 @@ enum Difficulty { FACIL, NORMAL, DIFICIL }
 @export var grid_stagger_m: float = 3.0
 @export var grid_front_m: float = 2.0
 @export var grid_columns_x := Vector2(-0.4, 0.4)
-## Comprimento do carro para as batidas entre carros (não medido).
-@export var car_length_m: float = 4.0
-## Velocidade que sobra a quem bate atrás de outro carro (análise §6: 157 → 66 km/h).
-@export var car_hit_speed_factor: float = 0.42
+## Comprimento do carro para as batidas entre carros, eixo a eixo, medido na tela (pedido do
+## usuário, 2026-11-17: batia "sem encostar"): a 2 m o pé do carro da frente chega ao teto do
+## nosso; a 4 m (o valor antigo) ainda sobrava um vão de asfalto de ~12 px entre os dois.
+@export var car_length_m: float = 2.0
+## Batida por trás: quem bate fica com a velocidade do da frente mais esta fração da diferença
+## (análise §6: 157 → 66 batendo num carro a ~60). Um toque leve tira só a diferença; antes
+## qualquer toque tirava 58% (45 → 19 km/h encostando num carro a 43).
+@export var car_hit_keep: float = 0.06
+## Empurrão para os lados de uma batida por trás: cheio (`push_speed`) com esta diferença de
+## velocidade; menor num toque, nunca abaixo de `car_hit_push_min` do cheio.
+@export var car_hit_push_ref_kmh: float = 100.0
+@export var car_hit_push_min: float = 0.15
+## Batida de lado (lado a lado, as laterais se tocam): os dois perdem só um pouco e se empurram.
+@export var car_side_speed_factor: float = 0.97
+@export var car_side_push_speed: float = 0.8
 
 @export_group("Pilotos IA e rival")
 @export var difficulty: Difficulty = Difficulty.NORMAL
@@ -218,6 +229,10 @@ enum Difficulty { FACIL, NORMAL, DIFICIL }
 @export var ai_start_hold_s: float = 6.0
 ## Até onde o piloto vai para o lado (fora do pit).
 @export var ai_max_x: float = 0.85
+## Lado a lado: quem está a menos de `car_length_m + ai_side_window_m` para a frente ou para
+## trás conta como "ao lado"; o piloto mira a pelo menos `ai_side_margin` da lateral dele.
+@export var ai_side_window_m: float = 1.5
+@export var ai_side_margin: float = 0.08
 ## Vai ao pit com o tanque abaixo desta fração; mira o pit lane quando ele começa a menos
 ## de `ai_pit_aim_ahead_m`.
 @export var ai_pit_fuel_ratio: float = 0.2
